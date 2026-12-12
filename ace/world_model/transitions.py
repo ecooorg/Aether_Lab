@@ -32,13 +32,39 @@ class Transitions:
         successes, failures = self.counts.get(key, {}).get(action, [0.0, 0.0])
         return Beta(successes, failures)
 
+    def _pooled(self, task: str, action: str, family: str | None) -> Beta:
+        """Outcomes of the same kind and budget tier on OTHER tasks (one family, or every family), from the stored counts.
+
+        Action keys name their task (``learn:<task>:<tier>``), so a new task never matched a stored cell and every first
+        prediction was 0.5 (Brier 0.25 on the ledger's 154 records at seq 23). Pooling by ``<kind>:<tier>`` is computed
+        here, so the stored history is unchanged and old ledgers gain the prior without a migration.
+        """
+        parts = action.split(":")
+
+        def same(other: str) -> bool:
+            if len(parts) != 3:  # an action key without a task part pools by the key itself
+                return other == action
+            bits = other.split(":")
+            return len(bits) == 3 and bits[0] == parts[0] and bits[2] == parts[2] and bits[1] != task
+
+        successes = failures = 0.0
+        for key, cells in self.counts.items():
+            if not key.startswith("family:") or (family is not None and key != "family:" + family):
+                continue
+            for other, (won, lost) in cells.items():
+                if same(other):
+                    successes, failures = successes + won, failures + lost
+        return Beta(successes, failures)
+
     def predict(self, task: str, family: str, action: str) -> Prediction:
-        family_beta = self._beta("family:" + family, action)
+        # Hierarchy: same kind and tier over every family -> the task's family -> the task itself; each level is a prior
+        # worth PRIOR_STRENGTH pseudo-observations for the next one (the top level starts from Beta(1, 1)).
+        prior = self._pooled(task, action, None).mean
         task_beta = self._beta("task:" + task, action)
-        # The family's mean acts as a prior worth PRIOR_STRENGTH pseudo-observations.
-        prior = family_beta.mean
-        blended = Beta(task_beta.successes + PRIOR_STRENGTH * prior, task_beta.failures + PRIOR_STRENGTH * (1.0 - prior))
-        return Prediction(task, action, blended.mean, blended.variance, task_beta.count)
+        for beta in (self._pooled(task, action, family), task_beta):
+            prior = (beta.successes + PRIOR_STRENGTH * prior) / (beta.count + PRIOR_STRENGTH)
+        variance = prior * (1.0 - prior) / (task_beta.count + PRIOR_STRENGTH + 1.0)
+        return Prediction(task, action, prior, variance, task_beta.count)
 
     def observe(self, task: str, family: str, action: str, success: bool, predicted: float | None = None) -> None:
         for key in ("task:" + task, "family:" + family):

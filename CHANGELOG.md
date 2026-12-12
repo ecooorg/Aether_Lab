@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.22.0 - Predictions pool outcomes of the same kind and tier
+
+- Signal (owner, 2026-12-12): predictions were 0.5 and Brier 0.25. Cause: action keys name their task (`learn:<task>:<tier>`), so the family-level prior of a new task never matched a stored cell; with the generated curriculum every task is new.
+- `Transitions.predict`: prior chain pooled `<kind>:<tier>` over all families (other tasks only) -> the same within the task's family -> the task's own record, each level worth `PRIOR_STRENGTH` pseudo-observations. Computed from the stored counts, so no schema change or migration; action keys without a task part pool by the key itself.
+- Replay of the 154 ledger records (`experiments/reports/calibration_pooled_v0.22.md`): Brier 0.25 -> 0.198 (a hindsight constant rate gives 0.228); 132 distinct predictions instead of 1. The utility planner now sees these probabilities, so it tries likely tasks first.
+- Tests: the hierarchy test now expects a stranger family to borrow the pooled record (between 0.5 and the sibling's value); new `test_new_tasks_borrow_outcomes_of_the_same_kind_and_tier`. Not changed: acceptance policy, finalizer, limits.
+
 ## 0.21.0 - Finalizer re-verifies skills in dependency order
 
 - Failure: experiment `49007900056` succeeded, finalizer `49007925522` refused the delta ("skill g24_3: unknown skill @g24_4"): within one run the curriculum learned `g24_4`, then `g24_3` as `(@g24_4 (reverse x))`, and `apply_delta` re-verified skills sorted by dependency count and name, so the caller came first. The refusal was correct but lost the run and stopped the unattended chain (no hand-back after a refusal). Reproduced locally on a copy of `ace-ledger` seq 23: refused with the old code, recorded (seq 24) with the fix.
