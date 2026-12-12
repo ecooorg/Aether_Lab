@@ -20,7 +20,10 @@ Predictor = Callable[[list[int]], int | list[int]]
 
 def handwritten(task: Task) -> Predictor:
     """A fixed rule that does not learn: sorted copy for list tasks, the sum for int tasks."""
-    return (lambda x: sorted(x)) if task.out_type == LIST else (lambda x: sum(x))
+    def fixed(x: list[int]) -> int | list[int]:
+        return sorted(x) if task.out_type == LIST else sum(x)
+
+    return fixed
 
 
 def memorizer(task: Task, seed: int, size: int = 40) -> Predictor:
@@ -63,7 +66,8 @@ def random_search(task: Task, seed: int, samples: int, examples: int = 6) -> Pre
         except DslError:
             continue
         if ok:
-            def predictor(x: list[int], expr: Call | Var = expr) -> int | list[int]:
+            def predictor(x: list[int], expr: Call | Var | None = expr) -> int | list[int]:
+                assert expr is not None
                 value = evaluate(expr, {"x": tuple(x)}, None, Meter(5000), limits)
                 return value if isinstance(value, int) else list(value)
             return predictor
