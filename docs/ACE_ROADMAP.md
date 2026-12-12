@@ -1,6 +1,6 @@
 # Roadmap
 
-Version convention: 0.11.0 now; each documentation or code change bumps by 0.1.
+Version convention: 0.12.0 now; each documentation or code change bumps by 0.1.
 
 | Stage | State | Evidence in this repository |
 |---|---|---|
@@ -12,6 +12,9 @@ Version convention: 0.11.0 now; each documentation or code change bumps by 0.1.
 | ACE-5 Shadow integration | not started | read-only export format and mapping to Aether structures, risk assessment, owner approval |
 
 ## Next tasks
+
+The single plan to the evolution launch is `Aether_Reverse/docs/EVOLUTION_LAUNCH_PLAN.md`; ACE tasks there are B1-B4 (shadow only).
+
 
 1. **First GitHub runs: done** (CI, Evaluation, Experiment, Finalize, Compact Ledger, Reproducibility all succeeded; reproduction matched the recorded digest).
 2. **ACE-3 follow-up:** a task set where small budgets often fail so that prediction can matter; calibrate the utility weights on separate seeds and re-compare on held-out seeds.
