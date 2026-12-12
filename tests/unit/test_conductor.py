@@ -26,7 +26,7 @@ def decide(runs=(), ledger=None, event="schedule", disabled=False, force=False, 
 def test_it_starts_one_experiment_with_a_seed_that_follows_the_ledger():
     result = decide([run(400)], {"seq": 7, "skill_ids": ["a"]})
     assert result["action"] == "start"
-    assert result["experiment"] == {"config": "experiments/configs/fresh_v5.json", "seed": 7}
+    assert result["experiment"] == {"config": "experiments/configs/curriculum_v1.json", "seed": 7}
 
 
 def test_nothing_starts_while_a_run_is_active_even_when_forced():
@@ -49,10 +49,11 @@ def test_skills_of_other_task_sets_do_not_count_as_progress():
 def test_it_stops_when_every_task_is_learned_and_budgets_hold_even_when_forced():
     assert "nothing left" in decide(ledger={"seq": 3, "skill_ids": TASKS})["reason"]
     assert decide(ledger={"seq": 3, "skill_ids": TASKS}, force=True)["action"] == "skip"
-    many = [run(10 + i, number=i) for i in range(12)]
+    many = [run(10 + i, number=i) for i in range(conductor.DEFAULTS["max_runs_per_24h"])]
     assert decide(many)["action"] == "skip" and decide(many, force=True)["action"] == "skip"
-    assert decide(ledger={"seq": 50, "skill_ids": ["a"]})["action"] == "skip"
-    assert decide(ledger={"seq": 50, "skill_ids": ["a"]}, force=True)["action"] == "skip"
+    full = conductor.DEFAULTS["max_ledger_entries"]
+    assert decide(ledger={"seq": full, "skill_ids": ["a"]})["action"] == "skip"
+    assert decide(ledger={"seq": full, "skill_ids": ["a"]}, force=True)["action"] == "skip"
 
 
 def test_manual_stop_and_failure_streak_pause_until_forced_and_success_resets():

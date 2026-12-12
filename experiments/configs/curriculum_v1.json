@@ -1,0 +1,35 @@
+{
+  "name": "curriculum_v1",
+  "description": "Self-generated curriculum (owner 2026-12-12): each run learns the generated family g<seq+1>_0..5, where seq is the ledger head; the tasks entry is a placeholder replaced at run time.",
+  "tasks": [
+    "curriculum"
+  ],
+  "limits": {
+    "max_actions": 12,
+    "wall_seconds": 240.0,
+    "max_candidates": 400000,
+    "max_oracle_queries": 5000,
+    "max_iterations": 12,
+    "max_steps_per_eval": 20000
+  },
+  "budgets": {
+    "small": 20000,
+    "large": 60000
+  },
+  "learn": {
+    "initial_examples": 3,
+    "max_iterations": 12,
+    "max_size": 9,
+    "refine": true,
+    "search_count": 200
+  },
+  "policy": {
+    "min_holdout_size": 100,
+    "min_holdout_accuracy": 1.0,
+    "max_open_counterexamples": 0,
+    "max_steps": 5000,
+    "search_count": 300
+  },
+  "use_library": true,
+  "curriculum": true
+}

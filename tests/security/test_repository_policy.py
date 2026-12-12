@@ -53,6 +53,7 @@ def test_finalizer_trusts_code_from_main_and_checks_the_producer():
     text = WORKFLOWS["ace_finalize_ledger.yml"]
     assert "ace_experiment.yml" in text and "workflow_dispatch" in text
     assert "ref: main" in text
+    assert "gh workflow run ace_conductor.yml" in text and "force=false" in text and "force=true" not in text
     assert '"completed success"' in text and "nothing is recorded" in text  # a producer that ended without success is refused
 
 

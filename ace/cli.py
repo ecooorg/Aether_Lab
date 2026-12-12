@@ -33,6 +33,10 @@ def build_delta(config_data: dict[str, Any], seed: int, run_id: str, ledger: Led
     previous = ledger.load_world_model()
     world = WorldModel.from_dict(previous) if previous else WorldModel()
     head = ledger.head()
+    if config_data.get("curriculum"):  # self-generated curriculum: the family follows the ledger head, so every run is new
+        from benchmarks.task_families.generated import MAX_SEED, family
+
+        config_data = {**config_data, "tasks": [task.name for task in family(min(int(head["seq"]) + 1, MAX_SEED))]}
     config = CycleConfig.from_dict(config_data, seed)
     report = run_cycle(config, registry, world, config_data)
     out.mkdir(parents=True, exist_ok=True)
