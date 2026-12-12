@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.0 - Conductor budget 240 runs per day, ledger ceiling 1500
+
+- Owner answer 2026-12-12 ("да" to 240 runs per day and 1500 entries). Conductor bounds and configuration: `max_runs_per_24h` 48 → 240, `max_ledger_entries` 500 → 1500. Reason: ACE uses no model quota, each run takes 1-2 minutes, and the generated curriculum gives new tasks every run; at 48 the chain idled most of the day. Tests: the bad-configuration test refuses 241 runs and 1501 entries. Not changed: learner, policy, per-run limits.
+
 ## 0.19.0 - Unattended curriculum: generated families, conductor chain, larger budgets
 
 - Owner decision 2026-12-12 ("делай всё что ты предложил": 48-hour data plan). Audit-5 item E4 pulled forward.
