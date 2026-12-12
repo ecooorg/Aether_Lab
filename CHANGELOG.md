@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0 - First GitHub run of ACE CI
+
+- ACE CI run `48950695535` (on `2e9b45f`) failed at the type check: two mypy 1.13 errors in `benchmarks/baselines/__init__.py` (a lambda returning `int` for a list type, an optional default). Fixed; local ruff 0.8.4, mypy 1.13.0 and pytest 8.3.4 (the CI pins) now pass. Earlier local runs used newer tools.
+
 ## 0.1.0 - ACE-0 vertical slice
 
 - DSL (25 typed operations, hard limits), synthesizer, CEGIS loop with shrunk counterexamples.
