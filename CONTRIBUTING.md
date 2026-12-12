@@ -1,0 +1,31 @@
+# Contributing
+
+Work happens on `main` in small, verified steps. Language: repository files, code, comments and commits are in English.
+
+## Before every push
+
+```bash
+ruff check .
+mypy ace benchmarks
+python -m pytest -q tests
+python -m ace validate-state --dir state/examples/ledger
+```
+
+## Rules that protect the project
+
+1. **No external LLM or network in `ace/` or `benchmarks/`.** A test (`test_llm_independence.py`) enforces this and CI runs it with
+   every credential removed.
+2. **No runtime dependencies** without owner approval. Dev tools are pinned in `pyproject.toml`.
+3. **Never weaken verification** to make a result pass: acceptance policy, holdout size, the trusted re-verification in
+   `ace/memory/ledger.py`, DSL limits, or workflow permissions. A change that tightens them needs a test; a change that loosens them
+   needs the owner.
+4. **Never edit `state/` of a real ledger by hand.** The ledger branch `ace-ledger` is written only by `ace_finalize_ledger.yml`.
+5. **Do not weaken, skip or delete tests.** If an expectation changes, say so in `CHANGELOG.md`.
+6. **No secrets** in the repository or logs. A test scans for common key formats.
+7. **Do not change `Aether_Reverse` or `Evolution_Lab` from here.** Integration is shadow-only and is a roadmap item (ACE-4).
+8. Bump the version by 0.1 for each documentation or product-code change: `ace/__init__.py`, `pyproject.toml`, `CHANGELOG.md`.
+
+## Adding a task family
+
+Add a `Task` to `benchmarks/task_families/__init__.py` with a checker that is independent of the DSL, then run the evaluation and
+commit the new report. A task whose answer can be read off the examples without learning does not belong in the benchmark.
