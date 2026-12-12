@@ -15,7 +15,7 @@ from benchmarks.datasets import make_splits
 from benchmarks.task_families import Task
 
 from ace.core.limits import Budget, LimitReached
-from ace.verification.counterexamples import Counterexample, find, check_case
+from ace.verification.counterexamples import Counterexample, check_case, find, tick
 
 from .dsl import DslError, to_text
 from .refinement import refine
@@ -49,21 +49,22 @@ def learn(task: Task, budget: Budget, config: LearnConfig = LearnConfig(), skill
     pool = [list(item) for item in splits.train]
     queries = [0]
 
+    cap = budget.limits.max_oracle_queries
+
     def label(x: list[int]) -> tuple[list[int], Any]:
-        queries[0] += 1
+        tick(queries, cap)
         return (list(x), task.check(list(x)))
 
-    examples = [label(x) for x in pool[: config.initial_examples]]
     counterexamples: list[Counterexample] = []
     last_program: str | None = None
     status = "max_iterations"
     iterations = 0
+    examples: list[tuple[list[int], Any]] = []
     start_candidates = budget.candidates
     try:
+        examples = [label(x) for x in pool[: config.initial_examples]]
         for iterations in range(1, config.max_iterations + 1):  # noqa: B007 - read after the loop
             budget.check_time()
-            if queries[0] >= budget.limits.max_oracle_queries:  # checked once per iteration, so a single iteration may overshoot
-                raise LimitReached("oracle query limit")
             found = synthesize(examples, skills=skills, max_size=config.max_size, budget=budget)
             if found.expr is None:
                 status = "budget" if found.status == "budget" else "synthesis_failed"
@@ -75,16 +76,16 @@ def learn(task: Task, budget: Budget, config: LearnConfig = LearnConfig(), skill
             candidate = Candidate(last_program, skills)
             counter: Counterexample | None = None
             for x in pool:
-                queries[0] += 1
+                tick(queries, cap)
                 counter = check_case(candidate, task.check, x, task.postconditions)
                 if counter is not None:
                     break
             if counter is None:
                 counter = find(candidate, task.check, task.name, seed=config.seed + 500,
-                               count=config.search_count, postconditions=task.postconditions, queries=queries)
+                               count=config.search_count, postconditions=task.postconditions, queries=queries, limit=cap)
             else:
                 from ace.verification.counterexamples import shrink
-                counter = shrink(candidate, task.check, counter, task.postconditions)
+                counter = shrink(candidate, task.check, counter, task.postconditions, queries, cap)
             if counter is None:
                 status = "converged"
                 break

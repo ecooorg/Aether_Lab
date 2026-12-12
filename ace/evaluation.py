@@ -157,7 +157,9 @@ def _heldout_run(config_data: dict[str, Any], seed: int, registry: SkillRegistry
             wrong += 1
     return {"seed": seed, "learned": len(learned), "learned_tasks": sorted(learned), "false_accepted": wrong, "actions": len(report.actions),
             "candidates": report.totals["candidates"], "oracle_queries": report.totals["oracle_queries"],
-            "reused": sum(1 for s in report.new_skills if s.depends_on), "stop_reason": report.stop_reason,
+            "reused": sum(1 for s in report.new_skills if s.depends_on),
+            "dependencies": {s.skill_id: sorted(s.depends_on) for s in report.new_skills if s.depends_on},
+            "stop_reason": report.stop_reason,
             "carried_in": len(before)}
 
 

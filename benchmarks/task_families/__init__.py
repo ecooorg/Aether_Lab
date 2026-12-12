@@ -56,4 +56,16 @@ HELDOUT: tuple[Task, ...] = (
     Task("evens_desc", "heldout", "The even values, largest first, with repeats.", "list",
          lambda xs: sorted((v for v in xs if v % 2 == 0), reverse=True), ("sorted_descending", "sublist_of_input")),
 )
-BY_NAME: dict[str, Task] = {task.name: task for task in (*TASKS, *HELDOUT)}
+# Fresh family (ACE-4 follow-up), fixed before any result was seen: tasks that share sub-steps (sign filters, parity filters, distinct,
+# span) with skills of the demonstrator and the held-out family, to ask whether MORE THAN ONE earlier skill transfers.
+FRESH: tuple[Task, ...] = (
+    Task("count_negatives", "fresh", "How many values are below zero.", "int", lambda xs: sum(1 for v in xs if v < 0)),
+    Task("sum_positives", "fresh", "Sum of the values above zero.", "int", lambda xs: sum(v for v in xs if v > 0)),
+    Task("odds_asc", "fresh", "The odd values, smallest first, with repeats.", "list",
+         lambda xs: sorted(v for v in xs if v % 2 != 0), ("sorted_ascending", "sublist_of_input")),
+    Task("count_distinct_evens", "fresh", "How many distinct even values.", "int", lambda xs: len({v for v in xs if v % 2 == 0})),
+    Task("sum_distinct_negatives", "fresh", "Sum of the distinct values below zero.", "int", lambda xs: sum({v for v in xs if v < 0})),
+    Task("span_of_negatives", "fresh", "Largest minus smallest value below zero (0 if there are none).", "int",
+         lambda xs: _span([v for v in xs if v < 0])),
+)
+BY_NAME: dict[str, Task] = {task.name: task for task in (*TASKS, *HELDOUT, *FRESH)}
