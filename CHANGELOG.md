@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0 - B3 reuse boundary, B4 shadow calibration against Aether
+
+- B3: `docs/ACE_REUSE_BOUNDARY.md` maps ACE's prediction, planner and fact kinds onto Aether's `prediction.py`, `planner.py` and `evidence.py` (read only at `Aether_Reverse` `13962cc`); nothing is shared or wired.
+- B4 (H5, shadow): `python -m ace.shadow.aether_calibration --archive <copy of test_evolution_trial.json> --out <file>` scores ACE's `Transitions` walk-forward on Aether's attempt archive, on the same scored set as `outcome_predictor.walk_forward`. Result on 42 scored attempts (`experiments/reports/aether_calibration_v0.14.md`): Brier ACE 0.0961, Aether predictor 0.1332, base 0.5489; 36 of 42 attempts share one pair, one archive only. Any use needs the owner's approval.
+- Tests: 2 new (`test_aether_calibration.py`). Not changed: learner, planner, limits, conductor.
+
 ## 0.13.0 - B1: ladder family `fresh_v4`, conductor switched to it
 
 - New family `fresh4` (`abs_sorted`, `abs_top3`, `abs_span`, `sum_abs_top3`, `sum_abs_top3_distinct`, `abs_top3_span`), fixed before results; five tasks name prerequisites (earlier ledger skills or a lower rung). `experiments/configs/fresh_v4.json` keeps `max_actions` 2, so the family needs three conductor runs and each later run depends on skills the earlier ones stored. `.github/ace-conductor.json` and the conductor default now point to it (`fresh_v3` keeps one unlearnable task, so it only repeated failures).
