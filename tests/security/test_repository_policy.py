@@ -53,6 +53,7 @@ def test_finalizer_trusts_code_from_main_and_checks_the_producer():
     text = WORKFLOWS["ace_finalize_ledger.yml"]
     assert "ace_experiment.yml" in text and "workflow_dispatch" in text
     assert "ref: main" in text
+    assert '"completed success"' in text  # only a producer run that finished with success is recorded (B2 drill)
 
 
 def test_no_secrets_are_committed():
