@@ -1,6 +1,6 @@
 # Roadmap
 
-Version convention: 0.7.0 now; each documentation or code change bumps by 0.1.
+Version convention: 0.8.0 now; each documentation or code change bumps by 0.1.
 
 | Stage | State | Evidence in this repository |
 |---|---|---|
@@ -15,7 +15,7 @@ Version convention: 0.7.0 now; each documentation or code change bumps by 0.1.
 
 1. **First GitHub runs: done** (CI, Evaluation, Experiment, Finalize, Compact Ledger, Reproducibility all succeeded; reproduction matched the recorded digest).
 2. **ACE-3 follow-up:** a task set where small budgets often fail so that prediction can matter; calibrate the utility weights on separate seeds and re-compare on held-out seeds.
-3. **ACE-4 follow-up (the conductor of 0.6.0 now runs `heldout_v1` into the real ledger; read `ace-ledger` after several runs):** the two held-out tasks that stay unlearned (`second_largest_distinct`, `sum_top2_unique`) show where search, not reuse, is the limit; measure improvement over several consecutive ledger runs (the conductor now runs `fresh_v1`).
+3. **ACE-4 follow-up (the conductor of 0.6.0 now runs `heldout_v1` into the real ledger; read `ace-ledger` after several runs):** the two held-out tasks that stay unlearned (`second_largest_distinct`, `sum_top2_unique`) show where search, not reuse, is the limit; measure improvement over several consecutive ledger runs (the conductor ran `fresh_v1`: all six tasks learned into the real ledger in one run, seq 4, reuse of three earlier skills; the conductor then skipped correctly; the next family must be new).
 4. **Reuse boundary check** with `Aether_Reverse`: read `prediction.py`, `planner.py`, `evidence.py` interfaces and write the real field mapping (read-only, no integration).
 
 ## Stop conditions

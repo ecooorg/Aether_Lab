@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 - Record of the first conductor series on the real ledger (documentation only)
+
+- After 0.7.0 four forced conductor dispatches ran on GitHub: the first started `ACE Experiment` `48976063115` (CI `48975745264` was green on the same commit), finalized by `48976091235`; `ace-ledger` is at seq 4, `validate-state` valid, 16 skills. All six `fresh_v1` tasks were learned into the real ledger, three of them by reusing earlier ledger skills (`count_distinct_evens` from `count_distinct`, `sum_distinct_negatives` from `sum_negatives`, `span_of_negatives` from `value_span`). The other three dispatches correctly decided `skip: every task of the configured set already has a verified skill`.
+- This is one real run, not a series of improvements: nothing is left to learn on `fresh_v1`, so further runs need a new family. Not changed: code, limits.
+
 ## 0.7.0 - Strict oracle-query limit, fresh family, conductor on it (audit 4)
 
 - Audit 4 noted that the oracle-query limit was only checked at CEGIS iteration boundaries. Now every checker call (labelling, pool check, search, shrinking) is counted by `counterexamples.tick` and refused BEFORE it happens when it would pass the limit, so a learner never makes more queries than `max_oracle_queries` (new test over several caps). Shrinking calls are now counted too, so reported query totals rise about 3% (utility 1572.9 to 1616.4 per run); candidates, actions and conclusions are unchanged (`planner_comparison_v0.7.*`, `transfer_v0.7.*`).
