@@ -1,0 +1,91 @@
+name: ACE Conductor
+
+# Unattended continuation of ACE experiments (audit 3, P1). Trusted code from main only; no secrets; no loop inside a runner.
+# Every 6 hours it dispatches ONE bounded `ACE Experiment` run when the limits in .github/ace-conductor.json allow it
+# (no active run, open goals remain, daily and ledger budgets, failure streak, manual stop). The experiment's own trusted
+# finalization still validates every result before it reaches the ledger. Switch off: repository variable
+# ACE_CONDUCTOR_DISABLED=true or "enabled": false. It cannot write to the repository (only the
+# finalization workflows can); the decision and status are printed to the job log and summary for AI readers.
+
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_run:
+    workflows: ["ACE CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "true: resume after a manual stop or a failure streak (budgets still apply)"
+        required: false
+        default: "false"
+        type: string
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: ace-conductor
+  cancel-in-progress: false
+
+jobs:
+  conduct:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out trusted code from main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Collect facts (read-only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          mkdir -p conductor
+          gh api "repos/$REPOSITORY/actions/workflows/ace_experiment.yml/runs?per_page=100" \
+            --jq '[.workflow_runs[] | {id, status, conclusion, created_at, head_branch}]' > conductor/runs.json || echo '[]' > conductor/runs.json
+          seq=0
+          if gh api "repos/$REPOSITORY/contents/head.json?ref=ace-ledger" --jq .content | base64 -d > conductor/head.json 2>/dev/null; then
+            seq="$(python -c "import json; print(int(json.load(open('conductor/head.json')).get('seq', 0)))" 2>/dev/null || echo 0)"
+          fi
+          ids="$(gh api "repos/$REPOSITORY/contents/skills?ref=ace-ledger" --jq '[.[] | select(.name | endswith(".json")) | .name[:-5]]' 2>/dev/null || echo '[]')"
+          printf '{"seq": %s, "skill_ids": %s}\n' "$seq" "${ids:-[]}" > conductor/ledger.json
+          git rev-parse HEAD > conductor/main_sha.txt
+
+      - name: Decide and write the status file
+        env:
+          EVENT: ${{ github.event_name }}
+          DISABLED: ${{ vars.ACE_CONDUCTOR_DISABLED }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          PYTHONDONTWRITEBYTECODE=1 python -m ace.conductor \
+            --runs conductor/runs.json --ledger conductor/ledger.json --event "$EVENT" --main-sha "$(cat conductor/main_sha.txt)" \
+            --disabled "${DISABLED:-}" --force "${FORCE:-}" --decision-out conductor/decision.json --status-out conductor/status.json
+          cat conductor/status.json
+          { echo "## ACE conductor"; echo '```json'; cat conductor/status.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Dispatch one bounded experiment when the decision says so
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          action="$(python -c "import json; print(json.load(open('conductor/decision.json'))['action'])")"
+          [ "$action" = "start" ] || { echo "No experiment dispatched."; exit 0; }
+          config="$(python -c "import json; print(json.load(open('conductor/decision.json'))['experiment']['config'])")"
+          seed="$(python -c "import json; print(json.load(open('conductor/decision.json'))['experiment']['seed'])")"
+          case "$seed" in ''|*[!0-9]*) echo "bad seed"; exit 1;; esac
+          case "$config" in experiments/configs/*.json) ;; *) echo "bad config path"; exit 1;; esac
+          gh workflow run ace_experiment.yml --repo "$REPOSITORY" --ref main -f config="$config" -f seed="$seed"

@@ -1,0 +1,96 @@
+import json
+import re
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+
+from ace import conductor
+
+NOW = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
+CONFIG = dict(conductor.DEFAULTS)
+
+
+def run(minutes_ago, status="completed", conclusion="success", number=1):
+    created = (NOW - timedelta(minutes=minutes_ago)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return {"id": number, "status": status, "conclusion": conclusion, "created_at": created, "head_branch": "main"}
+
+
+TASKS = ["a", "b", "c", "d", "e", "f"]
+
+
+def decide(runs=(), ledger=None, event="schedule", disabled=False, force=False, tasks=None, **config):
+    return conductor.decide({**CONFIG, **config}, list(runs), ledger if ledger is not None else {"seq": 1, "skill_ids": ["a", "b"]}, NOW, event, disabled, force, tasks or TASKS)
+
+
+def test_it_starts_one_experiment_with_a_seed_that_follows_the_ledger():
+    result = decide([run(400)], {"seq": 7, "skill_ids": ["a"]})
+    assert result["action"] == "start"
+    assert result["experiment"] == {"config": "experiments/configs/heldout_v1.json", "seed": 7}
+
+
+def test_nothing_starts_while_a_run_is_active_even_when_forced():
+    active = [run(5, status="in_progress", conclusion=None)]
+    assert decide(active)["action"] == "skip" and decide(active, force=True)["action"] == "skip"
+
+
+def test_switches_and_status_refresh_never_start_anything():
+    assert "variable" in decide(disabled=True)["reason"]
+    assert "ace-conductor.json" in decide(enabled=False)["reason"]
+    assert decide(disabled=True, force=True)["action"] == "skip"
+    assert decide(event="workflow_run", force=True)["action"] == "skip"
+
+
+def test_skills_of_other_task_sets_do_not_count_as_progress():
+    result = decide(ledger={"seq": 3, "skill_ids": ["x", "y", "z", "u", "v", "w"]})
+    assert result["action"] == "start" and result["facts"]["skills"] == 0
+
+
+def test_it_stops_when_every_task_is_learned_and_budgets_hold_even_when_forced():
+    assert "nothing left" in decide(ledger={"seq": 3, "skill_ids": TASKS})["reason"]
+    assert decide(ledger={"seq": 3, "skill_ids": TASKS}, force=True)["action"] == "skip"
+    many = [run(10 + i, number=i) for i in range(12)]
+    assert decide(many)["action"] == "skip" and decide(many, force=True)["action"] == "skip"
+    assert decide(ledger={"seq": 50, "skill_ids": ["a"]})["action"] == "skip"
+    assert decide(ledger={"seq": 50, "skill_ids": ["a"]}, force=True)["action"] == "skip"
+
+
+def test_manual_stop_and_failure_streak_pause_until_forced_and_success_resets():
+    assert decide([run(60, conclusion="cancelled", number=2)])["action"] == "skip"
+    assert decide([run(60, conclusion="cancelled", number=2)], force=True)["action"] == "start"
+    failed = [run(60 * i, conclusion="failure", number=i) for i in range(1, 4)]
+    assert decide(failed)["action"] == "skip" and decide(failed, force=True)["action"] == "start"
+    assert decide([run(30, number=9)] + failed)["facts"]["failure_streak"] == 0
+
+
+def test_configuration_is_validated_and_the_committed_one_is_valid():
+    assert conductor.parse_config(Path(conductor.CONFIG_PATH).read_text()) == conductor.DEFAULTS
+    good = dict(conductor.DEFAULTS)
+    for bad in ("nope", "[]", json.dumps({**good, "extra": 1}), json.dumps({**good, "enabled": 1}),
+                json.dumps({**good, "experiment_config": "../x.json"}), json.dumps({**good, "experiment_config": "experiments/configs/../../x.json"}),
+                json.dumps({**good, "experiment_config": "experiments/configs/x.txt"}), json.dumps({**good, "max_runs_per_24h": 0}),
+                json.dumps({**good, "max_ledger_entries": 501}), json.dumps({**good, "max_failure_streak": True})):
+        with pytest.raises(conductor.ConfigError):
+            conductor.parse_config(bad)
+
+
+def test_command_line_stays_off_with_a_broken_configuration_and_writes_status(tmp_path):
+    (tmp_path / "bad.json").write_text("{}")
+    args = ["--config", str(tmp_path / "bad.json"), "--decision-out", str(tmp_path / "d.json"), "--status-out", str(tmp_path / "s.json")]
+    assert conductor.main(args) == 0
+    assert json.loads((tmp_path / "d.json").read_text())["action"] == "skip"
+    assert json.loads((tmp_path / "s.json").read_text())["schema"] == conductor.SCHEMA
+
+
+WORKFLOW = Path(".github/workflows/ace_conductor.yml").read_text()
+
+
+def test_workflow_runs_trusted_code_without_secrets_and_dispatches_only_the_experiment():
+    assert "ref: main" in WORKFLOW and "persist-credentials: false" in WORKFLOW
+    assert "secrets." not in WORKFLOW
+    assert len(re.findall(r"gh workflow run ", WORKFLOW)) == 1 and "gh workflow run ace_experiment.yml" in WORKFLOW
+    assert "contents: write" not in WORKFLOW and "git push" not in WORKFLOW  # only the finalizers write to the repository
+    assert "${{ inputs" not in "\n".join(line for line in WORKFLOW.splitlines() if line.strip().startswith(("run:", "python", "gh ")))
+    for line in WORKFLOW.splitlines():
+        if "uses:" in line:
+            assert re.search(r"@[0-9a-f]{40}\b", line)
