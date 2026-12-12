@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 - One cycle-wide compute budget (audit 3, P1)
+
+- Found by the owner's third audit and confirmed in the code: the cycle gave every action its own `Budget` and never added them up, so `max_candidates` (60 000 in the demonstrator) did not bound the run (mean 91 000, peak 115 636 candidates) and `max_oracle_queries` was never enforced (`spend_queries` had no caller).
+- Now the cycle budget is charged after every action and checked before the next one (`check_totals`); an action may spend at most the smaller of its own budget and what remains of the cycle budget, and the learner stops at an iteration boundary when the oracle-query budget is used up (one iteration may overshoot it). A refused candidate is no longer counted, so totals never exceed the limit (previously the count could be one above). Stop reasons: `candidate limit`, `oracle query limit`.
+- Configurations were raised to the measured need, not left to fail: demonstrator `max_candidates` 60 000 to 150 000 (peak 115 636), held-out family 400 000 (peak 244 496). The oracle-query limit of 5 000 was already above the peak of 1 596. Config digests changed; `baseline_v0.1` and the v0.3/v0.4 reports stay as historical records, re-measured as `planner_comparison_v0.5` and `transfer_v0.5` with the same conclusions (utility 7.38 actions against largest_first 6.0; experience adds one of six held-out tasks).
+- README milestone corrected (it still said ACE-0). Tests: 4 new (`test_cycle_budget.py`).
+
 ## 0.4.0 - ACE-4: transfer to a held-out family
 
 - New family `heldout` (`benchmarks/task_families`: `count_distinct`, `sum_negatives`, `second_largest_distinct`, `sum_top2_unique`, `span_of_evens`, `evens_desc`) and `experiments/configs/heldout_v1.json`. The tasks were written before any result and are disjoint from the demonstrator; they have no hard prerequisites, so a fresh start is a fair control. Disclosure: before the first measurement I ran the fresh condition on seeds 0 and 1 once to check that the family loads and is not trivial; no task, budget or learner setting was changed afterwards. `goals.py` now reads all registered tasks.

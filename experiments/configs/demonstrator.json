@@ -2,7 +2,7 @@
   "name": "demonstrator",
   "description": "ACE-0 demonstrator: learn small list procedures with CEGIS, verify them, reuse them in a composition task.",
   "tasks": ["sorted_unique", "sum_even", "value_span", "count_above_2", "top3_desc", "sum_top3_unique"],
-  "limits": {"max_actions": 8, "wall_seconds": 240.0, "max_candidates": 60000, "max_oracle_queries": 5000, "max_iterations": 12, "max_steps_per_eval": 20000},
+  "limits": {"max_actions": 8, "wall_seconds": 240.0, "max_candidates": 150000, "max_oracle_queries": 5000, "max_iterations": 12, "max_steps_per_eval": 20000},
   "budgets": {"small": 20000, "large": 60000},
   "learn": {"initial_examples": 3, "max_iterations": 12, "max_size": 9, "refine": true, "search_count": 200},
   "policy": {"min_holdout_size": 100, "min_holdout_accuracy": 1.0, "max_open_counterexamples": 0, "max_steps": 5000, "search_count": 300},

@@ -62,6 +62,8 @@ def learn(task: Task, budget: Budget, config: LearnConfig = LearnConfig(), skill
     try:
         for iterations in range(1, config.max_iterations + 1):  # noqa: B007 - read after the loop
             budget.check_time()
+            if queries[0] >= budget.limits.max_oracle_queries:  # checked once per iteration, so a single iteration may overshoot
+                raise LimitReached("oracle query limit")
             found = synthesize(examples, skills=skills, max_size=config.max_size, budget=budget)
             if found.expr is None:
                 status = "budget" if found.status == "budget" else "synthesis_failed"
