@@ -137,8 +137,12 @@ def run_cycle(config: CycleConfig, registry: SkillRegistry, world: WorldModel, c
             # 7 experiment
             seen.append("experiment")
             skills = registry.library() if config.use_library else None
-            local = Budget(Limits(**{**config.limits.__dict__, "max_candidates": action.budget_candidates}))
+            budget.check_totals()
+            # the action may spend at most its own budget AND what is left of the cycle-wide budget
+            local = Budget(Limits(**{**config.limits.__dict__, "max_candidates": min(action.budget_candidates, budget.remaining_candidates()),
+                                     "max_oracle_queries": budget.remaining_queries()}))
             result = learn(task, local, config.learn, skills)
+            budget.charge(result.candidates, result.oracle_queries)
             report.totals["candidates"] += result.candidates
             report.totals["oracle_queries"] += result.oracle_queries
             # 10 verify (acceptance runs before the outcome is compared, so success means "verified skill")
