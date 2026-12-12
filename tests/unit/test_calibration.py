@@ -64,3 +64,19 @@ def test_fresh4_is_a_disjoint_ladder_with_correct_references():
         assert BY_NAME[name].check(sample) == value, name
     config = json.loads(Path("experiments/configs/fresh_v4.json").read_text(encoding="utf-8"))
     assert config["tasks"] == names and config["limits"]["max_actions"] == 2
+
+
+def test_fresh5_is_a_disjoint_ladder_with_correct_references():
+    from benchmarks.task_families import FRESH3, FRESH4, FRESH5
+
+    earlier = {t.name for t in (*TASKS, *HELDOUT, *FRESH, *FRESH2, *FRESH3, *FRESH4)}
+    names = [t.name for t in FRESH5]
+    assert len(set(names)) == 6 and not set(names) & earlier
+    assert {t.name for t in FRESH5 if t.prerequisites} == {"sum_mod3", "count_distinct_mod3", "top3_mod3_desc", "sum_top3_mod3"}
+    sample = [3, -4, 4, -4, 5, -1, 2, 0, 3]
+    expected = {"mod3_values": [0, 2, 1, 2, 2, 2, 2, 0, 0], "count_mod3_zero": 3, "sum_mod3": 11, "count_distinct_mod3": 3,
+                "top3_mod3_desc": [2, 2, 2], "sum_top3_mod3": 6}
+    for name, value in expected.items():
+        assert BY_NAME[name].check(sample) == value, name
+    config = json.loads(Path("experiments/configs/fresh_v5.json").read_text(encoding="utf-8"))
+    assert config["tasks"] == names and config["limits"]["max_actions"] == 2

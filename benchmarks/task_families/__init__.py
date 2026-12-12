@@ -113,4 +113,17 @@ FRESH4: tuple[Task, ...] = (
     Task("abs_top3_span", "fresh4", "Largest minus smallest of the three largest absolute values.", "int",
          lambda xs: _span(sorted((abs(v) for v in xs), reverse=True)[:3]), (), ("abs_top3", "value_span")),
 )
-BY_NAME: dict[str, Task] = {task.name: task for task in (*TASKS, *HELDOUT, *FRESH, *FRESH2, *FRESH3, *FRESH4)}
+# Fifth fresh family (fixed before any result): a ladder over residues modulo 3, same shape as FRESH4 (`max_actions` 2 in
+# `fresh_v5.json`); four tasks name a lower rung or a ledger skill as a prerequisite.
+FRESH5: tuple[Task, ...] = (
+    Task("mod3_values", "fresh5", "Each value modulo 3, in order.", "list", lambda xs: [v % 3 for v in xs]),
+    Task("count_mod3_zero", "fresh5", "How many values are divisible by 3.", "int", lambda xs: sum(1 for v in xs if v % 3 == 0)),
+    Task("sum_mod3", "fresh5", "Sum of the values modulo 3.", "int", lambda xs: sum(v % 3 for v in xs), (), ("mod3_values",)),
+    Task("count_distinct_mod3", "fresh5", "How many distinct residues modulo 3.", "int", lambda xs: len({v % 3 for v in xs}),
+         (), ("count_distinct",)),
+    Task("top3_mod3_desc", "fresh5", "The three largest residues modulo 3, largest first.", "list",
+         lambda xs: sorted((v % 3 for v in xs), reverse=True)[:3], ("sorted_descending", "length_at_most_3"), ("top3_desc",)),
+    Task("sum_top3_mod3", "fresh5", "Sum of the three largest residues modulo 3.", "int",
+         lambda xs: sum(sorted((v % 3 for v in xs), reverse=True)[:3]), (), ("top3_mod3_desc",)),
+)
+BY_NAME: dict[str, Task] = {task.name: task for task in (*TASKS, *HELDOUT, *FRESH, *FRESH2, *FRESH3, *FRESH4, *FRESH5)}

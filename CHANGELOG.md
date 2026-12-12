@@ -1,11 +1,17 @@
 # Changelog
 
+## 0.16.0 - Fifth family `fresh_v5`; fix the red check of 0.15.0
+
+- 0.15.0 pointed `.github/ace-conductor.json` at `fresh_v3` while the conductor default stayed `fresh_v4`; the test that keeps the file equal to the defaults failed (ACE CI on `f69b408`). Both now name the new family `fresh_v5`, which has open goals for the stop-and-resume drill and for further runs.
+- `fresh5` (`mod3_values`, `count_mod3_zero`, `sum_mod3`, `count_distinct_mod3`, `top3_mod3_desc`, `sum_top3_mod3`), fixed before results; four tasks name prerequisites; `max_actions` 2. Local simulation on a copy of `ace-ledger` seq 9: 2 + 1 + 2 + 1 tasks in four runs; `top3_mod3_desc` reused `abs_top3`, learned in `fresh_v4`.
+- Tests: 1 new (`test_fresh5_is_a_disjoint_ladder_with_correct_references`); the conductor test expects `fresh_v5`. Not changed: learner, planner, limits, policy.
+
 ## 0.15.0 - B2 drill finding: only successful experiments are recorded
 
 - B1 on GitHub: three conductor-started experiments on `fresh_v4` learned 2 + 2 + 2 tasks (`48989809946` seq 7: `abs_span`, `abs_top3`; `48989987649` seq 8: `abs_top3_span`, `sum_abs_top3` from the seq-7 skills; `48990239637` seq 9: `sum_abs_top3_distinct`, `abs_sorted`), matching the local simulation.
 - B2 drill, part 1: a broken experiment (`48990136561`, missing config) failed in its experiment step and recorded nothing. A run cancelled by hand (`48990239637`) was still recorded (seq 9), because it had already dispatched the finalizer (`48990259779`) when the cancel arrived; the skills were re-verified by the trusted finalizer, so the ledger stays valid, but a manual stop must record nothing.
 - Fix: the experiment no longer dispatches the finalizer and loses `actions: write`; `ace_finalize_ledger.yml` starts on `workflow_run` of `ACE Experiment` on main, runs only when it concluded with success, and its producer check requires `completed success` (manual dispatch keeps the same check). Test: the producer test asserts the success check.
-- `.github/ace-conductor.json` points to `fresh_v3` (it has an open task) for the stop-and-resume part of the drill; the default stays `fresh_v4`.
+- `.github/ace-conductor.json` pointed to `fresh_v3` for the stop-and-resume part of the drill, which broke a test (fixed in 0.16.0).
 
 ## 0.14.0 - B3 reuse boundary, B4 shadow calibration against Aether
 
