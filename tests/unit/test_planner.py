@@ -66,3 +66,26 @@ def test_goals_come_from_measurable_gaps():
     assert len(generate_goals(SkillRegistry(), NAMES)) == len(NAMES)
     assert generate_goals(SkillRegistry(), ["not_a_task"]) == []
     assert BY_NAME["sum_even"].family == "aggregate"
+
+
+def test_heuristic_planners_obey_the_same_hard_constraints_and_their_fixed_rules():
+    from ace.planner.heuristic import POLICIES, heuristic_plan
+
+    goals, actions, constraints = setup()
+    cheap = heuristic_plan("cheapest_first", actions, goals, set(), constraints, max_budget=60_000, exhausted={})
+    large = heuristic_plan("largest_first", actions, goals, set(), constraints, max_budget=60_000, exhausted={})
+    assert cheap is not None and large is not None
+    assert cheap.actions[0].tier == "small" and large.actions[0].tier == "large"
+    assert cheap.actions[0].task == goals[0].target  # configured order
+    assert "learn:sum_top3_unique:large" in cheap.explanation["rejected"]  # prerequisite missing, as for the utility planner
+    exhausted = heuristic_plan("cheapest_first", [a for a in actions if a.task == "value_span"], [g for g in goals if g.target == "value_span"],
+                               set(), constraints, max_budget=60_000, exhausted={"value_span": 20_000})
+    assert exhausted is not None and exhausted.actions[0].tier == "large"
+    assert heuristic_plan("cheapest_first", [], goals, set(), constraints, max_budget=60_000, exhausted={}) is None
+    assert set(POLICIES) == {"cheapest_first", "largest_first"}
+    try:
+        heuristic_plan("bogus", actions, goals, set(), constraints, max_budget=60_000, exhausted={})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("an unknown policy must be refused")

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 - ACE-3: comparison with fixed-rule planners
+
+- `ace/planner/heuristic.py`: `cheapest_first` and `largest_first` planners (configured goal order, same hard constraints, no world model). `planner` is a new optional configuration key (schema enum, default `utility`); an unknown planner stops the cycle.
+- `python -m ace compare-planners` runs all three planners on the same tasks, learner and seeds; report in `experiments/reports/planner_comparison_v0.3.{md,json}` (8 seeds, reproducible byte for byte).
+- Result, reported as measured: the utility planner is **not better** than the fixed rules on the six-task demonstrator. Mean actions to all learned: utility 7.38, cheapest_first 7.25, largest_first 6.00; candidates per run 91k, 86k, 61k; every planner learned all six tasks on every seed. Spending the large budget at once beat the cheap-then-retry order and the utility ranking, because failures at the small budget cost a repeated action. The utility weights are uncalibrated defaults; nothing was tuned after looking at this result.
+- Tests: 3 new (heuristic constraints, schema, deterministic comparison, unknown planner). Not changed: the cycle, the learner and the acceptance policy for the default planner.
+
 ## 0.2.0 - First GitHub run of ACE CI
 
 - ACE CI run `48950695535` (on `2e9b45f`) failed at the type check: two mypy 1.13 errors in `benchmarks/baselines/__init__.py` (a lambda returning `int` for a list type, an optional default). Fixed; local ruff 0.8.4, mypy 1.13.0 and pytest 8.3.4 (the CI pins) now pass. Earlier local runs used newer tools.

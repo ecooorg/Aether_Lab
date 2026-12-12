@@ -34,6 +34,10 @@
       "minItems": 1,
       "type": "array"
     },
+    "planner": {
+      "enum": ["utility", "cheapest_first", "largest_first"],
+      "type": "string"
+    },
     "use_library": {
       "type": "boolean"
     }

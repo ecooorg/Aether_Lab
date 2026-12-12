@@ -14,7 +14,7 @@ from typing import Any
 
 from ace import __version__
 from ace.core.cycle import CycleConfig, run_cycle
-from ace.evaluation import run_suite, write_report
+from ace.evaluation import run_planner_comparison, run_suite, write_planner_report, write_report
 from ace.memory.ledger import Ledger, LedgerError, apply_delta
 from ace.memory.serialization import SchemaError, digest, pretty, read_json, require_valid, validate
 from ace.memory.snapshots import compact
@@ -84,6 +84,13 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_compare_planners(args: argparse.Namespace) -> int:
+    config_data = _load_config(Path(args.config))
+    seeds = [int(item) for item in args.seeds.split(",")]
+    write_planner_report(run_planner_comparison(config_data, seeds), Path(args.out))
+    return 0
+
+
 def cmd_compact(args: argparse.Namespace) -> int:
     try:
         target = compact(Path(args.ledger_dir), keep_recent=args.keep_recent)
@@ -148,6 +155,11 @@ def main(argv: list[str] | None = None) -> int:
     ev.add_argument("--samples", type=int, default=20000)
     ev.add_argument("--out", required=True)
     ev.set_defaults(func=cmd_evaluate)
+    cmp_ = sub.add_parser("compare-planners")
+    cmp_.add_argument("--config", required=True)
+    cmp_.add_argument("--seeds", default="0,1,2,3,4,5,6,7")
+    cmp_.add_argument("--out", required=True)
+    cmp_.set_defaults(func=cmd_compare_planners)
     comp = sub.add_parser("compact")
     comp.add_argument("--ledger-dir", required=True)
     comp.add_argument("--keep-recent", type=int, default=5)
