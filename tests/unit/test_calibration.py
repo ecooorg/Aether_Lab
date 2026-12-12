@@ -48,3 +48,19 @@ def test_fresh3_is_disjoint_has_real_prerequisites_and_correct_references():
     for name, value in expected.items():
         assert BY_NAME[name].check(sample) == value, name
     assert BY_NAME["second_smallest_distinct"].check([5]) == 0
+
+
+def test_fresh4_is_a_disjoint_ladder_with_correct_references():
+    from benchmarks.task_families import FRESH3, FRESH4
+
+    earlier = {t.name for t in (*TASKS, *HELDOUT, *FRESH, *FRESH2, *FRESH3)}
+    names = [t.name for t in FRESH4]
+    assert len(set(names)) == 6 and not set(names) & earlier
+    assert {t.name for t in FRESH4 if t.prerequisites} == set(names) - {"abs_sorted"}
+    sample = [3, -4, 4, -4, 5, -1, 2, 0, 3]
+    expected = {"abs_sorted": [0, 1, 2, 3, 3, 4, 4, 4, 5], "abs_top3": [5, 4, 4], "abs_span": 5, "sum_abs_top3": 13,
+                "sum_abs_top3_distinct": 12, "abs_top3_span": 1}
+    for name, value in expected.items():
+        assert BY_NAME[name].check(sample) == value, name
+    config = json.loads(Path("experiments/configs/fresh_v4.json").read_text(encoding="utf-8"))
+    assert config["tasks"] == names and config["limits"]["max_actions"] == 2

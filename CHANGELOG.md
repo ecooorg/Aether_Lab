@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0 - B1: ladder family `fresh_v4`, conductor switched to it
+
+- New family `fresh4` (`abs_sorted`, `abs_top3`, `abs_span`, `sum_abs_top3`, `sum_abs_top3_distinct`, `abs_top3_span`), fixed before results; five tasks name prerequisites (earlier ledger skills or a lower rung). `experiments/configs/fresh_v4.json` keeps `max_actions` 2, so the family needs three conductor runs and each later run depends on skills the earlier ones stored. `.github/ace-conductor.json` and the conductor default now point to it (`fresh_v3` keeps one unlearnable task, so it only repeated failures).
+- Measured (`experiments/reports/transfer_fresh4_v0.13.md`, 8 seeds, `max_actions` 12 for the comparison): experienced 5.5 of 6, fresh 1.0, false acceptance 0; the gap is by construction (prerequisites), stated in the report. Local three-run simulation on a copy of `ace-ledger` seq 6: 2 + 2 + 2 tasks, against 1 task on an empty ledger.
+- Tests: 1 new (`test_fresh4_is_a_disjoint_ladder_with_correct_references`); the conductor test now expects `fresh_v4`. Not changed: learner, planner, limits, policy.
+
 ## 0.12.0 - Launch plan pointer
 
 - Documentation only: `docs/ACE_ROADMAP.md` points to the launch plan (tasks B1-B4).

@@ -96,4 +96,21 @@ FRESH3: tuple[Task, ...] = (
     Task("second_smallest_distinct", "fresh3", "Second smallest distinct value (0 if there is none).", "int",
          lambda xs: (sorted(set(xs)) + [0, 0])[1] if len(set(xs)) >= 2 else 0),
 )
-BY_NAME: dict[str, Task] = {task.name: task for task in (*TASKS, *HELDOUT, *FRESH, *FRESH2, *FRESH3)}
+# Fourth fresh family (B1 of the launch plan, fixed before any result): a ladder over absolute values. The run budget
+# (`max_actions` 2 in `fresh_v4.json`) cannot cover it in one experiment, and each rung names the previous rung or a ledger skill as
+# a prerequisite, so later conductor runs can only succeed with skills that earlier runs stored (experience changes the outcome).
+FRESH4: tuple[Task, ...] = (
+    Task("abs_sorted", "fresh4", "Absolute values, smallest first, with repeats.", "list",
+         lambda xs: sorted(abs(v) for v in xs), ("sorted_ascending",)),
+    Task("abs_top3", "fresh4", "The three largest absolute values, largest first.", "list",
+         lambda xs: sorted((abs(v) for v in xs), reverse=True)[:3], ("sorted_descending", "length_at_most_3"), ("top3_desc",)),
+    Task("abs_span", "fresh4", "Largest minus smallest absolute value (0 for an empty list).", "int",
+         lambda xs: _span([abs(v) for v in xs]), (), ("value_span",)),
+    Task("sum_abs_top3", "fresh4", "Sum of the three largest absolute values.", "int",
+         lambda xs: sum(sorted((abs(v) for v in xs), reverse=True)[:3]), (), ("abs_top3",)),
+    Task("sum_abs_top3_distinct", "fresh4", "Sum of the three largest distinct absolute values.", "int",
+         lambda xs: sum(sorted({abs(v) for v in xs}, reverse=True)[:3]), (), ("sum_top3_unique",)),
+    Task("abs_top3_span", "fresh4", "Largest minus smallest of the three largest absolute values.", "int",
+         lambda xs: _span(sorted((abs(v) for v in xs), reverse=True)[:3]), (), ("abs_top3", "value_span")),
+)
+BY_NAME: dict[str, Task] = {task.name: task for task in (*TASKS, *HELDOUT, *FRESH, *FRESH2, *FRESH3, *FRESH4)}
