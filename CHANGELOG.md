@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0 - Launch plan pointer
+
+- Documentation only: `docs/ACE_ROADMAP.md` points to the launch plan (tasks B1-B4).
+
 ## 0.11.0 - Owner report format rule
 
 - Documentation only: `CONTRIBUTING.md` records the owner report format (very short; only "all planned work is done" when nothing needs remarks).
