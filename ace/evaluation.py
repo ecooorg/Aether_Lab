@@ -206,3 +206,60 @@ def write_transfer_report(result: dict[str, Any], out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "transfer.json").write_text(pretty(result), encoding="utf-8")
     (out / "transfer.md").write_text(render_transfer_markdown(result), encoding="utf-8")
+
+
+CALIBRATION_GRID: dict[str, list[float]] = {"information": [0.0, 1.0], "growth": [0.0, 1.0], "cost": [1.0, 2.0, 4.0], "risk": [1.0, 3.0]}
+
+
+def _planner_score(config_data: dict[str, Any], seeds: list[int]) -> dict[str, float]:
+    """Mean actions (all runs, the action limit counts as the limit) and candidates over seeds for one configuration."""
+    actions, candidates, finished = [], [], 0
+    for seed in seeds:
+        registry, world = SkillRegistry(), WorldModel()
+        report = run_cycle(CycleConfig.from_dict(config_data, seed), registry, world, config_data)
+        actions.append(len(report.actions))
+        candidates.append(report.totals["candidates"])
+        finished += len(registry.verified()) == len(config_data["tasks"])
+    return {"mean_actions": round(sum(actions) / len(actions), 3), "mean_candidates": round(sum(candidates) / len(candidates), 1),
+            "all_learned_rate": round(finished / len(seeds), 3)}
+
+
+def run_calibration(config_data: dict[str, Any], train_seeds: list[int], eval_seeds: list[int]) -> dict[str, Any]:
+    """ACE-3: pick utility weights on TRAIN seeds only (grid, lowest mean actions then candidates), then compare on disjoint EVAL seeds."""
+    import itertools
+
+    if set(train_seeds) & set(eval_seeds):
+        raise ValueError("train and evaluation seeds overlap")
+    names = list(CALIBRATION_GRID)
+    grid = []
+    for values in itertools.product(*(CALIBRATION_GRID[n] for n in names)):
+        data = json.loads(json.dumps(config_data))
+        data["planner"] = "utility"
+        data["weights"] = dict(zip(names, values, strict=True))
+        grid.append({"weights": data["weights"], **_planner_score(data, train_seeds)})
+    best = min(grid, key=lambda g: (g["mean_actions"], g["mean_candidates"]))
+    evaluation: dict[str, Any] = {}
+    for label, planner, weights in (("utility_default", "utility", {}), ("utility_calibrated", "utility", best["weights"]),
+                                    ("largest_first", "largest_first", {}), ("cheapest_first", "cheapest_first", {})):
+        data = json.loads(json.dumps(config_data))
+        data["planner"], data["weights"] = planner, weights
+        evaluation[label] = _planner_score(data, eval_seeds)
+    return {"schema": "ace-calibration@1", "learner_version": __version__, "config_digest": digest(config_data), "train_seeds": train_seeds,
+            "eval_seeds": eval_seeds, "grid": grid, "chosen": best, "evaluation": evaluation}
+
+
+def render_calibration_markdown(result: dict[str, Any]) -> str:
+    lines = ["# ACE utility-weight calibration", "", f"Learner {result['learner_version']}, config `{result['config_digest'][:12]}`; weights chosen on seeds "
+             f"{result['train_seeds']} only ({len(result['grid'])} grid points); evaluated on disjoint seeds {result['eval_seeds']}.", "",
+             f"Chosen weights: `{result['chosen']['weights']}` (train mean actions {result['chosen']['mean_actions']}).", "",
+             "| planner | mean actions | mean candidates | all learned |", "|---|---|---|---|"]
+    for name, s in result["evaluation"].items():
+        lines.append(f"| {name} | {s['mean_actions']} | {s['mean_candidates']} | {s['all_learned_rate']} |")
+    lines += ["", "Raw grid values are in `calibration.json`.", ""]
+    return "\n".join(lines)
+
+
+def write_calibration_report(result: dict[str, Any], out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "calibration.json").write_text(pretty(result), encoding="utf-8")
+    (out / "calibration.md").write_text(render_calibration_markdown(result), encoding="utf-8")
