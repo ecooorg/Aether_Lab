@@ -81,4 +81,19 @@ FRESH2: tuple[Task, ...] = (
          lambda xs: _span([v for v in xs if v > 0]), (), ("value_span",)),
     Task("sum_of_odds", "fresh2", "Sum of the odd values.", "int", lambda xs: sum(v for v in xs if v % 2 != 0)),
 )
-BY_NAME: dict[str, Task] = {task.name: task for task in (*TASKS, *HELDOUT, *FRESH, *FRESH2)}
+# Third fresh family (fixed before any result): three prerequisite tasks built on ledger skills, two plain variations and one hard
+# task (`second_smallest_distinct`, the mirror of the held-out task that no run has learned) that may stay unlearned.
+FRESH3: tuple[Task, ...] = (
+    Task("count_even", "fresh3", "How many even values.", "int", lambda xs: sum(1 for v in xs if v % 2 == 0)),
+    Task("odds_desc", "fresh3", "The odd values, largest first, with repeats.", "list",
+         lambda xs: sorted((v for v in xs if v % 2 != 0), reverse=True), ("sorted_descending", "sublist_of_input")),
+    Task("sum_distinct_odds", "fresh3", "Sum of the distinct odd values.", "int", lambda xs: sum({v for v in xs if v % 2 != 0}),
+         (), ("sum_of_odds",)),
+    Task("count_distinct_odds", "fresh3", "How many distinct odd values.", "int", lambda xs: len({v for v in xs if v % 2 != 0}),
+         (), ("count_distinct",)),
+    Task("span_of_odds", "fresh3", "Largest minus smallest odd value (0 if there are none).", "int",
+         lambda xs: _span([v for v in xs if v % 2 != 0]), (), ("value_span",)),
+    Task("second_smallest_distinct", "fresh3", "Second smallest distinct value (0 if there is none).", "int",
+         lambda xs: (sorted(set(xs)) + [0, 0])[1] if len(set(xs)) >= 2 else 0),
+)
+BY_NAME: dict[str, Task] = {task.name: task for task in (*TASKS, *HELDOUT, *FRESH, *FRESH2, *FRESH3)}

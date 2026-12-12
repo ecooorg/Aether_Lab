@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 - The conductor runs a third family, `fresh_v3` (owner request)
+
+- Real-ledger result of 0.9.0 (before this change): `fresh_v2` was learned in full in one conductor run (experiment `48979185670`, finalize `48979206535`, `ace-ledger` seq 5, 22 skills), after which the conductor would only skip.
+- New family `fresh3` fixed before any result (`count_even`, `odds_desc`, `sum_distinct_odds`, `count_distinct_odds`, `span_of_odds`, `second_smallest_distinct`): three tasks name ledger skills as prerequisites, `second_smallest_distinct` is the mirror of a held-out task that no run has learned and may stay unlearned. `experiments/configs/fresh_v3.json`; `.github/ace-conductor.json` and the conductor default now point to it. No offline transfer measurement was made for it: the evidence is the real ledger.
+- Tests: 1 new. Not changed: learner, limits, policy, planner. Not verified on GitHub at the time of writing.
+
 ## 0.9.0 - ACE-3 calibration on separate seeds, second fresh family (plan steps 4-5)
 
 - New optional configuration key `weights` (utility weights; schema + `CycleConfig`) and `python -m ace calibrate`: a 24-point grid (information, growth, cost, risk) scored on TRAIN seeds 100-105 only, then the chosen weights compared with the defaults and both fixed rules on disjoint seeds 0-7 (overlap is refused).

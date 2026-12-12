@@ -32,3 +32,19 @@ def test_fresh2_is_disjoint_and_its_composition_tasks_name_real_prerequisites():
                 "span_of_positives": 3, "sum_of_odds": 10}
     for name, value in expected.items():
         assert BY_NAME[name].check(sample) == value, name
+
+
+def test_fresh3_is_disjoint_has_real_prerequisites_and_correct_references():
+    from benchmarks.task_families import FRESH3
+
+    earlier = {t.name for t in (*TASKS, *HELDOUT, *FRESH, *FRESH2)}
+    names = [t.name for t in FRESH3]
+    assert len(set(names)) == 6 and not set(names) & earlier
+    prerequisites = {t.name: t.prerequisites for t in FRESH3 if t.prerequisites}
+    assert prerequisites == {"sum_distinct_odds": ("sum_of_odds",), "count_distinct_odds": ("count_distinct",), "span_of_odds": ("value_span",)}
+    sample = [3, -4, 4, -4, 5, -1, 2, 0, 3]
+    expected = {"count_even": 5, "odds_desc": [5, 3, 3, -1], "sum_distinct_odds": 7, "count_distinct_odds": 3, "span_of_odds": 6,
+                "second_smallest_distinct": -1}
+    for name, value in expected.items():
+        assert BY_NAME[name].check(sample) == value, name
+    assert BY_NAME["second_smallest_distinct"].check([5]) == 0
