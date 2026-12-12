@@ -8,7 +8,7 @@ reuses them**, without an external LLM anywhere in its learning or evaluation lo
 
 > The proposal names the repository `Aether_Cognitive_Lab`; the repository that exists is `Cognitive_Lab`. Nothing depends on the name.
 
-## What is here (version 0.13.0, milestone ACE-4 (measured, small))
+## What is here (version 0.14.0, milestone ACE-4 (measured, small))
 
 | Part | What it does |
 |---|---|
@@ -59,7 +59,7 @@ production is outside this repository's reach by design.
 ## Documents
 
 [Architecture](docs/ACE_ARCHITECTURE.md) · [Learning protocol](docs/ACE_LEARNING_PROTOCOL.md) · [World model](docs/ACE_WORLD_MODEL.md) ·
-[Benchmarks](docs/ACE_BENCHMARKS.md) · [GitHub infrastructure](docs/ACE_GITHUB_INFRASTRUCTURE.md) · [Roadmap](docs/ACE_ROADMAP.md) ·
+[Benchmarks](docs/ACE_BENCHMARKS.md) · [GitHub infrastructure](docs/ACE_GITHUB_INFRASTRUCTURE.md) · [Roadmap](docs/ACE_ROADMAP.md) · [Reuse boundary](docs/ACE_REUSE_BOUNDARY.md) ·
 [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ## License
