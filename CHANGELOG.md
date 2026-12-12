@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.0 - Analysis on request; VGG v0
+
+- Owner rule of 2026-12-12 (audit 5 follow-up) in `CONTRIBUTING.md`: runs work unattended; assistants record run ids, do not poll, analyse only on request.
+- `python -m ace.vgg --ledger-dir <checkout of ace-ledger>`: Verified Generalization Growth v0 (tasks learned per entry, how many by reusing a stored skill, candidates per learned task). On `ace-ledger` seq 10: 35 tasks learned, 19 by reuse (0.54). A measurement, not a gate. Test `test_vgg.py`.
+
 ## 0.17.0 - B2 drill complete; the finalizer is dispatched again
 
 - 0.15.0 started the finalizer on `workflow_run`, but GitHub does not fire `workflow_run` for a run that the workflow token started (the conductor starts experiments that way): experiment `48991244641` (resumed by the conductor with `force=true`, `48991215126`) succeeded and nothing finalized it. It was finalized by a manual dispatch with the same producer check (seq 10: `count_distinct_mod3`, `top3_mod3_desc` via `abs_top3` from `fresh_v4`).

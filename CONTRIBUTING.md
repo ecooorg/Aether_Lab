@@ -33,3 +33,7 @@ commit the new report. A task whose answer can be read off the examples without 
 ## Reports to the owner
 
 Owner rule of 2026-12-12: reports are extremely short and concrete: a few sentences on the work done, very short next steps, owner actions only when needed. If every task of the stage was completed without remarks, write only that all planned work is done. Details belong in the repository documents.
+
+## Unattended runs
+
+Owner rule of 2026-12-12, quoted: "Испытания должны проходить автономно, а ты должен анализировать результаты только после моего запроса. тратить лимиты на очень частый анализ - непродуктивно." Conductor, experiments and finalizers run unattended. An assistant records the run ids it started and ends its pass; it does not poll or analyse runs until the owner asks. After its own push it may look once at ACE CI on that exact SHA and fixes forward a red `main` it caused.
