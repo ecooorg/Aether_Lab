@@ -1,6 +1,6 @@
 # Roadmap
 
-Version convention: 0.15.0 now; each documentation or code change bumps by 0.1.
+Version convention: 0.16.0 now; each documentation or code change bumps by 0.1.
 
 | Stage | State | Evidence in this repository |
 |---|---|---|
@@ -18,7 +18,7 @@ The single plan to the evolution launch is `Aether_Reverse/docs/EVOLUTION_LAUNCH
 
 1. **First GitHub runs: done** (CI, Evaluation, Experiment, Finalize, Compact Ledger, Reproducibility all succeeded; reproduction matched the recorded digest).
 2. **ACE-3 follow-up:** a task set where small budgets often fail so that prediction can matter; calibrate the utility weights on separate seeds and re-compare on held-out seeds.
-3. **ACE-4 follow-up (the conductor of 0.6.0 now runs `heldout_v1` into the real ledger; read `ace-ledger` after several runs):** the two held-out tasks that stay unlearned (`second_largest_distinct`, `sum_top2_unique`) show where search, not reuse, is the limit; measure improvement over several consecutive ledger runs (the conductor ran `fresh_v1`: all six tasks learned into the real ledger in one run, seq 4, reuse of three earlier skills; the conductor then skipped correctly; the next family must be new). `fresh_v2` (two prerequisite tasks; `transfer_fresh2_v0.9.md`): experience gives 5.75 of 6 against 4.0 and -61% candidates; the prerequisite tasks cannot start without experience by design. `fresh_v3` was run into the ledger (seq 6, five of six). The conductor now runs `fresh_v4` (B1: an absolute-value ladder, `max_actions` 2, so later runs depend on skills stored by earlier runs; `transfer_fresh4_v0.13.md`).
+3. **ACE-4 follow-up (the conductor of 0.6.0 now runs `heldout_v1` into the real ledger; read `ace-ledger` after several runs):** the two held-out tasks that stay unlearned (`second_largest_distinct`, `sum_top2_unique`) show where search, not reuse, is the limit; measure improvement over several consecutive ledger runs (the conductor ran `fresh_v1`: all six tasks learned into the real ledger in one run, seq 4, reuse of three earlier skills; the conductor then skipped correctly; the next family must be new). `fresh_v2` (two prerequisite tasks; `transfer_fresh2_v0.9.md`): experience gives 5.75 of 6 against 4.0 and -61% candidates; the prerequisite tasks cannot start without experience by design. `fresh_v3` was run into the ledger (seq 6, five of six). `fresh_v4` (B1 ladder, `max_actions` 2) was learned in three conductor runs (seq 7-9; `transfer_fresh4_v0.13.md`). The conductor now runs `fresh_v5` (residues modulo 3, same shape).
 4. **Reuse boundary check** with `Aether_Reverse`: read `prediction.py`, `planner.py`, `evidence.py` interfaces and write the real field mapping (read-only, no integration).
 
 ## Stop conditions
