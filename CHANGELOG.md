@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.24.0 - What was useful in the ACAW prototype; prototype removed
+
+- Owner request 2026-12-13: keep from `acaw_core/` only what is useful, delete the rest. Review: a toy world with hand-written matrices, `main.py` did not compile, flat imports, an undeclared `numpy` dependency, no tests; the Markov "thought" text chose actions by keywords; its causal module compared its own model's predictions, not real interventions. It also failed the Lint step (38 ruff errors) since its upload.
+- Taken: (1) expected free energy. `expected_information_gain` (exact mutual information of one Beta-Bernoulli outcome, own digamma, no dependency) and planner `efe` = P(success) x gap - cost + epistemic value; schema and `PLANNERS` list it. (2) Every action record keeps `considered`: the first-step score of up to 8 permitted actions, so the ledger shows why the winner won (block F1 idea). First comparison: `experiments/reports/planner_efe_v0.24.md` (efe uses 13% fewer candidates than utility on experience_v2; fixed rules still cheaper).
+- Not taken: the Markov/Hebbian text generator, the forward-model "agency" score, episode-distance novelty (the generated curriculum already rejects duplicates). `acaw_core/` deleted; it remains in git history (commit b3d9b03).
+- Not changed: the conducted experiment keeps `utility`; acceptance policy, finalizer, limits.
+
 ## 0.23.0 - The conducted experiment states its hypothesis; VGG counts manual runs
 
 - Owner approval 2026-12-12 (specification "Evolutionary Autonomous Improvement", sections 3.2 and 6; audit 6 block D). The experiment configuration schema gains optional `hypothesis` {claim, control, metric, falsified_if, stop_if}; `curriculum_v1.json` (the conducted experiment) states it: library reuse should lower search cost on new generated families, compared with no library and `largest_first` (plan E5, E6). A test requires the conductor's experiment to state one.

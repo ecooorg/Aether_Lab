@@ -3,7 +3,7 @@
 from .constraints import Constraint, check_all, default_constraints
 from .state import Fact, State, WorldModelError
 from .transitions import Prediction, Transitions
-from .uncertainty import Beta, brier, calibration_table, information_gain_proxy
+from .uncertainty import Beta, brier, calibration_table, expected_information_gain, information_gain_proxy
 
 
 class WorldModel:
@@ -22,4 +22,5 @@ class WorldModel:
 
 
 __all__ = ["Beta", "Constraint", "Fact", "Prediction", "State", "Transitions", "WorldModel", "WorldModelError",
-           "brier", "calibration_table", "check_all", "default_constraints", "information_gain_proxy"]
+           "brier", "calibration_table", "check_all", "default_constraints", "expected_information_gain",
+           "information_gain_proxy"]

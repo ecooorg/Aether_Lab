@@ -10,6 +10,11 @@
 - Risk             = P(failure) x Cost (expected wasted budget).
 
 The weights default to 1 and are NOT calibrated; the evaluation compares the planner with simple baselines.
+
+``efe`` (expected free energy, after the owner's ACAW prototype, 2026-12-13) ranks by -G = pragmatic + epistemic value:
+pragmatic = P(success) x gap - Cost (the expected outcome against the budget spent either way), epistemic = the exact
+expected information gain of one more outcome (``expected_information_gain``) x gap. No growth term and no weights, so
+the comparison isolates whether information-seeking by expected free energy chooses better than the utility sum.
 """
 
 from __future__ import annotations
@@ -20,7 +25,7 @@ from typing import Any
 from benchmarks.task_families import BY_NAME
 
 from ace.core.goals import Goal
-from ace.world_model import Constraint, WorldModel, check_all, information_gain_proxy
+from ace.world_model import Constraint, WorldModel, check_all, expected_information_gain, information_gain_proxy
 from ace.world_model.uncertainty import Beta
 
 from .candidates import Action, dependents, known
@@ -54,6 +59,7 @@ def terms(action: Action, goal: Goal, world: WorldModel, verified: set[str], max
     growth = 0.5 * (1.0 if dependents(task.name) else 0.0) + 0.5 * (1.0 if task.prerequisites and all(p in verified for p in task.prerequisites) else 0.0)
     cost = action.budget_candidates / max_budget
     return {"expected_progress": prediction.p_success * goal.gap, "information_gain": information_gain_proxy(posterior) * goal.gap,
+            "epistemic_value": expected_information_gain(posterior) * goal.gap,
             "growth_potential": growth, "cost": cost, "risk": (1.0 - prediction.p_success) * cost, "p_success": prediction.p_success}
 
 
@@ -62,4 +68,11 @@ def utility(t: dict[str, float], w: UtilityWeights = UtilityWeights()) -> float:
             - w.cost * t["cost"] - w.risk * t["risk"])
 
 
-__all__ = ["UtilityWeights", "action_context", "known", "reject", "terms", "utility"]
+def negative_free_energy(t: dict[str, float], w: UtilityWeights = UtilityWeights()) -> float:
+    """-G for the ``efe`` planner: pragmatic value plus epistemic value (weights are ignored)."""
+    return t["expected_progress"] - t["cost"] + t["epistemic_value"]
+
+
+SCORES = {"utility": utility, "efe": negative_free_energy}
+
+__all__ = ["SCORES", "UtilityWeights", "action_context", "known", "negative_free_energy", "reject", "terms", "utility"]
