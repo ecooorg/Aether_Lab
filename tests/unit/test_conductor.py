@@ -69,8 +69,8 @@ def test_configuration_is_validated_and_the_committed_one_is_valid():
     good = dict(conductor.DEFAULTS)
     for bad in ("nope", "[]", json.dumps({**good, "extra": 1}), json.dumps({**good, "enabled": 1}),
                 json.dumps({**good, "experiment_config": "../x.json"}), json.dumps({**good, "experiment_config": "experiments/configs/../../x.json"}),
-                json.dumps({**good, "experiment_config": "experiments/configs/x.txt"}), json.dumps({**good, "max_runs_per_24h": 0}),
-                json.dumps({**good, "max_ledger_entries": 501}), json.dumps({**good, "max_failure_streak": True})):
+                json.dumps({**good, "experiment_config": "experiments/configs/x.txt"}), json.dumps({**good, "max_runs_per_24h": 0}), json.dumps({**good, "max_runs_per_24h": 241}),
+                json.dumps({**good, "max_ledger_entries": 1501}), json.dumps({**good, "max_failure_streak": True})):
         with pytest.raises(conductor.ConfigError):
             conductor.parse_config(bad)
 

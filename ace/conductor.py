@@ -16,9 +16,9 @@ from typing import Any
 
 SCHEMA = "ace-status@1"
 CONFIG_PATH = ".github/ace-conductor.json"
-BOUNDS = {"max_runs_per_24h": (1, 48), "max_failure_streak": (1, 10), "max_ledger_entries": (1, 500)}
-DEFAULTS: dict[str, Any] = {"enabled": True, "experiment_config": "experiments/configs/curriculum_v1.json", "max_runs_per_24h": 48,
-                            "max_failure_streak": 3, "max_ledger_entries": 500}
+BOUNDS = {"max_runs_per_24h": (1, 240), "max_failure_streak": (1, 10), "max_ledger_entries": (1, 1500)}
+DEFAULTS: dict[str, Any] = {"enabled": True, "experiment_config": "experiments/configs/curriculum_v1.json", "max_runs_per_24h": 240,
+                            "max_failure_streak": 3, "max_ledger_entries": 1500}
 ACTIVE = {"queued", "in_progress", "waiting", "pending", "requested"}
 
 
