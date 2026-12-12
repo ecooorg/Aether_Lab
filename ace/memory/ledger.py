@@ -110,6 +110,24 @@ def _weaker(policy: dict[str, Any]) -> list[str]:
 _DELTA_FILES = {"record.json", "skills", "world_model.json", "report.json"}
 
 
+def dependency_order(files: list[Path]) -> list[Path]:
+    """Skill files in an order where every skill comes after the skills of the same delta it calls.
+
+    A skill may call another skill learned later in the same run (observed: ``g24_3`` calls ``g24_4``); sorting by name
+    re-verified the caller first and refused the whole delta. Dependencies that are neither in the ledger nor in the delta
+    keep their file in the order, so re-verification still refuses them; a cycle is refused here.
+    """
+    pending = {path.stem: (path, set(Skill.from_dict(read_json(path)).depends_on)) for path in files}
+    ordered: list[Path] = []
+    while pending:
+        ready = sorted(name for name, (_, deps) in pending.items() if not deps & set(pending))
+        if not ready:
+            raise LedgerError("skills of this delta call each other in a cycle: " + ", ".join(sorted(pending)[:5]))
+        for name in ready:
+            ordered.append(pending.pop(name)[0])
+    return ordered
+
+
 def apply_delta(ledger: Ledger, delta: Path, run_id: str) -> dict[str, Any]:
     """Validate an experiment delta independently and, only if everything holds, add it to the ledger.
 
@@ -144,7 +162,7 @@ def apply_delta(ledger: Ledger, delta: Path, run_id: str) -> dict[str, Any]:
     files = sorted((delta / "skills").glob("*.json")) if (delta / "skills").is_dir() else []
     if {path.stem for path in files} != set(declared):
         raise LedgerError("skill files do not match the record")
-    for path in sorted(files, key=lambda p: (len(Skill.from_dict(read_json(p)).depends_on), p.name)):
+    for path in dependency_order(files):
         data = read_json(path)
         bad = validate("skill", data)
         if bad:
