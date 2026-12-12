@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.0 - Finalizer re-verifies skills in dependency order
+
+- Failure: experiment `49007900056` succeeded, finalizer `49007925522` refused the delta ("skill g24_3: unknown skill @g24_4"): within one run the curriculum learned `g24_4`, then `g24_3` as `(@g24_4 (reverse x))`, and `apply_delta` re-verified skills sorted by dependency count and name, so the caller came first. The refusal was correct but lost the run and stopped the unattended chain (no hand-back after a refusal). Reproduced locally on a copy of `ace-ledger` seq 23: refused with the old code, recorded (seq 24) with the fix.
+- `ace.memory.ledger.dependency_order`: skills of a delta are re-verified after the delta skills they call; a cycle is refused; a dependency that is neither in the ledger nor in the delta is still refused by re-verification. Every skill is still re-verified under the trusted policy; nothing is accepted that was refused before for another reason.
+- A refused delta still stops the chain on purpose: the next run would start from the same ledger head and repeat the same experiment. Tests: `tests/regression/test_delta_dependency_order.py` (order and cycle; three curriculum runs finalized in a row).
+
 ## 0.20.0 - Conductor budget 240 runs per day, ledger ceiling 1500
 
 - Owner answer 2026-12-12 ("да" to 240 runs per day and 1500 entries). Conductor bounds and configuration: `max_runs_per_24h` 48 → 240, `max_ledger_entries` 500 → 1500. Reason: ACE uses no model quota, each run takes 1-2 minutes, and the generated curriculum gives new tasks every run; at 48 the chain idled most of the day. Tests: the bad-configuration test refuses 241 runs and 1501 entries. Not changed: learner, policy, per-run limits.
