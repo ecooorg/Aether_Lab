@@ -42,4 +42,18 @@ TASKS: tuple[Task, ...] = (
     Task("sum_top3_unique", "composition", "Sum of the three largest distinct values.", "int",
          lambda xs: sum(sorted(set(xs), reverse=True)[:3]), (), ("top3_desc",)),
 )
-BY_NAME: dict[str, Task] = {task.name: task for task in TASKS}
+# Held-out family (ACE-4), fixed before any result was seen and never used to tune the learner, planner or configuration
+# of the demonstrator. No hard prerequisites, so every task is learnable from scratch; earlier skills can only help the search.
+HELDOUT: tuple[Task, ...] = (
+    Task("count_distinct", "heldout", "How many distinct values.", "int", lambda xs: len(set(xs))),
+    Task("sum_negatives", "heldout", "Sum of the values below zero.", "int", lambda xs: sum(v for v in xs if v < 0)),
+    Task("second_largest_distinct", "heldout", "Second largest distinct value (0 if there is none).", "int",
+         lambda xs: (sorted(set(xs), reverse=True) + [0, 0])[1] if len(set(xs)) >= 2 else 0),
+    Task("sum_top2_unique", "heldout", "Sum of the two largest distinct values.", "int",
+         lambda xs: sum(sorted(set(xs), reverse=True)[:2])),
+    Task("span_of_evens", "heldout", "Largest minus smallest even value (0 if there are none).", "int",
+         lambda xs: _span([v for v in xs if v % 2 == 0])),
+    Task("evens_desc", "heldout", "The even values, largest first, with repeats.", "list",
+         lambda xs: sorted((v for v in xs if v % 2 == 0), reverse=True), ("sorted_descending", "sublist_of_input")),
+)
+BY_NAME: dict[str, Task] = {task.name: task for task in (*TASKS, *HELDOUT)}

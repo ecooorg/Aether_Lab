@@ -142,3 +142,65 @@ def write_planner_report(result: dict[str, Any], out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "planner_comparison.json").write_text(pretty(result), encoding="utf-8")
     (out / "planner_comparison.md").write_text(render_planner_markdown(result), encoding="utf-8")
+
+
+def _heldout_run(config_data: dict[str, Any], seed: int, registry: SkillRegistry, world: WorldModel) -> dict[str, Any]:
+    config = CycleConfig.from_dict(config_data, seed)
+    before = set(registry.ids())
+    report = run_cycle(config, registry, world, config_data)
+    library = registry.library()
+    learned = [s.skill_id for s in report.new_skills if s.skill_id in config.tasks]
+    wrong = 0
+    for name in learned:
+        skill = registry.get(name)
+        if skill is not None and accuracy(BY_NAME[name], Candidate(skill.program, library), seed) < 1.0:
+            wrong += 1
+    return {"seed": seed, "learned": len(learned), "learned_tasks": sorted(learned), "false_accepted": wrong, "actions": len(report.actions),
+            "candidates": report.totals["candidates"], "oracle_queries": report.totals["oracle_queries"],
+            "reused": sum(1 for s in report.new_skills if s.depends_on), "stop_reason": report.stop_reason,
+            "carried_in": len(before)}
+
+
+def run_transfer(experience_config: dict[str, Any], heldout_config: dict[str, Any], seeds: list[int]) -> dict[str, Any]:
+    """ACE-4: does experience from the demonstrator help on a held-out family? Same seeds, learner and limits.
+
+    ``fresh`` starts from an empty library and world model; ``experienced`` first runs the demonstrator cycle (a disjoint task set,
+    checked here) and carries its skills and transition statistics over. Nothing about the held-out tasks is used in the first phase.
+    """
+    overlap = set(experience_config["tasks"]) & set(heldout_config["tasks"])
+    if overlap:
+        raise ValueError(f"experience and held-out tasks overlap: {sorted(overlap)}")
+    raw: dict[str, list[dict[str, Any]]] = {"fresh": [], "experienced": []}
+    for seed in seeds:
+        raw["fresh"].append(_heldout_run(heldout_config, seed, SkillRegistry(), WorldModel()))
+        registry, world = SkillRegistry(), WorldModel()
+        run_cycle(CycleConfig.from_dict(experience_config, seed), registry, world, experience_config)
+        raw["experienced"].append(_heldout_run(heldout_config, seed, registry, world))
+
+    def mean(key: str, runs: list[dict[str, Any]]) -> float:
+        return round(sum(r[key] for r in runs) / len(runs), 3)
+
+    summary = {name: {"mean_learned": mean("learned", runs), "mean_actions": mean("actions", runs), "mean_candidates": mean("candidates", runs),
+                      "mean_oracle_queries": mean("oracle_queries", runs), "mean_reused": mean("reused", runs),
+                      "false_accepted_total": sum(r["false_accepted"] for r in runs)} for name, runs in raw.items()}
+    return {"schema": "ace-transfer@1", "learner_version": __version__, "experience_digest": digest(experience_config),
+            "heldout_digest": digest(heldout_config), "heldout_tasks": heldout_config["tasks"], "seeds": seeds, "summary": summary, "raw": raw}
+
+
+def render_transfer_markdown(result: dict[str, Any]) -> str:
+    lines = ["# ACE transfer to a held-out family", "", f"Learner {result['learner_version']}, seeds {result['seeds']}, held-out tasks: "
+             + ", ".join(f"`{n}`" for n in result["heldout_tasks"]) + ".", "",
+             "| start | learned of 6 | actions | candidates | oracle queries | reuse | false acceptance |", "|---|---|---|---|---|---|---|"]
+    for name in ("fresh", "experienced"):
+        s = result["summary"][name]
+        lines.append(f"| {name} | {s['mean_learned']:.3f} | {s['mean_actions']:.3f} | {s['mean_candidates']:.1f} | {s['mean_oracle_queries']:.1f} | "
+                     f"{s['mean_reused']:.3f} | {s['false_accepted_total']} |")
+    lines += ["", "`experienced` carries the skills and transition statistics of the demonstrator run with the same seed; the held-out tasks are "
+              "disjoint from it. Raw per-seed values are in `transfer.json`.", ""]
+    return "\n".join(lines)
+
+
+def write_transfer_report(result: dict[str, Any], out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "transfer.json").write_text(pretty(result), encoding="utf-8")
+    (out / "transfer.md").write_text(render_transfer_markdown(result), encoding="utf-8")

@@ -8,7 +8,7 @@ reuses them**, without an external LLM anywhere in its learning or evaluation lo
 
 > The proposal names the repository `Aether_Cognitive_Lab`; the repository that exists is `Cognitive_Lab`. Nothing depends on the name.
 
-## What is here (version 0.3.0, milestone ACE-0)
+## What is here (version 0.4.0, milestone ACE-0)
 
 | Part | What it does |
 |---|---|

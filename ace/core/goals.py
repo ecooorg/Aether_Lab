@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from benchmarks.task_families import TASKS
+from benchmarks.task_families import BY_NAME
 
 from ace.skill_library import SkillRegistry
 
@@ -20,7 +20,7 @@ class Goal:
 
 def generate_goals(registry: SkillRegistry, task_names: list[str]) -> list[Goal]:
     goals: list[Goal] = []
-    by_name = {task.name: task for task in TASKS}
+    by_name = BY_NAME
     for name in task_names:
         if name not in by_name:
             continue

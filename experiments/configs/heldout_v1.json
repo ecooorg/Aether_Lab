@@ -1,0 +1,39 @@
+{
+  "name": "heldout_v1",
+  "description": "ACE-4 held-out family: six tasks fixed before results; used only to measure transfer from the demonstrator skills.",
+  "tasks": [
+    "count_distinct",
+    "sum_negatives",
+    "second_largest_distinct",
+    "sum_top2_unique",
+    "span_of_evens",
+    "evens_desc"
+  ],
+  "limits": {
+    "max_actions": 12,
+    "wall_seconds": 240.0,
+    "max_candidates": 60000,
+    "max_oracle_queries": 5000,
+    "max_iterations": 12,
+    "max_steps_per_eval": 20000
+  },
+  "budgets": {
+    "small": 20000,
+    "large": 60000
+  },
+  "learn": {
+    "initial_examples": 3,
+    "max_iterations": 12,
+    "max_size": 9,
+    "refine": true,
+    "search_count": 200
+  },
+  "policy": {
+    "min_holdout_size": 100,
+    "min_holdout_accuracy": 1.0,
+    "max_open_counterexamples": 0,
+    "max_steps": 5000,
+    "search_count": 300
+  },
+  "use_library": true
+}
