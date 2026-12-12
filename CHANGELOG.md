@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 - ACE-4: transfer to a held-out family
+
+- New family `heldout` (`benchmarks/task_families`: `count_distinct`, `sum_negatives`, `second_largest_distinct`, `sum_top2_unique`, `span_of_evens`, `evens_desc`) and `experiments/configs/heldout_v1.json`. The tasks were written before any result and are disjoint from the demonstrator; they have no hard prerequisites, so a fresh start is a fair control. Disclosure: before the first measurement I ran the fresh condition on seeds 0 and 1 once to check that the family loads and is not trivial; no task, budget or learner setting was changed afterwards. `goals.py` now reads all registered tasks.
+- `python -m ace transfer`: `fresh` (empty library and world model) against `experienced` (skills and transition statistics of the demonstrator run with the same seed). The two task sets must be disjoint or the command refuses.
+- Result (`experiments/reports/transfer_v0.4.md`, 8 seeds): fresh learns 3 of 6 (`count_distinct`, `evens_desc`, `sum_negatives`), experienced learns 4 of 6 (adds `span_of_evens`, which reuses the skill `value_span`); candidates 244k against 167k; false acceptance 0 in both. The result is the same on every seed, so the seeds add no independent evidence: it is one task that benefits from one reused skill. `second_largest_distinct` and `sum_top2_unique` stay unlearned in both conditions.
+- Tests: 4 new. Not changed: learner, acceptance policy, default planner.
+
 ## 0.3.0 - ACE-3: comparison with fixed-rule planners
 
 - `ace/planner/heuristic.py`: `cheapest_first` and `largest_first` planners (configured goal order, same hard constraints, no world model). `planner` is a new optional configuration key (schema enum, default `utility`); an unknown planner stops the cycle.
