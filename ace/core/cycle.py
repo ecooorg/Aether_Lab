@@ -14,6 +14,7 @@ from ace import __version__
 from ace.memory.serialization import digest
 from ace.planner.bounded_search import plan
 from ace.planner.candidates import generate
+from ace.planner.heuristic import POLICIES, heuristic_plan
 from ace.program_learning.cegis import LearnConfig, learn
 from ace.skill_library import Skill, SkillRegistry
 from ace.verification.acceptance import AcceptancePolicy, decide
@@ -37,13 +38,14 @@ class CycleConfig:
     use_library: bool = True
     plan_depth: int = 3
     plan_width: int = 4
+    planner: str = "utility"  # "utility" or a heuristic baseline from ace.planner.heuristic.POLICIES
 
     @staticmethod
     def from_dict(data: dict[str, Any], seed: int) -> "CycleConfig":
         learn_cfg = {**data["learn"], "seed": seed}
         return CycleConfig(data["name"], list(data["tasks"]), Limits(**data["limits"]), dict(data["budgets"]),
                            LearnConfig(**learn_cfg), AcceptancePolicy(**data["policy"]),
-                           use_library=data.get("use_library", True))
+                           use_library=data.get("use_library", True), planner=str(data.get("planner", "utility")))
 
 
 @dataclass
@@ -112,8 +114,16 @@ def run_cycle(config: CycleConfig, registry: SkillRegistry, world: WorldModel, c
                 break
             # 5 prioritize
             seen.append("prioritize")
-            chosen = plan(generate(goals, config.budgets), goals, world, verified, constraints, depth=config.plan_depth,
-                          width=config.plan_width, max_budget=max(config.budgets.values()))
+            candidates = generate(goals, config.budgets)
+            if config.planner == "utility":
+                chosen = plan(candidates, goals, world, verified, constraints, depth=config.plan_depth,
+                              width=config.plan_width, max_budget=max(config.budgets.values()))
+            elif config.planner in POLICIES:
+                exhausted = {k[len("exhausted:"):]: int(f.value) for k, f in world.state.facts.items() if k.startswith("exhausted:")}
+                chosen = heuristic_plan(config.planner, candidates, goals, verified, constraints,
+                                        max_budget=max(config.budgets.values()), exhausted=exhausted)
+            else:
+                raise ValueError(f"unknown planner {config.planner!r}")
             if chosen is None:
                 report.stop_reason = "no_permitted_action"
                 break

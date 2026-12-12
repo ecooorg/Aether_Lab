@@ -86,3 +86,59 @@ def write_report(result: dict[str, Any], out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "evaluation.json").write_text(pretty(result), encoding="utf-8")
     (out / "evaluation.md").write_text(render_markdown(result), encoding="utf-8")
+
+
+PLANNERS = ("utility", "cheapest_first", "largest_first")
+
+
+def run_planner_comparison(config_data: dict[str, Any], seeds: list[int]) -> dict[str, Any]:
+    """ACE-3: the utility planner against fixed-rule planners, same tasks, constraints, learner and seeds.
+
+    Per run: actions until every task is verified (None if the action limit stopped the run first), candidates and oracle
+    queries spent, tasks learned. Raw per-seed values are kept; differences are reported, not tested for significance.
+    """
+    names = list(config_data["tasks"])
+    raw: dict[str, list[dict[str, Any]]] = {name: [] for name in PLANNERS}
+    for planner in PLANNERS:
+        for seed in seeds:
+            data = json.loads(json.dumps(config_data))
+            data["planner"] = planner
+            config = CycleConfig.from_dict(data, seed)
+            registry, world = SkillRegistry(), WorldModel()
+            report = run_cycle(config, registry, world, data)
+            done = len(registry.verified()) == len(names)
+            raw[planner].append({"seed": seed, "learned": len(report.new_skills), "all_learned": done,
+                                 "actions_to_all_learned": len(report.actions) if done else None, "actions": len(report.actions),
+                                 "candidates": report.totals["candidates"], "oracle_queries": report.totals["oracle_queries"],
+                                 "stop_reason": report.stop_reason, "brier": brier_of(world.transitions.records)})
+
+    def mean(values: list[float]) -> float | None:
+        return round(sum(values) / len(values), 3) if values else None
+
+    summary = {}
+    for planner, runs in raw.items():
+        finished = [r["actions_to_all_learned"] for r in runs if r["actions_to_all_learned"] is not None]
+        summary[planner] = {"runs": len(runs), "all_learned_rate": round(len(finished) / len(runs), 3),
+                            "mean_actions_to_all_learned": mean(finished), "mean_candidates": mean([r["candidates"] for r in runs]),
+                            "mean_oracle_queries": mean([r["oracle_queries"] for r in runs]),
+                            "mean_learned": mean([r["learned"] for r in runs])}
+    return {"schema": "ace-planner-comparison@1", "learner_version": __version__, "config_digest": digest(config_data),
+            "seeds": seeds, "summary": summary, "raw": raw}
+
+
+def render_planner_markdown(result: dict[str, Any]) -> str:
+    lines = ["# ACE planner comparison", "", f"Learner {result['learner_version']}, seeds {result['seeds']}, config `{result['config_digest'][:12]}`.", "",
+             "| planner | all learned | actions to all learned | candidates/run | oracle queries/run | learned/run |", "|---|---|---|---|---|---|"]
+    fmt = lambda v: "n/a" if v is None else f"{v:.3f}"  # noqa: E731
+    for name in PLANNERS:
+        s = result["summary"][name]
+        lines.append(f"| {name} | {fmt(s['all_learned_rate'])} | {fmt(s['mean_actions_to_all_learned'])} | {fmt(s['mean_candidates'])} | "
+                     f"{fmt(s['mean_oracle_queries'])} | {fmt(s['mean_learned'])} |")
+    lines += ["", "Same learner, constraints and seeds; only the choice of the next action differs. Raw values are in `planner_comparison.json`.", ""]
+    return "\n".join(lines)
+
+
+def write_planner_report(result: dict[str, Any], out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "planner_comparison.json").write_text(pretty(result), encoding="utf-8")
+    (out / "planner_comparison.md").write_text(render_planner_markdown(result), encoding="utf-8")
