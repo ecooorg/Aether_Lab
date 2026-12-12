@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 - Unattended continuation of experiments (audit 3, P1) and ledger protection note (P2)
+
+- `ace/conductor.py` and `.github/workflows/ace_conductor.yml`: every 6 hours, and after ACE CI, one decision. It dispatches at most ONE bounded `ACE Experiment` run (seed = ledger sequence) when no run is active, goals remain for the configured task set, and the limits in `.github/ace-conductor.json` allow it: 12 runs per 24 h, 50 ledger entries, a pause after 3 failed runs in a row or a manual stop (`force=true` resumes; budgets are never bypassed). Switch off with the repository variable `ACE_CONDUCTOR_DISABLED=true`. No loop inside a runner, no secrets, no write access to the repository (a policy test allows only the finalization workflows to write); the experiment's trusted finalization still validates every result. The decision and status are printed in the job log.
+- The configured task set is the held-out family `heldout_v1`, so the real ledger now accumulates experience on it after the demonstrator skills; this gives the multi-run evidence that ACE-4 still lacks. That family is consumed for development: later held-out claims need a new family.
+- `docs/ACE_LEDGER_PROTECTION.md`: the ruleset for `ace-ledger` (no deletion, no force push). The assistant could not create it (the API proxy refuses writes to repository settings); the owner applies it once.
+- Tests: 9 new (`test_conductor.py`). Not verified on GitHub at the time of writing.
+
 ## 0.5.0 - One cycle-wide compute budget (audit 3, P1)
 
 - Found by the owner's third audit and confirmed in the code: the cycle gave every action its own `Budget` and never added them up, so `max_candidates` (60 000 in the demonstrator) did not bound the run (mean 91 000, peak 115 636 candidates) and `max_oracle_queries` was never enforced (`spend_queries` had no caller).
