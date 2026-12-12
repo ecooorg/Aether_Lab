@@ -13,7 +13,7 @@ from benchmarks.task_families import BY_NAME
 from ace import __version__
 from ace.memory.serialization import digest
 from ace.planner.bounded_search import plan
-from ace.planner.utility import UtilityWeights
+from ace.planner.utility import SCORES, UtilityWeights
 from ace.planner.candidates import generate
 from ace.planner.heuristic import POLICIES, heuristic_plan
 from ace.program_learning.cegis import LearnConfig, learn
@@ -39,7 +39,7 @@ class CycleConfig:
     use_library: bool = True
     plan_depth: int = 3
     plan_width: int = 4
-    planner: str = "utility"  # "utility" or a heuristic baseline from ace.planner.heuristic.POLICIES
+    planner: str = "utility"  # "utility", "efe" or a heuristic baseline from ace.planner.heuristic.POLICIES
     weights: dict[str, float] = field(default_factory=dict)  # optional utility weights; empty = the uncalibrated defaults
 
     @staticmethod
@@ -118,10 +118,10 @@ def run_cycle(config: CycleConfig, registry: SkillRegistry, world: WorldModel, c
             # 5 prioritize
             seen.append("prioritize")
             candidates = generate(goals, config.budgets)
-            if config.planner == "utility":
+            if config.planner in SCORES:
                 chosen = plan(candidates, goals, world, verified, constraints, depth=config.plan_depth,
                               width=config.plan_width, max_budget=max(config.budgets.values()),
-                              weights=UtilityWeights(**config.weights))
+                              weights=UtilityWeights(**config.weights), score=SCORES[config.planner])
             elif config.planner in POLICIES:
                 exhausted = {k[len("exhausted:"):]: int(f.value) for k, f in world.state.facts.items() if k.startswith("exhausted:")}
                 chosen = heuristic_plan(config.planner, candidates, goals, verified, constraints,
@@ -186,7 +186,8 @@ def run_cycle(config: CycleConfig, registry: SkillRegistry, world: WorldModel, c
                 "counterexamples": len(result.counterexamples),
                 "acceptance": None if decision is None else {"accepted": decision.accepted, "reasons": decision.reasons,
                                                               "metrics": decision.metrics},
-                "plan": chosen.explanation["sequence"], "rejected": sorted(chosen.explanation["rejected"])})
+                "plan": chosen.explanation["sequence"], "rejected": sorted(chosen.explanation["rejected"]),
+                "considered": chosen.explanation.get("considered", {})})
     except LimitReached as stop:
         report.stop_reason = str(stop)
     return report

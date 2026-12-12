@@ -81,3 +81,12 @@ def test_constraints_fail_closed():
     assert "budget_within_limit" in check_all(constraints, {**ok, "budget_candidates": 500})
     assert "no_repeat_of_exhausted_budget" in check_all(constraints, {**ok, "exhausted_budget": 50})
     assert check_all(constraints, {}) != []  # a missing key makes the predicate raise: violated
+
+
+def test_expected_information_gain_is_exact_and_falls_with_evidence() -> None:
+    from ace.world_model import Beta, expected_information_gain
+
+    assert abs(expected_information_gain(Beta(0, 0)) - 1.0) < 1e-9  # the uniform prior is the scale
+    gains = [expected_information_gain(Beta(n, n)) for n in (0, 2, 10, 100)]
+    assert gains == sorted(gains, reverse=True) and gains[-1] < 0.02
+    assert expected_information_gain(Beta(20, 0)) < expected_information_gain(Beta(10, 10))

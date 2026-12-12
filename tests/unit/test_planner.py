@@ -57,7 +57,7 @@ def test_utility_terms_are_explainable_and_planning_is_deterministic():
     b = plan(actions, goals, WorldModel(), set(), constraints, depth=3, width=4, max_budget=60_000)
     assert [x.key for x in a.actions] == [x.key for x in b.actions]
     t = terms(a.actions[0], next(g for g in goals if g.target == a.actions[0].task), WorldModel(), set(), 60_000)
-    assert set(t) == {"expected_progress", "information_gain", "growth_potential", "cost", "risk", "p_success"}
+    assert set(t) == {"expected_progress", "information_gain", "growth_potential", "cost", "risk", "p_success", "epistemic_value"}
     assert utility(t) == utility(t, UtilityWeights())
     assert utility(t, UtilityWeights(cost=0.0, risk=0.0)) > utility(t)
 

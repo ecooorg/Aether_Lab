@@ -88,7 +88,7 @@ def write_report(result: dict[str, Any], out: Path) -> None:
     (out / "evaluation.md").write_text(render_markdown(result), encoding="utf-8")
 
 
-PLANNERS = ("utility", "cheapest_first", "largest_first")
+PLANNERS = ("utility", "efe", "cheapest_first", "largest_first")
 
 
 def run_planner_comparison(config_data: dict[str, Any], seeds: list[int]) -> dict[str, Any]:
