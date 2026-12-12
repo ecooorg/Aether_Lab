@@ -48,3 +48,29 @@ def test_budget_helpers():
         assert "candidate" in str(stop)
     else:
         raise AssertionError("an exhausted candidate budget must stop the cycle")
+
+
+def test_the_learner_never_makes_more_oracle_queries_than_the_limit_even_inside_one_iteration():
+    from benchmarks.task_families import BY_NAME
+
+    from ace.program_learning.cegis import learn
+
+    free = learn(BY_NAME["sorted_unique"], Budget(Limits()))
+    assert free.oracle_queries > 8  # the cap below really cuts a run short
+    for cap in (1, 3, 8, free.oracle_queries - 1, free.oracle_queries):
+        result = learn(BY_NAME["sorted_unique"], Budget(Limits(max_oracle_queries=cap)))
+        assert result.oracle_queries <= cap, cap
+    assert learn(BY_NAME["sorted_unique"], Budget(Limits(max_oracle_queries=free.oracle_queries - 1))).status == "budget"
+
+
+def test_the_fresh_family_is_disjoint_from_the_earlier_families_and_its_references_are_correct():
+    from benchmarks.task_families import BY_NAME, FRESH, HELDOUT, TASKS
+
+    names = [t.name for t in FRESH]
+    assert len(set(names)) == 6 and not set(names) & {t.name for t in (*TASKS, *HELDOUT)}
+    sample = [3, -4, 4, -4, 5, -1, 2, 0]
+    expected = {"count_negatives": 3, "sum_positives": 14, "odds_asc": [-1, 3, 5], "count_distinct_evens": 4,
+                "sum_distinct_negatives": -5, "span_of_negatives": 3}
+    for name, value in expected.items():
+        assert BY_NAME[name].check(sample) == value, name
+    assert BY_NAME["span_of_negatives"].check([]) == 0

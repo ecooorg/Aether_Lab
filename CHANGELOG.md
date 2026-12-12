@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 - Strict oracle-query limit, fresh family, conductor on it (audit 4)
+
+- Audit 4 noted that the oracle-query limit was only checked at CEGIS iteration boundaries. Now every checker call (labelling, pool check, search, shrinking) is counted by `counterexamples.tick` and refused BEFORE it happens when it would pass the limit, so a learner never makes more queries than `max_oracle_queries` (new test over several caps). Shrinking calls are now counted too, so reported query totals rise about 3% (utility 1572.9 to 1616.4 per run); candidates, actions and conclusions are unchanged (`planner_comparison_v0.7.*`, `transfer_v0.7.*`).
+- New family `fresh` (`count_negatives`, `sum_positives`, `odds_asc`, `count_distinct_evens`, `sum_distinct_negatives`, `span_of_negatives`), fixed before any result; configs `fresh_v1.json` and `experience_v1.json` (demonstrator plus held-out tasks, disjoint from it). `_heldout_run` now records which skill each new skill depends on.
+- Result (`transfer_fresh_v0.7.md`, 8 seeds): fresh learns 5.0 of 6, experienced 5.125 (only seed 2 also learns `span_of_negatives`); candidates 112k to 78k (-30%); in all 8 runs TWO earlier skills transfer (`count_distinct` into `count_distinct_evens`, `sum_negatives` into `sum_distinct_negatives`; `value_span` into `span_of_negatives` on seed 2). So reuse of more than one skill is shown, but it saves search cost, it does not unlock tasks; seeds are not independent evidence (results nearly identical). 0 false acceptance.
+- The conductor now runs `fresh_v1` (`.github/ace-conductor.json`), so the real ledger gets a family that builds on the held-out skills.
+- Tests: 2 new. Not verified on GitHub at the time of writing.
+
 ## 0.6.0 - Unattended continuation of experiments (audit 3, P1) and ledger protection note (P2)
 
 - `ace/conductor.py` and `.github/workflows/ace_conductor.yml`: every 6 hours, and after ACE CI, one decision. It dispatches at most ONE bounded `ACE Experiment` run (seed = ledger sequence) when no run is active, goals remain for the configured task set, and the limits in `.github/ace-conductor.json` allow it: 12 runs per 24 h, 50 ledger entries, a pause after 3 failed runs in a row or a manual stop (`force=true` resumes; budgets are never bypassed). Switch off with the repository variable `ACE_CONDUCTOR_DISABLED=true`. No loop inside a runner, no secrets, no write access to the repository (a policy test allows only the finalization workflows to write); the experiment's trusted finalization still validates every result. The decision and status are printed in the job log.
