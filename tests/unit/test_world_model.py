@@ -40,8 +40,21 @@ def test_transition_statistics_and_hierarchical_prior():
     for _ in range(4):
         t.observe("a", "fam", "learn", True)
     assert t.predict("a", "fam", "learn").p_success > 0.7
-    assert t.predict("other", "fam", "learn").p_success > 0.5  # a sibling task borrows the family's record
-    assert t.predict("other", "different", "learn").p_success == 0.5
+    sibling = t.predict("other", "fam", "learn").p_success
+    stranger = t.predict("other", "different", "learn").p_success
+    assert sibling > stranger > 0.5  # a sibling task borrows its family's record, another family the pooled record (0.22.0)
+
+
+def test_new_tasks_borrow_outcomes_of_the_same_kind_and_tier():
+    t = Transitions()
+    for name in ("a", "b", "c"):
+        t.observe(name, "gen_d2", f"learn:{name}:small", True)
+        t.observe(name, "gen_d2", f"learn:{name}:large", False)
+    small, large = t.predict("new", "gen_d2", "learn:new:small").p_success, t.predict("new", "gen_d2", "learn:new:large").p_success
+    assert small > 0.7 and large < 0.3  # before 0.22.0 every new task got 0.5
+    t.observe("a", "gen_d2", "learn:a:small", False)
+    t.observe("a", "gen_d2", "learn:a:small", False)
+    assert t.predict("a", "gen_d2", "learn:a:small").p_success < small  # the task's own record still counts
 
 
 def test_prediction_errors_are_recorded_and_calibration_is_measurable():
