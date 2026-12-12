@@ -15,7 +15,7 @@ on:
 
 permissions:
   contents: write
-  actions: read
+  actions: write  # only to hand the next decision back to the conductor
 
 concurrency:
   group: ace-ledger-writer
@@ -108,3 +108,10 @@ jobs:
             git rebase -q FETCH_HEAD
           done
           exit 1
+
+      - name: Hand the next decision back to the conductor (owner 2026-12-12; the conductor applies every limit)
+        # The 6-hour cron rarely fires here; after a recorded experiment the conductor decides whether to start the next one.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: gh workflow run ace_conductor.yml --repo "$REPOSITORY" --ref main -f force=false

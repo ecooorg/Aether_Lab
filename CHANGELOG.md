@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.19.0 - Unattended curriculum: generated families, conductor chain, larger budgets
+
+- Owner decision 2026-12-12 ("делай всё что ты предложил": 48-hour data plan). Audit-5 item E4 pulled forward.
+- `benchmarks/task_families/generated.py`: family `g<seed>_0..5` from typed DSL pipelines (1-3 list operations, a reducer half of the time); kept only if error-free on 124 probe inputs, not constant, not the identity, and unlike every named task and every earlier generated task. The checker is the generating program; the learner sees examples only. `BY_NAME` resolves `g<seed>_<i>` lazily and deterministically, so the trusted finalizer re-verifies generated skills like named ones.
+- `experiments/configs/curriculum_v1.json` (schema: optional boolean `curriculum`): `run-experiment` replaces the placeholder task list with the family of ledger seq + 1, so every run meets new tasks. Local run on a copy of `ace-ledger` seq 10: 5 of 6 learned, one by reusing a skill of the same family; finalize accepted.
+- Conductor: config and defaults point to `curriculum_v1.json`; budget 48 runs per 24 h (was 12) and 500 ledger entries (was 50), both inside the existing bounds. `ace_finalize_ledger.yml` ends by dispatching `ace_conductor.yml` with `force=false` (needs `actions: write`), so runs continue without the rarely firing cron; every conductor limit applies.
+- Tests: `test_curriculum.py` (4), conductor tests use the configured budgets, the finalizer policy test asserts the hand-back without force. Not changed: learner, acceptance policy, limits per run, planner.
+
 ## 0.18.0 - Analysis on request; VGG v0
 
 - Owner rule of 2026-12-12 (audit 5 follow-up) in `CONTRIBUTING.md`: runs work unattended; assistants record run ids, do not poll, analyse only on request.

@@ -126,4 +126,29 @@ FRESH5: tuple[Task, ...] = (
     Task("sum_top3_mod3", "fresh5", "Sum of the three largest residues modulo 3.", "int",
          lambda xs: sum(sorted((v % 3 for v in xs), reverse=True)[:3]), (), ("top3_mod3_desc",)),
 )
-BY_NAME: dict[str, Task] = {task.name: task for task in (*TASKS, *HELDOUT, *FRESH, *FRESH2, *FRESH3, *FRESH4, *FRESH5)}
+
+
+class _Registry(dict):
+    """Named tasks plus the self-generated curriculum (``g<seed>_<index>``, see ``generated.py``), built on first use."""
+
+    def __missing__(self, key: str) -> Task:
+        from .generated import lookup
+
+        task = lookup(key)
+        if task is None:
+            raise KeyError(key)
+        self[key] = task
+        return task
+
+    def get(self, key, default=None):  # type: ignore[override]
+        try:
+            return self[key]
+        except KeyError:
+            return default
+
+    def __contains__(self, key: object) -> bool:
+        return self.get(key) is not None
+
+
+BASE_BY_NAME: dict[str, Task] = {task.name: task for task in (*TASKS, *HELDOUT, *FRESH, *FRESH2, *FRESH3, *FRESH4, *FRESH5)}
+BY_NAME: dict[str, Task] = _Registry(BASE_BY_NAME)
