@@ -9,6 +9,7 @@
 - Hash-chained ledger, trusted `apply_delta`, compaction; JSON schemas; CLI.
 - Benchmarks: six task families, leak-free splits, baselines and ablations; baseline report in `experiments/reports/`.
 - Six workflows (CI, experiment, finalize, evaluation, compaction, reproducibility), pinned and least-privilege. Not yet run on GitHub.
+- Removed an empty `.github/workflows/main.yml` (blank file added through the web UI; an empty workflow is invalid).
 - 143 tests (unit, integration, security, regression).
 - Found by the benchmark and fixed with a regression test: skill signatures depended on alphabetical order. Found while writing
   security tests and fixed: `apply_delta` did not refuse a stale input head, a repeated run id or unexpected files.
