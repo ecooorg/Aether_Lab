@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.23.0 - The conducted experiment states its hypothesis; VGG counts manual runs
+
+- Owner approval 2026-12-12 (specification "Evolutionary Autonomous Improvement", sections 3.2 and 6; audit 6 block D). The experiment configuration schema gains optional `hypothesis` {claim, control, metric, falsified_if, stop_if}; `curriculum_v1.json` (the conducted experiment) states it: library reuse should lower search cost on new generated families, compared with no library and `largest_first` (plan E5, E6). A test requires the conductor's experiment to state one.
+- `python -m ace.vgg --runs-json <saved /actions/runs pages>` adds `interventions`: runs a person started, per UTC day and workflow. Measurement only.
+- Not changed: acceptance policy, finalizer, conductor limits.
+
 ## 0.22.0 - Predictions pool outcomes of the same kind and tier
 
 - Signal (owner, 2026-12-12): predictions were 0.5 and Brier 0.25. Cause: action keys name their task (`learn:<task>:<tier>`), so the family-level prior of a new task never matched a stored cell; with the generated curriculum every task is new.

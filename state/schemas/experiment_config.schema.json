@@ -35,7 +35,11 @@
       "type": "array"
     },
     "planner": {
-      "enum": ["utility", "cheapest_first", "largest_first"],
+      "enum": [
+        "utility",
+        "cheapest_first",
+        "largest_first"
+      ],
       "type": "string"
     },
     "curriculum": {
@@ -47,13 +51,66 @@
     "weights": {
       "additionalProperties": false,
       "properties": {
-        "cost": {"minimum": 0, "type": "number"},
-        "growth": {"minimum": 0, "type": "number"},
-        "information": {"minimum": 0, "type": "number"},
-        "progress": {"minimum": 0, "type": "number"},
-        "risk": {"minimum": 0, "type": "number"}
+        "cost": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "growth": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "information": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "progress": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "risk": {
+          "minimum": 0,
+          "type": "number"
+        }
       },
       "type": "object"
+    },
+    "hypothesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim",
+        "control",
+        "metric",
+        "falsified_if",
+        "stop_if"
+      ],
+      "properties": {
+        "claim": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "control": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "metric": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "falsified_if": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "stop_if": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
+      }
     }
   },
   "required": [

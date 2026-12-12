@@ -31,5 +31,12 @@
     "search_count": 300
   },
   "use_library": true,
-  "curriculum": true
+  "curriculum": true,
+  "hypothesis": {
+    "claim": "A growing skill library lets ACE learn new generated task families at falling search cost.",
+    "control": "Same families learned without the library (use_library false, as in heldout_v1) and the largest_first planner (plan items E5, E6).",
+    "metric": "VGG: share of tasks learned by reuse and candidates per learned task across ledger entries; Brier of predictions vs outcomes.",
+    "falsified_if": "Over the 48-hour window the reuse share does not rise and candidates per learned task do not fall, or Brier is not below 0.25.",
+    "stop_if": "Conductor limits (240 runs per day, 1500 ledger entries), a failure streak, or a manual stop."
+  }
 }
