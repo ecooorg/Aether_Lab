@@ -59,4 +59,4 @@ def plan(actions: list[Action], goals: list[Goal], world: WorldModel, verified: 
     if not chosen:
         return None
     return Plan(chosen, value, {"first_action": chosen[0].key, "terms": first, "rejected": rejected,
-                                "weights": "uncalibrated defaults", "sequence": [a.key for a in chosen]})
+                                "weights": "uncalibrated defaults" if weights == UtilityWeights() else "configured", "sequence": [a.key for a in chosen]})

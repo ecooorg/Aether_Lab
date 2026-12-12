@@ -13,6 +13,7 @@ from benchmarks.task_families import BY_NAME
 from ace import __version__
 from ace.memory.serialization import digest
 from ace.planner.bounded_search import plan
+from ace.planner.utility import UtilityWeights
 from ace.planner.candidates import generate
 from ace.planner.heuristic import POLICIES, heuristic_plan
 from ace.program_learning.cegis import LearnConfig, learn
@@ -39,13 +40,15 @@ class CycleConfig:
     plan_depth: int = 3
     plan_width: int = 4
     planner: str = "utility"  # "utility" or a heuristic baseline from ace.planner.heuristic.POLICIES
+    weights: dict[str, float] = field(default_factory=dict)  # optional utility weights; empty = the uncalibrated defaults
 
     @staticmethod
     def from_dict(data: dict[str, Any], seed: int) -> "CycleConfig":
         learn_cfg = {**data["learn"], "seed": seed}
         return CycleConfig(data["name"], list(data["tasks"]), Limits(**data["limits"]), dict(data["budgets"]),
                            LearnConfig(**learn_cfg), AcceptancePolicy(**data["policy"]),
-                           use_library=data.get("use_library", True), planner=str(data.get("planner", "utility")))
+                           use_library=data.get("use_library", True), planner=str(data.get("planner", "utility")),
+                           weights={k: float(v) for k, v in data.get("weights", {}).items()})
 
 
 @dataclass
@@ -117,7 +120,8 @@ def run_cycle(config: CycleConfig, registry: SkillRegistry, world: WorldModel, c
             candidates = generate(goals, config.budgets)
             if config.planner == "utility":
                 chosen = plan(candidates, goals, world, verified, constraints, depth=config.plan_depth,
-                              width=config.plan_width, max_budget=max(config.budgets.values()))
+                              width=config.plan_width, max_budget=max(config.budgets.values()),
+                              weights=UtilityWeights(**config.weights))
             elif config.planner in POLICIES:
                 exhausted = {k[len("exhausted:"):]: int(f.value) for k, f in world.state.facts.items() if k.startswith("exhausted:")}
                 chosen = heuristic_plan(config.planner, candidates, goals, verified, constraints,

@@ -68,4 +68,17 @@ FRESH: tuple[Task, ...] = (
     Task("span_of_negatives", "fresh", "Largest minus smallest value below zero (0 if there are none).", "int",
          lambda xs: _span([v for v in xs if v < 0])),
 )
-BY_NAME: dict[str, Task] = {task.name: task for task in (*TASKS, *HELDOUT, *FRESH)}
+# Second fresh family (fixed before any result): two tasks name a prerequisite skill (composition), four are plain variations of
+# earlier skills. Prerequisites make the planner wait until the earlier skill is verified in the same run or the carried ledger.
+FRESH2: tuple[Task, ...] = (
+    Task("count_odd", "fresh2", "How many odd values.", "int", lambda xs: sum(1 for v in xs if v % 2 != 0)),
+    Task("count_distinct_negatives", "fresh2", "How many distinct values below zero.", "int", lambda xs: len({v for v in xs if v < 0})),
+    Task("evens_asc", "fresh2", "The even values, smallest first, with repeats.", "list",
+         lambda xs: sorted(v for v in xs if v % 2 == 0), ("sorted_ascending", "sublist_of_input")),
+    Task("sum_distinct_positives", "fresh2", "Sum of the distinct values above zero.", "int", lambda xs: sum({v for v in xs if v > 0}),
+         (), ("sum_positives",)),
+    Task("span_of_positives", "fresh2", "Largest minus smallest value above zero (0 if there are none).", "int",
+         lambda xs: _span([v for v in xs if v > 0]), (), ("value_span",)),
+    Task("sum_of_odds", "fresh2", "Sum of the odd values.", "int", lambda xs: sum(v for v in xs if v % 2 != 0)),
+)
+BY_NAME: dict[str, Task] = {task.name: task for task in (*TASKS, *HELDOUT, *FRESH, *FRESH2)}

@@ -26,7 +26,7 @@ def decide(runs=(), ledger=None, event="schedule", disabled=False, force=False, 
 def test_it_starts_one_experiment_with_a_seed_that_follows_the_ledger():
     result = decide([run(400)], {"seq": 7, "skill_ids": ["a"]})
     assert result["action"] == "start"
-    assert result["experiment"] == {"config": "experiments/configs/fresh_v1.json", "seed": 7}
+    assert result["experiment"] == {"config": "experiments/configs/fresh_v2.json", "seed": 7}
 
 
 def test_nothing_starts_while_a_run_is_active_even_when_forced():

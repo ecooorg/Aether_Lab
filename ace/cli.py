@@ -14,7 +14,7 @@ from typing import Any
 
 from ace import __version__
 from ace.core.cycle import CycleConfig, run_cycle
-from ace.evaluation import run_planner_comparison, run_suite, run_transfer, write_planner_report, write_report, write_transfer_report
+from ace.evaluation import run_calibration, run_planner_comparison, run_suite, run_transfer, write_calibration_report, write_planner_report, write_report, write_transfer_report
 from ace.memory.ledger import Ledger, LedgerError, apply_delta
 from ace.memory.serialization import SchemaError, digest, pretty, read_json, require_valid, validate
 from ace.memory.snapshots import compact
@@ -88,6 +88,14 @@ def cmd_compare_planners(args: argparse.Namespace) -> int:
     config_data = _load_config(Path(args.config))
     seeds = [int(item) for item in args.seeds.split(",")]
     write_planner_report(run_planner_comparison(config_data, seeds), Path(args.out))
+    return 0
+
+
+def cmd_calibrate(args: argparse.Namespace) -> int:
+    config_data = _load_config(Path(args.config))
+    train = [int(item) for item in args.train_seeds.split(",")]
+    evaluation = [int(item) for item in args.eval_seeds.split(",")]
+    write_calibration_report(run_calibration(config_data, train, evaluation), Path(args.out))
     return 0
 
 
@@ -168,6 +176,12 @@ def main(argv: list[str] | None = None) -> int:
     cmp_.add_argument("--seeds", default="0,1,2,3,4,5,6,7")
     cmp_.add_argument("--out", required=True)
     cmp_.set_defaults(func=cmd_compare_planners)
+    cal = sub.add_parser("calibrate")
+    cal.add_argument("--config", required=True)
+    cal.add_argument("--train-seeds", default="100,101,102,103,104,105")
+    cal.add_argument("--eval-seeds", default="0,1,2,3,4,5,6,7")
+    cal.add_argument("--out", required=True)
+    cal.set_defaults(func=cmd_calibrate)
     tr = sub.add_parser("transfer")
     tr.add_argument("--experience-config", required=True)
     tr.add_argument("--heldout-config", required=True)

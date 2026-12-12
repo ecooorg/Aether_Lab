@@ -40,6 +40,17 @@
     },
     "use_library": {
       "type": "boolean"
+    },
+    "weights": {
+      "additionalProperties": false,
+      "properties": {
+        "cost": {"minimum": 0, "type": "number"},
+        "growth": {"minimum": 0, "type": "number"},
+        "information": {"minimum": 0, "type": "number"},
+        "progress": {"minimum": 0, "type": "number"},
+        "risk": {"minimum": 0, "type": "number"}
+      },
+      "type": "object"
     }
   },
   "required": [

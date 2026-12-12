@@ -1,0 +1,34 @@
+import json
+from pathlib import Path
+
+import pytest
+from benchmarks.task_families import BY_NAME, FRESH, FRESH2, HELDOUT, TASKS
+
+from ace.core.cycle import CycleConfig
+from ace.evaluation import run_calibration
+
+DEMO = json.loads(Path("experiments/configs/demonstrator.json").read_text())
+
+
+def test_weights_are_read_from_the_configuration_and_default_to_empty():
+    assert CycleConfig.from_dict(DEMO, 0).weights == {}
+    data = {**DEMO, "weights": {"cost": 2, "risk": 3}}
+    assert CycleConfig.from_dict(data, 0).weights == {"cost": 2.0, "risk": 3.0}
+
+
+def test_calibration_refuses_overlapping_train_and_evaluation_seeds():
+    with pytest.raises(ValueError, match="overlap"):
+        run_calibration(DEMO, [1, 2], [2, 3])
+
+
+def test_fresh2_is_disjoint_and_its_composition_tasks_name_real_prerequisites():
+    earlier = {t.name for t in (*TASKS, *HELDOUT, *FRESH)}
+    names = [t.name for t in FRESH2]
+    assert len(set(names)) == 6 and not set(names) & earlier
+    with_prerequisites = {t.name: t.prerequisites for t in FRESH2 if t.prerequisites}
+    assert with_prerequisites == {"sum_distinct_positives": ("sum_positives",), "span_of_positives": ("value_span",)}
+    sample = [3, -4, 4, -4, 5, -1, 2, 0, 3]
+    expected = {"count_odd": 4, "count_distinct_negatives": 2, "evens_asc": [-4, -4, 0, 2, 4], "sum_distinct_positives": 14,
+                "span_of_positives": 3, "sum_of_odds": 10}
+    for name, value in expected.items():
+        assert BY_NAME[name].check(sample) == value, name
