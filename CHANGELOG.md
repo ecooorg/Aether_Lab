@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0 - Owner report format rule
+
+- Documentation only: `CONTRIBUTING.md` records the owner report format (very short; only "all planned work is done" when nothing needs remarks).
+
 ## 0.10.0 - The conductor runs a third family, `fresh_v3` (owner request)
 
 - Real-ledger result of 0.9.0 (before this change): `fresh_v2` was learned in full in one conductor run (experiment `48979185670`, finalize `48979206535`, `ace-ledger` seq 5, 22 skills), after which the conductor would only skip.

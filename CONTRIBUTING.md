@@ -29,3 +29,7 @@ python -m ace validate-state --dir state/examples/ledger
 
 Add a `Task` to `benchmarks/task_families/__init__.py` with a checker that is independent of the DSL, then run the evaluation and
 commit the new report. A task whose answer can be read off the examples without learning does not belong in the benchmark.
+
+## Reports to the owner
+
+Owner rule of 2026-12-12: reports are extremely short and concrete: a few sentences on the work done, very short next steps, owner actions only when needed. If every task of the stage was completed without remarks, write only that all planned work is done. Details belong in the repository documents.
