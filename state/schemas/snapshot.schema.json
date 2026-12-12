@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "chain_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "entries": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "const": "ace-snapshot@1"
+    },
+    "skills": {
+      "type": "object"
+    },
+    "up_to_seq": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "world_model_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "up_to_seq",
+    "chain_hash",
+    "entries",
+    "skills",
+    "world_model_digest"
+  ],
+  "title": "ACE ledger snapshot",
+  "type": "object"
+}
