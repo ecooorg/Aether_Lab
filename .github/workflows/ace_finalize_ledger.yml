@@ -6,12 +6,6 @@ name: ACE Finalize Ledger
 # the DSL interpreter, which has no file, network or process access).
 
 on:
-  # B2 drill finding (0.15.0): the experiment no longer dispatches this workflow; it starts when an experiment run on main has
-  # completed, and records only a run that concluded with success (a cancelled or failed run records nothing).
-  workflow_run:
-    workflows: ["ACE Experiment"]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
     inputs:
       run_id:
@@ -29,7 +23,6 @@ concurrency:
 
 jobs:
   finalize:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -37,7 +30,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
-          RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
+          RUN_ID: ${{ inputs.run_id }}
         run: |
           set -euo pipefail
           case "$RUN_ID" in ''|*[!0-9]*) echo "run_id must be digits"; exit 1;; esac
@@ -45,10 +38,13 @@ jobs:
           if [ "$info" != ".github/workflows/ace_experiment.yml main workflow_dispatch" ]; then
             echo "Run $RUN_ID is not an experiment run on main: $info"; exit 1
           fi
-          outcome="$(gh api "repos/$REPOSITORY/actions/runs/$RUN_ID" --jq '[.status, (.conclusion // "")] | join(" ")')"
-          if [ "$outcome" != "completed success" ]; then
-            echo "Run $RUN_ID did not conclude with success ($outcome); nothing is recorded."; exit 1
-          fi
+          # B2 drill (0.17.0): a producer that already ended without success (cancelled by hand, failed) records nothing. The
+          # producer dispatches this workflow as its last step, so it is normally still in progress here; nothing waits for it.
+          state="$(gh api "repos/$REPOSITORY/actions/runs/$RUN_ID" --jq '[.status, (.conclusion // "")] | join(" ")')"
+          case "$state" in
+            "completed success"|"in_progress "|"queued ") ;;
+            *) echo "Run $RUN_ID ended without success ($state); nothing is recorded."; exit 1 ;;
+          esac
 
       - name: Check out trusted code from main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -82,14 +78,14 @@ jobs:
       - name: Download the experiment artifact (data only)
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ace-experiment-${{ inputs.run_id || github.event.workflow_run.id }}
-          run-id: ${{ inputs.run_id || github.event.workflow_run.id }}
+          name: ace-experiment-${{ inputs.run_id }}
+          run-id: ${{ inputs.run_id }}
           github-token: ${{ github.token }}
           path: delta
 
       - name: Validate independently and append to the ledger
         env:
-          RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
+          RUN_ID: ${{ inputs.run_id }}
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           set -euo pipefail
@@ -99,7 +95,7 @@ jobs:
 
       - name: Commit and push the ledger branch
         env:
-          RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
+          RUN_ID: ${{ inputs.run_id }}
         run: |
           set -euo pipefail
           cd ledger

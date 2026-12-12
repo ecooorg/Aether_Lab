@@ -1,7 +1,7 @@
 name: ACE Experiment
 
 # One bounded experiment. Reads the latest validated ledger state, runs the cognitive cycle under explicit limits,
-# stores the resulting delta as an artifact; the trusted finalization workflow starts on its successful completion. The job has
+# stores the resulting delta as an artifact and asks the trusted finalization workflow to validate it. The job has
 # no write access to contents, receives no secrets and never waits: it ends as soon as the delta is stored.
 
 on:
@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: ace-experiment
@@ -83,3 +84,10 @@ jobs:
           path: delta/
           if-no-files-found: error
           retention-days: 90
+
+      - name: Ask the trusted workflow to validate and record it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: gh workflow run ace_finalize_ledger.yml --repo "$REPOSITORY" --ref main -f run_id="$RUN_ID"

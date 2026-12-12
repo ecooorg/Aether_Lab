@@ -5,8 +5,8 @@ Each run loads state, performs one bounded experiment and ends; no workflow wait
 | Workflow | Trigger | Permissions | Purpose |
 |---|---|---|---|
 | `ace_ci.yml` | push, pull request, manual | `contents: read` | ruff, mypy, all tests, independence test under `env -i`, state validation |
-| `ace_experiment.yml` | manual (inputs validated) | `contents: read` | clone the ledger read-only without `.git`, run one experiment, upload artifact `ace-experiment-<run_id>` |
-| `ace_finalize_ledger.yml` | `workflow_run` after a successful experiment on main; manual dispatch | `contents: write` | the only writer of branch `ace-ledger`: requires the producing run to be an experiment on main that concluded with success (a cancelled or failed run records nothing), runs trusted code from `main`, `apply_delta`, commits |
+| `ace_experiment.yml` | manual (inputs validated) | `contents: read`, `actions: write` only to dispatch | clone the ledger read-only without `.git`, run one experiment, upload artifact `ace-experiment-<run_id>`, dispatch the finalizer |
+| `ace_finalize_ledger.yml` | manual dispatch from the experiment | `contents: write` | the only writer of branch `ace-ledger`: checks the producing run (refused when it already ended without success; GitHub does not fire `workflow_run` for runs started with the workflow token, so the finalizer cannot wait for the producer's end), runs trusted code from `main`, `apply_delta`, commits |
 | `ace_evaluation.yml` | manual | `contents: read` | multi-seed comparison against baselines, report as artifact |
 | `ace_compact_ledger.yml` | manual | `contents: write` | snapshot and prune old ledger entries, chain stays verifiable |
 | `ace_reproducibility.yml` | manual | `contents: read` | re-run a recorded experiment, compare result digests |

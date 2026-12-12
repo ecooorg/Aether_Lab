@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.0 - B2 drill complete; the finalizer is dispatched again
+
+- 0.15.0 started the finalizer on `workflow_run`, but GitHub does not fire `workflow_run` for a run that the workflow token started (the conductor starts experiments that way): experiment `48991244641` (resumed by the conductor with `force=true`, `48991215126`) succeeded and nothing finalized it. It was finalized by a manual dispatch with the same producer check (seq 10: `count_distinct_mod3`, `top3_mod3_desc` via `abs_top3` from `fresh_v4`).
+- Restored: the experiment dispatches the finalizer as its last step (`actions: write` again). Kept from the drill: the finalizer refuses a producer that already ended without success (cancelled or failed); a producer still in progress is accepted, because nothing may wait in a workflow. Remaining window, recorded: a cancel that arrives during the producer's final dispatch step can still be recorded; the finalizer re-verifies every skill, so the ledger stays valid.
+- B2 drill record: broken experiment `48990136561` failed and recorded nothing; manual cancel `48990239637` (in its last step) was recorded as seq 9; conductor `48990935601` then skipped with "the last experiment run was cancelled (manual stop)"; conductor `48991215126` with `force=true` resumed. Tests: the producer-check test asserts the refusal text.
+
 ## 0.16.0 - Fifth family `fresh_v5`; fix the red check of 0.15.0
 
 - 0.15.0 pointed `.github/ace-conductor.json` at `fresh_v3` while the conductor default stayed `fresh_v4`; the test that keeps the file equal to the defaults failed (ACE CI on `f69b408`). Both now name the new family `fresh_v5`, which has open goals for the stop-and-resume drill and for further runs.
