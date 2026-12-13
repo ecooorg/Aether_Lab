@@ -47,7 +47,11 @@ def check(name: str, ok: bool, detail: str) -> dict[str, Any]:
 
 # ---- pure evaluation (tested without GitHub) ---------------------------------------------------------------------------------
 
+SELF = "Health Check"  # never judged by its own previous result: a red run would otherwise keep itself red for ever
+
+
 def evaluate_red(runs: list[dict], ignore: set[str]) -> list[dict]:
+    ignore = ignore | {SELF}
     latest: dict[str, dict] = {}
     for run in runs:
         if run.get("conclusion") in IGNORED or run.get("name") in ignore:

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.1 - Health check no longer blocks itself
+
+- The first hourly checks stayed red after the problem was fixed because the check counted its own earlier failed run as a red workflow. It now ignores its own workflow in that rule (its real findings are listed separately). Test added. Unchanged: everything else.
+
 ## 0.33.0 - Hourly health check with e-mail alert
 
 - Owner request 2026-12-13. `health-check.yml` + `scripts/health_check.py` (same engine in the three repositories) confirm every hour that the loop runs: a successful Experiment, Finalize, Conductor and Watchdog run within the limits of `.github/health-check.json`, a fresh `ace-ledger`, `ace validate-state` on the real ledger, no red workflow, the log archive branch fresh (the check starts the archive when it is stale), the other repositories' checks alive. A problem opens one issue labelled `health` that mentions the owner (GitHub e-mails it), repeats at most every 12 hours and closes on recovery; the job is red too. The conductor starts the check when the last run is older than 50 minutes because the cron rarely fires. `tests/unit/test_conductor.py` allows exactly one new dispatch target, `health-check.yml`. Tests: `tests/unit/test_health_check.py`.
