@@ -40,7 +40,7 @@ def test_no_sleep_loops_or_credentials(name):
 def test_only_the_finalizer_can_write_to_the_repository():
     for name, text in WORKFLOWS.items():
         writes = "contents: write" in text
-        assert writes == (name in {"ace_finalize_ledger.yml", "ace_compact_ledger.yml"}), name
+        assert writes == (name in {"ace_finalize_ledger.yml", "ace_compact_ledger.yml", "archive_workflow_logs.yml"}), name
 
 
 def test_experiment_workflow_cannot_write_and_does_not_keep_ledger_credentials():

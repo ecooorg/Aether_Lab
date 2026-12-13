@@ -10,6 +10,7 @@ Each run loads state, performs one bounded experiment and ends; no workflow wait
 | `ace_evaluation.yml` | manual | `contents: read` | multi-seed comparison against baselines, report as artifact |
 | `ace_compact_ledger.yml` | manual | `contents: write` | snapshot and prune old ledger entries, chain stays verifiable |
 | `ace_reproducibility.yml` | manual | `contents: read` | re-run a recorded experiment, compare result digests |
+| `archive_workflow_logs.yml` | hourly cron, manual | `contents: write`, `actions: read` | the only writer of branch `workflow-logs`: copies the full log of every completed run attempt to `workflow-logs/<workflow>/<YYYY-MM-DD>/<run_id>-a<attempt>-<conclusion>.log.gz` with a daily index; nothing is deleted. Script `.github/scripts/archive_workflow_logs.py` (from `main`), at most 200 downloads per pass |
 
 ## Why dispatch instead of `workflow_run`
 

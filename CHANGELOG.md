@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.25.0 - Workflow logs are kept without a time limit
+
+- Owner request 2026-12-13, quoted: "нам необходимо хранить логи в репозитории без ограничения срока. необходимо создать в каждом репо папку и в ней вложенные папки по каждому workflows". New `archive_workflow_logs.yml` (hourly, manual) runs `.github/scripts/archive_workflow_logs.py` from `main`: every completed run attempt's full log goes to branch `workflow-logs`, `workflow-logs/<workflow>/<YYYY-MM-DD>/<run_id>-a<attempt>-<conclusion>.log.gz`, with `_index/<day>.tsv` and a `_state.json` cursor. A separate branch keeps `main` small and starts no workflows. Expired logs are recorded as unavailable; the first pass backfills 90 days, at most 200 downloads per pass. The same mechanism is added to `Aether_Reverse` and `Evolution_Lab` at the owner's request.
+- Repository policy: the archiver is the third workflow allowed `contents: write` (writes only `workflow-logs`; owner granted the permission 2026-12-13). Tests `tests/unit/test_archive_workflow_logs.py`.
+
 ## 0.24.0 - What was useful in the ACAW prototype; prototype removed
 
 - Owner request 2026-12-13: keep from `acaw_core/` only what is useful, delete the rest. Review: a toy world with hand-written matrices, `main.py` did not compile, flat imports, an undeclared `numpy` dependency, no tests; the Markov "thought" text chose actions by keywords; its causal module compared its own model's predictions, not real interventions. It also failed the Lint step (38 ruff errors) since its upload.
