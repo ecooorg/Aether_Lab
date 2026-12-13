@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.31.0 - Compaction is atomic too
+
+- Owner request 2026-12-13: `snapshots.compact` wrote the snapshot and then deleted the folded entry files one by one, so a crash in between left the snapshot and loose entries both visible (duplicate sequence numbers). It now uses the ledger transaction: the transaction also carries deletions, applied after every new file is in place (`manifest.json` lists `deletes`), `Ledger.recover()` runs first and finishes an interrupted compaction by rolling forward (a missing file to delete is not an error). Tests kill the compaction at the commit point, before the snapshot is in place and in the middle of the deletions; after recovery the chain verifies, there are no duplicate sequence numbers and a second compaction finds nothing to fold.
+
 ## 0.30.0 - The finalizer records only completed, successful experiments
 
 - Audit finding P1 (owner): `ace_finalize_ledger.yml` accepted a producer in state `in_progress` or `queued`, so an experiment cancelled after it had dispatched the finalizer could still reach the permanent ledger. The finalizer now waits until the producer run is completed (`gh run watch`, no `sleep` in the file) and requires `completed success`; the state is read again immediately before the ledger is touched and again before the push. Job timeout 10→25 minutes for the wait. Test `test_finalizer_trusts_code_from_main_and_checks_the_producer` pins it.

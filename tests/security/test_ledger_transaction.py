@@ -116,3 +116,84 @@ def test_recovery_refuses_a_tampered_staged_file_and_unsafe_paths(tmp_path):
     with pytest.raises(TransactionError, match="does not match"):
         tx.recover(tmp_path)
     assert json.loads((tmp_path / ".tx" / "manifest.json").read_text())["files"][0]["path"] == "a.json"
+
+
+# ---- compaction is part of the same mechanism (0.31) -----------------------------------------------------------------
+
+def _ledger_with_entries(tmp_path, count=6):
+    from ace.memory import Ledger
+
+    ledger = Ledger(tmp_path / "compact-ledger")
+    ledger.root.mkdir()
+    for index in range(count):
+        ledger.append(str(500 + index), "experiment", {})
+    return ledger
+
+
+def _consistent(ledger, expected_head):
+    assert not tx.pending(ledger.root)
+    assert ledger.verify_chain() == [], ledger.verify_chain()
+    seqs = [item["seq"] for item in ledger.entries()]
+    assert seqs == list(range(1, expected_head + 1)), seqs  # no gap and, above all, no duplicate from snapshot plus loose file
+    assert ledger.head()["seq"] == expected_head
+
+
+def test_compaction_is_all_or_nothing_when_the_commit_point_fails(tmp_path, monkeypatch):
+    from ace.memory.snapshots import compact
+
+    ledger = _ledger_with_entries(tmp_path)
+    before = snapshot(ledger.root)
+    crash_on_nth_replace(monkeypatch, 1)
+    with pytest.raises(Crash):
+        compact(ledger.root, keep_recent=2)
+    assert snapshot(ledger.root) == before
+    _consistent(ledger, 6)
+
+
+def test_a_crash_while_the_snapshot_is_switched_in_is_finished_by_recovery(tmp_path, monkeypatch):
+    from ace.memory.snapshots import compact
+
+    ledger = _ledger_with_entries(tmp_path)
+    crash_on_nth_replace(monkeypatch, 2)  # after the commit point, before the snapshot is in place; no deletion has started
+    with pytest.raises(Crash):
+        compact(ledger.root, keep_recent=2)
+    monkeypatch.undo()
+    assert ledger.recover() == "rolled_forward"
+    _consistent(ledger, 6)
+    assert len(list((ledger.root / "entries").glob("*.json"))) == 2 and list((ledger.root / "snapshots").glob("snapshot-*.json"))
+
+
+def test_a_crash_in_the_middle_of_the_deletions_is_finished_by_recovery(tmp_path, monkeypatch):
+    from ace.memory.snapshots import compact
+
+    ledger = _ledger_with_entries(tmp_path)
+    real, calls = Path.unlink, {"n": 0}
+
+    def unlink(self, *args, **kwargs):
+        calls["n"] += 1
+        if calls["n"] == 2:
+            raise Crash("kill during deletions")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "unlink", unlink)
+    with pytest.raises(Crash):
+        compact(ledger.root, keep_recent=2)
+    monkeypatch.undo()
+    assert tx.pending(ledger.root)
+    assert any("unfinished" in problem for problem in ledger.verify_chain())  # snapshot and some loose entries both visible: flagged
+    assert ledger.recover() == "rolled_forward"
+    _consistent(ledger, 6)
+    assert compact(ledger.root, keep_recent=2) is None  # nothing is left to fold
+
+
+def test_compaction_recovers_a_crashed_write_before_it_looks_at_the_chain(tmp_path, monkeypatch):
+    from ace.memory.snapshots import compact
+
+    ledger = _ledger_with_entries(tmp_path, count=3)
+    crash_on_nth_replace(monkeypatch, 2)  # an append crashes after its commit point: the entry file is not in place yet
+    with pytest.raises(Crash):
+        ledger.append("999", "experiment", {})
+    monkeypatch.undo()
+    assert tx.pending(ledger.root)
+    compact(ledger.root, keep_recent=1)
+    _consistent(ledger, 4)
