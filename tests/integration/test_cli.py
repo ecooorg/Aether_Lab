@@ -35,12 +35,17 @@ def test_reproduce_refuses_a_different_config_or_state(learned, tmp_path):
 
 
 def test_validate_state_reports_problems(learned, tmp_path):
-    ledger, delta, _ = learned
-    copy = tmp_path / "copy"
-    shutil.copytree(delta / "skills", copy / "skills")
-    assert main(["validate-state", "--dir", str(copy)]) == 0
-    (copy / "skills" / "sum_even.json").write_text("{}")
-    assert main(["validate-state", "--dir", str(copy)]) == 2
+    from ace.memory.ledger import apply_delta
+
+    _, delta, _ = learned
+    ledger_dir = tmp_path / "state"
+    ledger_dir.mkdir()
+    from ace.memory.ledger import Ledger
+
+    apply_delta(Ledger(ledger_dir), delta, "1001")
+    assert main(["validate-state", "--dir", str(ledger_dir)]) == 0
+    (ledger_dir / "skills" / "sum_even.json").write_text("{}")
+    assert main(["validate-state", "--dir", str(ledger_dir)]) == 2
 
 
 def test_compact_and_evaluate_commands(tmp_path):
