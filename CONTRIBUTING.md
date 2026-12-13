@@ -1,6 +1,6 @@
 # Contributing
 
-Work happens on `main` in small, verified steps. Language: repository files, code, comments and commits are in English.
+Work happens on `main` in small, verified steps. Language: the application, its output, the documentation and every repository file, code, comment and commit are in English; chat with the owner is in Russian or English, the language the owner writes in (owner, 2026-12-13). The owner is in Zurich, Switzerland (Europe/Zurich, UTC+1 in winter, UTC+2 in summer): give the owner times in Zurich time and say so; stored timestamps and schedules stay in UTC.
 
 ## Before every push
 

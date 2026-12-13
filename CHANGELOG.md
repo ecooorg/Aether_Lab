@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.3 - Owner region and language rules recorded
+
+- Owner request 2026-12-13. `CONTRIBUTING.md` states that the owner is in Zurich, Switzerland (times are given to the owner in Zurich time, stored timestamps stay UTC) and that the application, documentation and all files are English while chat is Russian or English.
+
 ## 0.33.2 - A superseded experiment is not a failure
 
 - Owner report 2026-12-13 (e-mails about errors). Run 49089108106 of `ACE Finalize Ledger` was red with "the ledger changed since the experiment started": two experiments started from the same ledger state, the second was correctly refused and nothing was written, but the red run counted towards the failure streak and sent an e-mail. `apply_delta` now raises `StaleExperiment` for that case, `ace finalize` exits with 3 and the finalizer ends with a notice instead of a failure. Every other refusal stays an error (exit 2). Tests in `tests/integration/test_cli.py`.
