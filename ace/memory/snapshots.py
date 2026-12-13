@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from .serialization import digest, pretty, read_json, require_valid
+from .transaction import Transaction, TransactionError
 
 
 def _snapshot_paths(root: Path) -> list[Path]:
@@ -28,6 +29,7 @@ def compact(root: Path, keep_recent: int = 5) -> Path | None:
     from .ledger import Ledger
 
     ledger = Ledger(root)
+    ledger.recover()  # a compaction or finalization that a crash interrupted is finished or discarded first
     problems = ledger.verify_chain()
     if problems:
         raise ValueError("refusing to compact an invalid ledger: " + problems[0])
@@ -43,10 +45,16 @@ def compact(root: Path, keep_recent: int = 5) -> Path | None:
                 "skills": skills, "world_model_digest": digest(read_json(world_path)) if world_path.is_file() else digest({})}
     require_valid("snapshot", snapshot)
     target = root / "snapshots" / f"snapshot-{entries[-1]['seq']:06d}.json"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(pretty(snapshot), encoding="utf-8")
+    # One transaction: the snapshot appears first, the folded entry files are removed after it. A crash can never leave
+    # the snapshot and the loose entries both visible at the end (that would duplicate sequence numbers) or neither.
+    transaction = Transaction(root)
+    transaction.put(f"snapshots/{target.name}", pretty(snapshot))
     for path in old:
-        path.unlink()
+        transaction.delete(f"entries/{path.name}")
+    try:
+        transaction.commit()
+    except TransactionError as exc:
+        raise ValueError(str(exc)) from exc
     return target
 
 

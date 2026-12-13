@@ -5,7 +5,8 @@ between two writes left skills or a world model without the chain entry that jus
 
 1. stages every new file under ``<root>/.tx/files/`` (nothing in the live tree changes yet),
 2. writes ``<root>/.tx/manifest.json`` (path and sha256 of every file) by an atomic rename: this is the commit point,
-3. moves the staged files into place with atomic renames (``head.json`` last) and removes ``.tx``.
+3. moves the staged files into place with atomic renames (``head.json`` last), then removes the files the transaction deletes
+   (compaction folds entries into a snapshot: the snapshot is in place before any entry file goes) and removes ``.tx``.
 
 ``recover`` finishes a transaction whose manifest exists (roll forward; each staged file is moved or already in place with the
 recorded hash) and discards one without a manifest (roll back: the live tree was never touched). Both end with ``.tx`` gone.
@@ -60,13 +61,19 @@ class Transaction:
     def __init__(self, root: Path) -> None:
         self.root = root
         self.files: dict[str, bytes] = {}
+        self.deletes: list[str] = []
 
     def put(self, relative: str, text: str) -> None:
         _safe(self.root, relative)
         self.files[relative] = text.encode("utf-8")
 
+    def delete(self, relative: str) -> None:
+        _safe(self.root, relative)
+        if relative not in self.deletes:
+            self.deletes.append(relative)
+
     def commit(self) -> None:
-        if not self.files:
+        if not self.files and not self.deletes:
             return
         if pending(self.root):
             raise TransactionError("an unfinished ledger transaction exists; recover it first")
@@ -80,7 +87,8 @@ class Transaction:
                     stream.flush()
                     os.fsync(stream.fileno())
             order = sorted(self.files, key=lambda item: (item == HEAD, item))
-            manifest = {"files": [{"path": item, "sha256": _sha256(self.files[item])} for item in order]}
+            manifest = {"files": [{"path": item, "sha256": _sha256(self.files[item])} for item in order], "deletes": sorted(self.deletes)}
+            (self.root / TX_DIR).mkdir(parents=True, exist_ok=True)
             temporary = self.root / TX_DIR / (MANIFEST + ".part")
             with open(temporary, "w", encoding="utf-8") as stream:
                 stream.write(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
@@ -109,6 +117,8 @@ def _roll_forward(root: Path) -> None:
             _fsync_dir(final.parent)
         elif not final.is_file() or _sha256(final.read_bytes()) != expected:
             raise TransactionError(f"cannot finish the ledger transaction: {relative} is neither staged nor in place")
+    for relative in manifest.get("deletes", []):  # after every new file is in place; deleting a missing file is not an error
+        _safe(root, relative).unlink(missing_ok=True)
     shutil.rmtree(root / TX_DIR)
 
 
