@@ -110,7 +110,8 @@ jobs:
           exit 1
 
       - name: Hand the next decision back to the conductor (owner 2026-12-12; the conductor applies every limit)
-        # The 6-hour cron rarely fires here; after a recorded experiment the conductor decides whether to start the next one.
+        # The 6-hour cron rarely fires here; after every finalization (also a failed one) the conductor decides whether to start the next one.
+        if: ${{ always() }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}

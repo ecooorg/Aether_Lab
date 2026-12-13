@@ -6,6 +6,8 @@ name: ACE Conductor
 # finalization still validates every result before it reaches the ledger. Switch off: repository variable
 # ACE_CONDUCTOR_DISABLED=true or "enabled": false. It cannot write to the repository (only the
 # finalization workflows can); the decision and status are printed to the job log and summary for AI readers.
+# 0.27: a scheduled run uses recover=true (one probe experiment per 20-minute cooldown after a failure streak, a cap of 12),
+# and a failed finalization counts as a failure; the finalizer hands off after every run, not only after a success.
 
 on:
   schedule:
@@ -18,6 +20,11 @@ on:
     inputs:
       force:
         description: "true: resume after a manual stop or a failure streak (budgets still apply)"
+        required: false
+        default: "false"
+        type: string
+      recover:
+        description: "true (sent by the watchdog): one automatic probe experiment after a failure streak, with a cooldown and a cap"
         required: false
         default: "false"
         type: string
@@ -54,7 +61,9 @@ jobs:
           set -uo pipefail
           mkdir -p conductor
           gh api "repos/$REPOSITORY/actions/workflows/ace_experiment.yml/runs?per_page=100" \
-            --jq '[.workflow_runs[] | {id, status, conclusion, created_at, head_branch}]' > conductor/runs.json || echo '[]' > conductor/runs.json
+            --jq '[.workflow_runs[] | {id, status, conclusion, created_at, updated_at, head_branch}]' > conductor/runs.json || echo '[]' > conductor/runs.json
+          gh api "repos/$REPOSITORY/actions/workflows/ace_finalize_ledger.yml/runs?per_page=30" \
+            --jq '[.workflow_runs[] | {id, status, conclusion, created_at, updated_at, head_branch}]' > conductor/finalize_runs.json || echo '[]' > conductor/finalize_runs.json
           seq=0
           if gh api "repos/$REPOSITORY/contents/head.json?ref=ace-ledger" --jq .content | base64 -d > conductor/head.json 2>/dev/null; then
             seq="$(python -c "import json; print(int(json.load(open('conductor/head.json')).get('seq', 0)))" 2>/dev/null || echo 0)"
@@ -68,11 +77,12 @@ jobs:
           EVENT: ${{ github.event_name }}
           DISABLED: ${{ vars.ACE_CONDUCTOR_DISABLED }}
           FORCE: ${{ inputs.force }}
+          RECOVER: ${{ inputs.recover }}
         run: |
           set -euo pipefail
           PYTHONDONTWRITEBYTECODE=1 python -m ace.conductor \
-            --runs conductor/runs.json --ledger conductor/ledger.json --event "$EVENT" --main-sha "$(cat conductor/main_sha.txt)" \
-            --disabled "${DISABLED:-}" --force "${FORCE:-}" --decision-out conductor/decision.json --status-out conductor/status.json
+            --runs conductor/runs.json --finalize-runs conductor/finalize_runs.json --ledger conductor/ledger.json --event "$EVENT" --main-sha "$(cat conductor/main_sha.txt)" \
+            --disabled "${DISABLED:-}" --force "${FORCE:-}" --recover "${RECOVER:-}" --decision-out conductor/decision.json --status-out conductor/status.json
           cat conductor/status.json
           { echo "## ACE conductor"; echo '```json'; cat conductor/status.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 

@@ -10,8 +10,8 @@ from typing import Any
 
 SCHEMA_DIR = Path(__file__).resolve().parents[2] / "state" / "schemas"
 # A guard against a corrupt or hostile file, not a size budget. The world model is rewritten with indent=2 and reached 1.99 MB at
-# ledger entry ~290 (5458 states, 2529 prediction records); the finalizer then refused every run. It grows about 7 KB per entry.
-MAX_JSON_BYTES = 20_000_000
+# ledger entry ~290 (5458 states, 2529 prediction records); the finalizer then refused every run. It grows about 7 KB per entry (3000 entries ~ 23 MB).
+MAX_JSON_BYTES = 50_000_000
 
 
 class SchemaError(ValueError):
