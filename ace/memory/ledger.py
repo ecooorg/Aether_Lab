@@ -20,6 +20,7 @@ from ace.skill_library import Skill, SkillRegistry, reverify, validate_skill
 from ace.verification.acceptance import AcceptancePolicy
 
 from .serialization import digest, pretty, read_json, require_valid, validate
+from .transaction import Transaction, TransactionError, pending, recover
 
 GENESIS = "0"
 TRUSTED_POLICY = AcceptancePolicy()  # a delta may never be accepted under a weaker policy
@@ -50,6 +51,13 @@ class Ledger:
         found.sort(key=lambda item: item["seq"])
         return found
 
+    def recover(self) -> str:
+        """Finish or discard a write that a crash interrupted (see ``transaction``)."""
+        try:
+            return recover(self.root)
+        except TransactionError as exc:
+            raise LedgerError(str(exc)) from exc
+
     def head(self) -> dict[str, Any]:
         entries = self.entries()
         return {"seq": entries[-1]["seq"], "hash": entries[-1]["hash"]} if entries else {"seq": 0, "hash": GENESIS}
@@ -57,6 +65,8 @@ class Ledger:
     def verify_chain(self) -> list[str]:
         """Problems in the chain: schema errors, a broken link, a wrong hash, a gap in the sequence, a stale head."""
         problems: list[str] = []
+        if pending(self.root):
+            problems.append("an unfinished write transaction is present (.tx); run recovery before relying on this ledger")
         previous, expected = GENESIS, 1
         for item in self.entries():
             for problem in validate("ledger_entry", item):
@@ -74,16 +84,24 @@ class Ledger:
         return problems
 
     # ---- writing -----------------------------------------------------------------------------------
-    def append(self, run_id: str, kind: str, payload: dict[str, Any]) -> dict[str, Any]:
+    def build_entry(self, run_id: str, kind: str, payload: dict[str, Any]) -> dict[str, Any]:
         head = self.head()
         entry = {"schema": "ace-ledger-entry@1", "seq": head["seq"] + 1, "prev_hash": head["hash"], "run_id": run_id,
                  "kind": kind, "recorded_at": datetime.now(timezone.utc).isoformat(), "payload": payload}
         entry["hash"] = entry_hash(entry)
         require_valid("ledger_entry", entry)
-        directory = self.root / "entries"
-        directory.mkdir(parents=True, exist_ok=True)
-        (directory / f"{entry['seq']:06d}-{run_id}.json").write_text(pretty(entry), encoding="utf-8")
-        (self.root / "head.json").write_text(pretty({"seq": entry["seq"], "hash": entry["hash"]}), encoding="utf-8")
+        return entry
+
+    @staticmethod
+    def stage_entry(transaction: Transaction, entry: dict[str, Any]) -> None:
+        transaction.put(f"entries/{entry['seq']:06d}-{entry['run_id']}.json", pretty(entry))
+        transaction.put("head.json", pretty({"seq": entry["seq"], "hash": entry["hash"]}))
+
+    def append(self, run_id: str, kind: str, payload: dict[str, Any]) -> dict[str, Any]:
+        entry = self.build_entry(run_id, kind, payload)
+        transaction = Transaction(self.root)
+        self.stage_entry(transaction, entry)
+        transaction.commit()
         return entry
 
     def load_registry(self) -> SkillRegistry:
@@ -135,6 +153,7 @@ def apply_delta(ledger: Ledger, delta: Path, run_id: str) -> dict[str, Any]:
     record is checked against the files, and the world-model history may only be extended. Raises LedgerError
     and leaves the ledger untouched on any failure.
     """
+    ledger.recover()  # a crashed earlier write is finished or discarded before anything is trusted
     problems = ledger.verify_chain()
     if problems:
         raise LedgerError("ledger chain is invalid: " + "; ".join(problems[:3]))
@@ -194,11 +213,20 @@ def apply_delta(ledger: Ledger, delta: Path, run_id: str) -> dict[str, Any]:
                 if now is None or now[0] < values[0] or now[1] < values[1]:
                     raise LedgerError("transition counts decreased")
 
-    # everything verified: write
-    staged.save(ledger.root)
-    (ledger.root / "world_model.json").write_text(pretty(world), encoding="utf-8")
-    entry = ledger.append(run_id, "experiment", {
+    # everything verified: stage every file, then switch to the new state in one transaction (all or nothing)
+    entry = ledger.build_entry(run_id, "experiment", {
         "config_digest": record["config_digest"], "seed": record["seed"], "code_sha": record["code_sha"],
         "result_digest": record["result_digest"], "skills": record["skills"], "actions": record["actions"],
         "calibration": record["calibration"]})
+    transaction = Transaction(ledger.root)
+    for relative, text in staged.texts().items():
+        existing = ledger.root / relative
+        if not existing.is_file() or existing.read_text(encoding="utf-8") != text:
+            transaction.put(relative, text)
+    transaction.put("world_model.json", pretty(world))
+    ledger.stage_entry(transaction, entry)
+    try:
+        transaction.commit()
+    except TransactionError as exc:
+        raise LedgerError(str(exc)) from exc
     return entry

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.29.0 - Atomic ledger writes with crash recovery; one source for the version
+
+- Audit finding (owner, high priority): `apply_delta` wrote the skills, the world model, the chain entry and `head.json` one after another, so a crash between two writes left skills or a world model without the chain entry that justifies them. New `ace/memory/transaction.py`: every file is staged under `.tx/files/`, `.tx/manifest.json` (paths and sha256) is renamed into place as the commit point, then the files are moved with atomic renames and `head.json` last. `Ledger.recover()` (called first by `apply_delta`) finishes a transaction that has a manifest (roll forward, hashes checked) and discards one without (roll back); `verify_chain` reports an unfinished transaction. `Ledger.append` uses the same transaction. Tests `tests/security/test_ledger_transaction.py` kill the write at every step. Not covered: compaction (`snapshots.compact`) still deletes entries after writing the snapshot; it runs in its own workflow and is a candidate for the same treatment.
+- Audit finding (owner): README and `docs/ACE_ROADMAP.md` said 0.24.0 while the project was 0.28.0. The version now has one source, `ace.__version__`; `pyproject.toml` reads it (`dynamic`), `python -m ace.versioning` checks the documents and `--write` rewrites them; test `tests/unit/test_version_sync.py` fails when a document or the newest changelog entry lags.
+- Correction: the 0.28.0 entry below was lost when it was committed (a faulty edit script), so 0.28.0 had no changelog entry until now.
+
+## 0.28.0 - A watchdog keeps the ACE loop alive
+
+- Owner approval 2026-12-13 ("разрешаю"): `ace_watchdog.yml` (dispatch-only, trusted `main` code, `contents: read`, no secrets, one at a time) waits 20 minutes, asks the conductor to decide with `recover=true` and arms its next run; the conductor arms one whenever none is waiting. It stops re-arming when ACE is switched off, stopped by the owner, out of ledger budget, or after 12 failures in a row. The loop no longer depends on GitHub running the cron.
+- Policy change, owner-approved: `test_no_sleep_loops_or_credentials` allows exactly one bounded `sleep` in `ace_watchdog.yml` and no `while`/`until`; every other workflow keeps the ban.
+
 ## 0.27.0 - The ACE loop survives a failed finalization
 
 - Owner request 2026-12-13: keep the experiments running without failures. Before, the finalizer handed off to the conductor only after a success, so one failed finalization ended the chain until the late 6-hour cron. Now it hands off after every finalization; the conductor counts failed finalizations in the failure streak (a run that records nothing is a failure) and a scheduled run uses `recover`: after a streak of 3 it may start one probe experiment per 20-minute cooldown, and gives up at 12 failures in a row until `force=true`. A manual stop, the switches and the budgets are never overridden.
