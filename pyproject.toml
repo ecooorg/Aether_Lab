@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aether-cognitive-engine"
-version = "0.28.0"
+dynamic = ["version"]
 description = "Aether Cognitive Engine (ACE): a symbolic-first, CPU-only, verifiable skill-learning research system"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -12,6 +12,9 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest==8.3.4", "ruff==0.8.4", "mypy==1.13.0"]
+
+[tool.setuptools.dynamic]
+version = {attr = "ace.__version__"}
 
 [tool.setuptools.packages.find]
 include = ["ace*", "benchmarks*"]

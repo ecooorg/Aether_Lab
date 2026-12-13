@@ -50,11 +50,15 @@ class SkillRegistry:
             raise RegistryError("a replacement must have a higher version")
         self.skills[skill.skill_id] = skill
 
+    def texts(self) -> dict[str, str]:
+        """Relative path -> file text of every skill, exactly as ``save`` writes it."""
+        return {f"skills/{skill_id}.json": json.dumps(skill.to_dict(), indent=2, sort_keys=True) + "\n" for skill_id, skill in self.skills.items()}
+
     def save(self, root: Path) -> None:
         directory = root / "skills"
         directory.mkdir(parents=True, exist_ok=True)
-        for skill_id, skill in self.skills.items():
-            (directory / f"{skill_id}.json").write_text(json.dumps(skill.to_dict(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        for relative, text in self.texts().items():
+            (root / relative).write_text(text, encoding="utf-8")
 
     @staticmethod
     def load(root: Path) -> "SkillRegistry":
