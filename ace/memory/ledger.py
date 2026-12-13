@@ -30,6 +30,10 @@ class LedgerError(ValueError):
     pass
 
 
+class StaleExperiment(LedgerError):
+    """The experiment started from a ledger state that has since moved on: nothing is recorded and nothing is wrong."""
+
+
 def entry_hash(entry: dict[str, Any]) -> str:
     return digest({key: value for key, value in entry.items() if key != "hash"})
 
@@ -245,7 +249,7 @@ def apply_delta(ledger: Ledger, delta: Path, run_id: str) -> dict[str, Any]:
     if any(entry["run_id"] == run_id for entry in ledger.entries()):
         raise LedgerError("this run was already finalized")
     if record["input_head"] != ledger.head():
-        raise LedgerError("the ledger changed since the experiment started; run it again")
+        raise StaleExperiment("the ledger changed since the experiment started; run it again")
     weaker = _weaker(record["policy"])
     if weaker:
         raise LedgerError("; ".join(weaker))

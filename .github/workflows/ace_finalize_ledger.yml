@@ -97,7 +97,13 @@ jobs:
           [ "$state" = "completed success" ] || { echo "Run $RUN_ID is no longer a completed, successful run ($state); nothing is recorded."; exit 1; }
           cd trusted
           python -m ace validate-state --dir ../ledger
-          python -m ace finalize --delta ../delta --ledger-dir ../ledger --run-id "$RUN_ID"
+          rc=0
+          python -m ace finalize --delta ../delta --ledger-dir ../ledger --run-id "$RUN_ID" || rc=$?
+          if [ "$rc" = "3" ]; then
+            echo "::notice::Superseded: another experiment was recorded while this one ran; nothing is recorded and nothing is wrong."
+            exit 0
+          fi
+          exit "$rc"
 
       - name: Commit and push the ledger branch
         env:
