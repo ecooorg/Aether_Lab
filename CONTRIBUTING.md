@@ -36,4 +36,4 @@ Owner rule of 2026-12-12: reports are extremely short and concrete: a few senten
 
 ## Unattended runs
 
-Owner rule of 2026-12-12, quoted: "Испытания должны проходить автономно, а ты должен анализировать результаты только после моего запроса. тратить лимиты на очень частый анализ - непродуктивно." Conductor, experiments and finalizers run unattended. An assistant records the run ids it started and ends its pass; it does not poll or analyse runs until the owner asks. After its own push it may look once at ACE CI on that exact SHA and fixes forward a red `main` it caused.
+Owner rule of 2026-12-12, quoted: "Trials must run autonomously, and you must analyse the results only after my request. Spending limits on very frequent analysis is unproductive." Conductor, experiments and finalizers run unattended. An assistant records the run ids it started and ends its pass; it does not poll or analyse runs until the owner asks. After its own push it may look once at ACE CI on that exact SHA and fixes forward a red `main` it caused.
