@@ -58,6 +58,9 @@ def test_finalizer_trusts_code_from_main_and_checks_the_producer():
     assert "ref: main" in text
     assert "gh workflow run ace_conductor.yml" in text and "force=false" in text and "force=true" not in text
     assert '"completed success"' in text and "nothing is recorded" in text  # a producer that ended without success is refused
+    assert "gh run watch" in text  # it waits until the producer is COMPLETED
+    assert not re.search(r'"in_progress |queued "', text)  # a running or queued producer is never accepted
+    assert text.count('"completed success"') >= 3  # checked after the wait, before the ledger is touched and before the push
 
 
 def test_no_secrets_are_committed():
