@@ -11,6 +11,7 @@ watchdog, which sleeps once (see below).
 | `ace_watchdog.yml` | dispatch only (by the conductor and by itself) | `contents: read`, `actions: write` only to dispatch | one `sleep 1200`, then dispatches the conductor with `recover=true` and arms the next watchdog (the decision `rearm_watchdog` from `ace/conductor.py`). It restarts the loop after a stop without relying on the cron. Policy test allows `sleep` in this file only |
 | `ace_experiment.yml` | manual or from the conductor (inputs validated) | `contents: read`, `actions: write` only to dispatch | clone the ledger read-only without `.git`, run one experiment, upload artifact `ace-experiment-<run_id>`, dispatch the finalizer |
 | `ace_finalize_ledger.yml` | manual dispatch from the experiment | `contents: write`, `actions: write` (only to dispatch the conductor) | the only writer of branch `ace-ledger` besides compaction: waits for the producing run to complete (`gh run watch`, up to 15 minutes) and requires `completed success` before reading the artifact, before `ace finalize` and before the push; runs trusted code from `main`; `apply_delta` writes skills, world model, entry and `head.json` in one transaction; commits; then always dispatches the conductor (`force=false`). GitHub does not fire `workflow_run` for runs started with the workflow token, hence the dispatch |
+| `health-check.yml` | hourly cron, after pushes to its own files, manual, and started by the conductor when the last run is older than 50 minutes | `contents: read`, `actions: write` (only to start the log archive when it is stale), `issues: write` | checks that the experiment loop really runs (recent successful Experiment, Finalize, Conductor and Watchdog runs, fresh `ace-ledger`, `ace validate-state` on the ledger, no red workflow, the other repositories' checks alive) and writes every value to the job summary. A failed check opens one issue labelled `health` that mentions the owner, so GitHub sends an e-mail; the issue closes itself on recovery. Code `scripts/health_check.py`, rules `.github/health-check.json` |
 | `ace_evaluation.yml` | manual | `contents: read` | multi-seed comparison against baselines, report as artifact |
 | `ace_compact_ledger.yml` | manual | `contents: write` | folds old entries into a snapshot and removes the loose files in one transaction (since 0.31); the chain stays verifiable. Same concurrency group as the finalizer |
 | `ace_reproducibility.yml` | manual | `contents: read` | re-run a recorded experiment, compare result digests |
@@ -30,6 +31,10 @@ or malformed `head.json` (0.32).
 (failed finalizations count). A scheduled or watchdog run uses `recover`: one probe experiment per 20-minute cooldown, given up after
 12 failures in a row. A manual stop (last run cancelled), `enabled: false` and the budgets are never overridden; the owner resumes with
 `force=true`. Edit the file only inside its documented bounds (1000 runs, 5000 entries).
+
+## Health check and e-mail
+
+The owner's e-mail is not stored in the repository: GitHub sends the mail to the address in the account settings (Settings -> Notifications -> Default notifications email, verified under Settings -> Emails). Issues and mentions must stay enabled there (Notifications -> Subscriptions: Email). The same file is used in all three repositories; each one also checks that the others' health checks ran, because a dead check cannot report itself.
 
 ## Why dispatch instead of `workflow_run`
 

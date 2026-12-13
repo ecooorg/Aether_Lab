@@ -89,7 +89,7 @@ WORKFLOW = Path(".github/workflows/ace_conductor.yml").read_text()
 def test_workflow_runs_trusted_code_without_secrets_and_dispatches_only_the_experiment():
     assert "ref: main" in WORKFLOW and "persist-credentials: false" in WORKFLOW
     assert "secrets." not in WORKFLOW
-    assert sorted(re.findall(r"gh workflow run (\S+)", WORKFLOW)) == ["ace_experiment.yml", "ace_watchdog.yml"]
+    assert sorted(re.findall(r"gh workflow run (\S+)", WORKFLOW)) == ["ace_experiment.yml", "ace_watchdog.yml", "health-check.yml"]  # health-check.yml: owner request 2026-12-13 (read-only checks, one issue)
     assert "contents: write" not in WORKFLOW and "git push" not in WORKFLOW  # only the finalizers write to the repository
     assert "${{ inputs" not in "\n".join(line for line in WORKFLOW.splitlines() if line.strip().startswith(("run:", "python", "gh ")))
     for line in WORKFLOW.splitlines():

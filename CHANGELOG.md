@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.0 - Hourly health check with e-mail alert
+
+- Owner request 2026-12-13. `health-check.yml` + `scripts/health_check.py` (same engine in the three repositories) confirm every hour that the loop runs: a successful Experiment, Finalize, Conductor and Watchdog run within the limits of `.github/health-check.json`, a fresh `ace-ledger`, `ace validate-state` on the real ledger, no red workflow, the log archive branch fresh (the check starts the archive when it is stale), the other repositories' checks alive. A problem opens one issue labelled `health` that mentions the owner (GitHub e-mails it), repeats at most every 12 hours and closes on recovery; the job is red too. The conductor starts the check when the last run is older than 50 minutes because the cron rarely fires. `tests/unit/test_conductor.py` allows exactly one new dispatch target, `health-check.yml`. Tests: `tests/unit/test_health_check.py`.
+
 ## 0.32.1 - Infrastructure documentation matches the code
 
 - Audit finding (2026-12-13): `docs/ACE_GITHUB_INFRASTRUCTURE.md` still said the workflows had never run, did not mention the conductor, the watchdog, the transactional writes, compaction in one transaction, or the finalizer waiting for the producer, and the README quoted a test count of 143. The document is rewritten from the workflow files and `.github/ace-conductor.json`; the README no longer carries a test count. `tests/unit/test_version_sync.py` fails when a workflow file is not described.
