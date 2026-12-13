@@ -180,7 +180,7 @@ def run_cycle(config: CycleConfig, registry: SkillRegistry, world: WorldModel, c
             # 12 reflect
             seen.append("reflect")
             report.actions.append({
-                "task": task.name, "tier": action.tier, "predicted": round(prediction.p_success, 4), "success": success,
+                "task": task.name, "tier": action.tier, "family": task.family, "predicted": round(prediction.p_success, 4), "success": success,
                 "prediction_error": round(error, 4), "learn_status": result.status, "program": result.program,
                 "iterations": result.iterations, "candidates": result.candidates, "oracle_queries": result.oracle_queries,
                 "counterexamples": len(result.counterexamples),
