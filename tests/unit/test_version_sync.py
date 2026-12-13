@@ -28,3 +28,14 @@ def test_write_repairs_a_lagging_document_and_never_touches_the_changelog(tmp_pa
     assert versioning.write(tmp_path) == ["README.md"]
     assert versioning.check(tmp_path) == []
     assert (tmp_path / "CHANGELOG.md").read_text(encoding="utf-8") == changelog_before
+
+
+def test_infrastructure_doc_lists_every_workflow():
+    """Audit 2026-12-13: the infrastructure document described a state months old. Every workflow file must be named in it."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    text = (root / "docs" / "ACE_GITHUB_INFRASTRUCTURE.md").read_text(encoding="utf-8")
+    missing = [path.name for path in sorted((root / ".github" / "workflows").glob("*.yml")) if path.name not in text]
+    assert not missing, f"not described in docs/ACE_GITHUB_INFRASTRUCTURE.md: {missing}"
+    assert "have not run on GitHub" not in text

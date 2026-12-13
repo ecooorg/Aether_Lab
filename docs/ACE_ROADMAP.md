@@ -1,6 +1,6 @@
 # Roadmap
 
-Version convention: 0.32.0 now; each documentation or code change bumps by 0.1.
+Version convention: 0.32.1 now; each documentation or code change bumps by 0.1.
 
 | Stage | State | Evidence in this repository |
 |---|---|---|
