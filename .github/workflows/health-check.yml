@@ -1,0 +1,66 @@
+name: Health Check
+
+# Hourly check that the tools of the experiments work (not of the experiment results): scripts/health_check.py reads GitHub with the
+# workflow token, decides by .github/health-check.json and, if something is wrong, opens or updates ONE issue labelled `health` that
+# mentions the owner (GitHub e-mails the owner). The job is red when a check fails; a green run is a positive confirmation, with
+# every value in the job summary. It never changes code, only writes that issue and may start the log archive when it is stale.
+# GitHub rarely fires this cron, so the conductor of the loop also starts this workflow whenever the last run is older than 50 minutes
+# (and the other repositories check that this one ran).
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/health_check.py
+      - .github/health-check.json
+      - .github/workflows/health-check.yml
+
+permissions:
+  contents: read
+  actions: write
+  issues: write
+
+concurrency:
+  group: health-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Check out the ledger branch (data only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ace-ledger
+          path: ledger
+          persist-credentials: false
+
+      - name: Validate the stored state against the hash chain
+        run: |
+          set -uo pipefail
+          if out="$(python -m ace validate-state --dir ledger 2>&1)"; then ok=true; else ok=false; fi
+          OK="$ok" OUT="$out" python - <<'PY'
+          import json, os
+          json.dump([{"name": "ace validate-state on ace-ledger", "ok": os.environ["OK"] == "true", "detail": os.environ["OUT"][-300:]}], open("extra.json", "w"))
+          PY
+
+      - name: Run the health check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python scripts/health_check.py --config .github/health-check.json --extra extra.json
