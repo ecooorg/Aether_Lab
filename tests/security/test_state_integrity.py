@@ -65,7 +65,7 @@ def test_a_changed_or_missing_world_model_is_refused(finalized):
 def test_apply_delta_refuses_a_tampered_state(finalized, learned):
     _, delta, _ = learned
     path = finalized.root / "world_model.json"
-    path.write_text(path.read_text().replace('"records"', '"records" ', 1) if False else "{}")
+    path.write_text("{}")
     with pytest.raises(LedgerError):
         apply_delta(finalized, delta, "1002")
 
