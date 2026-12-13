@@ -85,3 +85,8 @@ def test_the_configuration_is_valid_and_the_workflow_is_safe():
     for line in text.splitlines():
         if "uses:" in line:
             assert re.search(r"@[0-9a-f]{40}\b", line)
+
+
+def test_the_check_is_not_red_because_of_its_own_earlier_failure():
+    runs = [run("Health Check", 10, "failure", 1), run("CI", 5, "success", 2)]
+    assert [item["name"] for item in hc.evaluate_red(runs, set())] == ["red: CI"]
