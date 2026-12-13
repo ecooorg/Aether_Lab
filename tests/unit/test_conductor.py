@@ -13,7 +13,7 @@ CONFIG = dict(conductor.DEFAULTS)
 
 def run(minutes_ago, status="completed", conclusion="success", number=1):
     created = (NOW - timedelta(minutes=minutes_ago)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    return {"id": number, "status": status, "conclusion": conclusion, "created_at": created, "head_branch": "main"}
+    return {"id": number, "status": status, "conclusion": conclusion, "created_at": created, "updated_at": created, "head_branch": "main"}
 
 
 TASKS = ["a", "b", "c", "d", "e", "f"]
@@ -69,8 +69,8 @@ def test_configuration_is_validated_and_the_committed_one_is_valid():
     good = dict(conductor.DEFAULTS)
     for bad in ("nope", "[]", json.dumps({**good, "extra": 1}), json.dumps({**good, "enabled": 1}),
                 json.dumps({**good, "experiment_config": "../x.json"}), json.dumps({**good, "experiment_config": "experiments/configs/../../x.json"}),
-                json.dumps({**good, "experiment_config": "experiments/configs/x.txt"}), json.dumps({**good, "max_runs_per_24h": 0}), json.dumps({**good, "max_runs_per_24h": 241}),
-                json.dumps({**good, "max_ledger_entries": 1501}), json.dumps({**good, "max_failure_streak": True})):
+                json.dumps({**good, "experiment_config": "experiments/configs/x.txt"}), json.dumps({**good, "max_runs_per_24h": 0}), json.dumps({**good, "max_runs_per_24h": 1001}),
+                json.dumps({**good, "max_ledger_entries": 5001}), json.dumps({**good, "max_failure_streak": True})):
         with pytest.raises(conductor.ConfigError):
             conductor.parse_config(bad)
 
@@ -95,3 +95,28 @@ def test_workflow_runs_trusted_code_without_secrets_and_dispatches_only_the_expe
     for line in WORKFLOW.splitlines():
         if "uses:" in line:
             assert re.search(r"@[0-9a-f]{40}\b", line)
+
+
+def test_the_watchdog_recovers_one_probe_per_cooldown_and_gives_up_at_the_cap():
+    failed = [run(30 + 10 * i, conclusion="failure", number=i) for i in range(1, 4)]
+    assert decide(failed)["action"] == "skip"
+    probe = conductor.decide(CONFIG, failed, {"seq": 1, "skill_ids": []}, NOW, "schedule", False, False, TASKS, True)
+    assert probe["action"] == "start" and "recovery probe" in probe["reason"]
+    fresh = [run(5, conclusion="failure", number=9)] + failed
+    assert conductor.decide(CONFIG, fresh, {"seq": 1}, NOW, "schedule", False, False, TASKS, True)["action"] == "skip"
+    many = [run(30 + 10 * i, conclusion="failure", number=i) for i in range(1, conductor.RECOVER_STREAK_CAP + 1)]
+    gave_up = conductor.decide(CONFIG, many, {"seq": 1}, NOW, "schedule", False, False, TASKS, True)
+    assert gave_up["action"] == "skip" and "gave up" in gave_up["reason"] and gave_up["rearm_watchdog"] is False
+    stopped = [run(5, conclusion="cancelled", number=5)] + failed
+    assert conductor.decide(CONFIG, stopped, {"seq": 1}, NOW, "schedule", False, False, TASKS, True)["action"] == "skip"
+
+
+def test_a_failing_finalization_counts_as_a_failure_and_the_watchdog_rules_for_rearming():
+    finalize = [run(30 + 10 * i, conclusion="failure", number=i) for i in range(1, 4)]
+    result = conductor.decide(CONFIG, [run(5)], {"seq": 1}, NOW, "schedule", False, False, TASKS, False, finalize)
+    assert result["action"] == "skip" and result["facts"]["failure_streak"] == 3
+    assert decide([run(30)])["rearm_watchdog"] is True
+    assert decide([run(30)], disabled=True)["rearm_watchdog"] is False
+    assert decide([run(30, conclusion="cancelled")])["rearm_watchdog"] is False
+    assert decide(ledger={"seq": conductor.DEFAULTS["max_ledger_entries"], "skill_ids": []})["rearm_watchdog"] is False
+

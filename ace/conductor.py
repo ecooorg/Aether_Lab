@@ -16,9 +16,13 @@ from typing import Any
 
 SCHEMA = "ace-status@1"
 CONFIG_PATH = ".github/ace-conductor.json"
-BOUNDS = {"max_runs_per_24h": (1, 240), "max_failure_streak": (1, 10), "max_ledger_entries": (1, 1500)}
-DEFAULTS: dict[str, Any] = {"enabled": True, "experiment_config": "experiments/configs/curriculum_v1.json", "max_runs_per_24h": 240,
-                            "max_failure_streak": 3, "max_ledger_entries": 1500}
+BOUNDS = {"max_runs_per_24h": (1, 1000), "max_failure_streak": (1, 10), "max_ledger_entries": (1, 5000)}
+DEFAULTS: dict[str, Any] = {"enabled": True, "experiment_config": "experiments/configs/curriculum_v1.json", "max_runs_per_24h": 700,
+                            "max_failure_streak": 3, "max_ledger_entries": 3000}
+# Automatic recovery (0.27): after a failure streak the watchdog may start ONE probe experiment per cooldown; a persistent
+# cause stops at the cap and waits for force=true. A failed finalization counts as a failure (it records nothing).
+RECOVER_COOLDOWN_MINUTES = 20
+RECOVER_STREAK_CAP = 12
 ACTIVE = {"queued", "in_progress", "waiting", "pending", "requested"}
 
 
@@ -49,24 +53,45 @@ def _time(value: str) -> datetime:
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
-def run_facts(runs: list[dict[str, Any]], now: datetime) -> dict[str, Any]:
-    runs = sorted((r for r in runs if r.get("head_branch", "main") == "main"), key=lambda r: r["created_at"], reverse=True)
-    done = [r for r in runs if r.get("status") == "completed" and r.get("conclusion") in {"success", "failure", "timed_out", "cancelled"}]
+def _streak(done: list[dict[str, Any]]) -> int:
     streak = 0
     for run in done:
         if run["conclusion"] in {"failure", "timed_out"}:
             streak += 1
         elif run["conclusion"] == "success":
             break
+    return streak
+
+
+def _finished(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    runs = sorted((r for r in runs if r.get("head_branch", "main") == "main"), key=lambda r: r["created_at"], reverse=True)
+    return [r for r in runs if r.get("status") == "completed" and r.get("conclusion") in {"success", "failure", "timed_out", "cancelled"}]
+
+
+def run_facts(runs: list[dict[str, Any]], now: datetime, finalize_runs: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    runs = sorted((r for r in runs if r.get("head_branch", "main") == "main"), key=lambda r: r["created_at"], reverse=True)
+    done = [r for r in runs if r.get("status") == "completed" and r.get("conclusion") in {"success", "failure", "timed_out", "cancelled"}]
+    finalize_done = _finished(finalize_runs or [])
+    streak = max(_streak(done), _streak(finalize_done))  # a finalization that keeps failing records nothing: it stops the loop too
+    last = max((r for r in (done[:1] + finalize_done[:1])), key=lambda r: r.get("updated_at") or r["created_at"], default=None)
     since = now - timedelta(hours=24)
     return {"active": sum(1 for r in runs if r.get("status") in ACTIVE), "failure_streak": streak,
-            "last_completed": done[0]["conclusion"] if done else None, "runs_24h": sum(1 for r in runs if _time(r["created_at"]) >= since)}
+            "last_completed": done[0]["conclusion"] if done else None,
+            "last_completed_at": (last.get("updated_at") or last["created_at"]) if last else None,
+            "runs_24h": sum(1 for r in runs if _time(r["created_at"]) >= since)}
+
+
+def rearm(config: dict[str, Any], facts: dict[str, Any], disabled_variable: bool) -> bool:
+    """Whether the watchdog should keep watching: not when switched off, manually stopped, out of ledger budget or given up."""
+    return not (disabled_variable or not config["enabled"] or facts["last_completed"] == "cancelled"
+                or facts["ledger_seq"] >= config["max_ledger_entries"] or facts["failure_streak"] >= RECOVER_STREAK_CAP)
 
 
 def decide(config: dict[str, Any], runs: list[dict[str, Any]], ledger: dict[str, Any], now: datetime, event: str,
-           disabled_variable: bool, force: bool, tasks: list[str]) -> dict[str, Any]:
+           disabled_variable: bool, force: bool, tasks: list[str], recover: bool = False,
+           finalize_runs: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """``ledger`` has ``seq`` (entries recorded) and ``skill_ids``. ``tasks`` are the task names of the configured experiment."""
-    facts = run_facts(runs, now)
+    facts = run_facts(runs, now, finalize_runs)
     seq = ledger.get("seq", 0) if isinstance(ledger.get("seq", 0), int) else 0
     have = ledger.get("skill_ids", []) if isinstance(ledger.get("skill_ids", []), list) else []
     learned = sorted(set(tasks) & {str(item) for item in have})  # skills of other task sets do not count as progress here
@@ -76,7 +101,8 @@ def decide(config: dict[str, Any], runs: list[dict[str, Any]], ledger: dict[str,
     start = {"config": config["experiment_config"], "seed": seq}  # the seed follows the ledger, so consecutive runs differ
 
     def result(action: str, reason: str) -> dict[str, Any]:
-        return {"action": action, "reason": reason, "facts": facts, "experiment": start if action == "start" else None}
+        return {"action": action, "reason": reason, "facts": facts, "experiment": start if action == "start" else None,
+                "rearm_watchdog": rearm(config, facts, disabled_variable)}
 
     if event == "workflow_run":
         return result("skip", "status refresh only")
@@ -97,6 +123,11 @@ def decide(config: dict[str, Any], runs: list[dict[str, Any]], ledger: dict[str,
     if facts["last_completed"] == "cancelled":
         return result("skip", "the last experiment run was cancelled (manual stop); dispatch with force=true to resume")
     if facts["failure_streak"] >= config["max_failure_streak"]:
+        waited = (now - _time(facts["last_completed_at"])).total_seconds() / 60 if facts["last_completed_at"] else 0.0
+        if recover and facts["failure_streak"] < RECOVER_STREAK_CAP and waited >= RECOVER_COOLDOWN_MINUTES:
+            return result("start", f"automatic recovery probe after {facts['failure_streak']} failed runs (waited {int(waited)} min)")
+        if recover and facts["failure_streak"] >= RECOVER_STREAK_CAP:
+            return result("skip", f"{facts['failure_streak']} failed runs in a row; automatic recovery gave up, fix the cause, then dispatch with force=true")
         return result("skip", f"{facts['failure_streak']} failed experiment runs in a row; fix the cause, then dispatch with force=true")
     return result("start", "open goals remain, no active run, limits not reached")
 
@@ -129,6 +160,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--main-sha", default="")
     parser.add_argument("--disabled", default="")
     parser.add_argument("--force", default="")
+    parser.add_argument("--recover", default="")
+    parser.add_argument("--finalize-runs")
     parser.add_argument("--decision-out", type=Path, required=True)
     parser.add_argument("--status-out", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -140,13 +173,16 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Invalid conductor configuration, staying off: {exc}")
     runs = _load(args.runs, [])
     runs = [r for r in runs if isinstance(r, dict) and "created_at" in r] if isinstance(runs, list) else []
+    finalize_runs = _load(args.finalize_runs, [])
+    finalize_runs = [r for r in finalize_runs if isinstance(r, dict) and "created_at" in r] if isinstance(finalize_runs, list) else []
     ledger = _load(args.ledger, {})
     ledger = ledger if isinstance(ledger, dict) else {}
     try:
         tasks = [str(t) for t in json.loads(Path(config["experiment_config"]).read_text(encoding="utf-8"))["tasks"]]
     except (OSError, ValueError, KeyError, TypeError):
         tasks = []
-    decision = decide(config, runs, ledger, now, args.event, args.disabled.lower() == "true", args.force.lower() == "true", tasks)
+    decision = decide(config, runs, ledger, now, args.event, args.disabled.lower() == "true", args.force.lower() == "true", tasks,
+                      args.recover.lower() == "true" or args.event == "schedule", finalize_runs)
     args.decision_out.write_text(json.dumps(decision, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     args.status_out.write_text(json.dumps(build_status(decision, runs, args.main_sha, now), indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"{decision['action']}: {decision['reason']}")

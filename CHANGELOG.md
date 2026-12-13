@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.27.0 - The ACE loop survives a failed finalization
+
+- Owner request 2026-12-13: keep the experiments running without failures. Before, the finalizer handed off to the conductor only after a success, so one failed finalization ended the chain until the late 6-hour cron. Now it hands off after every finalization; the conductor counts failed finalizations in the failure streak (a run that records nothing is a failure) and a scheduled run uses `recover`: after a streak of 3 it may start one probe experiment per 20-minute cooldown, and gives up at 12 failures in a row until `force=true`. A manual stop, the switches and the budgets are never overridden.
+- Limits raised (owner: experiments run for weeks, limits are not a concern): `max_runs_per_24h` 240→700 (bound 1000; at one experiment every ~2 minutes 240 would have paused the loop after about 8 hours), `max_ledger_entries` 1500→3000 (bound 5000), JSON size guard 20→50 MB (3000 entries are about 23 MB of world model).
+- Not done, owner decision pending: a watchdog workflow (as in Evolution_Lab 4.86) needs one bounded `sleep 1200`, which `test_no_sleep_loops_or_credentials` forbids; the policy is not weakened without the owner. Tests in `tests/unit/test_conductor.py`.
+
 ## 0.26.0 - The size guard no longer stops the ledger
 
 - `ACE Finalize Ledger` refused every run from 2026-12-13 00:58 UTC with `world_model.json is too large`: the world model (stored with `indent=2`) reached 1 999 761 bytes against `MAX_JSON_BYTES = 2_000_000`, so no experiment could be recorded. The guard exists against a corrupt or hostile file, so it is raised to 20 000 000 bytes (about 2500 more entries at the current growth, beyond `max_ledger_entries` 1500). Acceptance policy, finalizer rules and conductor limits are not changed. Test `tests/unit/test_size_guard.py`.
