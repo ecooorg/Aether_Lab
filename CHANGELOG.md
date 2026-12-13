@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.26.0 - The size guard no longer stops the ledger
+
+- `ACE Finalize Ledger` refused every run from 2026-12-13 00:58 UTC with `world_model.json is too large`: the world model (stored with `indent=2`) reached 1 999 761 bytes against `MAX_JSON_BYTES = 2_000_000`, so no experiment could be recorded. The guard exists against a corrupt or hostile file, so it is raised to 20 000 000 bytes (about 2500 more entries at the current growth, beyond `max_ledger_entries` 1500). Acceptance policy, finalizer rules and conductor limits are not changed. Test `tests/unit/test_size_guard.py`.
+- Open: the world model has no pruning (counterexample states and prediction records only grow). Bounding it changes calibration data, so it is left to the owner.
+
 ## 0.25.0 - Workflow logs are kept without a time limit
 
 - Owner request 2026-12-13, quoted: "нам необходимо хранить логи в репозитории без ограничения срока. необходимо создать в каждом репо папку и в ней вложенные папки по каждому workflows". New `archive_workflow_logs.yml` (hourly, manual) runs `.github/scripts/archive_workflow_logs.py` from `main`: every completed run attempt's full log goes to branch `workflow-logs`, `workflow-logs/<workflow>/<YYYY-MM-DD>/<run_id>-a<attempt>-<conclusion>.log.gz`, with `_index/<day>.tsv` and a `_state.json` cursor. A separate branch keeps `main` small and starts no workflows. Expired logs are recorded as unavailable; the first pass backfills 90 days, at most 200 downloads per pass. The same mechanism is added to `Aether_Reverse` and `Evolution_Lab` at the owner's request.
