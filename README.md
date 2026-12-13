@@ -8,7 +8,7 @@ reuses them**, without an external LLM anywhere in its learning or evaluation lo
 
 > The proposal names the repository `Aether_Cognitive_Lab`; the repository that exists is `Cognitive_Lab`. Nothing depends on the name.
 
-## What is here (version 0.32.0, milestone ACE-4 (measured, small))
+## What is here (version 0.32.1, milestone ACE-4 (measured, small))
 
 | Part | What it does |
 |---|---|
@@ -18,7 +18,7 @@ reuses them**, without an external LLM anywhere in its learning or evaluation lo
 | `ace/skill_library/`, `ace/verification/` | Skills with preconditions and evidence; acceptance on a 100-case holdout; independent re-verification |
 | `ace/memory/` | Hash-chained ledger, trusted `apply_delta`, snapshots and compaction |
 | `benchmarks/` | Six task families (one is a composition that needs an earlier skill), leak-free splits, baselines, scoring |
-| `.github/workflows/` | CI, experiment, trusted ledger finalizer, evaluation, compaction, reproducibility |
+| `.github/workflows/` | CI, conductor and watchdog (unattended loop), experiment, trusted ledger finalizer, evaluation, atomic compaction, reproducibility, log archive |
 
 Demonstrator result (seed 0): all six tasks learned and verified in 7 planned actions, about 1.3 s on one CPU core. The composition
 task fails at the small budget, the planner does not repeat that budget, and it succeeds at the large budget by reusing the stored
@@ -41,7 +41,7 @@ not show general ability.
 
 ```bash
 python -m pip install pytest ruff mypy        # dev tools only; ACE has no runtime dependencies
-python -m pytest -q tests                     # 143 tests
+python -m pytest -q tests                     # the whole suite (the count is not kept in this file)
 python -m ace run-experiment --config experiments/configs/demonstrator.json \
     --ledger-dir /tmp/ledger --out-dir /tmp/delta --seed 0 --run-id 1
 python -m ace finalize --delta /tmp/delta --ledger-dir /tmp/ledger --run-id 1

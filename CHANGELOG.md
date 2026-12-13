@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.32.1 - Infrastructure documentation matches the code
+
+- Audit finding (2026-12-13): `docs/ACE_GITHUB_INFRASTRUCTURE.md` still said the workflows had never run, did not mention the conductor, the watchdog, the transactional writes, compaction in one transaction, or the finalizer waiting for the producer, and the README quoted a test count of 143. The document is rewritten from the workflow files and `.github/ace-conductor.json`; the README no longer carries a test count. `tests/unit/test_version_sync.py` fails when a workflow file is not described.
+
 ## 0.32.0 - Stored state is checked against the chain
 
 - Audit findings P1 and P2 (2026-12-13). Skills and the world model were loaded without comparing them with what the ledger recorded, and a missing or malformed `head.json` passed `verify_chain()`.
