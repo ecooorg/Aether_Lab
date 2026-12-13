@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.32.0 - Stored state is checked against the chain
+
+- Audit findings P1 and P2 (2026-12-13). Skills and the world model were loaded without comparing them with what the ledger recorded, and a missing or malformed `head.json` passed `verify_chain()`.
+- Every finalization now records `world_model_digest` in the entry payload (skill digests were already recorded). `Ledger.verify_skills()` requires each stored skill to be declared by the chain with the same SHA-256, no unrecorded skill file and no recorded skill missing; `verify_world_model()` compares the file with the head entry digest (entries from before 0.32 carry none, so only that check is skipped until the next finalization).
+- Checks run on `load_registry()` and `load_world_model()` (a mismatch raises `LedgerError`), in `apply_delta`, after every recovery that changed anything (`Ledger.recover()`), and in `validate-state`.
+- `verify_chain()` reports a missing `head.json` when entries exist and a head file that is unreadable or not exactly `{seq, hash}`.
+- Checked against the real `ace-ledger` branch: `validate-state` passes. Tests: `tests/security/test_state_integrity.py`.
+
 ## 0.31.0 - Compaction is atomic too
 
 - Owner request 2026-12-13: `snapshots.compact` wrote the snapshot and then deleted the folded entry files one by one, so a crash in between left the snapshot and loose entries both visible (duplicate sequence numbers). It now uses the ledger transaction: the transaction also carries deletions, applied after every new file is in place (`manifest.json` lists `deletes`), `Ledger.recover()` runs first and finishes an interrupted compaction by rolling forward (a missing file to delete is not an error). Tests kill the compaction at the commit point, before the snapshot is in place and in the middle of the deletions; after recovery the chain verifies, there are no duplicate sequence numbers and a second compaction finds nothing to fold.

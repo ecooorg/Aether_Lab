@@ -147,7 +147,8 @@ def cmd_validate(args: argparse.Namespace) -> int:
     world = root / "world_model.json"
     if world.is_file():
         problems += [f"world_model.json: {p}" for p in validate("world_model", read_json(world))]
-    problems += Ledger(root).verify_chain()
+    ledger = Ledger(root)
+    problems += ledger.verify_chain() + ledger.verify_state()
     for problem in problems:
         print(problem, file=sys.stderr)
     print("state valid" if not problems else f"{len(problems)} problem(s)")

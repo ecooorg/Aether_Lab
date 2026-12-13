@@ -52,11 +52,19 @@ class Ledger:
         return found
 
     def recover(self) -> str:
-        """Finish or discard a write that a crash interrupted (see ``transaction``)."""
+        """Finish or discard a write that a crash interrupted (see ``transaction``).
+
+        After a recovery that changed anything, the recovered state must match the chain: otherwise it is refused.
+        """
         try:
-            return recover(self.root)
+            outcome = recover(self.root)
         except TransactionError as exc:
             raise LedgerError(str(exc)) from exc
+        if outcome != "none":
+            problems = self.verify_chain() + self.verify_state()
+            if problems:
+                raise LedgerError("state after recovery does not match the ledger: " + "; ".join(problems[:3]))
+        return outcome
 
     def head(self) -> dict[str, Any]:
         entries = self.entries()
@@ -78,10 +86,72 @@ class Ledger:
             if item.get("hash") != entry_hash(item):
                 problems.append(f"entry {item.get('seq')}: hash mismatch")
             previous, expected = item.get("hash", ""), expected + 1
-        head_path = self.root / "head.json"
-        if head_path.is_file() and read_json(head_path) != self.head():
-            problems.append("head.json does not match the chain")
+        problems += self._check_head_file()
         return problems
+
+    def _check_head_file(self) -> list[str]:
+        """``head.json`` must exist whenever there are entries, have exactly ``seq`` and ``hash``, and equal the chain head."""
+        head_path = self.root / "head.json"
+        if not head_path.is_file():
+            return ["head.json is missing"] if self.entries() else []
+        try:
+            recorded = read_json(head_path)
+        except (ValueError, OSError) as exc:
+            return [f"head.json is unreadable: {exc}"]
+        if (not isinstance(recorded, dict) or set(recorded) != {"seq", "hash"} or isinstance(recorded["seq"], bool)
+                or not isinstance(recorded["seq"], int) or not isinstance(recorded["hash"], str)):
+            return ["head.json has an invalid structure (exactly seq and hash are expected)"]
+        return [] if recorded == self.head() else ["head.json does not match the chain"]
+
+    def declared_skills(self) -> dict[str, str]:
+        """skill_id -> digest, as the newest chain entry that declares the skill recorded it."""
+        declared: dict[str, str] = {}
+        for item in self.entries():
+            for skill in item.get("payload", {}).get("skills", []):
+                declared[skill["skill_id"]] = skill["digest"]
+        return declared
+
+    def declared_world_digest(self) -> str | None:
+        """The world-model digest recorded by the head entry, or None when that entry predates the field (legacy)."""
+        entries = self.entries()
+        return entries[-1].get("payload", {}).get("world_model_digest") if entries else None
+
+    def verify_skills(self) -> list[str]:
+        """Every stored skill must be declared by the chain with the same SHA-256, and no declared skill may be missing."""
+        problems: list[str] = []
+        declared = self.declared_skills()
+        directory = self.root / "skills"
+        found: set[str] = set()
+        for path in sorted(directory.glob("*.json")) if directory.is_dir() else []:
+            found.add(path.stem)
+            try:
+                actual = Skill.from_dict(read_json(path)).digest()
+            except (ValueError, TypeError, KeyError, OSError) as exc:
+                problems.append(f"skill {path.stem} is unreadable: {exc}")
+                continue
+            if path.stem not in declared:
+                problems.append(f"skill {path.stem} is not declared by any ledger entry")
+            elif actual != declared[path.stem]:
+                problems.append(f"skill {path.stem} does not match the digest recorded in the ledger")
+        problems += [f"skill {skill_id} is recorded in the ledger but its file is missing" for skill_id in sorted(set(declared) - found)]
+        return problems
+
+    def verify_world_model(self) -> list[str]:
+        """The stored world model must match the digest the head entry recorded (entries from before 0.32 carry none)."""
+        expected = self.declared_world_digest()
+        path = self.root / "world_model.json"
+        if expected is None:
+            return []
+        if not path.is_file():
+            return ["world_model.json is missing although the ledger records it"]
+        try:
+            actual = digest(read_json(path))
+        except (ValueError, OSError) as exc:
+            return [f"world_model.json is unreadable: {exc}"]
+        return [] if actual == expected else ["world_model.json does not match the digest recorded in the ledger"]
+
+    def verify_state(self) -> list[str]:
+        return self.verify_skills() + self.verify_world_model()
 
     # ---- writing -----------------------------------------------------------------------------------
     def build_entry(self, run_id: str, kind: str, payload: dict[str, Any]) -> dict[str, Any]:
@@ -105,9 +175,15 @@ class Ledger:
         return entry
 
     def load_registry(self) -> SkillRegistry:
+        problems = self.verify_skills()
+        if problems:
+            raise LedgerError("stored skills do not match the ledger: " + "; ".join(problems[:3]))
         return SkillRegistry.load(self.root)
 
     def load_world_model(self) -> dict[str, Any] | None:
+        problems = self.verify_world_model()
+        if problems:
+            raise LedgerError("stored world model does not match the ledger: " + "; ".join(problems[:3]))
         path = self.root / "world_model.json"
         return read_json(path) if path.is_file() else None
 
@@ -154,9 +230,9 @@ def apply_delta(ledger: Ledger, delta: Path, run_id: str) -> dict[str, Any]:
     and leaves the ledger untouched on any failure.
     """
     ledger.recover()  # a crashed earlier write is finished or discarded before anything is trusted
-    problems = ledger.verify_chain()
+    problems = ledger.verify_chain() + ledger.verify_state()
     if problems:
-        raise LedgerError("ledger chain is invalid: " + "; ".join(problems[:3]))
+        raise LedgerError("ledger is invalid: " + "; ".join(problems[:3]))
     record = read_json(delta / "record.json")
     bad = validate("experiment_record", record)
     if bad:
@@ -217,7 +293,7 @@ def apply_delta(ledger: Ledger, delta: Path, run_id: str) -> dict[str, Any]:
     entry = ledger.build_entry(run_id, "experiment", {
         "config_digest": record["config_digest"], "seed": record["seed"], "code_sha": record["code_sha"],
         "result_digest": record["result_digest"], "skills": record["skills"], "actions": record["actions"],
-        "calibration": record["calibration"]})
+        "calibration": record["calibration"], "world_model_digest": digest(world)})
     transaction = Transaction(ledger.root)
     for relative, text in staged.texts().items():
         existing = ledger.root / relative
