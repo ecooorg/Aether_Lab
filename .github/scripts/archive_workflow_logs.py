@@ -270,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repo", required=True)
     parser.add_argument("--root", required=True, type=Path)
-    parser.add_argument("--max-runs", type=int, default=200, help="most run attempts to download in one pass")
+    parser.add_argument("--max-runs", type=int, default=500, help="most run attempts to download in one pass")
     parser.add_argument("--backfill-days", type=int, default=90, help="where the first pass starts")
     parser.add_argument("--time-budget", type=int, default=2400, help="seconds before the pass stops downloading")
     args = parser.parse_args(argv)

@@ -11,7 +11,7 @@ on:
       max_runs:
         description: "Most run attempts to download in this pass"
         required: false
-        default: "200"
+        default: "500"
 
 permissions:
   contents: write
@@ -54,7 +54,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
-          MAX_RUNS: ${{ inputs.max_runs || '200' }}
+          MAX_RUNS: ${{ inputs.max_runs || '500' }}
         run: |
           set -euo pipefail
           case "$MAX_RUNS" in ''|*[!0-9]*) echo "max_runs must be a number"; exit 1;; esac

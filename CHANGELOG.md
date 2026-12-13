@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.33.5 - Task difficulty is recorded; archiver catches up
+
+- Owner command 2026-12-13 (24-hour control of the 48-hour trial). Finding: the solve rate fell from 54 % to 22 % over 529 experiments. Cause established from the curriculum itself: a generated behaviour is never repeated across families, so later seeds are forced into deeper pipelines (share of depth-2 tasks 29 % in seeds 1-100, 3 % in seeds 501-529; depth-4 21 % to 47 %). The drop is mostly rising difficulty, not a regression.
+- Every action in the experiment record now carries `family` (`gen_d<depth>` for generated tasks), so success can be read per depth. Older entries have none; the depth is derivable from the task name through `benchmarks.task_families.generated.lookup`.
+- Open (not changed): 43 % of budget failures stop after at most 3 oracle queries, so the enumeration budget (20 000 / 60 000 candidates) is spent before the oracle is asked; a guided search would be a learner change and needs its own plan.
+- Log archiver: 500 downloads per pass (was 200).
+- Unchanged: gates, limits, ledger format version, finalizer rules.
+
 ## 0.33.4 - Everything in English
 
 - Owner request 2026-12-13 (fewer tokens, one language). The owner quotes left in Russian in `CONTRIBUTING.md` and this changelog are translated; meaning unchanged. No Russian text remains in the repository.
