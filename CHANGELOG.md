@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.30.0 - The finalizer records only completed, successful experiments
+
+- Audit finding P1 (owner): `ace_finalize_ledger.yml` accepted a producer in state `in_progress` or `queued`, so an experiment cancelled after it had dispatched the finalizer could still reach the permanent ledger. The finalizer now waits until the producer run is completed (`gh run watch`, no `sleep` in the file) and requires `completed success`; the state is read again immediately before the ledger is touched and again before the push. Job timeout 10→25 minutes for the wait. Test `test_finalizer_trusts_code_from_main_and_checks_the_producer` pins it.
+
 ## 0.29.0 - Atomic ledger writes with crash recovery; one source for the version
 
 - Audit finding (owner, high priority): `apply_delta` wrote the skills, the world model, the chain entry and `head.json` one after another, so a crash between two writes left skills or a world model without the chain entry that justifies them. New `ace/memory/transaction.py`: every file is staged under `.tx/files/`, `.tx/manifest.json` (paths and sha256) is renamed into place as the commit point, then the files are moved with atomic renames and `head.json` last. `Ledger.recover()` (called first by `apply_delta`) finishes a transaction that has a manifest (roll forward, hashes checked) and discards one without (roll back); `verify_chain` reports an unfinished transaction. `Ledger.append` uses the same transaction. Tests `tests/security/test_ledger_transaction.py` kill the write at every step. Not covered: compaction (`snapshots.compact`) still deletes entries after writing the snapshot; it runs in its own workflow and is a candidate for the same treatment.

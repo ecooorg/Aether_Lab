@@ -24,7 +24,7 @@ concurrency:
 jobs:
   finalize:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - name: Check that the run is an experiment run on main
         env:
@@ -38,13 +38,14 @@ jobs:
           if [ "$info" != ".github/workflows/ace_experiment.yml main workflow_dispatch" ]; then
             echo "Run $RUN_ID is not an experiment run on main: $info"; exit 1
           fi
-          # B2 drill (0.17.0): a producer that already ended without success (cancelled by hand, failed) records nothing. The
-          # producer dispatches this workflow as its last step, so it is normally still in progress here; nothing waits for it.
+          # 0.30: nothing is recorded from a producer that is still running or ended without success. The producer dispatches this
+          # workflow as its last step, so it is normally still in progress here: wait until it is COMPLETED (gh run watch polls;
+          # no sleep in this file), then require conclusion success. A producer cancelled after the dispatch can no longer reach the ledger.
+          timeout 900 gh run watch "$RUN_ID" --repo "$REPOSITORY" --interval 10 > /dev/null 2>&1 || true
           state="$(gh api "repos/$REPOSITORY/actions/runs/$RUN_ID" --jq '[.status, (.conclusion // "")] | join(" ")')"
-          case "$state" in
-            "completed success"|"in_progress "|"queued ") ;;
-            *) echo "Run $RUN_ID ended without success ($state); nothing is recorded."; exit 1 ;;
-          esac
+          if [ "$state" != "completed success" ]; then
+            echo "Run $RUN_ID is not a completed, successful experiment run ($state); nothing is recorded."; exit 1
+          fi
 
       - name: Check out trusted code from main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,19 +86,28 @@ jobs:
 
       - name: Validate independently and append to the ledger
         env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
           RUN_ID: ${{ inputs.run_id }}
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           set -euo pipefail
+          # re-read the producer's state immediately before the ledger is touched (the artifact above was downloaded earlier)
+          state="$(gh api "repos/$REPOSITORY/actions/runs/$RUN_ID" --jq '[.status, (.conclusion // "")] | join(" ")')"
+          [ "$state" = "completed success" ] || { echo "Run $RUN_ID is no longer a completed, successful run ($state); nothing is recorded."; exit 1; }
           cd trusted
           python -m ace validate-state --dir ../ledger
           python -m ace finalize --delta ../delta --ledger-dir ../ledger --run-id "$RUN_ID"
 
       - name: Commit and push the ledger branch
         env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
           RUN_ID: ${{ inputs.run_id }}
         run: |
           set -euo pipefail
+          state="$(gh api "repos/$REPOSITORY/actions/runs/$RUN_ID" --jq '[.status, (.conclusion // "")] | join(" ")')"
+          [ "$state" = "completed success" ] || { echo "Run $RUN_ID is no longer a completed, successful run ($state); nothing is recorded."; exit 1; }
           cd ledger
           git add -A
           if git diff --cached --quiet; then echo "Nothing new to record."; exit 0; fi
