@@ -1,0 +1,75 @@
+# Copies the logs of every completed workflow run into the branch `workflow-logs` (folder workflow-logs/<workflow>/<day>/),
+# so they are kept after GitHub's log and artifact retention ends. Trusted script from main; the log branch has no workflows,
+# so its commits start nothing. Layout and rules: README.md on that branch and docs (see CHANGELOG).
+name: Archive workflow logs
+
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+    inputs:
+      max_runs:
+        description: "Most run attempts to download in this pass"
+        required: false
+        default: "200"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: archive-workflow-logs
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Check out the trusted archiver from main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+          path: trusted
+
+      - name: Check out the log branch (index and state only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          url="https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$url" workflow-logs >/dev/null 2>&1; then
+            git clone -q --depth 1 --filter=blob:none --no-checkout --branch workflow-logs "$url" logs
+            git -C logs sparse-checkout set --no-cone '/README.md' '/workflow-logs/_state.json' '/workflow-logs/_index/'
+            git -C logs checkout -q workflow-logs
+          else
+            git init -q -b workflow-logs logs
+            git -C logs remote add origin "$url"
+          fi
+
+      - name: Copy logs of completed runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          MAX_RUNS: ${{ inputs.max_runs || '200' }}
+        run: |
+          set -euo pipefail
+          case "$MAX_RUNS" in ''|*[!0-9]*) echo "max_runs must be a number"; exit 1;; esac
+          python3 -I trusted/.github/scripts/archive_workflow_logs.py --repo "$REPOSITORY" --root logs --max-runs "$MAX_RUNS"
+
+      - name: Commit and push the log branch
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          cd logs
+          git add --sparse -A .
+          if git diff --cached --quiet; then
+            echo "Nothing new to archive."
+            exit 0
+          fi
+          git -c user.name="aether-log-archiver" -c user.email="noreply@github.com" commit -q -m "Archive workflow logs (run $RUN_ID)"
+          git push -q origin HEAD:refs/heads/workflow-logs
