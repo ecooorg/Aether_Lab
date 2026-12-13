@@ -6,6 +6,8 @@ name: ACE Conductor
 # finalization still validates every result before it reaches the ledger. Switch off: repository variable
 # ACE_CONDUCTOR_DISABLED=true or "enabled": false. It cannot write to the repository (only the
 # finalization workflows can); the decision and status are printed to the job log and summary for AI readers.
+# 0.28: `ace_watchdog.yml` re-dispatches it every ~20 minutes with recover=true and keeps one watchdog alive, so the loop does
+# not depend on the cron below.
 # 0.27: a scheduled run uses recover=true (one probe experiment per 20-minute cooldown after a failure streak, a cap of 12),
 # and a failed finalization counts as a failure; the finalizer hands off after every run, not only after a success.
 
@@ -99,3 +101,18 @@ jobs:
           case "$seed" in ''|*[!0-9]*) echo "bad seed"; exit 1;; esac
           case "$config" in experiments/configs/*.json) ;; *) echo "bad config path"; exit 1;; esac
           gh workflow run ace_experiment.yml --repo "$REPOSITORY" --ref main -f config="$config" -f seed="$seed"
+
+      - name: Keep one watchdog alive while ACE should run
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          [ -f conductor/decision.json ] || exit 0
+          rearm="$(python -c "import json; print(str(json.load(open('conductor/decision.json')).get('rearm_watchdog', False)).lower())")"
+          [ "$rearm" = "true" ] || { echo "No watchdog needed."; exit 0; }
+          active="$(gh api "repos/$REPOSITORY/actions/workflows/ace_watchdog.yml/runs?per_page=20" \
+            --jq '[.workflow_runs[] | select(.status == "queued" or .status == "in_progress" or .status == "waiting" or .status == "pending")] | length' || echo 0)"
+          [ "$active" = "0" ] || { echo "A watchdog is already waiting."; exit 0; }
+          gh workflow run ace_watchdog.yml --repo "$REPOSITORY" --ref main && echo "Watchdog armed."

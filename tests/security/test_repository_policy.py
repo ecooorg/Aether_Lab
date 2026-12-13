@@ -32,7 +32,10 @@ def test_every_workflow_declares_minimal_permissions(name):
 @pytest.mark.parametrize("name", sorted(WORKFLOWS))
 def test_no_sleep_loops_or_credentials(name):
     text = WORKFLOWS[name]
-    assert not re.search(r"\bsleep\s+\d", text)
+    if name != "ace_watchdog.yml":  # owner exception 2026-12-13: the watchdog's single bounded wait; no secrets, no write access
+        assert not re.search(r"\bsleep\s+\d", text)
+    else:
+        assert len(re.findall(r"\bsleep\s+\d", text)) == 1 and "while " not in text and "until " not in text
     for forbidden in ("GEMINI", "OPENAI", "ANTHROPIC", "API_KEY"):
         assert forbidden not in text
 

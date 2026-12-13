@@ -89,7 +89,7 @@ WORKFLOW = Path(".github/workflows/ace_conductor.yml").read_text()
 def test_workflow_runs_trusted_code_without_secrets_and_dispatches_only_the_experiment():
     assert "ref: main" in WORKFLOW and "persist-credentials: false" in WORKFLOW
     assert "secrets." not in WORKFLOW
-    assert len(re.findall(r"gh workflow run ", WORKFLOW)) == 1 and "gh workflow run ace_experiment.yml" in WORKFLOW
+    assert sorted(re.findall(r"gh workflow run (\S+)", WORKFLOW)) == ["ace_experiment.yml", "ace_watchdog.yml"]
     assert "contents: write" not in WORKFLOW and "git push" not in WORKFLOW  # only the finalizers write to the repository
     assert "${{ inputs" not in "\n".join(line for line in WORKFLOW.splitlines() if line.strip().startswith(("run:", "python", "gh ")))
     for line in WORKFLOW.splitlines():
@@ -120,3 +120,23 @@ def test_a_failing_finalization_counts_as_a_failure_and_the_watchdog_rules_for_r
     assert decide([run(30, conclusion="cancelled")])["rearm_watchdog"] is False
     assert decide(ledger={"seq": conductor.DEFAULTS["max_ledger_entries"], "skill_ids": []})["rearm_watchdog"] is False
 
+
+WATCHDOG = Path(".github/workflows/ace_watchdog.yml").read_text()
+
+
+def test_the_watchdog_workflow_is_manual_only_unprivileged_and_pinned():
+    assert "workflow_dispatch:" in WATCHDOG and not re.search(r"\n  (schedule|push|pull_request|workflow_run):", WATCHDOG)
+    assert "ref: main" in WATCHDOG and "persist-credentials: false" in WATCHDOG
+    assert "contents: read" in WATCHDOG and "contents: write" not in WATCHDOG and "secrets." not in WATCHDOG and "${{ inputs" not in WATCHDOG
+    assert sorted(re.findall(r"gh workflow run (\S+)", WATCHDOG)) == ["ace_conductor.yml", "ace_watchdog.yml"]
+    assert "group: ace-watchdog" in WATCHDOG and "cancel-in-progress: false" in WATCHDOG
+    for line in WATCHDOG.splitlines():
+        if "uses:" in line:
+            assert re.search(r"@[0-9a-f]{40}\b", line)
+
+
+def test_the_watchdog_keeps_watching_only_while_ace_should_run():
+    assert decide([run(30)])["rearm_watchdog"] is True
+    assert decide([run(30)], disabled=True)["rearm_watchdog"] is False
+    assert decide([run(30, conclusion="cancelled")])["rearm_watchdog"] is False
+    assert decide(ledger={"seq": conductor.DEFAULTS["max_ledger_entries"], "skill_ids": []})["rearm_watchdog"] is False
