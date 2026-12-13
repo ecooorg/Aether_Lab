@@ -22,8 +22,9 @@ import json
 import os
 import subprocess
 import sys
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
-from typing import Any, Callable
+from typing import Any
 
 RED = {"failure", "timed_out", "startup_failure"}
 IGNORED = {"cancelled", "skipped", "neutral", "stale", "action_required", None, ""}
@@ -141,7 +142,7 @@ def decide_issue(existing: dict | None, problems: list[dict], now: datetime) -> 
 # ---- GitHub access -----------------------------------------------------------------------------------------------------------
 
 def gh(args: list[str], stdin: str | None = None) -> str:
-    result = subprocess.run(["gh", "api", *args], input=stdin, capture_output=True, text=True, timeout=120)
+    result = subprocess.run(["gh", "api", *args], input=stdin, capture_output=True, text=True, timeout=120, check=False)
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip()[:300] or f"gh api {args[0]} failed")
     return result.stdout
@@ -256,7 +257,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     with open(args.config, encoding="utf-8") as handle:
         config = json.load(handle)
-    extras = json.load(open(args.extra, encoding="utf-8")) if args.extra and os.path.exists(args.extra) else []
+    extras = []
+    if args.extra and os.path.exists(args.extra):
+        with open(args.extra, encoding="utf-8") as handle:
+            extras = json.load(handle)
     now = datetime.now(timezone.utc)
     checks, _ = run(config, now, extras, args.dry_run)
     table = render(config["repo"], checks, now)
