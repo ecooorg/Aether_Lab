@@ -1,6 +1,7 @@
 """Command line: run-experiment, evaluate, finalize, compact, reproduce, validate-state.
 
-Exit codes: 0 success, 2 refused or invalid (nothing was changed), 1 unexpected error.
+Exit codes: 0 success, 2 refused or invalid (nothing was changed), 3 finalize only: the experiment was superseded by another one
+(nothing was changed, not an error), 1 unexpected error.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ from typing import Any
 from ace import __version__
 from ace.core.cycle import CycleConfig, run_cycle
 from ace.evaluation import run_calibration, run_planner_comparison, run_suite, run_transfer, write_calibration_report, write_planner_report, write_report, write_transfer_report
-from ace.memory.ledger import Ledger, LedgerError, apply_delta
+from ace.memory.ledger import Ledger, LedgerError, StaleExperiment, apply_delta
 from ace.memory.serialization import SchemaError, digest, pretty, read_json, require_valid, validate
 from ace.memory.snapshots import compact
 from ace.world_model import WorldModel
@@ -74,6 +75,9 @@ def cmd_run(args: argparse.Namespace) -> int:
 def cmd_finalize(args: argparse.Namespace) -> int:
     try:
         entry = apply_delta(Ledger(Path(args.ledger_dir)), Path(args.delta), args.run_id)
+    except StaleExperiment as error:  # two experiments started from the same state: the second is dropped, which is not a failure
+        print(f"SUPERSEDED: {error}", file=sys.stderr)
+        return 3
     except (LedgerError, SchemaError, ValueError, OSError) as error:
         print(f"REFUSED: {error}", file=sys.stderr)
         return 2
