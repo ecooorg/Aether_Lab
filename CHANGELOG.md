@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.4 - Everything in English
+
+- Owner request 2026-12-13 (fewer tokens, one language). The owner quotes left in Russian in `CONTRIBUTING.md` and this changelog are translated; meaning unchanged. No Russian text remains in the repository.
+
 ## 0.33.3 - Owner region and language rules recorded
 
 - Owner request 2026-12-13. `CONTRIBUTING.md` states that the owner is in Zurich, Switzerland (times are given to the owner in Zurich time, stored timestamps stay UTC) and that the application, documentation and all files are English while chat is Russian or English.
@@ -44,7 +48,7 @@
 
 ## 0.28.0 - A watchdog keeps the ACE loop alive
 
-- Owner approval 2026-12-13 ("разрешаю"): `ace_watchdog.yml` (dispatch-only, trusted `main` code, `contents: read`, no secrets, one at a time) waits 20 minutes, asks the conductor to decide with `recover=true` and arms its next run; the conductor arms one whenever none is waiting. It stops re-arming when ACE is switched off, stopped by the owner, out of ledger budget, or after 12 failures in a row. The loop no longer depends on GitHub running the cron.
+- Owner approval 2026-12-13 ("I allow it"): `ace_watchdog.yml` (dispatch-only, trusted `main` code, `contents: read`, no secrets, one at a time) waits 20 minutes, asks the conductor to decide with `recover=true` and arms its next run; the conductor arms one whenever none is waiting. It stops re-arming when ACE is switched off, stopped by the owner, out of ledger budget, or after 12 failures in a row. The loop no longer depends on GitHub running the cron.
 - Policy change, owner-approved: `test_no_sleep_loops_or_credentials` allows exactly one bounded `sleep` in `ace_watchdog.yml` and no `while`/`until`; every other workflow keeps the ban.
 
 ## 0.27.0 - The ACE loop survives a failed finalization
@@ -60,7 +64,7 @@
 
 ## 0.25.0 - Workflow logs are kept without a time limit
 
-- Owner request 2026-12-13, quoted: "нам необходимо хранить логи в репозитории без ограничения срока. необходимо создать в каждом репо папку и в ней вложенные папки по каждому workflows". New `archive_workflow_logs.yml` (hourly, manual) runs `.github/scripts/archive_workflow_logs.py` from `main`: every completed run attempt's full log goes to branch `workflow-logs`, `workflow-logs/<workflow>/<YYYY-MM-DD>/<run_id>-a<attempt>-<conclusion>.log.gz`, with `_index/<day>.tsv` and a `_state.json` cursor. A separate branch keeps `main` small and starts no workflows. Expired logs are recorded as unavailable; the first pass backfills 90 days, at most 200 downloads per pass. The same mechanism is added to `Aether_Reverse` and `Evolution_Lab` at the owner's request.
+- Owner request 2026-12-13, quoted: "we need to keep the logs in the repository without a time limit. A folder must be created in each repo, with nested folders for each workflow". New `archive_workflow_logs.yml` (hourly, manual) runs `.github/scripts/archive_workflow_logs.py` from `main`: every completed run attempt's full log goes to branch `workflow-logs`, `workflow-logs/<workflow>/<YYYY-MM-DD>/<run_id>-a<attempt>-<conclusion>.log.gz`, with `_index/<day>.tsv` and a `_state.json` cursor. A separate branch keeps `main` small and starts no workflows. Expired logs are recorded as unavailable; the first pass backfills 90 days, at most 200 downloads per pass. The same mechanism is added to `Aether_Reverse` and `Evolution_Lab` at the owner's request.
 - Repository policy: the archiver is the third workflow allowed `contents: write` (writes only `workflow-logs`; owner granted the permission 2026-12-13). Tests `tests/unit/test_archive_workflow_logs.py`.
 
 ## 0.24.0 - What was useful in the ACAW prototype; prototype removed
@@ -91,11 +95,11 @@
 
 ## 0.20.0 - Conductor budget 240 runs per day, ledger ceiling 1500
 
-- Owner answer 2026-12-12 ("да" to 240 runs per day and 1500 entries). Conductor bounds and configuration: `max_runs_per_24h` 48 → 240, `max_ledger_entries` 500 → 1500. Reason: ACE uses no model quota, each run takes 1-2 minutes, and the generated curriculum gives new tasks every run; at 48 the chain idled most of the day. Tests: the bad-configuration test refuses 241 runs and 1501 entries. Not changed: learner, policy, per-run limits.
+- Owner answer 2026-12-12 ("yes" to 240 runs per day and 1500 entries). Conductor bounds and configuration: `max_runs_per_24h` 48 → 240, `max_ledger_entries` 500 → 1500. Reason: ACE uses no model quota, each run takes 1-2 minutes, and the generated curriculum gives new tasks every run; at 48 the chain idled most of the day. Tests: the bad-configuration test refuses 241 runs and 1501 entries. Not changed: learner, policy, per-run limits.
 
 ## 0.19.0 - Unattended curriculum: generated families, conductor chain, larger budgets
 
-- Owner decision 2026-12-12 ("делай всё что ты предложил": 48-hour data plan). Audit-5 item E4 pulled forward.
+- Owner decision 2026-12-12 ("do everything you proposed": 48-hour data plan). Audit-5 item E4 pulled forward.
 - `benchmarks/task_families/generated.py`: family `g<seed>_0..5` from typed DSL pipelines (1-3 list operations, a reducer half of the time); kept only if error-free on 124 probe inputs, not constant, not the identity, and unlike every named task and every earlier generated task. The checker is the generating program; the learner sees examples only. `BY_NAME` resolves `g<seed>_<i>` lazily and deterministically, so the trusted finalizer re-verifies generated skills like named ones.
 - `experiments/configs/curriculum_v1.json` (schema: optional boolean `curriculum`): `run-experiment` replaces the placeholder task list with the family of ledger seq + 1, so every run meets new tasks. Local run on a copy of `ace-ledger` seq 10: 5 of 6 learned, one by reusing a skill of the same family; finalize accepted.
 - Conductor: config and defaults point to `curriculum_v1.json`; budget 48 runs per 24 h (was 12) and 500 ledger entries (was 50), both inside the existing bounds. `ace_finalize_ledger.yml` ends by dispatching `ace_conductor.yml` with `force=false` (needs `actions: write`), so runs continue without the rarely firing cron; every conductor limit applies.
