@@ -9,6 +9,7 @@
 - Niches (`niches.py`): parents and inspirations come from different structural niches; the prompt names the occupied ones.
 - ACE: any DSL program translates into solve-policy Python; it now also solves `kth_distinct_l0`.
 - Adapters: Aether_Reverse 4.83 and Aether_Genesis report cost and their own forecasts.
+- 0.7.0 was first pushed with one stale assertion (the ACE test expected every task, not only open ones); fixed in the next commit, same version.
 
 ## 0.6.1 — Old labs freeze at the end of C5.0
 

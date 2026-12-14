@@ -10,7 +10,7 @@ def test_ace_solves_the_tasks_its_dsl_can_express_and_reports_the_rest(tmp_path)
     rows = report["tasks"]
     assert rows["unique_sorted"]["program"] == "(sort (unique x))"
     assert rows["count_distinct"]["program"] == "(len (unique x))"
-    assert set(rows) == set(tasks.REGISTRY)
+    assert set(rows) == tasks.open_ids([])  # only offered tasks (0.7.0: locked ladder levels are not attempted)
     for path in (tmp_path / "out").glob("ace-*.json"):
         if path.name == "ace-report.json":
             continue
