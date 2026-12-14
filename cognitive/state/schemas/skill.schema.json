@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "cost": {
+      "type": "object"
+    },
+    "counterexamples": {
+      "items": {
+        "type": "object"
+      },
+      "maxItems": 50,
+      "type": "array"
+    },
+    "depends_on": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]{0,63}$",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "evidence": {
+      "required": [
+        "learner_version",
+        "seed",
+        "config_digest",
+        "learn_status"
+      ],
+      "type": "object"
+    },
+    "holdout": {
+      "properties": {
+        "accuracy": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "size": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "size",
+        "accuracy",
+        "seed"
+      ],
+      "type": "object"
+    },
+    "input_types": {
+      "items": {
+        "enum": [
+          "list",
+          "int"
+        ]
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "maxLength": 2000,
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "output_type": {
+      "enum": [
+        "list",
+        "int"
+      ]
+    },
+    "postconditions": {
+      "items": {
+        "maxLength": 2000,
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "preconditions": {
+      "type": "object"
+    },
+    "program": {
+      "maxLength": 2000,
+      "type": "string"
+    },
+    "skill_id": {
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "verified",
+        "hypothesis",
+        "rejected"
+      ]
+    },
+    "task_family": {
+      "maxLength": 2000,
+      "type": "string"
+    },
+    "task_name": {
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "type": "string"
+    },
+    "training_examples": {
+      "items": {
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "maxItems": 200,
+      "type": "array"
+    },
+    "version": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "skill_id",
+    "version",
+    "program",
+    "input_types",
+    "output_type",
+    "task_family",
+    "task_name",
+    "preconditions",
+    "postconditions",
+    "limitations",
+    "training_examples",
+    "holdout",
+    "counterexamples",
+    "status",
+    "evidence",
+    "cost",
+    "depends_on"
+  ],
+  "title": "ACE verified skill",
+  "type": "object"
+}

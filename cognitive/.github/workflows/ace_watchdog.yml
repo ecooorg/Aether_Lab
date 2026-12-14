@@ -1,0 +1,71 @@
+name: ACE Watchdog
+
+# Keeps ACE experiments running unattended (0.27). GitHub runs scheduled workflows late or not at all, and the finalizer hands
+# off only after a success, so one failed finalization used to end the chain. This workflow waits, asks the conductor to
+# decide with recover=true, and arms its own next run as long as ACE should keep running. Trusted code from main, no secrets, no
+# write access. It stops re-arming when the conductor is switched off, the owner stopped it, the ledger budget is spent or
+# automatic recovery gave up. The conductor re-arms it whenever it runs and no watchdog is waiting.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: ace-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Check out trusted code from main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Wait
+        run: sleep 1200
+
+      - name: Ask the conductor to decide (it starts an experiment only when its rules allow)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: gh workflow run ace_conductor.yml --repo "$REPOSITORY" --ref main -f recover=true
+
+      - name: Arm the next watchdog as long as ACE should keep running
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          DISABLED: ${{ vars.ACE_CONDUCTOR_DISABLED }}
+        run: |
+          set -uo pipefail
+          mkdir -p watchdog
+          gh api "repos/$REPOSITORY/actions/workflows/ace_experiment.yml/runs?per_page=100" \
+            --jq '[.workflow_runs[] | {id, status, conclusion, created_at, updated_at, head_branch}]' > watchdog/runs.json || echo '[]' > watchdog/runs.json
+          gh api "repos/$REPOSITORY/actions/workflows/ace_finalize_ledger.yml/runs?per_page=30" \
+            --jq '[.workflow_runs[] | {id, status, conclusion, created_at, updated_at, head_branch}]' > watchdog/finalize_runs.json || echo '[]' > watchdog/finalize_runs.json
+          seq=0
+          if gh api "repos/$REPOSITORY/contents/head.json?ref=ace-ledger" --jq .content | base64 -d > watchdog/head.json 2>/dev/null; then
+            seq="$(python -c "import json; print(int(json.load(open('watchdog/head.json')).get('seq', 0)))" 2>/dev/null || echo 0)"
+          fi
+          printf '{"seq": %s, "skill_ids": []}\n' "$seq" > watchdog/ledger.json
+          PYTHONDONTWRITEBYTECODE=1 python -m ace.conductor --runs watchdog/runs.json --finalize-runs watchdog/finalize_runs.json \
+            --ledger watchdog/ledger.json --event watchdog --disabled "${DISABLED:-}" --recover true \
+            --decision-out watchdog/decision.json --status-out watchdog/status.json
+          rearm="$(python -c "import json; print(str(json.load(open('watchdog/decision.json')).get('rearm_watchdog', False)).lower())")"
+          if [ "$rearm" = "true" ]; then
+            gh workflow run ace_watchdog.yml --repo "$REPOSITORY" --ref main && echo "Next watchdog armed."
+          else
+            echo "Watchdog stops: ACE is switched off, stopped by the owner, out of budget or gave up."
+          fi
