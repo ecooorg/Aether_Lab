@@ -11,7 +11,7 @@ from polygon import evaluate, evidence, gemini, propose, publish, strategy, subm
 
 FAST = "def unique_sorted(values):\n    return sorted(set(values))\n"
 CONFIG = {"schema": "lab-conductor@1", "enabled": True, "experiments_per_session": 3, "min_gap_minutes": 60,
-          "saturation_window": 4, "max_requests_per_session": 30}
+          "saturation_window": 4, "max_requests_per_session": 30, "intake_per_project": 6}
 
 
 def reply(text):
@@ -118,3 +118,34 @@ def test_session_skips_known_solutions_repairs_once_and_writes_valid_submissions
 def test_committed_conductor_configuration_is_valid():
     config = propose.load_config()
     assert config["min_gap_minutes"] == 60 and config["enabled"] is True
+
+
+def test_intake_takes_new_project_files_once_ignores_foreign_ones_and_caps(tmp_path):
+    from polygon import collect
+
+    folder = tmp_path / "projects" / "aether_genesis" / "submissions"
+    folder.mkdir(parents=True)
+    good = {"schema": submission.SCHEMA, "project": "aether_genesis", "project_sha": "b" * 40,
+            "task": "count_distinct",
+            "source": "def count_distinct(values):\n    return len(set(values))\n", "generator": {"kind": "search"}}
+    (folder / "a.json").write_text(json.dumps(good))
+    (folder / "b.json").write_text(json.dumps(dict(good, project="aether_reverse")))  # claims another project
+    (folder / "c.json").write_text(json.dumps(dict(good, task="unique_sorted")))
+    intake = tmp_path / "intake.json"
+    report = collect.collect(tmp_path / "projects", intake, tmp_path / "out", cap=2)
+    assert len(report["taken"]["aether_genesis"]) == 2 and report["ignored"]["aether_genesis"] == 1
+    collect.merge_intake(intake, report)
+    again = collect.collect(tmp_path / "projects", intake, tmp_path / "out2", cap=5)
+    assert len(again["taken"]["aether_genesis"]) == 1  # only the file not taken before
+    files = list((tmp_path / "out").glob("project-*.json")) + list((tmp_path / "out2").glob("project-*.json"))
+    assert len(files) == 2
+    assert all(submission.parse(json.loads(f.read_text())).project == "aether_genesis" for f in files)
+
+
+def test_task_export_is_complete_data():
+    from polygon import export, tasks
+
+    data = export.build()
+    assert set(data["tasks"]) == set(tasks.REGISTRY)
+    item = data["tasks"]["unique_sorted"]
+    assert "def unique_sorted(" in item["baseline"] and ["result", "append"] in item["methods"]

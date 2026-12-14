@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — Phase L3: both projects submit to the lab
+
+- Pull model: the session's new `collect` job clones the public `lab-submissions` branch of each project read-only (no credentials in either direction), takes at most `intake_per_project` (6) new files per project by file digest (`intake.json` on `lab-ledger`) and evaluates them with the lab's own proposals. A file naming another project is ignored.
+- `tasks.json` (`lab-tasks@1`) on `lab-ledger`: the task contract as data, so projects need no lab code.
+- Adapters: Aether_Reverse 4.81 (`scripts/lab_submit.py`, Gemini plus judge feedback, kind `model`) and Aether_Genesis (`scripts/lab_submit.py`, deterministic call-chain search, kind `search`, nothing executed).
+- Workflows moved to the Node 24 action pins already reviewed in Aether_Reverse.
+
 ## 0.3.0 — Phase L2: hourly proposer sessions
 
 - `lab-session.yml`: propose (Gemini keys, no candidate execution) → evaluate (no secrets, read-only) → publish (re-chain, store accepted sources, append `sessions.jsonl`) → dispatch the next session one gap (60 min) after this slot. `lab-watchdog.yml` restarts a broken chain.
