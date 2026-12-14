@@ -27,12 +27,13 @@ PROJECT_SHA_FALLBACK = "0" * 40
 def load_config(path: Path = CONFIG) -> dict[str, Any]:
     data = json.loads(path.read_text(encoding="utf-8"))
     expected = {"schema", "enabled", "experiments_per_session", "min_gap_minutes", "saturation_window",
-                "max_requests_per_session", "intake_per_project"}
+                "max_requests_per_session", "intake_per_project", "max_failure_streak", "max_sessions_per_24h"}
     if data.get("schema") != "lab-conductor@1" or set(data) != expected:
         raise ValueError("bad conductor configuration")
     if not (1 <= int(data["experiments_per_session"]) <= 20 and 0 <= int(data["min_gap_minutes"]) <= 1440
             and 3 <= int(data["saturation_window"]) <= 200 and 1 <= int(data["max_requests_per_session"]) <= 400
-            and 0 <= int(data["intake_per_project"]) <= 50):
+            and 0 <= int(data["intake_per_project"]) <= 50 and 1 <= int(data["max_failure_streak"]) <= 20
+            and 1 <= int(data["max_sessions_per_24h"]) <= 500):
         raise ValueError("conductor configuration out of bounds")
     return data
 

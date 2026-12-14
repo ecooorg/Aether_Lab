@@ -1,0 +1,57 @@
+name: Health Check
+
+# Hourly check that the lab's tools work (not of experiment results), ported from Cognitive_Lab: scripts/health_check.py reads
+# GitHub with the workflow token, decides by .github/health-check.json and, when something is wrong, opens or updates ONE issue
+# labelled `health` that mentions the owner (GitHub e-mails the owner). It also verifies the evidence ledger's hash chain.
+# It never changes code; it may start the log archive when that is stale. The session chain also starts it when it is old.
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/health_check.py
+      - .github/health-check.json
+      - .github/workflows/health-check.yml
+
+permissions:
+  contents: read
+  actions: write
+  issues: write
+
+concurrency:
+  group: health-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: lab-ledger
+          path: ledger
+          persist-credentials: false
+      - name: Verify the evidence ledger's hash chain
+        run: |
+          set -uo pipefail
+          if out="$(python -c 'from pathlib import Path; from polygon.evidence import Ledger; print(Ledger(Path("ledger/evidence.jsonl")).verify(), "records verified")' 2>&1)"; then ok=true; else ok=false; fi
+          OK="$ok" OUT="$out" python - <<'PY'
+          import json, os
+          json.dump([{"name": "lab-ledger evidence chain", "ok": os.environ["OK"] == "true", "detail": os.environ["OUT"][-300:]}], open("extra.json", "w"))
+          PY
+      - name: Run the health check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python scripts/health_check.py --config .github/health-check.json --extra extra.json

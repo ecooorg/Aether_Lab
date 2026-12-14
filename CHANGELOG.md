@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.1 — Operations parity with the old labs
+
+- Stop rules (`polygon/conductor.py`, keys `max_failure_streak` 3 and `max_sessions_per_24h` 60): the chain stops after three failed sessions in a row, waits a double gap at the daily limit, never forks; the watchdog asks the same rules before restarting.
+- Hourly health check (from Cognitive_Lab): liveness of sessions and CI, freshness of `lab-ledger` and `workflow-logs`, the evidence hash chain; problems go to one `health` issue that mentions the owner. The session chain starts it when GitHub skips its cron.
+- Workflow logs are archived hourly to branch `workflow-logs` and kept without a time limit (owner request 2026-12-13).
+- Intake also publishes `tasks.json` and `compare.json`.
+
 ## 0.7.0 — Fair metrics, self-model and initiative probes, task ladders
 
 - Novelty of speed tasks is decided on a structural digest (`normalize.py`: locals renamed, docstrings and layout dropped), so reformatting or renaming earns nothing; every record carries `structure_sha256`.
