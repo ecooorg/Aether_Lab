@@ -11,11 +11,11 @@ Ordered phases. A phase is done when code, tests, docs and CI on the exact SHA a
 | L4 | ACE imported with its full history into `cognitive/` (git subtree); ACE tests in lab CI; `ace_bridge`: ACE synthesizes from reference examples, translates the DSL program into policy Python where possible (3 of 8 tasks today), kind `search`, project `lab` | done (0.5.0) |
 | L5 | Six `solve` tasks that need state, memory or planning (max subarray, increasing run, LIS, bracket matching, run-length encoding, coin change), judged on correctness with hidden inputs drawn per run; per-project novelty; `compare.json` for C5.1; ACE library A/B workflow (4 arms x 5 seeds on `heldout_v1`) | done (0.6.0) |
 | L5b | ACE's experiment loop runs here after the Cognitive_Lab freeze; self-model and initiative probes as task families once the projects expose them | open |
-| L6 | Owner retires Evolution_Lab and Cognitive_Lab to read-only (never deleted). Needs O-3 | open |
+| L6 | Evolution_Lab and Cognitive_Lab freeze automatically at 2026-12-15 15:42 UTC; afterwards ACE's experiment loop moves here (L5b). Archiving the old repositories on GitHub is optional and only the owner can do it | scheduled |
 
 ## Owner decisions (2026-12-14)
 
 - O-1: Cognitive_Lab uses MIT, as Aether_Reverse (done in Cognitive_Lab 0.33.8).
 - O-2: Aether_Genesis may submit to Aether_Lab and read its evidence; recorded in Genesis AGENTS.md and docs/INTEGRATIONS.md.
-- O-3: Evolution_Lab and Cognitive_Lab are frozen read-only after C5.1 runs on this lab without blockers; their data is never deleted.
+- O-3 (revised later on 2026-12-14): Evolution_Lab and Cognitive_Lab run their remaining experiments back to back and freeze at 2026-12-15 15:42 UTC (`stop_at` in their conductor configs: Evolution_Lab 4.100, Cognitive_Lab 0.33.10); their data is never deleted.
 - Gemini: the owner added ten key secrets to this repository.

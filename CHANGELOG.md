@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 — Old labs freeze at the end of C5.0
+
+- Owner decision 2026-12-14: Evolution_Lab (4.100) and Cognitive_Lab (0.33.10) run their remaining experiments back to back and stop starting new ones at 2026-12-15 15:42 UTC; plan entries O-3 and L6 updated. Documentation only.
+
 ## 0.6.0 — Phase L5: solve tasks, C5.1 comparison, ACE library A/B
 
 - Task family `solve` (`polygon/solve_tasks.py`): max subarray sum, longest increasing run, longest increasing subsequence, bracket matching, run-length encoding, coin change. No working baseline is given; a candidate is accepted when it is correct on hidden inputs. Wider syntax policy (loops, arithmetic, comparisons, comprehensions; no imports, no dunder names, few builtins and methods). Novelty is the first acceptance per project, so renamed variants earn nothing. Speed-task digests are unchanged.
