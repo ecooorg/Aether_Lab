@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from . import gemini, niches, normalize, solve_tasks, strategy, submission, tasks
-from .evidence import Ledger
+from .evidence import Ledger, counts_as_novel
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "conductor.json"
 PROJECT_SHA_FALLBACK = "0" * 40
@@ -45,8 +45,9 @@ def task_table(records: list[dict[str, Any]], window: int) -> dict[str, dict[str
         if row is None or record["verdict"] not in ("accepted", "rejected"):
             continue
         row["attempts"] += 1
-        row["novel"] += bool(record["novel"])
-        row["recent"] = (row["recent"] + [bool(record["novel"])])[-window:]
+        novel = counts_as_novel(record)
+        row["novel"] += novel
+        row["recent"] = (row["recent"] + [novel])[-window:]
     for row in table.values():
         row["saturated"] = len(row["recent"]) >= window and not any(row["recent"])
     return table

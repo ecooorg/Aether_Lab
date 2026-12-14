@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from . import tasks
-from .evidence import Ledger, record_class
+from .evidence import Ledger, counts_as_novel, record_class
 
 KEYS = ("attempts", "accepted", "novel", "refused", "failed")
 
@@ -42,7 +42,7 @@ def _row() -> dict[str, Any]:
 def _add(row: dict[str, Any], record: dict[str, Any]) -> None:
     row["attempts"] += 1
     row["accepted"] += record["verdict"] == "accepted"
-    row["novel"] += bool(record["novel"])
+    row["novel"] += counts_as_novel(record)
     row["refused"] += record["verdict"] == "refused"
     row["failed"] += record["verdict"] == "failed"
     cost = (record.get("generator") or {}).get("cost") or {}
@@ -76,7 +76,7 @@ def initiative(records: list[dict[str, Any]], project: str) -> dict[str, Any] | 
         return None
     by_task: dict[str, list[int]] = {}
     for record in executed:
-        by_task.setdefault(record["task"]["id"], []).append(int(bool(record["novel"])))
+        by_task.setdefault(record["task"]["id"], []).append(int(counts_as_novel(record)))
     actual = sum(sum(v) for v in by_task.values()) / len(executed)
     even = sum(sum(v) / len(v) for v in by_task.values()) / len(by_task)  # each touched task weighted equally
     shares = sorted((round(len(v) / len(executed), 3), t) for t, v in by_task.items())

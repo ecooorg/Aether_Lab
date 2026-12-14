@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -71,13 +72,20 @@ def parse(data: object) -> Submission:
     if parent is not None and not (isinstance(parent, str) and re.fullmatch(r"[0-9a-f]{64}", parent)):
         raise SubmissionError("parent_sha256 must be a sha256 hex digest")
     cost = generator.get("cost")
-    if cost is not None and not (isinstance(cost, dict) and set(cost) <= {"requests", "tokens", "seconds"} and all(
-            isinstance(v, int | float) and not isinstance(v, bool) and v >= 0 for v in cost.values())):
-        raise SubmissionError("generator.cost must map requests/tokens/seconds to non-negative numbers")
+    if cost is not None:
+        if not isinstance(cost, dict) or not set(cost) <= {"requests", "tokens", "seconds"}:
+            raise SubmissionError("generator.cost may hold only requests, tokens and seconds")
+        for key, value in cost.items():
+            integral = key in ("requests", "tokens")
+            kinds = (int,) if integral else (int, float)
+            if isinstance(value, bool) or not isinstance(value, kinds) or not math.isfinite(value) or value < 0:
+                raise SubmissionError(f"generator.cost.{key} must be a finite non-negative "
+                                      + ("integer" if integral else "number"))
     prediction = data.get("prediction")
     if prediction is not None:
         value = prediction.get("p_accept") if isinstance(prediction, dict) else None
-        if not isinstance(value, int | float) or isinstance(value, bool) or not 0.0 <= value <= 1.0:
+        if not isinstance(value, int | float) or isinstance(value, bool) or not math.isfinite(value) \
+                or not 0.0 <= value <= 1.0:
             raise SubmissionError("prediction.p_accept must be a number from 0 to 1")
         prediction = float(value)
     provenance = data.get("provenance")

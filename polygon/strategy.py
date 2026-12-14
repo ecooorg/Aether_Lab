@@ -58,7 +58,7 @@ def stats(records: Iterable[dict[str, Any]]) -> dict[str, dict[str, Any]]:
         if record.get("verdict") in ("accepted", "rejected"):
             row["trials"] += 1
             row["accepted"] += record["verdict"] == "accepted"
-            row["novel"] += bool(record.get("novel"))
+            row["novel"] += bool(record.get("novel")) and (record.get("generator") or {}).get("kind") != "reference"
     return dict(sorted(table.items()))
 
 

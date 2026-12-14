@@ -35,6 +35,11 @@ def record_class(record: dict[str, Any]) -> str:
     return "research" if record["project"]["id"] == "lab" else "participant"
 
 
+def counts_as_novel(record: dict[str, Any]) -> bool:
+    """Novelty as reported: a control is never novel, also when a record published before 0.9.0 says so."""
+    return bool(record.get("novel")) and record_class(record) != "control"
+
+
 class EvidenceError(ValueError):
     """A record or the ledger chain is invalid."""
 
@@ -132,7 +137,7 @@ class Ledger:
                 r["task"]["id"], {"attempts": 0, "accepted": 0, "novel": 0, "refused": 0, "failed": 0})
             row["attempts"] += 1
             row["accepted"] += r["verdict"] == "accepted"
-            row["novel"] += bool(r["novel"])
+            row["novel"] += counts_as_novel(r)
             row["refused"] += r["verdict"] == "refused"
             row["failed"] += r["verdict"] == "failed"
         return table

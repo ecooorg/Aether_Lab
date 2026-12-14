@@ -22,6 +22,7 @@ from . import submission
 from .propose import load_config
 
 SCHEMA = "lab-intake@1"
+MAX_FILE_BYTES = 64 * 1024  # a submission holds one source of at most 8 KiB plus metadata
 
 
 Verifier = Callable[[str, str], bool | None]
@@ -74,6 +75,11 @@ def collect(projects_dir: Path, intake_file: Path, out: Path, cap: int,
         for path in sorted(folder.glob("*.json")):
             if len(new) >= cap:
                 break
+            if path.stat().st_size > MAX_FILE_BYTES:  # checked before the file is read
+                ignored += 1
+                reasons.append(f"{path.name}: larger than {MAX_FILE_BYTES} bytes")
+                new.append(f"oversize:{path.name}:{path.stat().st_size}")
+                continue
             raw = path.read_bytes()
             digest = hashlib.sha256(raw).hexdigest()
             if digest in seen:
@@ -136,7 +142,10 @@ def merge_intake(intake_file: Path, report: dict[str, Any]) -> None:
 def verify_manual(path: Path, verify: Verifier = github_commit_exists) -> str:
     """Manual intake (audit 2026-12-14): provenance claimed in the file is discarded and written by the lab. A
     participant's commit must be on main of its repository; the lab's own commit is the running workflow's."""
-    document = json.loads(path.read_text(encoding="utf-8"))
+    if path.stat().st_size > MAX_FILE_BYTES:
+        return f"larger than {MAX_FILE_BYTES} bytes"
+    original = path.read_bytes()  # file_sha256 is the digest of the bytes as received, as in the collector
+    document = json.loads(original)
     if not isinstance(document, dict):
         return "not a JSON object"
     document.pop("provenance", None)
@@ -144,13 +153,12 @@ def verify_manual(path: Path, verify: Verifier = github_commit_exists) -> str:
     project = document.get("project")
     if project not in projects:
         return "unknown project"
-    raw = json.dumps(document, sort_keys=True).encode()
     if projects[project].get("role") == "participant":
         exists = verify(projects[project]["repository"], str(document.get("project_sha", "")))
         if exists is not True:
             return "commit not verified on main of " + projects[project]["repository"]
         document["provenance"] = {"repository": projects[project]["repository"], "ref": "main",
-                                  "commit_verified": True, "file_sha256": hashlib.sha256(raw).hexdigest()}
+                                  "commit_verified": True, "file_sha256": hashlib.sha256(original).hexdigest()}
     path.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
     return ""
 

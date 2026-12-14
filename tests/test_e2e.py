@@ -101,3 +101,46 @@ def test_manual_intake_discards_claimed_provenance_and_verifies_participants(tmp
     path.write_text(json.dumps(lab))
     assert collect.verify_manual(path, verify=lambda r, s: False) == "" and "provenance" not in json.loads(
         path.read_text())
+
+
+def test_audit_followups_on_validation_and_storage(tmp_path):
+    import pytest
+
+    base = {"schema": submission.SCHEMA, "project": "lab", "project_sha": "a" * 40, "task": "count_distinct",
+            "source": FAST}
+    for cost in ({"tokens": float("inf")}, {"seconds": float("nan")}, {"requests": 1.5}, {"tokens": 2.0}):
+        with pytest.raises(submission.SubmissionError):
+            submission.parse(dict(base, generator={"kind": "model", "cost": cost}))
+    with pytest.raises(submission.SubmissionError):
+        submission.parse(dict(base, generator={"kind": "model"}, prediction={"p_accept": float("nan")}))
+    submission.parse(dict(base, generator={"kind": "model", "cost": {"requests": 2, "tokens": 10, "seconds": 0.5}}))
+    # historical controls marked novel are not counted as novel
+    old = {"project": {"id": "lab"}, "generator": {"kind": "reference"}, "verdict": "accepted", "novel": True}
+    assert evidence.counts_as_novel(old) is False
+    # oversized files are refused before they are read
+    projects = tmp_path / "projects" / "aether_genesis" / "submissions"
+    projects.mkdir(parents=True)
+    (projects / "big.json").write_text("{" + " " * (collect.MAX_FILE_BYTES + 10) + "}")
+    result = collect.collect(tmp_path / "projects", tmp_path / "i.json", tmp_path / "o", cap=5,
+                             verify=lambda r, s: True)
+    assert any("larger than" in r for r in result["invalid"]["aether_genesis"])
+    # file_sha256 means the received bytes in both intake paths
+    path = tmp_path / "m.json"
+    raw = json.dumps({**base, "project": "aether_reverse", "generator": {"kind": "model"}}, indent=3).encode()
+    path.write_bytes(raw)
+    assert collect.verify_manual(path, verify=lambda r, s: True) == ""
+    assert json.loads(path.read_text())["provenance"]["file_sha256"] == hashlib.sha256(raw).hexdigest()
+    # a corrupted stored source is detected and replaced
+    published = tmp_path / "e.jsonl"
+    ledger = evidence.Ledger(published)
+    evaluate.evaluate(submission.parse(dict(base, generator={"kind": "model"})), ledger)
+    record = next(ledger.records())
+    assert record["verdict"] == "accepted"
+    digest = record["candidate"]["sha256"]
+    stored = tmp_path / "candidates" / "count_distinct" / f"{digest}.py"
+    stored.parent.mkdir(parents=True)
+    stored.write_text("tampered")
+    (tmp_path / "src" / "count_distinct").mkdir(parents=True)
+    (tmp_path / "src" / "count_distinct" / f"{digest}.py").write_text(FAST)
+    assert publish.store_sources(published, tmp_path / "src", tmp_path / "candidates") == 1
+    assert stored.read_text() == FAST

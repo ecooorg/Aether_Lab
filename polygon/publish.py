@@ -64,7 +64,11 @@ def store_sources(ledger: Path, sources: Path, candidates: Path) -> int:
         task_id, digest = record["task"]["id"], record["candidate"]["sha256"]
         source = sources / task_id / f"{digest}.py"
         target = candidates / task_id / f"{digest}.py"
-        if target.exists() or not source.is_file():
+        if target.exists():
+            if hashlib.sha256(target.read_bytes()).hexdigest() == digest:
+                continue
+            print(f"warning: stored source {target} does not match its digest; replacing it", file=sys.stderr)
+        if not source.is_file():
             continue
         data = source.read_bytes()
         if hashlib.sha256(data).hexdigest() != digest:

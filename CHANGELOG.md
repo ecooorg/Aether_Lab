@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.3 — Second review: counting, validation and storage defects
+
+- Records published before 0.9.0 by reference generators still said `novel: true`; every reader (comparison, status, task table, strategy fitness) now counts a control as never novel (`evidence.counts_as_novel`). The ledger itself is not rewritten.
+- `generator.cost` must hold finite non-negative values, `requests` and `tokens` integers; `prediction.p_accept` must be finite. An `Infinity` could pass parsing and break publication (`allow_nan=False`).
+- The collector refuses files over 64 KiB before reading them; `provenance.file_sha256` means the digest of the received bytes in both intake paths; `store_sources` re-checks an already stored source and replaces it when its digest does not match.
+
 ## 0.9.2 — Stricter provenance, visible ACE failures, linted operations scripts
 
 - Audit follow-up 2026-12-14. A participant's commit must be in the history of `main` of its repository (GitHub compare), not only exist; when GitHub cannot be asked the file is not taken and is retried next session, so nothing is evaluated unverified.
