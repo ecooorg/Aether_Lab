@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.8 - MIT license
+
+- Owner decision 2026-12-14: the repository uses the MIT license, as Aether_Reverse does, so ACE can move into the shared Aether_Lab proving ground with its history.
+- No code change.
+
 ## 0.33.8 - Type annotation fix in the synthesizer behaviour probe
 
 - `synthesizer._behaviour()`: `value` is annotated `object`, so mypy accepts the `"error"` marker next to evaluator results (CI `mypy ace` was failing). No behaviour change; gates, limits and DSL unchanged.
