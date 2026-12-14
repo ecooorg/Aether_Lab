@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from .nodes import Const, Expr, Var, depth, parse_text, size
-from .ops import INT, LIST, MAX_LIST, OPS, EvalError, ResourceError, TypeCheckError
+from .ops import INT, LIST, MAX_ABS, MAX_LIST, OPS, EvalError, ResourceError, TypeCheckError
 from .typecheck import infer
 
 Value = int | tuple[int, ...]
@@ -54,13 +54,20 @@ class Program:
         return Program(params, parse_text(text))
 
 
+def _bounded(value: int) -> int:
+    """Inputs obey the same integer range as every operation result (|value| <= MAX_ABS)."""
+    if abs(value) > MAX_ABS:
+        raise EvalError("integer out of range")
+    return value
+
+
 def _freeze(value: Any, expected: str) -> Value:
     if expected == INT:
         if isinstance(value, bool) or not isinstance(value, int):
             raise TypeCheckError("expected an int")
-        return value
+        return _bounded(value)
     if isinstance(value, (list, tuple)) and all(isinstance(v, int) and not isinstance(v, bool) for v in value):
-        return tuple(value)
+        return tuple(_bounded(v) for v in value)
     raise TypeCheckError("expected a list of ints")
 
 

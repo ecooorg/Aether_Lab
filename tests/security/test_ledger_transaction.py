@@ -197,3 +197,86 @@ def test_compaction_recovers_a_crashed_write_before_it_looks_at_the_chain(tmp_pa
     assert tx.pending(ledger.root)
     compact(ledger.root, keep_recent=1)
     _consistent(ledger, 4)
+
+
+def _link(link: Path, target: Path) -> None:
+    try:
+        os.symlink(target, link, target_is_directory=target.is_dir())
+    except (OSError, NotImplementedError):
+        pytest.skip("symbolic links are not available")
+
+
+def test_a_symlinked_directory_cannot_redirect_a_write_outside_the_ledger(tmp_path):
+    """Audit P1: ``_safe`` rejected ``..`` and absolute paths but not a link inside the ledger."""
+    root, outside = tmp_path / "ledger", tmp_path / "outside"
+    root.mkdir()
+    outside.mkdir()
+    _link(root / "skills", outside)
+    transaction = Transaction(root)
+    with pytest.raises(TransactionError):
+        transaction.put("skills/evil.json", "{}")
+    with pytest.raises(TransactionError):
+        transaction.delete("skills/evil.json")
+    assert list(outside.iterdir()) == [] and not (root / ".tx").exists()
+
+
+def test_a_link_planted_after_staging_is_caught_when_the_files_are_moved_into_place(tmp_path):
+    root, outside = tmp_path / "ledger", tmp_path / "outside"
+    root.mkdir()
+    outside.mkdir()
+    transaction = Transaction(root)
+    transaction.put("skills/a.json", "{}")
+    (root / "skills").mkdir()
+    (root / "skills").rmdir()
+    _link(root / "skills", outside)  # appears between put() and commit()
+    with pytest.raises(TransactionError):
+        transaction.commit()
+    assert list(outside.iterdir()) == []
+
+
+def test_a_symlinked_file_pointing_outside_cannot_be_overwritten_or_deleted(tmp_path):
+    root, outside = tmp_path / "ledger", tmp_path / "outside"
+    root.mkdir()
+    outside.mkdir()
+    victim = outside / "victim.txt"
+    victim.write_text("keep", encoding="utf-8")
+    _link(root / "head.json", victim)
+    transaction = Transaction(root)
+    with pytest.raises(TransactionError):
+        transaction.put("head.json", "{}")
+    with pytest.raises(TransactionError):
+        transaction.delete("head.json")
+    assert victim.read_text(encoding="utf-8") == "keep"
+
+
+def test_a_link_into_the_transaction_directory_is_rejected(tmp_path):
+    root = tmp_path / "ledger"
+    (root / ".tx").mkdir(parents=True)
+    _link(root / "alias", root / ".tx")
+    with pytest.raises(TransactionError):
+        Transaction(root).put("alias/x.json", "{}")
+
+
+def test_a_symlinked_transaction_directory_is_refused(tmp_path):
+    root, outside = tmp_path / "ledger", tmp_path / "outside"
+    root.mkdir()
+    outside.mkdir()
+    _link(root / ".tx", outside)
+    transaction = Transaction(root)
+    transaction.put("a.json", "{}")
+    with pytest.raises(TransactionError):
+        transaction.commit()
+    with pytest.raises(TransactionError):
+        tx.recover(root)
+    assert list(outside.iterdir()) == []
+
+
+def test_ordinary_nested_paths_and_links_that_stay_inside_still_work(tmp_path):
+    root = tmp_path / "ledger"
+    (root / "real").mkdir(parents=True)
+    _link(root / "alias", root / "real")
+    transaction = Transaction(root)
+    transaction.put("skills/a.json", "{}")
+    transaction.put("alias/b.json", "{}")
+    transaction.commit()
+    assert (root / "skills" / "a.json").is_file() and (root / "real" / "b.json").is_file() and not (root / ".tx").exists()

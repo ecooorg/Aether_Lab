@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.6 - Ledger writes cannot follow symbolic links; DSL inputs obey the integer range
+
+- Audit findings P1 (owner request 2026-12-14), both reproduced before the fix. (1) `ace/memory/transaction.py`: `_safe()` rejected `..` and absolute paths but not a symbolic link inside the ledger, so a staged write or delete could land outside it. It now also requires the resolved path to stay inside the resolved root and out of `.tx`, and a symlinked `.tx` is refused by `commit` and `recover`. (2) `ace/program_learning/dsl/interpreter.py`: `_freeze()` accepted any int, so pass-through operations (`reverse`, `sort`, `take`, ...) could return values beyond `MAX_ABS` (10^9). Every input element is now range-checked (`EvalError`). Tests in `tests/security/test_ledger_transaction.py` and `tests/security/test_dsl_hostile.py` fail without the change.
+- Unchanged: ledger format, gates, limits, DSL operations.
+
 ## 0.33.5 - Task difficulty is recorded; archiver catches up
 
 - Owner command 2026-12-13 (24-hour control of the 48-hour trial). Finding: the solve rate fell from 54 % to 22 % over 529 experiments. Cause established from the curriculum itself: a generated behaviour is never repeated across families, so later seeds are forced into deeper pipelines (share of depth-2 tasks 29 % in seeds 1-100, 3 % in seeds 501-529; depth-4 21 % to 47 %). The drop is mostly rising difficulty, not a regression.

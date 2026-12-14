@@ -34,10 +34,25 @@ def _sha256(data: bytes) -> str:
 
 
 def _safe(root: Path, relative: str) -> Path:
+    """Return ``root / relative`` or raise when the path could reach outside the ledger.
+
+    Lexical checks alone miss symbolic links: a link inside the ledger pointing elsewhere would redirect a write out of
+    it. The real (resolved) path must therefore stay inside the real root and must not enter the transaction directory.
+    """
     path = Path(relative)
     if path.is_absolute() or ".." in path.parts or not path.parts or path.parts[0] == TX_DIR:
         raise TransactionError(f"unsafe path in a ledger transaction: {relative}")
-    return root / path
+    target = root / path
+    real_root = root.resolve()
+    real_target = target.resolve()
+    if not real_target.is_relative_to(real_root) or real_target.is_relative_to(real_root / TX_DIR):
+        raise TransactionError(f"unsafe path in a ledger transaction (resolves outside the ledger): {relative}")
+    return target
+
+
+def _check_tx_dir(root: Path) -> None:
+    if (root / TX_DIR).is_symlink():
+        raise TransactionError("the ledger transaction directory is a symbolic link")
 
 
 def _fsync_dir(path: Path) -> None:
@@ -75,6 +90,7 @@ class Transaction:
     def commit(self) -> None:
         if not self.files and not self.deletes:
             return
+        _check_tx_dir(self.root)
         if pending(self.root):
             raise TransactionError("an unfinished ledger transaction exists; recover it first")
         staging = self.root / TX_DIR / "files"
@@ -103,6 +119,7 @@ class Transaction:
 
 
 def _roll_forward(root: Path) -> None:
+    _check_tx_dir(root)
     manifest = json.loads((root / TX_DIR / MANIFEST).read_text(encoding="utf-8"))
     staging = root / TX_DIR / "files"
     for item in manifest["files"]:
@@ -126,6 +143,7 @@ def recover(root: Path) -> str:
     """Finish or discard an interrupted transaction. Returns ``none``, ``rolled_back`` or ``rolled_forward``."""
     if not pending(root):
         return "none"
+    _check_tx_dir(root)
     if (root / TX_DIR / MANIFEST).is_file():
         _roll_forward(root)
         return "rolled_forward"

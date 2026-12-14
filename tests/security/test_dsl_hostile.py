@@ -36,3 +36,17 @@ def test_programs_cannot_mutate_their_input():
     data = [3, 1, 2]
     run_text("(sort x)", data)
     assert data == [3, 1, 2]
+
+
+@pytest.mark.parametrize("text", ["(reverse x)", "(sort x)", "(take:1 x)", "(drop:0 x)", "(unique x)", "(filter_gt:0 x)"])
+@pytest.mark.parametrize("value", [10**9 + 1, -(10**9) - 1, 10**12])
+def test_inputs_outside_the_integer_range_are_rejected_before_any_operation(text, value):
+    """Audit P1: pass-through operations used to return inputs beyond MAX_ABS unchanged."""
+    with pytest.raises(DslError):
+        run_text(text, [1, value])
+
+
+def test_the_range_boundary_itself_is_accepted():
+    assert run_text("(sort x)", [10**9, -(10**9), 0]) == [-(10**9), 0, 10**9]
+    with pytest.raises(DslError):
+        run(Program.parse("(sum (take:1 x))", params=(("x", "list"),)), {"x": [10**9 + 1]})
