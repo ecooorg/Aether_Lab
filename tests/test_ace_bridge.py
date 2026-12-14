@@ -34,3 +34,28 @@ def test_untranslatable_programs_are_not_forced():
     _, _, Call, Var, _ = ace_bridge._ace()
     program = Call("reverse", None, (Var("x"),))
     assert ace_bridge.to_python(program, tasks.get("unique_sorted")) is None
+
+
+def test_ace_library_ab_drops_heldout_skills_and_their_dependants(tmp_path):
+    from polygon import ace_ab
+
+    _, _, _, SkillRegistry, _ = ace_ab._modules()
+    skills = tmp_path / "skills"
+    skills.mkdir()
+
+    def skill(skill_id, program, depends=()):
+        body = {"skill_id": skill_id, "version": 1, "program": program, "input_types": ["list"], "output_type": "list",
+                "task_family": "f", "task_name": skill_id, "preconditions": {}, "postconditions": [], "limitations": [],
+                "training_examples": [], "holdout": {}, "counterexamples": [], "status": "verified", "evidence": {},
+                "cost": {}, "depends_on": list(depends)}
+        (skills / f"{skill_id}.json").write_text(json.dumps(body))
+
+    skill("count_distinct", "(unique x)")
+    skill("uses_it", "(sort (@count_distinct x))", ["count_distinct"])
+    skill("free", "(reverse x)")
+    registry = ace_ab.load_library(tmp_path, {"count_distinct"})
+    assert set(registry.skills) == {"free"}
+    summary = ace_ab.summarize([{"arm": "none", "learned": 3, "false_accepted": 0, "candidates": 10, "seconds": 1.0},
+                                {"arm": "none", "learned": 1, "false_accepted": 0, "candidates": 10, "seconds": 1.0}])
+    assert summary["arms"]["none"]["learned_per_run"] == 2.0
+    assert SkillRegistry

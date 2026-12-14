@@ -6,7 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import __version__, tasks
+from . import __version__, solve_tasks, tasks
 
 SCHEMA = "lab-tasks@1"
 
@@ -16,8 +16,17 @@ def build() -> dict[str, object]:
         t.id: {"description": t.description, "function": t.function, "output": t.output, "digest": t.digest(),
                "baseline": t.baseline_source(), "names": sorted(t.policy.names), "calls": sorted(t.policy.calls),
                "methods": sorted([list(m) for m in t.policy.methods]), "no_regression_sets": list(t.no_regression_sets),
-               "syntax": "def, assignment, for, if/else, `not in`, calls, list literals, subscripts, return"}
+               "syntax": "def, assignment, for, if/else, `not in`, calls, list literals, subscripts, return",
+               **_solve_fields(t)}
         for t in tasks.REGISTRY.values()}}
+
+
+def _solve_fields(task: tasks.Task) -> dict[str, object]:
+    """Speed tasks keep their former fields; solve tasks add kind, rules and examples (correctness is judged)."""
+    if task.kind == "speed":
+        return {"kind": "speed"}
+    return {"kind": task.kind, "rules": solve_tasks.RULES, "examples": task.examples(),
+            "syntax": solve_tasks.RULES, "names": [], "methods": []}
 
 
 def main(argv: list[str] | None = None) -> int:
