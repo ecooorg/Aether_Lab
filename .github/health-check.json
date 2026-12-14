@@ -1,0 +1,15 @@
+{
+  "repo": "ecooorg/Aether_Lab",
+  "owner_mention": "ecooorg",
+  "window_hours": 26,
+  "liveness": [
+    {"workflow": "Lab session", "max_age_min": 180},
+    {"workflow": "Lab CI", "max_age_min": 1500}
+  ],
+  "branches": [
+    {"branch": "lab-ledger", "max_age_min": 180},
+    {"branch": "workflow-logs", "max_age_min": 150, "self_heal": "archive_workflow_logs.yml"}
+  ],
+  "peers": [],
+  "peer_max_age_min": 240
+}

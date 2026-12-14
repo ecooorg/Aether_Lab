@@ -11,7 +11,8 @@ from polygon import evaluate, evidence, gemini, propose, publish, strategy, subm
 
 FAST = "def unique_sorted(values):\n    return sorted(set(values))\n"
 CONFIG = {"schema": "lab-conductor@1", "enabled": True, "experiments_per_session": 3, "min_gap_minutes": 60,
-          "saturation_window": 4, "max_requests_per_session": 30, "intake_per_project": 6}
+          "saturation_window": 4, "max_requests_per_session": 30, "intake_per_project": 6,
+          "max_failure_streak": 3, "max_sessions_per_24h": 60}
 
 
 def reply(text):
@@ -149,3 +150,26 @@ def test_task_export_is_complete_data():
     assert set(data["tasks"]) == tasks.open_ids([]) and data["locked_levels"] == 12
     item = data["tasks"]["unique_sorted"]
     assert "def unique_sorted(" in item["baseline"] and ["result", "append"] in item["methods"]
+
+
+def test_conductor_stop_rules():
+    from datetime import UTC, datetime, timedelta
+
+    from polygon import conductor
+
+    now = datetime(2026, 12, 15, 12, tzinfo=UTC)
+
+    def run(i, conclusion="success", status="completed", hours=1.0):
+        created = (now - timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return {"id": i, "status": status, "conclusion": conclusion, "created_at": created}
+
+    config = dict(propose.load_config())
+    assert conductor.decide(config, [run(1)], now)["dispatch"] is True
+    failing = [run(i, "failure", hours=i) for i in range(1, 4)]
+    assert conductor.decide(config, failing, now)["dispatch"] is False
+    assert conductor.decide(config, [run(9, hours=0.1)] + failing, now)["dispatch"] is True  # a success ends the streak
+    assert conductor.decide(config, [run(5, status="queued", conclusion=None), run(6)], now, current_id=6)[
+        "dispatch"] is False
+    busy = [run(i, hours=0.2) for i in range(100, 100 + config["max_sessions_per_24h"])]
+    assert conductor.decide(config, busy, now)["delay_minutes"] == 2 * config["min_gap_minutes"]
+    assert conductor.decide(dict(config, enabled=False), [], now)["dispatch"] is False

@@ -1,6 +1,6 @@
 # AGENTS.md — Aether Lab (shared proving ground)
 
-Last reviewed against lab version **0.7.0**.
+Last reviewed against lab version **0.7.1**.
 
 ## Mission
 
@@ -44,5 +44,6 @@ Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`. Those stay unt
 - `polygon/compare.py` — `compare.json` on `lab-ledger`: per project, generator and task family (C5.1).
 - `polygon/ace_ab.py`, `.github/workflows/ace-library-ab.yml` — ACE library A/B on the fixed held-out set.
 - `polygon/curriculum.py` — generated solve-task families with a four-level ladder; a level opens after any acceptance on the previous one. `polygon/niches.py` — structural niches (MAP-Elites) for parents and inspirations.
+- Operations (ported from the old labs): `polygon/conductor.py` stop rules (failure streak, daily limit, one chain); `scripts/health_check.py` + `.github/health-check.json` hourly health issue mentioning the owner; `archive_workflow_logs.yml` keeps every workflow log on branch `workflow-logs` without a time limit.
 - `examples/` — lab-owned reference submissions used as pipeline smoke tests.
 - `docs/ARCHITECTURE.md`, `docs/PLAN.md`.

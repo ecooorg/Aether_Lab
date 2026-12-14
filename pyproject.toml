@@ -24,7 +24,7 @@ pythonpath = ["."]
 
 [tool.ruff]
 line-length = 120
-extend-exclude = ["cognitive"]  # ACE keeps its own configuration and checks
+extend-exclude = ["cognitive", "scripts/health_check.py", ".github/scripts"]  # ported as is; their tests live in cognitive/
 target-version = "py312"
 
 [tool.ruff.lint]

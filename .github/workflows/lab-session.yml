@@ -233,25 +233,36 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-          sparse-checkout: config
-      - name: Dispatch the next session
+      - name: Dispatch the next session (stop rules in polygon/conductor.py)
         env:
           GH_TOKEN: ${{ github.token }}
           THIS_SLOT: ${{ inputs.not_before }}
+          FAILED: ${{ needs.propose.result == 'failure' || needs.collect.result == 'failure' || needs.publish.result == 'failure' }}
         run: |
-          enabled=$(python3 -c "import json;print(json.load(open('config/conductor.json'))['enabled'])")
-          [ "$enabled" = "True" ] || { echo "conductor disabled"; exit 0; }
-          gap=$(python3 -c "import json;print(json.load(open('config/conductor.json'))['min_gap_minutes'])")
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lab-session.yml/runs?per_page=100" --jq '.workflow_runs' > runs.json
+          # this run is still in progress; count it as failed when one of its jobs failed
+          python3 - <<'PY'
+          import json, os
+          runs = json.load(open("runs.json"))
+          for run in runs:
+              if run["id"] == int(os.environ["GITHUB_RUN_ID"]):
+                  run["status"] = "completed"
+                  run["conclusion"] = "failure" if os.environ["FAILED"] == "true" else "success"
+          json.dump(runs, open("runs.json", "w"))
+          PY
+          decision=$(python -m polygon.conductor --runs runs.json)
+          echo "$decision"
+          dispatch=$(echo "$decision" | python3 -c "import json,sys; print(json.load(sys.stdin)['dispatch'])")
+          [ "$dispatch" = "True" ] || exit 0
+          delay=$(echo "$decision" | python3 -c "import json,sys; print(json.load(sys.stdin)['delay_minutes'])")
           # sessions start one gap apart (slot to slot), not one gap after the previous session ended
           base="${THIS_SLOT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
-          next=$(date -u -d "$base + ${gap} minutes" +%Y-%m-%dT%H:%M:%SZ)
+          next=$(date -u -d "$base + ${delay} minutes" +%Y-%m-%dT%H:%M:%SZ)
           if [ "$(date -u -d "$next" +%s)" -lt "$(date -u +%s)" ]; then next=$(date -u +%Y-%m-%dT%H:%M:%SZ); fi
-          # one chain only: if another session is already queued or waiting, it is the next link
-          others=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lab-session.yml/runs?per_page=20" \
-            --jq "[.workflow_runs[] | select(.status != \"completed\" and .id != ${GITHUB_RUN_ID})] | length")
-          [ "$others" = "0" ] || { echo "another session is already queued; not dispatching"; exit 0; }
           for attempt in 1 2 3; do
-            gh workflow run lab-session.yml -R "$GITHUB_REPOSITORY" --ref main -f not_before="$next" && exit 0
+            gh workflow run lab-session.yml -R "$GITHUB_REPOSITORY" --ref main -f not_before="$next" && break
             sleep 20
           done
-          exit 1
+          # the health check's own cron is unreliable: start it when its last run is older than 50 minutes
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/health-check.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at // "1970-01-01T00:00:00Z"')
+          if [ $(( ($(date -u +%s) - $(date -u -d "$last" +%s)) / 60 )) -gt 50 ]; then gh workflow run health-check.yml -R "$GITHUB_REPOSITORY" --ref main || true; fi
