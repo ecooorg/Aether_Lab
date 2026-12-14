@@ -117,3 +117,13 @@ def test_proposer_forecast_is_a_laplace_rate():
                for v in ("accepted", "rejected", "rejected")]
     assert propose.forecast(records, "t", "s") == 0.4 and propose.forecast([], "t", "s") == 0.5
     assert json.dumps(propose.forecast(records, "t", "other"))
+
+
+def test_report_renders_every_project_and_generator(tmp_path):
+    from polygon import report, status
+
+    ledger = evidence.Ledger(tmp_path / "l.jsonl")
+    evaluate.evaluate(submission.parse(doc(FAST, prediction={"p_accept": 0.7},
+                                           generator={"name": "g1", "cost": {"tokens": 10}})), ledger, measure=False)
+    text = report.render(status.build(ledger), compare.build(ledger), export.build())
+    assert "| aether_reverse |" in text and "| g1 |" in text and "ladder levels locked" in text

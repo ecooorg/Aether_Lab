@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.34.0 - ACE's experiment loop moves to Aether_Lab
+
+- The conductor, experiment, finalize and watchdog workflows run from the repository root of ecooorg/Aether_Lab with `cognitive/` as working directory and this repository's `ace-ledger` branch. The loop stays switched off (`enabled: false`) until Cognitive_Lab freezes at 2026-12-15 15:42 UTC; then the ledger is seeded from Cognitive_Lab's `ace-ledger` (library, world model, sequence) and the loop is switched on, so no experiment runs twice and nothing learned is lost.
+
 ## 0.33.9 - The library cap can be varied by an experiment
 
 - ACE now lives in `ecooorg/Aether_Lab/cognitive` (lab 0.5.0). `select_library()` reads `MAX_LIBRARY_OPS` at call time, so the lab's library A/B experiment can compare caps on the same held-out set. Default behaviour is unchanged (cap 200).

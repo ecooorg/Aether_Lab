@@ -11,7 +11,8 @@ Ordered phases. A phase is done when code, tests, docs and CI on the exact SHA a
 | L4 | ACE imported with its full history into `cognitive/` (git subtree); ACE tests in lab CI; `ace_bridge`: ACE synthesizes from reference examples, translates the DSL program into policy Python where possible (3 of 8 tasks today), kind `search`, project `lab` | done (0.5.0) |
 | L5 | Six `solve` tasks that need state, memory or planning (max subarray, increasing run, LIS, bracket matching, run-length encoding, coin change), judged on correctness with hidden inputs drawn per run; per-project novelty; `compare.json` for C5.1; ACE library A/B workflow (4 arms x 5 seeds on `heldout_v1`) | done (0.6.0) |
 | L5c | 0.7.0: structural novelty, cost per candidate with Wilson intervals, parent-side timing, self-model probe (Brier skill of each generator's acceptance forecasts), initiative probe (choice gain), generated task ladders (4 families x 4 levels), MAP-Elites niches for parents and inspirations, ACE translation into the solve policy for any DSL program | done (0.7.0) |
-| L5b | ACE's experiment loop runs here after the Cognitive_Lab freeze; self-model and initiative probes as task families once the projects expose them | open |
+| L5b | ACE's experiment loop ported (0.8.0), off until the freeze; then `ace-ledger` is seeded from Cognitive_Lab and the loop is switched on | scheduled 2026-12-15 15:50 UTC |
+| L6 (projects) | Real mechanisms on the lab: Reverse 4.85 (outcome predictor for goal choice, predictor forecast, Reflexion lessons, independent critic), Genesis (M4 skill acquisition, M5 UCB budget allocation, call-chain search) | done |
 | L6 | Evolution_Lab and Cognitive_Lab freeze automatically at 2026-12-15 15:42 UTC; afterwards ACE's experiment loop moves here (L5b). Archiving the old repositories on GitHub is optional and only the owner can do it | scheduled |
 
 ## Owner decisions (2026-12-14)
