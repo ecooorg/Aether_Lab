@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.8 - Type annotation fix in the synthesizer behaviour probe
+
+- `synthesizer._behaviour()`: `value` is annotated `object`, so mypy accepts the `"error"` marker next to evaluator results (CI `mypy ace` was failing). No behaviour change; gates, limits and DSL unchanged.
+
 ## 0.33.7 - The searched library is bounded; actions record their planner
 
 - Owner decisions 2026-12-14, from the 48-hour audit: success fell from 54 % to 20 %, and at fixed depth from 48 % to 37 % (depth 3) and from 28 % to 10 % (depth 4) while the library grew to 2618 skills, each an extra unary operation in every enumeration.

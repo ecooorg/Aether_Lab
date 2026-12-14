@@ -42,6 +42,7 @@ def _freeze(value: int | Sequence[int]) -> int | tuple[int, ...]:
 def _behaviour(body: Expr, skills: Mapping[str, SkillLike]) -> tuple:
     out: list[object] = []
     for probe in PROBES:
+        value: object
         try:
             value = evaluate(body, {"x": probe}, skills, Meter(5_000), _LIMITS)
         except (DslError, KeyError):
