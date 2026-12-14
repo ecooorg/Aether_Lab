@@ -246,6 +246,10 @@ jobs:
           base="${THIS_SLOT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
           next=$(date -u -d "$base + ${gap} minutes" +%Y-%m-%dT%H:%M:%SZ)
           if [ "$(date -u -d "$next" +%s)" -lt "$(date -u +%s)" ]; then next=$(date -u +%Y-%m-%dT%H:%M:%SZ); fi
+          # one chain only: if another session is already queued or waiting, it is the next link
+          others=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lab-session.yml/runs?per_page=20" \
+            --jq "[.workflow_runs[] | select(.status != \"completed\" and .id != ${GITHUB_RUN_ID})] | length")
+          [ "$others" = "0" ] || { echo "another session is already queued; not dispatching"; exit 0; }
           for attempt in 1 2 3; do
             gh workflow run lab-session.yml -R "$GITHUB_REPOSITORY" --ref main -f not_before="$next" && exit 0
             sleep 20
