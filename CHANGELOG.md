@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 — The projects' own mechanisms, ACE's loop, a readable report
+
+- Projects now bring their architectures, not thin adapters: Aether_Reverse 4.85 chooses tasks with its outcome predictor, forecasts with it, keeps Reflexion-style lessons from the judge and runs an independent critic pass; Aether_Genesis uses its M4 skill acquisition (declarative skills checked on public examples by its trusted interpreter) and M5 UCB budget allocation between strategies. Both chains no longer restart after a cancellation.
+- ACE's experiment loop (conductor, experiment, finalize, watchdog) is ported to the repository root with `cognitive/` as working directory (ACE 0.34.0); it stays off until Cognitive_Lab freezes, then `ace-ledger` is seeded from there and the loop starts, so nothing runs twice and nothing learned is lost.
+- `REPORT.md` on `lab-ledger` (`polygon/report.py`): projects, generators, novelty with intervals, cost, self-model and initiative probes, solved tasks, open ladder levels.
+
 ## 0.7.1 — Operations parity with the old labs
 
 - Stop rules (`polygon/conductor.py`, keys `max_failure_streak` 3 and `max_sessions_per_24h` 60): the chain stops after three failed sessions in a row, waits a double gap at the daily limit, never forks; the watchdog asks the same rules before restarting.

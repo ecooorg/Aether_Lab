@@ -91,7 +91,8 @@ jobs:
             python -m polygon.status --ledger evidence.jsonl --out status.json
             python -m polygon.export --out tasks.json --ledger evidence.jsonl
             python -m polygon.compare --ledger evidence.jsonl --out compare.json
-            git add evidence.jsonl status.json tasks.json compare.json
+            python -m polygon.report --status status.json --compare compare.json --tasks tasks.json --out REPORT.md
+            git add evidence.jsonl status.json tasks.json compare.json REPORT.md
             git commit -qm "evidence: run ${GITHUB_RUN_ID}"
             if git push -q origin HEAD:refs/heads/lab-ledger; then exit 0; fi
             sleep $((attempt * 5))
