@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1 — MIT license; branches protected
+
+- Owner decision 2026-12-14: MIT for the whole repository (root `LICENSE`, `pyproject.toml`), as for every ecooorg project repository; `cognitive/` was already MIT.
+- The owner enabled ruleset `Lab` on `main`, `lab-ledger` and `workflow-logs`: no deletion and no force push (audit finding 4.3). Workflows still push fast-forward commits.
+
 ## 0.9.0 — External audit applied (archive/Aether_Lab_Audit.md)
 
 - Roles: participants (Reverse, Genesis) are the only ones ranked; lab research generators (proposer, ACE) are reported apart; every `reference` candidate is a control that is never novel, never opens a ladder level and never ranks. Speed-task novelty is decided within a class. `compare.json` (`lab-compare@3`) and `REPORT.md` show classes, the participant list and a participant-only ranking.
