@@ -1,0 +1,39 @@
+# AGENTS.md — Aether Lab (shared proving ground)
+
+Last reviewed against lab version **0.1.0**.
+
+## Mission
+
+Aether Lab is the single neutral proving ground for two competing self-improving architectures, `ecooorg/Aether_Reverse` and `ecooorg/Aether_Genesis`. The lab owns tasks, the evaluator, candidate isolation and the evidence ledger. Both projects are tested here on the same tasks by the same judge so that the owner can choose the better architecture or merge them on evidence. Long-term goal of the ecosystem: a system with motivation, initiative and pseudo-consciousness; the lab supplies the evidence for that work, not the claims.
+
+Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`. Those stay untouched until the owner retires them; never delete their data.
+
+## Non-negotiable rules
+
+1. **Neutral.** No copy of either project's code lives here. Projects connect through `lab-submission@1` (`polygon/submission.py`) and receive `lab-evidence@1` records. A task, metric or default that favours one project is a bug.
+2. **Strictest trust rule wins.** The lab executes a candidate only if its generator kind is allowed for the submitting project in `config/projects.json`. Aether_Genesis forbids executing model-generated code until its automated Stage B gate records GO; the lab refuses such candidates. Never widen that entry without a Genesis GO record for the exact commit.
+3. **No promotion authority.** The lab never writes to Aether_Reverse or Aether_Genesis, never opens PRs there by itself and never deploys. Promotion is decided by each project's own gates and by the owner.
+4. **Evidence before claims.** Success counts only `novel` accepted records (first acceptance of a candidate digest on a task); replays earn nothing (owner decision 2026-12-14). Refused, failed and malformed results are never passes.
+5. **Isolation is a development boundary,** not a hostile-code sandbox (`polygon/isolation.py`). Timing is reported by the child; correctness is recomputed in the parent with the task's independent reference.
+6. Never weaken, skip or delete tests or checks. Never print or commit secrets. Never delete, clean or shorten experiment data during the experiment period.
+
+## Working rules
+
+- Work directly on `main` in small forward-only commits; check the current `main` SHA before writing; never force-push or rewrite history.
+- Every change bumps `polygon/__version__` by one patch step (0.1.0 → 0.1.1 …; minor for a completed plan phase), adds one `CHANGELOG.md` entry (≤ 2500 characters) and updates "Last reviewed" above.
+- Checks: `python -m pytest -q` and `ruff check .`. CI (`.github/workflows/main.yml`) is authoritative for the pushed SHA.
+- Repository text, code, comments and commits are English. Chat with the owner in Russian or English.
+- Documentation is written for AI readers; keep it short.
+- The ordered plan is `docs/PLAN.md`; do several planned, unblocked tasks per pass without asking. Experiments run autonomously; analyse results only when the owner asks.
+- Reports to the owner: extremely short and concrete. If a stage finished without remarks, say only "all planned work done". List owner actions only when only the owner can do them; never ask him to edit files.
+- When asking the owner a question, always give the recommended option and why.
+
+## Map
+
+- `polygon/tasks.py` + `polygon/baselines/` — neutral task registry and slow baselines.
+- `polygon/submission.py` + `config/projects.json` — submission contract and trust policy.
+- `polygon/isolation.py`, `polygon/sandbox_child.py` — candidate execution.
+- `polygon/benchmark.py` — paired interleaved benchmark and acceptance rule.
+- `polygon/evidence.py` — evidence protocol and hash-chained ledger.
+- `polygon/evaluate.py` — end-to-end evaluation of one submission.
+- `docs/ARCHITECTURE.md`, `docs/PLAN.md`.

@@ -1,0 +1,29 @@
+# Architecture
+
+## Why one shared lab
+
+Two labs with different tasks and judges cannot compare architectures: in the C5.0 cycle Aether_Reverse evolves a TypeScript file and Aether_Genesis a one-line integer function, so only flow statistics are comparable. Here both projects solve the same tasks under the same evaluator.
+
+## Trust zones
+
+| Zone | Owns | Never does |
+|---|---|---|
+| Project (Reverse, Genesis) | its generator, its architecture, its promotion gates | write to the lab ledger directly |
+| Lab intake (`submission.py`) | contract validation, trust policy | execute code |
+| Lab execution (`isolation.py`, child) | run an allowed candidate with rlimits and no credentials | see the reference or the ledger |
+| Lab judge (`evaluate.py`, `benchmark.py`) | parent-side correctness against an independent reference, acceptance rule | trust the child's correctness claim |
+| Evidence (`evidence.py`) | append-only hash-chained `lab-evidence@1` | rewrite or delete records |
+
+## Data flow
+
+project → `lab-submission@1` (project, commit, task, source, generator kind, parent digest) → trust policy → AST policy → isolated run on hidden fixtures → parent verifies with the reference → isolated paired benchmark → acceptance rule → `lab-evidence@1` record (task digest, candidate digest, project commit, generator, evaluator version, verdict, reasons, novel) → back to the project as evidence.
+
+## Generator kinds
+
+`model` (LLM-written), `deterministic_mutation`, `search` (enumerative or learned search, e.g. ACE), `reference` (lab-owned known solutions). The kind decides whether the lab may execute the candidate for a given project (`config/projects.json`).
+
+## Known limits
+
+- The child reports timing; a lying child could inflate a speedup but not correctness. Moving timing to a separate process that loads only verified sources is a later hardening step.
+- rlimits and a stripped environment are not containment for hostile code.
+- The current task family (list membership speedups) is narrow; it is the starting point, not the target of the comparison.
