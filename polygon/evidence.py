@@ -1,0 +1,102 @@
+"""Lab evidence protocol (``lab-evidence@1``) and an append-only, hash-chained JSONL ledger.
+
+One record per evaluated (or refused) submission. Records bind the task digest, the candidate digest, the submitting
+project and commit, the generator, the evaluator version and the verdict. ``novel`` is true only for the first accepted
+record of a candidate digest on a task: success of the lab counts novel accepted candidates, not replays
+(owner decision 2026-12-14).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Iterator
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+SCHEMA = "lab-evidence@1"
+VERDICTS = ("accepted", "rejected", "refused", "failed")
+REQUIRED = ("schema", "kind", "created_at", "task", "candidate", "project", "generator", "evaluator", "verdict",
+            "reasons", "novel", "prev", "id")
+GENESIS = "0" * 64
+
+
+class EvidenceError(ValueError):
+    """A record or the ledger chain is invalid."""
+
+
+def canonical(value: object) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+
+
+def record_id(body: dict[str, Any]) -> str:
+    return hashlib.sha256(canonical({k: v for k, v in body.items() if k != "id"})).hexdigest()
+
+
+def validate(record: dict[str, Any]) -> None:
+    missing = [key for key in REQUIRED if key not in record]
+    if missing:
+        raise EvidenceError("missing: " + ", ".join(missing))
+    if record["schema"] != SCHEMA or record["verdict"] not in VERDICTS:
+        raise EvidenceError("bad schema or verdict")
+    if record["novel"] and record["verdict"] != "accepted":
+        raise EvidenceError("only an accepted record can be novel")
+    if record["id"] != record_id(record):
+        raise EvidenceError("id does not match the record body")
+
+
+class Ledger:
+    def __init__(self, path: Path) -> None:
+        self.path = path
+
+    def records(self) -> Iterator[dict[str, Any]]:
+        if not self.path.exists():
+            return
+        with self.path.open(encoding="utf-8") as handle:
+            for line in handle:
+                if line.strip():
+                    yield json.loads(line)
+
+    def verify(self) -> int:
+        """Check every record and the hash chain; return the record count."""
+        prev, count = GENESIS, 0
+        for record in self.records():
+            validate(record)
+            if record["prev"] != prev:
+                raise EvidenceError(f"chain broken at record {count}")
+            prev, count = record["id"], count + 1
+        return count
+
+    def head(self) -> str:
+        prev = GENESIS
+        for record in self.records():
+            prev = record["id"]
+        return prev
+
+    def accepted_digests(self, task_id: str) -> set[str]:
+        return {r["candidate"]["sha256"] for r in self.records()
+                if r["verdict"] == "accepted" and r["task"]["id"] == task_id}
+
+    def append(self, body: dict[str, Any]) -> dict[str, Any]:
+        record = {"schema": SCHEMA, "created_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), **body,
+                  "prev": self.head()}
+        record["id"] = record_id(record)
+        validate(record)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, sort_keys=True, allow_nan=False) + "\n")
+        return record
+
+    def summary(self) -> dict[str, Any]:
+        """Per project and task: attempts, accepted, novel accepted, refused, failed."""
+        table: dict[str, dict[str, dict[str, int]]] = {}
+        for r in self.records():
+            row = table.setdefault(r["project"]["id"], {}).setdefault(
+                r["task"]["id"], {"attempts": 0, "accepted": 0, "novel": 0, "refused": 0, "failed": 0})
+            row["attempts"] += 1
+            row["accepted"] += r["verdict"] == "accepted"
+            row["novel"] += bool(r["novel"])
+            row["refused"] += r["verdict"] == "refused"
+            row["failed"] += r["verdict"] == "failed"
+        return table

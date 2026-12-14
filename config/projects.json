@@ -1,0 +1,9 @@
+{
+  "schema": "lab-projects@1",
+  "note": "Which generator kinds the lab will EXECUTE for each project. The strictest rule of either project applies: Aether_Genesis forbids executing model-generated code until its automated Stage B gate records GO, so the lab refuses such candidates from it.",
+  "projects": {
+    "aether_reverse": {"repository": "ecooorg/Aether_Reverse", "execute": ["model", "deterministic_mutation", "search"]},
+    "aether_genesis": {"repository": "ecooorg/Aether_Genesis", "execute": ["deterministic_mutation", "search"]},
+    "lab": {"repository": "ecooorg/Aether_Lab", "execute": ["model", "deterministic_mutation", "search", "reference"]}
+  }
+}
