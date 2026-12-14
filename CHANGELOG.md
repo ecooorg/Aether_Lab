@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.2 — Stricter provenance, visible ACE failures, linted operations scripts
+
+- Audit follow-up 2026-12-14. A participant's commit must be in the history of `main` of its repository (GitHub compare), not only exist; when GitHub cannot be asked the file is not taken and is retried next session, so nothing is evaluated unverified.
+- Manual intake (`lab-intake.yml`) discards any provenance claimed in the submitted JSON and writes its own after the same verification (`polygon.collect verify-manual`).
+- The ACE bridge no longer hides a failure: it runs as its own step, the participants' intake goes on, and the session is marked failed afterwards so the health check and the stop rules see it.
+- CI lints `scripts/health_check.py` and `.github/scripts` with ACE's configuration (they are copies of `cognitive/`'s).
+- Plan S1: a hardened sandbox is planned before any participant from outside ecooorg.
+
 ## 0.9.1 — MIT license; branches protected
 
 - Owner decision 2026-12-14: MIT for the whole repository (root `LICENSE`, `pyproject.toml`), as for every ecooorg project repository; `cognitive/` was already MIT.

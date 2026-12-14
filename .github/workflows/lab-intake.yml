@@ -46,6 +46,10 @@ jobs:
           else
             printf '%s' "$SUBMISSION_JSON" > out/submission.json
           fi
+      - name: Verify provenance (claimed provenance is discarded; participant commits must be on main)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m polygon.collect verify-manual --file out/submission.json
       - name: Evaluate (candidate code runs here)
         env:
           LAB_FIXTURE_SEED: ${{ github.run_id }}
