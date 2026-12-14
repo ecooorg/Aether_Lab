@@ -27,19 +27,23 @@ SCHEMA = "lab-intake@1"
 Verifier = Callable[[str, str], bool | None]
 
 
-def github_commit_exists(repository: str, sha: str) -> bool | None:
-    """True if the commit exists in the repository, False if GitHub says it does not, None if it cannot tell."""
-    request = urllib.request.Request(f"https://api.github.com/repos/{repository}/commits/{sha}",
-                                     headers={"Accept": "application/vnd.github+json",
-                                              **({"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}"}
-                                                 if os.environ.get("GITHUB_TOKEN") else {})})
+def github_commit_exists(repository: str, sha: str, branch: str = "main") -> bool | None:
+    """True if the commit is in the history of ``branch`` of the repository (GitHub compare: the branch is identical
+    to or ahead of the commit), False if GitHub says the commit is missing or not on that branch, None if GitHub
+    cannot be asked. The default branch of the projects is ``main``: their generators run from it."""
+    headers = {"Accept": "application/vnd.github+json"}
+    if os.environ.get("GITHUB_TOKEN"):
+        headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
+    request = urllib.request.Request(f"https://api.github.com/repos/{repository}/compare/{sha}...{branch}",
+                                     headers=headers)
     try:
-        with urllib.request.urlopen(request, timeout=30):  # noqa: S310 - fixed https host
-            return True
+        with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310 - fixed https host
+            status = json.loads(response.read().decode("utf-8")).get("status")
     except urllib.error.HTTPError as error:
         return False if error.code in (404, 422) else None
-    except OSError:
+    except (OSError, ValueError):
         return None
+    return status in ("identical", "ahead")
 
 
 def collect(projects_dir: Path, intake_file: Path, out: Path, cap: int,
@@ -95,14 +99,18 @@ def collect(projects_dir: Path, intake_file: Path, out: Path, cap: int,
                 continue
             repository = projects[project]["repository"]
             exists = verify(repository, str(document["project_sha"]))
+            if exists is None:  # GitHub could not be asked: the file is not taken and is tried again next session
+                seen.discard(digest)
+                reasons.append(f"{path.name}: commit could not be verified now; retried next session")
+                continue
             if exists is False:
                 ignored += 1
                 sha = str(document["project_sha"])[:12]
-                reasons.append(f"{path.name}: commit {sha} does not exist in {repository}")
+                reasons.append(f"{path.name}: commit {sha} is not in the history of main of {repository}")
                 new.append(digest)
                 continue
-            document["provenance"] = {"repository": repository, "ref": projects[project]["intake_branch"],
-                                      "commit_verified": bool(exists), "file_sha256": digest}
+            document["provenance"] = {"repository": repository, "ref": "main", "commit_verified": True,
+                                      "file_sha256": digest}
             (out / f"project-{project}-{len(new):03d}.json").write_text(json.dumps(document, indent=2) + "\n")
             new.append(digest)
             written += 1
@@ -125,6 +133,28 @@ def merge_intake(intake_file: Path, report: dict[str, Any]) -> None:
     intake_file.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def verify_manual(path: Path, verify: Verifier = github_commit_exists) -> str:
+    """Manual intake (audit 2026-12-14): provenance claimed in the file is discarded and written by the lab. A
+    participant's commit must be on main of its repository; the lab's own commit is the running workflow's."""
+    document = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(document, dict):
+        return "not a JSON object"
+    document.pop("provenance", None)
+    projects = submission.projects()
+    project = document.get("project")
+    if project not in projects:
+        return "unknown project"
+    raw = json.dumps(document, sort_keys=True).encode()
+    if projects[project].get("role") == "participant":
+        exists = verify(projects[project]["repository"], str(document.get("project_sha", "")))
+        if exists is not True:
+            return "commit not verified on main of " + projects[project]["repository"]
+        document["provenance"] = {"repository": projects[project]["repository"], "ref": "main",
+                                  "commit_verified": True, "file_sha256": hashlib.sha256(raw).hexdigest()}
+    path.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+    return ""
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -132,10 +162,18 @@ def main(argv: list[str] | None = None) -> int:
     take.add_argument("--projects-dir", type=Path, required=True)
     take.add_argument("--intake", type=Path, required=True)
     take.add_argument("--out", type=Path, required=True)
+    manual = sub.add_parser("verify-manual")
+    manual.add_argument("--file", type=Path, required=True)
     merge = sub.add_parser("merge")
     merge.add_argument("--intake", type=Path, required=True)
     merge.add_argument("--report", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.command == "verify-manual":
+        problem = verify_manual(args.file)
+        if problem:
+            print(f"refused: {problem}")
+            return 2
+        return 0
     if args.command == "take":
         report = collect(args.projects_dir, args.intake, args.out, int(load_config()["intake_per_project"]))
         (args.out / "intake-report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")

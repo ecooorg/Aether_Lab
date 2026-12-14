@@ -14,7 +14,7 @@ An experiment is one evaluated submission. It succeeds when the verdict is `acce
 
 ## Evidence and provenance
 
-Every record binds: task id and digest, candidate sha256 and structural digest, project, commit, class, generator (kind, name, cost, strategy), prediction, evaluator version, hidden-input seed and validation scope, environment (Python, platform, runner, run id, lab commit), verdict and reasons, benchmark summary per input set. Submissions from projects also carry provenance written by the intake: repository, ref and whether GitHub confirmed the commit; a submission whose commit GitHub reports as missing is not evaluated. Accepted sources are stored under `candidates/` on `lab-ledger`. The ledger is hash-chained and append-only; publication re-chains fresh records and decides novelty once.
+Every record binds: task id and digest, candidate sha256 and structural digest, project, commit, class, generator (kind, name, cost, strategy), prediction, evaluator version, hidden-input seed and validation scope, environment (Python, platform, runner, run id, lab commit), verdict and reasons, benchmark summary per input set. Submissions from projects also carry provenance written by the lab, never taken from the file: repository, ref `main` and the confirmation that the commit is in the history of `main` (GitHub compare). A submission whose commit is not on `main` is refused; when GitHub cannot be asked, the file waits for the next session instead of being evaluated unverified. Manual intake applies the same check. Accepted sources are stored under `candidates/` on `lab-ledger`. The ledger is hash-chained and append-only; publication re-chains fresh records and decides novelty once.
 
 ## Correctness
 

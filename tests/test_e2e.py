@@ -24,7 +24,7 @@ def test_the_whole_pipeline_from_a_project_branch_to_the_report(tmp_path):
     report_data = collect.collect(projects, tmp_path / "intake.json", out, cap=6,
                                   verify=lambda repo, sha: sha == "b" * 40)
     assert report_data["status"] == {"aether_reverse": "branch_missing", "aether_genesis": "taken"}
-    assert any("does not exist" in reason for reason in report_data["invalid"]["aether_genesis"])
+    assert any("not in the history of main" in reason for reason in report_data["invalid"]["aether_genesis"])
     files = sorted(out.glob("project-*.json"))
     assert len(files) == 1
     fresh = evidence.Ledger(tmp_path / "fresh.jsonl")
@@ -74,3 +74,30 @@ def test_root_operations_scripts_are_the_tested_cognitive_copies():
              (".github/scripts/archive_workflow_logs.py", "cognitive/.github/scripts/archive_workflow_logs.py"))
     for here, there in pairs:
         assert (root / here).read_bytes() == (root / there).read_bytes(), here
+
+
+def test_unreachable_github_defers_a_file_instead_of_skipping_the_check(tmp_path):
+    projects = tmp_path / "projects"
+    project_file(projects / "aether_genesis" / "submissions", "aether_genesis")
+    first = collect.collect(projects, tmp_path / "intake.json", tmp_path / "a", cap=6, verify=lambda r, s: None)
+    assert first["taken"]["aether_genesis"] == [] and not list((tmp_path / "a").glob("project-*.json"))
+    collect.merge_intake(tmp_path / "intake.json", first)
+    second = collect.collect(projects, tmp_path / "intake.json", tmp_path / "b", cap=6, verify=lambda r, s: True)
+    assert len(second["taken"]["aether_genesis"]) == 1  # retried and taken once GitHub answers
+
+
+def test_manual_intake_discards_claimed_provenance_and_verifies_participants(tmp_path):
+    path = tmp_path / "s.json"
+    document = {"schema": submission.SCHEMA, "project": "aether_reverse", "project_sha": "d" * 40,
+                "task": "count_distinct", "source": FAST, "generator": {"kind": "model"},
+                "provenance": {"repository": "x/y", "ref": "main", "commit_verified": True}}
+    path.write_text(json.dumps(document))
+    assert collect.verify_manual(path, verify=lambda r, s: None).startswith("commit not verified")
+    path.write_text(json.dumps(document))
+    assert collect.verify_manual(path, verify=lambda r, s: True) == ""
+    written = json.loads(path.read_text())
+    assert written["provenance"]["repository"] == "ecooorg/Aether_Reverse"
+    lab = dict(document, project="lab", generator={"kind": "reference"})
+    path.write_text(json.dumps(lab))
+    assert collect.verify_manual(path, verify=lambda r, s: False) == "" and "provenance" not in json.loads(
+        path.read_text())
