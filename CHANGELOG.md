@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 — Phase L4: ACE moves into the lab
+
+- Cognitive_Lab (ACE 0.33.8, MIT) imported into `cognitive/` with its full history (51 commits, git subtree). Its tests run in lab CI from that folder; its workflows stay active in Cognitive_Lab until the freeze after C5.1, so no experiment runs twice.
+- `polygon/ace_bridge.py`: each session ACE synthesizes the smallest DSL program fitting examples from the lab reference and translates it into policy-conforming Python when the program uses only `x`, `sort`, `unique` and `len`; other programs are reported, not forced. Today ACE solves `unique_sorted`, `dedupe_stable` and `count_distinct`; the other five tasks are outside its DSL. A candidate the judge has already seen is not resubmitted.
+
 ## 0.4.0 — Phase L3: both projects submit to the lab
 
 - Pull model: the session's new `collect` job clones the public `lab-submissions` branch of each project read-only (no credentials in either direction), takes at most `intake_per_project` (6) new files per project by file digest (`intake.json` on `lab-ledger`) and evaluates them with the lab's own proposals. A file naming another project is ignored.
