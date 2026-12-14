@@ -1,0 +1,39 @@
+name: Lab watchdog
+
+# Restarts the session chain if no lab-session run is queued or running and the last one started more than
+# two gaps ago. Schedules fire unreliably on GitHub; this is a backstop, not the clock.
+
+on:
+  schedule:
+    - cron: "37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: config
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          enabled=$(python3 -c "import json;print(json.load(open('config/conductor.json'))['enabled'])")
+          [ "$enabled" = "True" ] || { echo "conductor disabled"; exit 0; }
+          gap=$(python3 -c "import json;print(json.load(open('config/conductor.json'))['min_gap_minutes'])")
+          active=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lab-session.yml/runs?per_page=20" \
+            --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lab-session.yml/runs?per_page=1" \
+            --jq '.workflow_runs[0].created_at // "1970-01-01T00:00:00Z"')
+          age=$(( ( $(date -u +%s) - $(date -u -d "$last" +%s) ) / 60 ))
+          echo "active=$active last=$last age=${age}min gap=${gap}min"
+          if [ "$active" = "0" ] && [ "$age" -gt $(( gap * 2 + 30 )) ]; then
+            gh workflow run lab-session.yml -R "$GITHUB_REPOSITORY" --ref main && echo "chain restarted"
+          fi

@@ -9,6 +9,7 @@ published ledger is never rewritten: the result must start with its exact bytes.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 import sys
@@ -55,18 +56,41 @@ def _restamp(ledger: Ledger, created: str) -> dict[str, object]:
     return record
 
 
+def store_sources(ledger: Path, sources: Path, candidates: Path) -> int:
+    """Copy the source of every accepted record whose text matches its digest into ``candidates/TASK/SHA.py``."""
+    stored = 0
+    for record in Ledger(ledger).records():
+        if record["verdict"] != "accepted":
+            continue
+        task_id, digest = record["task"]["id"], record["candidate"]["sha256"]
+        source = sources / task_id / f"{digest}.py"
+        target = candidates / task_id / f"{digest}.py"
+        if target.exists() or not source.is_file():
+            continue
+        data = source.read_bytes()
+        if hashlib.sha256(data).hexdigest() != digest:
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        stored += 1
+    return stored
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--published", type=Path, required=True)
     parser.add_argument("--fresh", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--sources", type=Path, default=None)
+    parser.add_argument("--candidates", type=Path, default=Path("candidates"))
     args = parser.parse_args(argv)
     try:
         added = merge(args.published, args.fresh, args.out)
     except (EvidenceError, ValueError, KeyError) as error:
         print(f"refused: {error}", file=sys.stderr)
         return 1
-    print(f"{added} records published")
+    stored = store_sources(args.out, args.sources, args.candidates) if args.sources else 0
+    print(f"{added} records published, {stored} sources stored")
     return 0
 
 

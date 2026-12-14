@@ -61,18 +61,27 @@ def evaluate(sub: submission.Submission, ledger: Ledger, *, measure: bool = True
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("submission", type=Path)
+    parser.add_argument("submissions", type=Path, nargs="+")
     parser.add_argument("--ledger", type=Path, default=Path("ledger/evidence.jsonl"))
+    parser.add_argument("--sources", type=Path, default=None, help="write each evaluated source as TASK/SHA256.py")
     parser.add_argument("--no-measure", action="store_true")
     args = parser.parse_args(argv)
-    try:
-        sub = submission.parse(json.loads(args.submission.read_text(encoding="utf-8")))
-    except (submission.SubmissionError, json.JSONDecodeError) as error:
-        print(f"refused: {error}", file=sys.stderr)
-        return 2
-    record = evaluate(sub, Ledger(args.ledger), measure=not args.no_measure)
-    print(json.dumps({k: record[k] for k in ("verdict", "novel", "reasons", "id")}, sort_keys=True))
-    return 0
+    refused = 0
+    for path in args.submissions:
+        try:
+            sub = submission.parse(json.loads(path.read_text(encoding="utf-8")))
+        except (submission.SubmissionError, json.JSONDecodeError, OSError) as error:
+            print(f"{path}: refused: {error}", file=sys.stderr)
+            refused += 1
+            continue
+        record = evaluate(sub, Ledger(args.ledger), measure=not args.no_measure)
+        if args.sources is not None:
+            target = args.sources / sub.task_id / f"{sub.candidate_sha256}.py"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(sub.source, encoding="utf-8")
+        summary = {k: record[k] for k in ("verdict", "novel", "reasons")}
+        print(json.dumps({"file": str(path), **summary}, sort_keys=True))
+    return 2 if refused == len(args.submissions) else 0
 
 
 if __name__ == "__main__":

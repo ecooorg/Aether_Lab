@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — Phase L2: hourly proposer sessions
+
+- `lab-session.yml`: propose (Gemini keys, no candidate execution) → evaluate (no secrets, read-only) → publish (re-chain, store accepted sources, append `sessions.jsonl`) → dispatch the next session one gap (60 min) after this slot. `lab-watchdog.yml` restarts a broken chain.
+- `polygon/gemini.py`: keys `GEMINI_API_KEY` and `_1`…`_9`; the starting key rotates per request to spread quota; fallback to the second allowed model; sanitized errors.
+- `polygon/strategy.py`: Thompson sampling over strategy genomes, fitness = novel accepted per attempt, 35% share cap after 100 trials.
+- `polygon/propose.py`: saturated tasks (no novel acceptance in the last 12 executed records) are skipped; a known accepted solution is never sent to the benchmark; one repair request on a policy error.
+- Evolution_Lab follow-ups LAB-N1 (dedupe before benchmark) and LAB-N2 (idle on saturation) are implemented here.
+
 ## 0.2.0 — Phase L1: intake and the lab-ledger branch
 
 - `lab-intake.yml`: the evaluate job runs the candidate with a read-only token and no secrets and writes a fresh ledger; the publish job never runs candidate code, verifies that ledger and re-chains its records onto `lab-ledger` (`polygon/publish.py`), recomputing `novel` against the published state, with retries on concurrent pushes.
