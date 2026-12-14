@@ -23,8 +23,9 @@ jobs:
       - run: python -m pip install -e ".[dev]"
       - run: ruff check .
       - run: python -m pytest -q
-      - name: ACE (cognitive/) tests
+      - name: ACE (cognitive/) lint and tests
         working-directory: cognitive
         run: |
           python -m pip install -e ".[dev]"
+          ruff check .
           python -m pytest -q

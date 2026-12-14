@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import platform
 import sys
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,15 @@ from .evidence import Ledger
 
 EVALUATOR = {"name": "polygon.evaluate", "version": __version__, "benchmark": "external_paired@1"}
 DEFAULT_SEED = 20261214
+# Correctness evidence is sampled plus exhaustive on small inputs; it is never a formal proof (audit 2026-12-14).
+VALIDATION = "hidden sampled inputs + every list of length <= 3 over a small domain; tested, not formally verified"
+
+
+def environment() -> dict[str, str]:
+    """Where the verdict was produced (audit 2026-12-14: reproducibility metadata)."""
+    return {"python": platform.python_version(), "platform": platform.platform(terse=True),
+            "runner_os": os.environ.get("RUNNER_OS", "local"), "image": os.environ.get("ImageVersion", ""),
+            "run_id": os.environ.get("GITHUB_RUN_ID", ""), "lab_sha": os.environ.get("GITHUB_SHA", "")[:40]}
 
 
 def fixture_seed() -> int:
@@ -33,8 +43,11 @@ def _body(sub: submission.Submission, verdict: str, reasons: list[str], novel: b
     task_info = {"id": task.id, "digest": task.digest()}
     if task.kind != "speed":
         task_info["kind"] = task.kind
-    return {"kind": "candidate_evaluation", "verdict": verdict, "reasons": reasons, "novel": novel,
-            "task": task_info, "fixtures": {"seed": fixture_seed()},
+    klass = "control" if sub.generator.get("kind") == "reference" else (
+        submission.projects()[sub.project].get("role", "participant"))
+    return {"kind": "candidate_evaluation", "verdict": verdict, "reasons": reasons, "novel": novel, "class": klass,
+            "task": task_info, "fixtures": {"seed": fixture_seed(), "validation": VALIDATION},
+            "environment": environment(), **({"provenance": sub.provenance} if sub.provenance else {}),
             "candidate": {"sha256": sub.candidate_sha256, "parent_sha256": sub.parent_sha256,
                           "structure_sha256": normalize.structure_digest(sub.source)},
             **({"prediction": {"p_accept": sub.prediction}} if sub.prediction is not None else {}),
@@ -54,9 +67,11 @@ def evaluate(sub: submission.Submission, ledger: Ledger, *, measure: bool = True
         return ledger.append(_body(sub, "rejected", [f"policy: {error}"]))
     seed = fixture_seed()
     if task.kind == "solve" and task.inputs is not None:
-        inputs = {f"h{i}": values for i, values in enumerate(solve_tasks.hidden_inputs(task.inputs, seed))}
+        cases = solve_tasks.hidden_inputs(task.inputs, seed)
     else:
-        inputs = {f"h{i}": values for i, values in enumerate(isolation.hidden_fixtures(seed))}
+        cases = isolation.hidden_fixtures(seed)
+    cases = cases + solve_tasks.small_exhaustive()
+    inputs = {f"h{i}": values for i, values in enumerate(cases)}
     answer = isolation.run_child({"task": task.id, "source": sub.source, "inputs": inputs, "measure": False},
                                  limits=limits)
     if answer.get("status") != "ok":
@@ -76,6 +91,11 @@ def evaluate(sub: submission.Submission, ledger: Ledger, *, measure: bool = True
         return ledger.append(_body(sub, "failed", [f"benchmark run: {error}"]))
     decision = benchmark.evaluate(measurement, task.no_regression_sets)
     summary = {k: decision[k] for k in ("min_median_ratio", "median_of_median_ratios", "max_noise", "worst_spread")}
+    summary["sets"] = {name: {k: round(float(entry[k]), 5) for k in ("median_ratio", "ratio_spread", "win_rate",
+                                                                      "noise", "baseline_median_seconds",
+                                                                      "candidate_median_seconds")}
+                       for name, entry in measurement["sets"].items()}
+    summary["method"] = measurement.get("method")
     body = _body(sub, decision["verdict"], list(decision["reasons"]), False, {"benchmark": summary})
     body["novel"] = ledger.is_novel(body)
     return ledger.append(body)

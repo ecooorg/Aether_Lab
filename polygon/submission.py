@@ -31,6 +31,7 @@ class Submission:
     generator: dict[str, Any]
     parent_sha256: str | None = None
     prediction: float | None = None  # the generator's own probability that the lab accepts this candidate
+    provenance: dict[str, Any] | None = None  # added by the lab's intake: repository, ref, commit verified
 
     @property
     def candidate_sha256(self) -> str:
@@ -47,7 +48,8 @@ def projects() -> dict[str, dict[str, Any]]:
 def parse(data: object) -> Submission:
     if not isinstance(data, dict) or data.get("schema") != SCHEMA:
         raise SubmissionError(f"not a {SCHEMA} document")
-    allowed = {"schema", "project", "project_sha", "task", "source", "generator", "parent_sha256", "prediction"}
+    allowed = {"schema", "project", "project_sha", "task", "source", "generator", "parent_sha256", "prediction",
+               "provenance"}
     extra = set(data) - allowed
     if extra:
         raise SubmissionError("unknown fields: " + ", ".join(sorted(extra)))
@@ -78,8 +80,12 @@ def parse(data: object) -> Submission:
         if not isinstance(value, int | float) or isinstance(value, bool) or not 0.0 <= value <= 1.0:
             raise SubmissionError("prediction.p_accept must be a number from 0 to 1")
         prediction = float(value)
+    provenance = data.get("provenance")
+    if provenance is not None and not (isinstance(provenance, dict) and set(provenance) <= {
+            "repository", "ref", "commit_verified", "file_sha256"}):
+        raise SubmissionError("provenance must hold only repository, ref, commit_verified and file_sha256")
     return Submission(data["project"], data["project_sha"], data["task"], data["source"], dict(generator), parent,
-                      prediction)
+                      prediction, provenance)
 
 
 def may_execute(submission: Submission) -> tuple[bool, str]:

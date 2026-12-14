@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 — External audit applied (archive/Aether_Lab_Audit.md)
+
+- Roles: participants (Reverse, Genesis) are the only ones ranked; lab research generators (proposer, ACE) are reported apart; every `reference` candidate is a control that is never novel, never opens a ladder level and never ranks. Speed-task novelty is decided within a class. `compare.json` (`lab-compare@3`) and `REPORT.md` show classes, the participant list and a participant-only ranking.
+- Intake: per project status (`branch_missing`, `no_new_submission`, `invalid_only`, `taken`) and reasons in `intake.json`; each submission is schema-checked and its commit verified in the declared repository before evaluation (a commit GitHub reports as missing is refused); provenance (repository, ref, verification, file digest) is recorded.
+- ACE candidates carry the real lab commit instead of a placeholder SHA. Manual intake keeps accepted sources.
+- Records carry the environment, the validation scope (sampled plus every list of length at most 3 over a small domain; "tested, not formally verified") and per-set benchmark medians, spreads and win rates.
+- End-to-end test from a project branch to the report; ACE lint in CI; `docs/RESEARCH_PROTOCOL.md`; nested `cognitive/.github/workflows` documented as inert; the health check ignores the stale pre-0.1 workflow entry.
+
 ## 0.8.0 — The projects' own mechanisms, ACE's loop, a readable report
 
 - Projects now bring their architectures, not thin adapters: Aether_Reverse 4.85 chooses tasks with its outcome predictor, forecasts with it, keeps Reflexion-style lessons from the judge and runs an independent critic pass; Aether_Genesis uses its M4 skill acquisition (declarative skills checked on public examples by its trusted interpreter) and M5 UCB budget allocation between strategies. Both chains no longer restart after a cancellation.

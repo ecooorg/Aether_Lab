@@ -1,6 +1,6 @@
 {
   "schema": "lab-projects@1",
-  "note": "Which generator kinds the lab will EXECUTE for each project. The strictest rule of either project applies: Aether_Genesis forbids executing model-generated code until its automated Stage B gate records GO, so the lab refuses such candidates from it.",
+  "note": "Which generator kinds the lab will EXECUTE for each project. The strictest rule of either project applies: Aether_Genesis forbids executing model-generated code until its automated Stage B gate records GO, so the lab refuses such candidates from it. Roles (audit 2026-12-14): participants are the architectures being compared; research generators are lab tools (lab proposer, ACE); every candidate of kind `reference` is a control and never counts as novel, never opens a ladder level and never enters a ranking.",
   "projects": {
     "aether_reverse": {
       "repository": "ecooorg/Aether_Reverse",
@@ -9,7 +9,8 @@
         "deterministic_mutation",
         "search"
       ],
-      "intake_branch": "lab-submissions"
+      "intake_branch": "lab-submissions",
+      "role": "participant"
     },
     "aether_genesis": {
       "repository": "ecooorg/Aether_Genesis",
@@ -17,7 +18,8 @@
         "deterministic_mutation",
         "search"
       ],
-      "intake_branch": "lab-submissions"
+      "intake_branch": "lab-submissions",
+      "role": "participant"
     },
     "lab": {
       "repository": "ecooorg/Aether_Lab",
@@ -26,7 +28,8 @@
         "deterministic_mutation",
         "search",
         "reference"
-      ]
+      ],
+      "role": "research"
     }
   }
 }

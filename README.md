@@ -1,6 +1,6 @@
 # Aether Lab
 
-Neutral proving ground shared by [Aether_Reverse](https://github.com/ecooorg/Aether_Reverse) and [Aether_Genesis](https://github.com/ecooorg/Aether_Genesis). Both architectures submit candidates for the same tasks and are judged by the same evaluator; every result is a hash-chained evidence record. Version **0.8.0** (phases L0–L5: neutral core, intake, hourly proposer, project adapters, ACE in `cognitive/`, solve tasks and the C5.1 comparison). Evidence: branch `lab-ledger` (readable summary: `REPORT.md` there). Rules: [AGENTS.md](AGENTS.md). Plan: [docs/PLAN.md](docs/PLAN.md). Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Neutral proving ground shared by [Aether_Reverse](https://github.com/ecooorg/Aether_Reverse) and [Aether_Genesis](https://github.com/ecooorg/Aether_Genesis). Both architectures submit candidates for the same tasks and are judged by the same evaluator; every result is a hash-chained evidence record. Version **0.9.0** (phases L0–L5: neutral core, intake, hourly proposer, project adapters, ACE in `cognitive/`, solve tasks and the C5.1 comparison). Evidence: branch `lab-ledger` (readable summary: `REPORT.md` there). How results are judged and what they do and do not prove: [docs/RESEARCH_PROTOCOL.md](docs/RESEARCH_PROTOCOL.md) (participants are ranked; research generators and controls are reported apart). Rules: [AGENTS.md](AGENTS.md). Plan: [docs/PLAN.md](docs/PLAN.md). Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```bash
 python -m pip install -e ".[dev]"

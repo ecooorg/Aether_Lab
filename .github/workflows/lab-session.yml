@@ -115,6 +115,8 @@ jobs:
           done < projects.txt
       - name: Take new submissions
         id: take
+        env:
+          GITHUB_TOKEN: ${{ github.token }}  # read-only: verifies that each submitted commit exists in its repository
         run: |
           mkdir -p projects intake
           python -m polygon.collect take --projects-dir projects --intake ledger/intake.json --out intake

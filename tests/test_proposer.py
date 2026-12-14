@@ -133,10 +133,10 @@ def test_intake_takes_new_project_files_once_ignores_foreign_ones_and_caps(tmp_p
     (folder / "b.json").write_text(json.dumps(dict(good, project="aether_reverse")))  # claims another project
     (folder / "c.json").write_text(json.dumps(dict(good, task="unique_sorted")))
     intake = tmp_path / "intake.json"
-    report = collect.collect(tmp_path / "projects", intake, tmp_path / "out", cap=2)
+    report = collect.collect(tmp_path / "projects", intake, tmp_path / "out", cap=2, verify=lambda r, s: True)
     assert len(report["taken"]["aether_genesis"]) == 2 and report["ignored"]["aether_genesis"] == 1
     collect.merge_intake(intake, report)
-    again = collect.collect(tmp_path / "projects", intake, tmp_path / "out2", cap=5)
+    again = collect.collect(tmp_path / "projects", intake, tmp_path / "out2", cap=5, verify=lambda r, s: True)
     assert len(again["taken"]["aether_genesis"]) == 1  # only the file not taken before
     files = list((tmp_path / "out").glob("project-*.json")) + list((tmp_path / "out2").glob("project-*.json"))
     assert len(files) == 2

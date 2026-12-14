@@ -1,0 +1,45 @@
+# Research protocol
+
+Rules by which Aether Lab answers one question: did a participant really do better than another under comparable conditions? Adopted after the external audit of 2026-12-14 (`archive/Aether_Lab_Audit.md`).
+
+## Roles
+
+- **Participants** — the architectures being compared: `aether_reverse`, `aether_genesis` (`role` in `config/projects.json`). Only participants are ranked.
+- **Research generators** — lab tools that produce candidates: the lab proposer (Gemini with strategy meta-evolution) and ACE. Reported apart, never ranked against participants.
+- **Controls** — every candidate of generator kind `reference` (known solutions). A control is never novel, never opens a ladder level and never enters a ranking; it only shows that the pipeline works.
+
+## Experiment and success
+
+An experiment is one evaluated submission. It succeeds when the verdict is `accepted` and the record is `novel`: for speed tasks the first acceptance of a candidate structure within its class (participants against participants, research against research), for solve tasks the first acceptance by that project. Refused, failed and malformed results are never successes and are counted apart.
+
+## Evidence and provenance
+
+Every record binds: task id and digest, candidate sha256 and structural digest, project, commit, class, generator (kind, name, cost, strategy), prediction, evaluator version, hidden-input seed and validation scope, environment (Python, platform, runner, run id, lab commit), verdict and reasons, benchmark summary per input set. Submissions from projects also carry provenance written by the intake: repository, ref and whether GitHub confirmed the commit; a submission whose commit GitHub reports as missing is not evaluated. Accepted sources are stored under `candidates/` on `lab-ledger`. The ledger is hash-chained and append-only; publication re-chains fresh records and decides novelty once.
+
+## Correctness
+
+Correctness is recomputed by the lab with an independent reference on hidden inputs: sampled from a per-run seed (the evaluating run id) plus every list of length at most 3 over a small domain. That is testing, not formal verification, and records say so.
+
+## Speed
+
+Timing is taken by the parent from outside two processes (a trusted baseline process and the candidate process), with measured overhead subtracted, interleaved rounds, a control run of the baseline against itself and a noise floor; per-set medians, spreads and win rates are stored. A speed claim needs every set above max(10%, 3x noise) and a win rate of at least 0.9.
+
+## Comparability
+
+All participants see the same tasks (`tasks.json`), the same judge and the same per-session intake cap (`intake_per_project`). Cost is reported per record (requests, tokens, seconds), and comparisons report novel per attempt with 95% Wilson intervals and novel per 1000 tokens or per search hour. A difference whose intervals overlap is not a result.
+
+## Descriptive signals
+
+`choice_gain` (novel rate against an even spread over the touched tasks) and the self-model skill (Brier skill of a generator's own acceptance forecasts against its base rate) are descriptive. A claim about task selection needs a controlled comparison with equal budgets and several independent runs; a claim about self-knowledge needs calibration per task class and on unseen tasks.
+
+## Reproduction
+
+Every verdict can be replayed: lab commit, task digest, candidate source, seed and environment are recorded. The workflow logs are kept on `workflow-logs`.
+
+## Limits
+
+The isolation is a development boundary, not a hostile-code sandbox. Branch protection of `main`, `lab-ledger` and `workflow-logs` is an owner setting; until it is on, the hash chain detects edits but cannot prevent a full rewrite. External checkpoints of the chain head are not implemented yet.
+
+## Promotion
+
+The lab never changes a project. A lab result is evidence for a project's own gates and for the owner; production promotion needs the project's tests, security review, a rollback path and the owner's decision.
