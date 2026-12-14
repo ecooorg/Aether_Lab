@@ -64,4 +64,4 @@ production is outside this repository's reach by design.
 
 ## License
 
-No license has been chosen yet; see [LICENSE](LICENSE). Until the owner decides, all rights are reserved.
+MIT, the same license as Aether_Reverse (owner decision 2026-12-14); see [LICENSE](LICENSE).
