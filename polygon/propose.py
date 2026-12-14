@@ -12,11 +12,12 @@ import argparse
 import hashlib
 import json
 import random
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from . import gemini, solve_tasks, strategy, submission, tasks
+from . import gemini, niches, normalize, solve_tasks, strategy, submission, tasks
 from .evidence import Ledger
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "conductor.json"
@@ -37,7 +38,7 @@ def load_config(path: Path = CONFIG) -> dict[str, Any]:
 
 
 def task_table(records: list[dict[str, Any]], window: int) -> dict[str, dict[str, Any]]:
-    table = {t: {"attempts": 0, "novel": 0, "recent": [], "saturated": False} for t in tasks.REGISTRY}
+    table = {t: {"attempts": 0, "novel": 0, "recent": [], "saturated": False} for t in sorted(tasks.open_ids(records))}
     for record in records:
         row = table.get(record["task"]["id"])
         if row is None or record["verdict"] not in ("accepted", "rejected"):
@@ -97,18 +98,31 @@ def build_prompt(task: tasks.Task, genome: dict[str, Any], known: list[tuple[flo
     parts = [f"Task: {task.description}", style, contract(task),
              ("Signature:\n" if task.kind == "solve" else "Baseline (slow):\n") + task.baseline_source()]
     shown: list[str] = []
+    archive = niches.elites(known)  # one elite per structural niche
     if known and genome["parent"] != "none":
-        parent = known[0][1] if genome["parent"] == "best" else rng.choice(known)[1]
+        parent = known[0][1] if genome["parent"] == "best" else rng.choice(sorted(archive.values()))[1]
         parts.append("Parent implementation (already accepted):\n" + parent)
         shown.append(parent)
-    others = [s for _, s in known if s not in shown]
+    others = [s for _, s in sorted(archive.values(), reverse=True) if s not in shown]  # inspirations from other niches
     for source in others[: genome["inspirations"]]:
-        parts.append("Another accepted implementation:\n" + source)
+        parts.append(f"Accepted implementation from another structural niche ({niches.niche(source)}):\n" + source)
         shown.append(source)
     if known:
-        parts.append(f"{len(known)} implementations are already accepted for this task. A candidate identical to any "
-                     "of them is worthless: produce a genuinely different, correct implementation.")
+        parts.append(f"{len(known)} implementations are already accepted for this task. A candidate with the same "
+                     "structure as any of them (only names or formatting changed) is worthless. Occupied niches: "
+                     + "; ".join(sorted(archive)) + ". A correct candidate in a new niche is most valuable.")
     return "\n\n".join(parts)
+
+
+def forecast(records: list[dict[str, Any]], task_id: str, strategy_id: str) -> float:
+    """The proposer's own acceptance forecast: Laplace rate of its executed records on this task with this
+    strategy, or on this task when the strategy has fewer than three there (self-model probe, 0.7.0)."""
+    mine = [r for r in records if r["task"]["id"] == task_id and r["verdict"] in ("accepted", "rejected")
+            and (r.get("generator") or {}).get("name") == "lab-proposer"]
+    narrow = [r for r in mine if ((r.get("generator") or {}).get("strategy") or {}).get("id") == strategy_id]
+    pool = narrow if len(narrow) >= 3 else mine
+    accepted = sum(r["verdict"] == "accepted" for r in pool)
+    return round((1 + accepted) / (2 + len(pool)), 4)
 
 
 def run_session(ledger_dir: Path, out: Path, session_id: str, client: gemini.Client,
@@ -136,6 +150,8 @@ def run_session(ledger_dir: Path, out: Path, session_id: str, client: gemini.Cli
         known = accepted_sources(records, ledger_dir / "candidates", task_id)
         prompt = build_prompt(task, chosen["genome"], known, rng)
         item: dict[str, Any] = {"task": task_id, "strategy": chosen["id"], "how": chosen["how"]}
+        before = {"requests": client.usage["requests"], "tokens": client.usage["tokens"]}
+        started = time.monotonic()
         try:
             source = client.complete(prompt, offset=index + len(records))
             try:
@@ -151,17 +167,21 @@ def run_session(ledger_dir: Path, out: Path, session_id: str, client: gemini.Cli
                 break
             continue
         digest = hashlib.sha256(source.encode()).hexdigest()
-        known_digests = {hashlib.sha256(s.encode()).hexdigest() for _, s in known}
+        structure = normalize.structure_digest(source)
+        known_structures = {normalize.structure_digest(s) for _, s in known}
         if ledger_path.exists():
-            known_digests |= Ledger(ledger_path).accepted_digests(task_id)
-        if digest in known_digests or digest in submitted:
+            known_structures |= Ledger(ledger_path).accepted_structures(task_id)
+        if structure in known_structures or structure in submitted:
             item["outcome"] = "duplicate_skipped"
             log["experiments"].append(item)
             continue
-        submitted.add(digest)
+        submitted.add(structure)
+        cost = {"requests": client.usage["requests"] - before["requests"],
+                "tokens": client.usage["tokens"] - before["tokens"], "seconds": round(time.monotonic() - started, 2)}
         document = {"schema": submission.SCHEMA, "project": "lab", "project_sha": project_sha, "task": task_id,
-                    "source": source, "generator": {"kind": "model", "name": "lab-proposer", "session": session_id,
-                                                    "strategy": {"id": chosen["id"], "genome": chosen["genome"]}}}
+                    "source": source, "prediction": {"p_accept": forecast(records, task_id, chosen["id"])},
+                    "generator": {"kind": "model", "name": "lab-proposer", "session": session_id, "cost": cost,
+                                  "strategy": {"id": chosen["id"], "genome": chosen["genome"]}}}
         submission.parse(document)
         (out / f"submission-{index:02d}.json").write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
         item["outcome"] = "submitted"

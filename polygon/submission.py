@@ -30,6 +30,7 @@ class Submission:
     source: str
     generator: dict[str, Any]
     parent_sha256: str | None = None
+    prediction: float | None = None  # the generator's own probability that the lab accepts this candidate
 
     @property
     def candidate_sha256(self) -> str:
@@ -46,7 +47,7 @@ def projects() -> dict[str, dict[str, Any]]:
 def parse(data: object) -> Submission:
     if not isinstance(data, dict) or data.get("schema") != SCHEMA:
         raise SubmissionError(f"not a {SCHEMA} document")
-    allowed = {"schema", "project", "project_sha", "task", "source", "generator", "parent_sha256"}
+    allowed = {"schema", "project", "project_sha", "task", "source", "generator", "parent_sha256", "prediction"}
     extra = set(data) - allowed
     if extra:
         raise SubmissionError("unknown fields: " + ", ".join(sorted(extra)))
@@ -67,7 +68,18 @@ def parse(data: object) -> Submission:
     parent = data.get("parent_sha256")
     if parent is not None and not (isinstance(parent, str) and re.fullmatch(r"[0-9a-f]{64}", parent)):
         raise SubmissionError("parent_sha256 must be a sha256 hex digest")
-    return Submission(data["project"], data["project_sha"], data["task"], data["source"], dict(generator), parent)
+    cost = generator.get("cost")
+    if cost is not None and not (isinstance(cost, dict) and set(cost) <= {"requests", "tokens", "seconds"} and all(
+            isinstance(v, int | float) and not isinstance(v, bool) and v >= 0 for v in cost.values())):
+        raise SubmissionError("generator.cost must map requests/tokens/seconds to non-negative numbers")
+    prediction = data.get("prediction")
+    if prediction is not None:
+        value = prediction.get("p_accept") if isinstance(prediction, dict) else None
+        if not isinstance(value, int | float) or isinstance(value, bool) or not 0.0 <= value <= 1.0:
+            raise SubmissionError("prediction.p_accept must be a number from 0 to 1")
+        prediction = float(value)
+    return Submission(data["project"], data["project_sha"], data["task"], data["source"], dict(generator), parent,
+                      prediction)
 
 
 def may_execute(submission: Submission) -> tuple[bool, str]:

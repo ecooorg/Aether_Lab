@@ -78,6 +78,11 @@ class Ledger:
         return {r["candidate"]["sha256"] for r in self.records()
                 if r["verdict"] == "accepted" and r["task"]["id"] == task_id}
 
+    def accepted_structures(self, task_id: str) -> set[str]:
+        """Structural digests of accepted candidates (records before 0.7.0 have none: their sha256 stands in)."""
+        return {r["candidate"].get("structure_sha256") or r["candidate"]["sha256"] for r in self.records()
+                if r["verdict"] == "accepted" and r["task"]["id"] == task_id}
+
     def is_novel(self, body: dict[str, Any]) -> bool:
         """Speed tasks: the first acceptance of a candidate digest. Solve tasks: the first acceptance by the project."""
         if body["verdict"] != "accepted":
@@ -86,7 +91,8 @@ class Ledger:
         if body["task"].get("kind") == "solve":
             return not any(r["verdict"] == "accepted" and r["task"]["id"] == task_id
                            and r["project"]["id"] == body["project"]["id"] for r in self.records())
-        return body["candidate"]["sha256"] not in self.accepted_digests(task_id)
+        structure = body["candidate"].get("structure_sha256") or body["candidate"]["sha256"]
+        return structure not in self.accepted_structures(task_id)
 
     def append(self, body: dict[str, Any]) -> dict[str, Any]:
         record = {"schema": SCHEMA, "created_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), **body,

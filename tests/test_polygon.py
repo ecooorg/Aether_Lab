@@ -26,7 +26,11 @@ def test_every_baseline_passes_its_own_policy_and_matches_the_reference(task_id)
 
 
 def test_no_two_tasks_have_the_same_behaviour():
-    probes = ([], [3, 1, 3, 2, 1], [5, 5, 1, 2, 2, 9], [4, 3, 2, 1])
+    import random
+
+    rng = random.Random(3)
+    probes = [[], [3, 1, 3, 2, 1], [5, 5, 1, 2, 2, 9], [4, 3, 2, 1]] + [
+        [rng.randint(-12, 12) for _ in range(rng.randint(0, 25))] for _ in range(60)]
     seen = {tuple(repr(t.reference(list(p))) for p in probes) for t in tasks.REGISTRY.values()}
     assert len(seen) == len(tasks.REGISTRY)
 
