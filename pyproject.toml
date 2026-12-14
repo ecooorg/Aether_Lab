@@ -19,10 +19,12 @@ version = {attr = "polygon.__version__"}
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+norecursedirs = ["cognitive"]
 pythonpath = ["."]
 
 [tool.ruff]
 line-length = 120
+extend-exclude = ["cognitive"]  # ACE keeps its own configuration and checks
 target-version = "py312"
 
 [tool.ruff.lint]

@@ -1,6 +1,6 @@
 # AGENTS.md — Aether Lab (shared proving ground)
 
-Last reviewed against lab version **0.4.0**.
+Last reviewed against lab version **0.5.0**.
 
 ## Mission
 
@@ -39,5 +39,6 @@ Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`. Those stay unt
 - `polygon/publish.py`, `polygon/status.py`, `.github/workflows/lab-intake.yml` — intake, re-chaining onto the `lab-ledger` branch (`evidence.jsonl`, `status.json`).
 - `polygon/gemini.py`, `polygon/strategy.py`, `polygon/propose.py`, `config/conductor.json`, `.github/workflows/lab-session.yml`, `lab-watchdog.yml` — hourly proposer sessions (Gemini keys only in the propose job).
 - `polygon/collect.py`, `polygon/export.py` — pull intake from the projects' public `lab-submissions` branches; `tasks.json` (`lab-tasks@1`) on `lab-ledger` is the task contract projects read.
+- `cognitive/` — the Aether Cognitive Engine (ACE), imported from Cognitive_Lab with its full history; its own checks run in CI from that folder. `polygon/ace_bridge.py` makes ACE a lab generator (kind `search`).
 - `examples/` — lab-owned reference submissions used as pipeline smoke tests.
 - `docs/ARCHITECTURE.md`, `docs/PLAN.md`.
