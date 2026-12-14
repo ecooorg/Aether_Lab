@@ -16,7 +16,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import solve_tasks
+from . import curriculum, solve_tasks
 
 TASK_ID = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
 BASELINES = Path(__file__).with_name("baselines")
@@ -52,6 +52,8 @@ class Task:
     no_regression_sets: tuple[str, ...] = ()
     kind: str = "speed"  # "speed": beat a working baseline; "solve": be correct (phase L5)
     inputs: Callable[[random.Random], list[int]] | None = None  # solve tasks: hidden input generator
+    family: str = ""  # generated tasks (curriculum.py): family and level of the difficulty ladder
+    level: int = 0
 
     def baseline_source(self) -> str:
         if self.kind == "solve":  # no working baseline is given: the contract and examples are the task
@@ -74,6 +76,8 @@ class Task:
         if self.kind != "speed":  # speed-task digests stay as they were before L5
             body["kind"] = self.kind
             body["examples"] = self.examples()
+            if self.family:  # generated levels differ only in their parameter; fixed solve digests stay as in 0.6.0
+                body["description"] = self.description
         return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
 
     def safe_builtins(self) -> dict[str, object]:
@@ -131,6 +135,15 @@ REGISTRY: dict[str, Task] = {t.id: t for t in (
 SOLVE_POLICY = Policy(frozenset(), frozenset(solve_tasks.BUILTINS), frozenset())
 for _id, _description, _output, _reference, _inputs in solve_tasks.SPECS:
     REGISTRY[_id] = Task(_id, _description, _id, _output, _reference, SOLVE_POLICY, kind="solve", inputs=_inputs)
+for _level in curriculum.levels():
+    REGISTRY[_level.task_id] = Task(_level.task_id, _level.description, _level.task_id, _level.output,
+                                    _level.reference, SOLVE_POLICY, kind="solve", inputs=_level.inputs,
+                                    family=_level.family, level=_level.level)
+
+
+def open_ids(records: list[dict[str, object]]) -> set[str]:
+    """Tasks offered to generators now: every fixed task plus the unlocked levels of the generated families."""
+    return {t.id for t in REGISTRY.values() if not t.family} | curriculum.unlocked(records)  # type: ignore[arg-type]
 
 
 def get(task_id: str) -> Task:

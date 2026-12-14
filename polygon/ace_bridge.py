@@ -11,14 +11,14 @@ DSL interpreter executes only DSL programs, never candidate Python.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import random
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
-from . import submission, tasks
+from . import normalize, submission, tasks
 from .evidence import Ledger
 
 COGNITIVE = Path(__file__).resolve().parents[1] / "cognitive"
@@ -46,9 +46,52 @@ def examples(task: tasks.Task, seed: int = 20261214, count: int = 12) -> list[tu
     return [(list(x), task.reference(list(x))) for x in inputs]
 
 
+def solve_expression(node: Any, depth: int = 0) -> str | None:
+    """Translate any ACE DSL program into a Python expression inside the wider solve-task policy (0.7.0): list
+    operations become slices and comprehensions, empty-list defaults become conditional expressions."""
+    _, _, Call, Var, _ = _ace()
+    v, i = f"v{depth}", f"i{depth}"
+    if isinstance(node, Var):
+        return "values"
+    if not isinstance(node, Call):
+        value = getattr(node, "value", None)
+        return str(value) if isinstance(value, int) else None
+    args = [solve_expression(a, depth + 1) for a in node.args]
+    if any(a is None for a in args):
+        return None
+    a = args[0]
+    p = node.param
+    lists = {
+        "sort": f"sorted({a})", "reverse": f"({a})[::-1]", "take": f"({a})[:{p}]", "drop": f"({a})[{p}:]",
+        "unique": f"[{v} for {i}, {v} in enumerate({a}) if {v} not in ({a})[:{i}]]",
+        "filter_gt": f"[{v} for {v} in {a} if {v} > {p}]", "filter_lt": f"[{v} for {v} in {a} if {v} < {p}]",
+        "filter_eq": f"[{v} for {v} in {a} if {v} == {p}]", "filter_even": f"[{v} for {v} in {a} if {v} % 2 == 0]",
+        "filter_odd": f"[{v} for {v} in {a} if {v} % 2 == 1]", "map_add": f"[{v} + ({p}) for {v} in {a}]",
+        "map_mul": f"[{v} * ({p}) for {v} in {a}]", "map_mod": f"[{v} % {p} for {v} in {a}]",
+        "map_abs": f"[abs({v}) for {v} in {a}]", "map_neg": f"[-{v} for {v} in {a}]",
+        "sum": f"sum({a})", "len": f"len({a})", "max": f"(max({a}) if {a} else 0)", "min": f"(min({a}) if {a} else 0)",
+        "head": f"(({a})[0] if {a} else 0)", "last": f"(({a})[-1] if {a} else 0)",
+        "add_k": f"(({a}) + ({p}))", "mul_k": f"(({a}) * ({p}))",
+    }
+    if node.op in ("concat", "add", "sub") and len(args) == 2:
+        sign = "-" if node.op == "sub" else "+"
+        return f"(({args[0]}) {sign} ({args[1]}))"
+    return lists.get(node.op)
+
+
 def to_python(expr: Any, task: tasks.Task) -> str | None:
     """Translate an ACE program to a policy-conforming Python function, or None when there is no translation."""
     _, _, Call, Var, _ = _ace()
+    if task.kind == "solve":
+        text = solve_expression(expr)
+        if text is None:
+            return None
+        source = f"def {task.function}(values):\n    return {text}\n"
+        try:
+            tasks.check_source(source, task)
+        except tasks.PolicyError:
+            return None
+        return source
 
     def expression(node: Any) -> str | None:
         if isinstance(node, Var):
@@ -86,10 +129,16 @@ def propose(ledger_path: Path, out: Path) -> dict[str, Any]:
     judged: dict[str, set[str]] = {}
     if ledger_path.exists():
         for record in Ledger(ledger_path).records():
-            judged.setdefault(record["task"]["id"], set()).add(record["candidate"]["sha256"])
+            candidate = record["candidate"]
+            judged.setdefault(record["task"]["id"], set()).add(candidate.get("structure_sha256") or candidate["sha256"])
     out.mkdir(parents=True, exist_ok=True)
     report: dict[str, Any] = {"schema": "lab-ace@1", "ace_version": ace.__version__, "tasks": {}}
+    records = list(Ledger(ledger_path).records()) if ledger_path.exists() else []
+    offered = tasks.open_ids(records)
     for task in tasks.REGISTRY.values():
+        if task.id not in offered:
+            continue
+        started = time.monotonic()
         found = synthesizer.synthesize(examples(task), max_size=MAX_SIZE, max_candidates=MAX_CANDIDATES)
         row: dict[str, Any] = {"status": found.status, "candidates": found.candidates}
         if found.expr is not None:
@@ -97,13 +146,14 @@ def propose(ledger_path: Path, out: Path) -> dict[str, Any]:
             source = to_python(found.expr, task)
             if source is None:
                 row["outcome"] = "no_python_translation"
-            elif hashlib.sha256(source.encode()).hexdigest() in judged.get(task.id, set()):
+            elif normalize.structure_digest(source) in judged.get(task.id, set()):
                 row["outcome"] = "already_judged"
             else:
                 document = {"schema": submission.SCHEMA, "project": "lab", "project_sha": "0" * 40,
-                            "task": task.id, "source": source,
+                            "task": task.id, "source": source, "prediction": {"p_accept": 0.9},
                             "generator": {"kind": "search", "name": "ace-synthesizer", "ace_version": ace.__version__,
-                                          "program": row["program"]}}
+                                          "program": row["program"],
+                                          "cost": {"seconds": round(time.monotonic() - started, 2)}}}
                 submission.parse(document)
                 (out / f"ace-{task.id}.json").write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
                 row["outcome"] = "submitted"

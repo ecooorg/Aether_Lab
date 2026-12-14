@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0 — Fair metrics, self-model and initiative probes, task ladders
+
+- Novelty of speed tasks is decided on a structural digest (`normalize.py`: locals renamed, docstrings and layout dropped), so reformatting or renaming earns nothing; every record carries `structure_sha256`.
+- Parent-side timing (`external_timing.py`): a trusted process runs only the baseline and control, the candidate runs in its own process, the parent times both from outside and subtracts the round-trip overhead.
+- Submissions may carry `generator.cost` (requests, tokens, seconds) and `prediction.p_accept`. `compare.json` (`lab-compare@2`) adds cost, novel per 1000 tokens and per search hour, 95% Wilson intervals, a self-model probe (Brier skill against the generator's own base rate) and an initiative probe (choice gain against an even spread over the touched tasks).
+- Task generator (`curriculum.py`): window max sum, k-th distinct value, pairs summing to a target, longest equal-remainder run; four levels each, a level opens after any acceptance on the previous one; `tasks.json` lists only open tasks.
+- Niches (`niches.py`): parents and inspirations come from different structural niches; the prompt names the occupied ones.
+- ACE: any DSL program translates into solve-policy Python; it now also solves `kth_distinct_l0`.
+- Adapters: Aether_Reverse 4.83 and Aether_Genesis report cost and their own forecasts.
+
 ## 0.6.1 — Old labs freeze at the end of C5.0
 
 - Owner decision 2026-12-14: Evolution_Lab (4.100) and Cognitive_Lab (0.33.10) run their remaining experiments back to back and stop starting new ones at 2026-12-15 15:42 UTC; plan entries O-3 and L6 updated. Documentation only.

@@ -7,18 +7,22 @@ import json
 from pathlib import Path
 
 from . import __version__, solve_tasks, tasks
+from .evidence import Ledger
 
 SCHEMA = "lab-tasks@1"
 
 
-def build() -> dict[str, object]:
-    return {"schema": SCHEMA, "lab_version": __version__, "tasks": {
+def build(records: list[dict[str, object]] | None = None) -> dict[str, object]:
+    """Only open tasks are published: fixed tasks plus the unlocked levels of the generated families."""
+    offered = tasks.open_ids(records or [])
+    return {"schema": SCHEMA, "lab_version": __version__, "locked_levels": len(tasks.REGISTRY) - len(offered),
+            "tasks": {
         t.id: {"description": t.description, "function": t.function, "output": t.output, "digest": t.digest(),
                "baseline": t.baseline_source(), "names": sorted(t.policy.names), "calls": sorted(t.policy.calls),
                "methods": sorted([list(m) for m in t.policy.methods]), "no_regression_sets": list(t.no_regression_sets),
                "syntax": "def, assignment, for, if/else, `not in`, calls, list literals, subscripts, return",
                **_solve_fields(t)}
-        for t in tasks.REGISTRY.values()}}
+        for t in tasks.REGISTRY.values() if t.id in offered}}
 
 
 def _solve_fields(task: tasks.Task) -> dict[str, object]:
@@ -32,8 +36,10 @@ def _solve_fields(task: tasks.Task) -> dict[str, object]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--ledger", type=Path, default=None)
     args = parser.parse_args(argv)
-    args.out.write_text(json.dumps(build(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    records = list(Ledger(args.ledger).records()) if args.ledger and args.ledger.exists() else []
+    args.out.write_text(json.dumps(build(records), indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return 0
 
 

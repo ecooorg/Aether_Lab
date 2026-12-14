@@ -1,6 +1,6 @@
 # AGENTS.md — Aether Lab (shared proving ground)
 
-Last reviewed against lab version **0.6.1**.
+Last reviewed against lab version **0.7.0**.
 
 ## Mission
 
@@ -13,8 +13,8 @@ Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`. Those stay unt
 1. **Neutral.** No copy of either project's code lives here. Projects connect through `lab-submission@1` (`polygon/submission.py`) and receive `lab-evidence@1` records. A task, metric or default that favours one project is a bug.
 2. **Strictest trust rule wins.** The lab executes a candidate only if its generator kind is allowed for the submitting project in `config/projects.json`. Aether_Genesis forbids executing model-generated code until its automated Stage B gate records GO; the lab refuses such candidates. Never widen that entry without a Genesis GO record for the exact commit.
 3. **No promotion authority.** The lab never writes to Aether_Reverse or Aether_Genesis, never opens PRs there by itself and never deploys. Promotion is decided by each project's own gates and by the owner.
-4. **Evidence before claims.** Success counts only `novel` accepted records: for speed tasks the first acceptance of a candidate digest, for solve tasks the first acceptance by a project; replays and renamed variants earn nothing (owner decision 2026-12-14). Refused, failed and malformed results are never passes.
-5. **Isolation is a development boundary,** not a hostile-code sandbox (`polygon/isolation.py`). Timing is reported by the child; correctness is recomputed in the parent with the task's independent reference.
+4. **Evidence before claims.** Success counts only `novel` accepted records: for speed tasks the first acceptance of a candidate structure (`polygon/normalize.py`: names and layout do not count), for solve tasks the first acceptance by a project; replays and renamed variants earn nothing (owner decision 2026-12-14). Refused, failed and malformed results are never passes.
+5. **Isolation is a development boundary,** not a hostile-code sandbox (`polygon/isolation.py`). Correctness is recomputed in the parent with the task's independent reference; timing is taken by the parent from outside, and the baseline runs in a separate process that never sees candidate text (`polygon/external_timing.py`).
 6. Never weaken, skip or delete tests or checks. Never print or commit secrets. Never delete, clean or shorten experiment data during the experiment period.
 
 ## Working rules
@@ -43,5 +43,6 @@ Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`. Those stay unt
 - `polygon/solve_tasks.py` — task family `solve` (correctness only, wider syntax policy, hidden inputs drawn per run); novelty there is the first acceptance per project.
 - `polygon/compare.py` — `compare.json` on `lab-ledger`: per project, generator and task family (C5.1).
 - `polygon/ace_ab.py`, `.github/workflows/ace-library-ab.yml` — ACE library A/B on the fixed held-out set.
+- `polygon/curriculum.py` — generated solve-task families with a four-level ladder; a level opens after any acceptance on the previous one. `polygon/niches.py` — structural niches (MAP-Elites) for parents and inspirations.
 - `examples/` — lab-owned reference submissions used as pipeline smoke tests.
 - `docs/ARCHITECTURE.md`, `docs/PLAN.md`.

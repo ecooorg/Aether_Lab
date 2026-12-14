@@ -210,7 +210,7 @@ jobs:
             mv merged.jsonl evidence.jsonl
             python -c "import json,sys; print(json.dumps(json.load(open('../proposals/session.json')), sort_keys=True))" >> sessions.jsonl
             python -m polygon.collect merge --intake intake.json --report ../intake/intake-report.json
-            python -m polygon.export --out tasks.json
+            python -m polygon.export --out tasks.json --ledger evidence.jsonl
             python -m polygon.status --ledger evidence.jsonl --out status.json
             python -m polygon.compare --ledger evidence.jsonl --out compare.json
             git add -A

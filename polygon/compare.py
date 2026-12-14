@@ -1,14 +1,22 @@
-"""C5.1 comparison of the architectures on the lab tasks (``lab-compare@1``), rebuilt from the ledger each session.
+"""C5.1 comparison of the architectures on the lab tasks (``lab-compare@2``), rebuilt from the ledger each session.
 
-Per project and per generator: attempts, accepted, novel, novel per attempt, refused and failed; per task family
-(speed / solve): the same counts and, for solve tasks, which tasks the project has solved. Every number is a count of
-published evidence records; nothing here is a judgement.
+Per project, per generator and per task family:
+- counts: attempts, accepted, novel, refused, failed; novel per executed attempt with a 95% Wilson interval;
+- cost (0.7.0): requests, tokens and seconds reported by the generator, and novel per 1000 tokens and per hour of
+  search, so a generator that spends a model and one that spends CPU are compared on what they paid;
+- self-model probe (0.7.0): Brier score of the generator's own acceptance forecasts against a constant forecast at
+  its own base rate (skill > 0 means it knows its chances better than its average);
+- initiative probe (0.7.0): how well a project chooses where to spend effort: its novel rate divided by the rate it
+  would have had with the same attempts spread evenly over the tasks it touched (choice gain > 1 means its own
+  choices beat an even spread). A probe, not a proof of initiative.
+Every number is a count over published evidence records; nothing here is a judgement.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -18,8 +26,17 @@ from .evidence import Ledger
 KEYS = ("attempts", "accepted", "novel", "refused", "failed")
 
 
+def wilson(successes: int, trials: int, z: float = 1.96) -> list[float] | None:
+    if trials <= 0:
+        return None
+    p = successes / trials
+    centre = (p + z * z / (2 * trials)) / (1 + z * z / trials)
+    half = z * math.sqrt(p * (1 - p) / trials + z * z / (4 * trials * trials)) / (1 + z * z / trials)
+    return [round(max(0.0, centre - half), 4), round(min(1.0, centre + half), 4)]
+
+
 def _row() -> dict[str, Any]:
-    return {key: 0 for key in KEYS}
+    return {**{key: 0 for key in KEYS}, "requests": 0, "tokens": 0, "seconds": 0.0, "forecasts": []}
 
 
 def _add(row: dict[str, Any], record: dict[str, Any]) -> None:
@@ -28,13 +45,49 @@ def _add(row: dict[str, Any], record: dict[str, Any]) -> None:
     row["novel"] += bool(record["novel"])
     row["refused"] += record["verdict"] == "refused"
     row["failed"] += record["verdict"] == "failed"
+    cost = (record.get("generator") or {}).get("cost") or {}
+    row["requests"] += int(cost.get("requests", 0))
+    row["tokens"] += int(cost.get("tokens", 0))
+    row["seconds"] += float(cost.get("seconds", 0.0))
+    prediction = record.get("prediction")
+    if prediction and record["verdict"] in ("accepted", "rejected"):
+        row["forecasts"].append((float(prediction["p_accept"]), 1.0 if record["verdict"] == "accepted" else 0.0))
+
+
+def _finish(row: dict[str, Any]) -> None:
+    executed = row["attempts"] - row["refused"]
+    row["novel_per_attempt"] = round(row["novel"] / executed, 4) if executed else None
+    row["novel_rate_ci95"] = wilson(row["novel"], executed)
+    row["novel_per_1k_tokens"] = round(1000 * row["novel"] / row["tokens"], 4) if row["tokens"] else None
+    row["novel_per_search_hour"] = round(3600 * row["novel"] / row["seconds"], 2) if row["seconds"] else None
+    row["seconds"] = round(row["seconds"], 1)
+    forecasts = row.pop("forecasts")
+    if forecasts:
+        base = sum(o for _, o in forecasts) / len(forecasts)
+        brier = sum((p - o) ** 2 for p, o in forecasts) / len(forecasts)
+        reference = sum((base - o) ** 2 for _, o in forecasts) / len(forecasts)
+        row["self_model"] = {"forecasts": len(forecasts), "brier": round(brier, 4), "base_rate": round(base, 4),
+                             "skill": round(1 - brier / reference, 4) if reference else None}
+
+
+def initiative(records: list[dict[str, Any]], project: str) -> dict[str, Any] | None:
+    executed = [r for r in records if r["project"]["id"] == project and r["verdict"] != "refused"]
+    if not executed:
+        return None
+    by_task: dict[str, list[int]] = {}
+    for record in executed:
+        by_task.setdefault(record["task"]["id"], []).append(int(bool(record["novel"])))
+    actual = sum(sum(v) for v in by_task.values()) / len(executed)
+    even = sum(sum(v) / len(v) for v in by_task.values()) / len(by_task)  # each touched task weighted equally
+    shares = sorted((round(len(v) / len(executed), 3), t) for t, v in by_task.items())
+    return {"tasks_touched": len(by_task), "novel_rate": round(actual, 4), "even_spread_rate": round(even, 4),
+            "choice_gain": round(actual / even, 3) if even else None, "largest_share": shares[-1][0]}
 
 
 def build(ledger: Ledger, since: str = "") -> dict[str, Any]:
+    records = [r for r in ledger.records() if not since or r["created_at"] >= since]
     projects: dict[str, Any] = {}
-    for record in ledger.records():
-        if since and record["created_at"] < since:
-            continue
+    for record in records:
         task = tasks.REGISTRY.get(record["task"]["id"])
         family = task.kind if task else "unknown"
         project = projects.setdefault(record["project"]["id"], {"total": _row(), "by_generator": {}, "by_family": {},
@@ -45,13 +98,13 @@ def build(ledger: Ledger, since: str = "") -> dict[str, Any]:
         _add(project["by_family"].setdefault(family, _row()), record)
         if family == "solve" and record["verdict"] == "accepted" and record["task"]["id"] not in project["solved"]:
             project["solved"].append(record["task"]["id"])
-    for project in projects.values():
+    for name, project in projects.items():
         for row in [project["total"], *project["by_generator"].values(), *project["by_family"].values()]:
-            executed = row["attempts"] - row["refused"]
-            row["novel_per_attempt"] = round(row["novel"] / executed, 4) if executed else None
+            _finish(row)
         project["solved"].sort()
+        project["initiative"] = initiative(records, name)
     solve_total = sum(1 for t in tasks.REGISTRY.values() if t.kind == "solve")
-    return {"schema": "lab-compare@1", "since": since or None, "solve_tasks": solve_total,
+    return {"schema": "lab-compare@2", "since": since or None, "solve_tasks": solve_total,
             "projects": dict(sorted(projects.items()))}
 
 

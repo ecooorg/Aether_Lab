@@ -13,10 +13,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from . import __version__, benchmark, isolation, solve_tasks, submission, tasks
+from . import __version__, benchmark, external_timing, isolation, normalize, solve_tasks, submission, tasks
 from .evidence import Ledger
 
-EVALUATOR = {"name": "polygon.evaluate", "version": __version__, "benchmark": "interleaved_paired@1"}
+EVALUATOR = {"name": "polygon.evaluate", "version": __version__, "benchmark": "external_paired@1"}
 DEFAULT_SEED = 20261214
 
 
@@ -35,7 +35,9 @@ def _body(sub: submission.Submission, verdict: str, reasons: list[str], novel: b
         task_info["kind"] = task.kind
     return {"kind": "candidate_evaluation", "verdict": verdict, "reasons": reasons, "novel": novel,
             "task": task_info, "fixtures": {"seed": fixture_seed()},
-            "candidate": {"sha256": sub.candidate_sha256, "parent_sha256": sub.parent_sha256},
+            "candidate": {"sha256": sub.candidate_sha256, "parent_sha256": sub.parent_sha256,
+                          "structure_sha256": normalize.structure_digest(sub.source)},
+            **({"prediction": {"p_accept": sub.prediction}} if sub.prediction is not None else {}),
             "project": {"id": sub.project, "sha": sub.project_sha}, "generator": sub.generator,
             "evaluator": EVALUATOR, **(extra or {})}
 
@@ -68,10 +70,10 @@ def evaluate(sub: submission.Submission, ledger: Ledger, *, measure: bool = True
         return ledger.append(body)
     if not measure:
         return ledger.append(_body(sub, "rejected", ["correct, benchmark not run"]))
-    timed = isolation.run_child({"task": task.id, "source": sub.source, "inputs": {}, "measure": True}, limits=limits)
-    measurement = timed.get("measurement")
-    if timed.get("status") != "ok" or not isinstance(measurement, dict):
-        return ledger.append(_body(sub, "failed", [f"benchmark run: {timed.get('reason', 'no measurement')}"]))
+    try:
+        measurement = external_timing.measure(task.id, sub.source, limits=limits)
+    except external_timing.TimingError as error:
+        return ledger.append(_body(sub, "failed", [f"benchmark run: {error}"]))
     decision = benchmark.evaluate(measurement, task.no_regression_sets)
     summary = {k: decision[k] for k in ("min_median_ratio", "median_of_median_ratios", "max_noise", "worst_spread")}
     body = _body(sub, decision["verdict"], list(decision["reasons"]), False, {"benchmark": summary})
