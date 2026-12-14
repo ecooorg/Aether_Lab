@@ -1,0 +1,76 @@
+"""End to end (audit 2026-12-14): project branch -> collect -> evaluate -> publish -> compare -> report."""
+
+import hashlib
+import json
+
+from polygon import collect, compare, curriculum, evaluate, evidence, export, publish, report, status, submission
+
+FAST = "def count_distinct(values):\n    return len(set(values))\n"
+
+
+def project_file(folder, project, sha="b" * 40, source=FAST, task="count_distinct", kind="search", name="x.json"):
+    folder.mkdir(parents=True, exist_ok=True)
+    document = {"schema": submission.SCHEMA, "project": project, "project_sha": sha, "task": task, "source": source,
+                "generator": {"kind": kind, "name": f"{project}-gen"}, "prediction": {"p_accept": 0.6}}
+    (folder / name).write_text(json.dumps(document))
+
+
+def test_the_whole_pipeline_from_a_project_branch_to_the_report(tmp_path):
+    projects = tmp_path / "projects"
+    project_file(projects / "aether_genesis" / "submissions", "aether_genesis")
+    project_file(projects / "aether_genesis" / "submissions", "aether_genesis", sha="c" * 40, name="ghost.json")
+    # aether_reverse has no branch at all
+    out = tmp_path / "intake"
+    report_data = collect.collect(projects, tmp_path / "intake.json", out, cap=6,
+                                  verify=lambda repo, sha: sha == "b" * 40)
+    assert report_data["status"] == {"aether_reverse": "branch_missing", "aether_genesis": "taken"}
+    assert any("does not exist" in reason for reason in report_data["invalid"]["aether_genesis"])
+    files = sorted(out.glob("project-*.json"))
+    assert len(files) == 1
+    fresh = evidence.Ledger(tmp_path / "fresh.jsonl")
+    record = evaluate.evaluate(submission.parse(json.loads(files[0].read_text())), fresh)
+    assert record["verdict"] == "accepted" and record["class"] == "participant"
+    assert record["provenance"]["commit_verified"] is True and record["provenance"]["repository"].endswith("Genesis")
+    assert record["environment"]["python"] and "not formally verified" in record["fixtures"]["validation"]
+    assert set(record["benchmark"]["sets"]) == {"dense_duplicates", "mixed", "mostly_unique", "descending"}
+    sources = tmp_path / "sources" / "count_distinct"
+    sources.mkdir(parents=True)
+    (sources / f"{hashlib.sha256(FAST.encode()).hexdigest()}.py").write_text(FAST)
+    published = tmp_path / "evidence.jsonl"
+    assert publish.merge(tmp_path / "none.jsonl", fresh.path, published) == 1
+    assert publish.store_sources(published, tmp_path / "sources", tmp_path / "candidates") == 1
+    collect.merge_intake(tmp_path / "intake.json", report_data)
+    assert json.loads((tmp_path / "intake.json").read_text())["last_status"]["aether_reverse"] == "branch_missing"
+    ledger = evidence.Ledger(published)
+    result = compare.build(ledger)
+    assert result["projects"]["aether_genesis"]["class"] == "participant"
+    assert "| aether_genesis |" in report.render(status.build(ledger), result, export.build(list(ledger.records())))
+
+
+def test_controls_are_never_novel_never_rank_and_never_open_a_level(tmp_path):
+    ledger = evidence.Ledger(tmp_path / "l.jsonl")
+    control = submission.parse({"schema": submission.SCHEMA, "project": "lab", "project_sha": "a" * 40,
+                                "task": "count_distinct", "source": FAST, "generator": {"kind": "reference"}})
+    first = evaluate.evaluate(control, ledger)
+    participant = submission.parse({"schema": submission.SCHEMA, "project": "aether_reverse",
+                                    "project_sha": "a" * 40, "task": "count_distinct", "source": FAST,
+                                    "generator": {"kind": "model"}})
+    second = evaluate.evaluate(participant, ledger)
+    assert (first["class"], first["novel"]) == ("control", False)
+    assert (second["class"], second["novel"]) == ("participant", True)  # the control did not take its novelty
+    level = {"project": {"id": "lab"}, "task": {"id": "kth_distinct_l0"}, "verdict": "accepted",
+             "generator": {"kind": "reference"}}
+    assert "kth_distinct_l1" not in curriculum.unlocked([level])
+    assert "control" not in {p.get("class") for p in compare.build(ledger)["projects"].values()} or \
+        compare.build(ledger)["participants"] == ["aether_reverse"]
+
+
+def test_root_operations_scripts_are_the_tested_cognitive_copies():
+    """The root health check and log archiver are byte-identical to cognitive/'s, whose own tests run in CI."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    pairs = (("scripts/health_check.py", "cognitive/scripts/health_check.py"),
+             (".github/scripts/archive_workflow_logs.py", "cognitive/.github/scripts/archive_workflow_logs.py"))
+    for here, there in pairs:
+        assert (root / here).read_bytes() == (root / there).read_bytes(), here

@@ -87,8 +87,13 @@ def levels() -> list[Level]:
 
 
 def unlocked(records: Iterable[dict[str, Any]]) -> set[str]:
-    """Ids of the generated tasks that are open: level 0 always, level n+1 after any acceptance on level n."""
-    accepted = {r["task"]["id"] for r in records if r.get("verdict") == "accepted"}
+    """Ids of the generated tasks that are open: level 0 always, level n+1 after any non-control acceptance on
+    level n."""
+    from .evidence import record_class
+
+    # a control (reference solution) never opens a level (audit 2026-12-14)
+    accepted = {r["task"]["id"] for r in records if r.get("verdict") == "accepted"
+                and ("project" not in r or record_class(r) != "control")}
     open_ids = set()
     for family, *_ in FAMILIES:
         level = 0

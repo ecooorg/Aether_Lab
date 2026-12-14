@@ -22,6 +22,19 @@ REQUIRED = ("schema", "kind", "created_at", "task", "candidate", "project", "gen
 GENESIS = "0" * 64
 
 
+CLASSES = ("participant", "research", "control")
+
+
+def record_class(record: dict[str, Any]) -> str:
+    """participant | research | control. Records before 0.9.0 carry no class: it is derived the same way."""
+    stored = record.get("class")
+    if stored in CLASSES:
+        return str(stored)
+    if (record.get("generator") or {}).get("kind") == "reference":
+        return "control"
+    return "research" if record["project"]["id"] == "lab" else "participant"
+
+
 class EvidenceError(ValueError):
     """A record or the ledger chain is invalid."""
 
@@ -78,21 +91,28 @@ class Ledger:
         return {r["candidate"]["sha256"] for r in self.records()
                 if r["verdict"] == "accepted" and r["task"]["id"] == task_id}
 
-    def accepted_structures(self, task_id: str) -> set[str]:
-        """Structural digests of accepted candidates (records before 0.7.0 have none: their sha256 stands in)."""
+    def accepted_structures(self, task_id: str, klass: str | None = None) -> set[str]:
+        """Structural digests of accepted candidates (records before 0.7.0 have none: their sha256 stands in),
+        optionally only of one record class."""
         return {r["candidate"].get("structure_sha256") or r["candidate"]["sha256"] for r in self.records()
-                if r["verdict"] == "accepted" and r["task"]["id"] == task_id}
+                if r["verdict"] == "accepted" and r["task"]["id"] == task_id
+                and (klass is None or record_class(r) == klass)}
 
     def is_novel(self, body: dict[str, Any]) -> bool:
-        """Speed tasks: the first acceptance of a candidate digest. Solve tasks: the first acceptance by the project."""
+        """Speed tasks: the first acceptance of a candidate structure within the record's class (participants are
+        compared with participants, lab research generators with each other). Solve tasks: the first acceptance by the
+        project. Controls (kind ``reference``) are never novel (audit 2026-12-14)."""
         if body["verdict"] != "accepted":
+            return False
+        klass = record_class(body)
+        if klass == "control":
             return False
         task_id = body["task"]["id"]
         if body["task"].get("kind") == "solve":
             return not any(r["verdict"] == "accepted" and r["task"]["id"] == task_id
                            and r["project"]["id"] == body["project"]["id"] for r in self.records())
         structure = body["candidate"].get("structure_sha256") or body["candidate"]["sha256"]
-        return structure not in self.accepted_structures(task_id)
+        return structure not in self.accepted_structures(task_id, klass)
 
     def append(self, body: dict[str, Any]) -> dict[str, Any]:
         record = {"schema": SCHEMA, "created_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), **body,

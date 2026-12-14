@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from . import tasks
-from .evidence import Ledger
+from .evidence import Ledger, record_class
 
 KEYS = ("attempts", "accepted", "novel", "refused", "failed")
 
@@ -90,8 +90,10 @@ def build(ledger: Ledger, since: str = "") -> dict[str, Any]:
     for record in records:
         task = tasks.REGISTRY.get(record["task"]["id"])
         family = task.kind if task else "unknown"
-        project = projects.setdefault(record["project"]["id"], {"total": _row(), "by_generator": {}, "by_family": {},
-                                                                 "solved": []})
+        klass = record_class(record)
+        key = "control" if klass == "control" else record["project"]["id"]  # controls are reported apart
+        project = projects.setdefault(key, {"class": klass, "total": _row(), "by_generator": {}, "by_family": {},
+                                            "solved": []})
         _add(project["total"], record)
         generator = (record.get("generator") or {}).get("name") or record["generator"].get("kind", "?")
         _add(project["by_generator"].setdefault(generator, _row()), record)
@@ -102,9 +104,15 @@ def build(ledger: Ledger, since: str = "") -> dict[str, Any]:
         for row in [project["total"], *project["by_generator"].values(), *project["by_family"].values()]:
             _finish(row)
         project["solved"].sort()
-        project["initiative"] = initiative(records, name)
+        project["initiative"] = initiative([r for r in records if record_class(r) != "control"], name) \
+            if project["class"] != "control" else None
     solve_total = sum(1 for t in tasks.REGISTRY.values() if t.kind == "solve")
-    return {"schema": "lab-compare@2", "since": since or None, "solve_tasks": solve_total,
+    participants = sorted(n for n, p in projects.items() if p["class"] == "participant")
+    ranking = sorted(participants, key=lambda n: -(projects[n]["total"]["novel_per_attempt"] or 0.0))
+    return {"schema": "lab-compare@3", "since": since or None, "solve_tasks": solve_total,
+            "participants": participants, "ranking_by_novel_rate": ranking,
+            "note": "Rankings use participants only; research generators and controls are reported apart. "
+                    "choice_gain and the self-model skill are descriptive signals, not proof (RESEARCH_PROTOCOL.md).",
             "projects": dict(sorted(projects.items()))}
 
 

@@ -27,18 +27,22 @@ def render(status: dict[str, Any], compare: dict[str, Any], tasks: dict[str, Any
              f"Lab {status.get('lab_version')} · {status.get('generated_at')} · {status.get('records')} evidence "
              f"records (chain head `{str(status.get('head', ''))[:12]}`).", "",
              "## Projects", "",
-             "| Project | Attempts | Accepted | Novel | Novel rate (95% CI) | Novel / 1k tokens | Self-model skill | "
-             "Choice gain | Solved solve tasks |",
-             "|---|---|---|---|---|---|---|---|---|"]
+             "| Project | Class | Attempts | Accepted | Novel | Novel rate (95% CI) | Novel / 1k tokens | "
+             "Self-model skill | Choice gain | Solved solve tasks |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
     for name, project in compare.get("projects", {}).items():
         total = project["total"]
         skill = (total.get("self_model") or {}).get("skill")
         gain = (project.get("initiative") or {}).get("choice_gain")
-        lines.append(f"| {name} | {total['attempts']} | {total['accepted']} | {total['novel']} | "
+        lines.append(f"| {name} | {project.get('class', '')} | {total['attempts']} | {total['accepted']} | "
+                     f"{total['novel']} | "
                      f"{_fmt(total.get('novel_per_attempt'))} {_fmt(total.get('novel_rate_ci95'))} | "
                      f"{_fmt(total.get('novel_per_1k_tokens'))} | {_fmt(skill)} | {_fmt(gain)} | "
                      f"{len(project.get('solved', []))}/{compare.get('solve_tasks')} |")
-    lines += ["", "## Generators", "", "| Project | Generator | Attempts | Novel | Novel rate | Tokens | Seconds |",
+    ranking = ", ".join(compare.get("ranking_by_novel_rate", [])) or "none yet"
+    lines += ["", f"Participant ranking by novel rate: {ranking} (participants only; research generators and controls "
+              "are reported apart).", "", "## Generators", "",
+              "| Project | Generator | Attempts | Novel | Novel rate | Tokens | Seconds |",
               "|---|---|---|---|---|---|---|"]
     for name, project in compare.get("projects", {}).items():
         for generator, row in sorted(project.get("by_generator", {}).items()):

@@ -49,11 +49,11 @@ jobs:
       - name: Evaluate (candidate code runs here)
         env:
           LAB_FIXTURE_SEED: ${{ github.run_id }}
-        run: python -m polygon.evaluate out/submission.json --ledger out/fresh.jsonl
+        run: python -m polygon.evaluate out/submission.json --ledger out/fresh.jsonl --sources out/sources
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fresh-evidence-${{ github.run_id }}
-          path: out/fresh.jsonl
+          path: out/
           if-no-files-found: error
           retention-days: 90
 
@@ -86,13 +86,14 @@ jobs:
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           for attempt in 1 2 3 4 5 6; do
             if git fetch -q --depth 1 origin lab-ledger; then git reset -q --hard FETCH_HEAD; else rm -f evidence.jsonl status.json; fi
-            python -m polygon.publish --published evidence.jsonl --fresh ../fresh/fresh.jsonl --out merged.jsonl
+            python -m polygon.publish --published evidence.jsonl --fresh ../fresh/fresh.jsonl --out merged.jsonl \
+              --sources ../fresh/sources --candidates candidates
             mv merged.jsonl evidence.jsonl
             python -m polygon.status --ledger evidence.jsonl --out status.json
             python -m polygon.export --out tasks.json --ledger evidence.jsonl
             python -m polygon.compare --ledger evidence.jsonl --out compare.json
             python -m polygon.report --status status.json --compare compare.json --tasks tasks.json --out REPORT.md
-            git add evidence.jsonl status.json tasks.json compare.json REPORT.md
+            git add -A
             git commit -qm "evidence: run ${GITHUB_RUN_ID}"
             if git push -q origin HEAD:refs/heads/lab-ledger; then exit 0; fi
             sleep $((attempt * 5))

@@ -22,6 +22,10 @@ project → `lab-submission@1` (project, commit, task, source, generator kind, p
 
 `model` (LLM-written), `deterministic_mutation`, `search` (enumerative or learned search, e.g. ACE), `reference` (lab-owned known solutions). The kind decides whether the lab may execute the candidate for a given project (`config/projects.json`).
 
+## Inert files
+
+`cognitive/.github/workflows/` are Cognitive_Lab's workflows kept with its history; GitHub runs only root workflows, so they are inert. The ACE loop runs from the root copies (`.github/workflows/ace_*.yml`).
+
 ## Known limits
 
 - Timing (0.7.0) is taken by the parent from outside two persistent processes: a trusted one that runs only the baseline (and the control) and the candidate one; the measured round-trip overhead is subtracted. A candidate process can only make itself look slower.

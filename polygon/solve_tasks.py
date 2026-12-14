@@ -173,6 +173,16 @@ SPECS: tuple[tuple[str, str, str, Callable[[list[int]], object], Callable[[rando
 )
 
 
+def small_exhaustive(domain: tuple[int, ...] = (-1, 0, 1, 2, 3, 4), longest: int = 3) -> list[list[int]]:
+    """Every list up to ``longest`` values over a small domain (259 lists): boundary cases no sampler may miss."""
+    import itertools
+
+    out: list[list[int]] = []
+    for length in range(longest + 1):
+        out.extend(list(item) for item in itertools.product(domain, repeat=length))
+    return out
+
+
 def hidden_inputs(generate: Callable[[random.Random], list[int]], seed: int, count: int = 40) -> list[list[int]]:
     rng = random.Random(seed)
     return [[], [0]] + [generate(rng) for _ in range(count)]

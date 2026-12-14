@@ -36,6 +36,24 @@ def _ace() -> Any:
     return ace, synthesizer, Call, Var, to_text
 
 
+def lab_sha() -> str:
+    """The lab commit whose ACE produced the candidate (audit 2026-12-14: no placeholder provenance)."""
+    import os
+    import re
+    import subprocess
+
+    value = os.environ.get("GITHUB_SHA", "")
+    if not re.fullmatch(r"[0-9a-f]{40}", value):
+        try:
+            value = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True,  # noqa: S603,S607
+                                   cwd=COGNITIVE.parent).stdout.strip()
+        except (OSError, subprocess.CalledProcessError):
+            value = ""
+    if not re.fullmatch(r"[0-9a-f]{40}", value):
+        raise RuntimeError("the lab commit is unknown; refusing to write placeholder provenance")
+    return value
+
+
 def examples(task: tasks.Task, seed: int = 20261214, count: int = 12) -> list[tuple[list[int], object]]:
     rng = random.Random(seed)
     inputs = [[], [3, 1, 3, 2, 1], [5, 5, 5], [4, 3, 2, 1]]
@@ -149,7 +167,7 @@ def propose(ledger_path: Path, out: Path) -> dict[str, Any]:
             elif normalize.structure_digest(source) in judged.get(task.id, set()):
                 row["outcome"] = "already_judged"
             else:
-                document = {"schema": submission.SCHEMA, "project": "lab", "project_sha": "0" * 40,
+                document = {"schema": submission.SCHEMA, "project": "lab", "project_sha": lab_sha(),
                             "task": task.id, "source": source, "prediction": {"p_accept": 0.9},
                             "generator": {"kind": "search", "name": "ace-synthesizer", "ace_version": ace.__version__,
                                           "program": row["program"],
