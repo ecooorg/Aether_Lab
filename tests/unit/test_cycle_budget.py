@@ -21,6 +21,7 @@ def test_the_cycle_wide_candidate_budget_bounds_the_sum_over_all_actions():
     assert report.stop_reason == "candidate limit"
     assert report.totals["candidates"] <= 30_000  # the per-action budgets can no longer add up past the cycle limit
     assert len(report.actions) >= 1
+    assert {a["planner"] for a in report.actions} == {"utility"}  # 0.33.7: each action records the planner that chose it
 
 
 def test_the_oracle_query_budget_is_enforced():

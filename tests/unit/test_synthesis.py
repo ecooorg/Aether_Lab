@@ -5,7 +5,7 @@ from ace.core.limits import Budget, Limits
 from ace.program_learning.cegis import LearnConfig, learn
 from ace.program_learning.dsl import Program, to_text
 from ace.program_learning.refinement import refine
-from ace.program_learning.synthesizer import synthesize
+from ace.program_learning.synthesizer import MAX_LIBRARY_OPS, select_library, synthesize
 from ace.skill_library.registry import LoadedSkill
 from ace.verification.counterexamples import Counterexample, find, shrink, check_case
 
@@ -38,6 +38,28 @@ def test_library_skill_shortens_the_search():
     plain = synthesize(split, max_candidates=300_000)
     with_skill = synthesize(split, skills=skills, max_candidates=300_000)
     assert with_skill.status == "found" and with_skill.size < (plain.size or 99)
+
+
+def test_library_search_ignores_duplicate_and_builtin_behaviour():
+    """Audit 2026-12-14: 2618 skills were all searched; alike skills and copies of built-ins are now dropped."""
+    skills = {
+        "a_sorted": LoadedSkill(Program.parse("(sort x)")),  # same as the built-in sort
+        "b_top3": LoadedSkill(Program.parse("(take:3 (reverse (sort x)))")),
+        "c_top3_again": LoadedSkill(Program.parse("(take:3 (reverse (sort (sort x))))")),  # same behaviour, larger
+    }
+    assert select_library(skills, sorted(skills)) == ["b_top3"]
+    assert select_library(skills, sorted(skills), cap=0) == []
+    plain = synthesize(examples(BY_NAME["sorted_unique"]), skills=skills)
+    assert plain.status == "found" and to_text(plain.expr) == "(sort (unique x))"
+
+
+def test_library_search_is_capped_and_deterministic():
+    skills = {f"s{i:04d}": LoadedSkill(Program.parse(f"(take:{i % 4} (drop:{i // 4 % 3} x))")) for i in range(12)}
+    skills.update({f"t{i:04d}": LoadedSkill(Program.parse("(take:3 (reverse (sort x)))")) for i in range(5)})
+    first = select_library(skills, sorted(skills))
+    assert first == select_library(skills, sorted(skills)) and len(first) <= MAX_LIBRARY_OPS
+    assert len([k for k in first if k.startswith("t")]) == 1
+    assert len(select_library(skills, sorted(skills), cap=2)) == 2
 
 
 def test_cegis_converges_on_every_task_without_skills_where_possible():
