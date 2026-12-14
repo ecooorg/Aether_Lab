@@ -14,8 +14,15 @@ from ace.core.limits import Budget, LimitReached
 
 from .dsl import INT, LIST, OP_ORDER, OPS, Call, DslError, Expr, Var
 from .dsl.interpreter import Meter, SkillLike, evaluate, signatures
+from .dsl.nodes import size as expr_size
 from .dsl.ops import param_values
 
+# 0.33.7: the library grew to 2618 skills in the 48-hour trial and every one was an extra unary operation, which
+# multiplied the enumeration and lowered the solve rate at fixed depth. Skills that behave alike on the probe lists,
+# or like a built-in unary operation, add nothing; of the rest only the smallest MAX_LIBRARY_OPS are searched.
+MAX_LIBRARY_OPS = 200
+PROBES: tuple[tuple[int, ...], ...] = ((), (0,), (1,), (3, 1, 2), (5, 5, 1), (2, -1, 4, 0), (7, 3, 3, 9, 1), (-2, 6, 6, -2, 0, 8),
+                                       (1, 2, 3, 4, 5, 6), (9, 0, 9, 0, 4, 4, 1, 2))
 PARAM_CANDIDATES = {"nat": (0, 1, 2, 3), "int": (0, 1, 2, -1), "pos": (2, 3)}
 Example = tuple[Sequence[int], int | Sequence[int]]
 
@@ -32,6 +39,33 @@ def _freeze(value: int | Sequence[int]) -> int | tuple[int, ...]:
     return value if isinstance(value, int) else tuple(value)
 
 
+def _behaviour(body: Expr, skills: Mapping[str, SkillLike]) -> tuple:
+    out: list[object] = []
+    for probe in PROBES:
+        try:
+            value = evaluate(body, {"x": probe}, skills, Meter(5_000), _LIMITS)
+        except (DslError, KeyError):
+            value = "error"
+        out.append(value)
+    return tuple(out)
+
+
+def select_library(skills: Mapping[str, SkillLike], candidates: Sequence[str], cap: int = MAX_LIBRARY_OPS) -> list[str]:
+    """Skill ids worth searching: one per distinct behaviour, none equal to a built-in list operation, smallest first."""
+    known = {_behaviour(Call(name, None, (Var("x"),)), {}) for name in OP_ORDER
+             if len(OPS[name].arg_types) == 1 and OPS[name].param is None and OPS[name].arg_types[0] == LIST}
+    chosen: list[str] = []
+    for skill_id in sorted(candidates, key=lambda k: (expr_size(skills[k].program.body), k)):
+        if len(chosen) >= cap:
+            break
+        key = _behaviour(skills[skill_id].program.body, skills)
+        if key in known:
+            continue
+        known.add(key)
+        chosen.append(skill_id)
+    return sorted(chosen)
+
+
 def _unary_variants(skills: Mapping[str, SkillLike] | None) -> list[tuple[str, int | None, str, str]]:
     """(op, param, arg type, result type) for every single-argument operation, in a fixed order."""
     variants: list[tuple[str, int | None, str, str]] = []
@@ -45,10 +79,9 @@ def _unary_variants(skills: Mapping[str, SkillLike] | None) -> list[tuple[str, i
             for value in param_values(spec.param, PARAM_CANDIDATES[spec.param]):
                 variants.append((name, value, spec.arg_types[0], spec.result))
     sigs = signatures(skills) if skills else {}
-    for skill_id in sorted(sigs):
-        arg_types, result = sigs[skill_id]
-        if arg_types == (LIST,):
-            variants.append(("@" + skill_id, None, LIST, result))
+    listed = [k for k in sorted(sigs) if sigs[k][0] == (LIST,)]
+    for skill_id in select_library(skills or {}, listed) if skills else []:
+        variants.append(("@" + skill_id, None, LIST, sigs[skill_id][1]))
     return variants
 
 

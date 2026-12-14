@@ -50,7 +50,7 @@ def build_delta(config_data: dict[str, Any], seed: int, run_id: str, ledger: Led
         "code_sha": os.environ.get("GITHUB_SHA", "local")[:40], "learner_version": __version__, "policy": config_data["policy"],
         "result_digest": report.result_digest(), "input_head": head,
         "skills": [{"skill_id": s.skill_id, "digest": s.digest()} for s in report.new_skills],
-        "actions": [{k: a[k] for k in ("task", "tier", "family", "success", "predicted", "learn_status", "program", "candidates", "oracle_queries")}
+        "actions": [{k: a[k] for k in ("task", "tier", "family", "planner", "success", "predicted", "learn_status", "program", "candidates", "oracle_queries")}
                     for a in report.actions],
         "calibration": world.transitions.calibration()}
     require_valid("experiment_record", record)

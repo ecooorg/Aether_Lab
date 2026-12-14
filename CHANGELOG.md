@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.33.7 - The searched library is bounded; actions record their planner
+
+- Owner decisions 2026-12-14, from the 48-hour audit: success fell from 54 % to 20 %, and at fixed depth from 48 % to 37 % (depth 3) and from 28 % to 10 % (depth 4) while the library grew to 2618 skills, each an extra unary operation in every enumeration.
+- `synthesizer.select_library()`: skills that behave alike on ten fixed probe lists, or like a built-in list operation, are dropped; of the rest the smallest `MAX_LIBRARY_OPS` (200) are searched. Deterministic; the stored library is not changed or pruned.
+- Every action in the experiment record now carries `planner`, so planner comparisons (E5/E6) can be read per action.
+- Not changed: gates, limits, DSL, ledger format. Open: a fixed held-out task set for E5/E6, and an A/B run of the cap on a fixed set.
+
 ## 0.33.6 - Ledger writes cannot follow symbolic links; DSL inputs obey the integer range
 
 - Audit findings P1 (owner request 2026-12-14), both reproduced before the fix. (1) `ace/memory/transaction.py`: `_safe()` rejected `..` and absolute paths but not a symbolic link inside the ledger, so a staged write or delete could land outside it. It now also requires the resolved path to stay inside the resolved root and out of `.tx`, and a symlinked `.tx` is refused by `commit` and `recover`. (2) `ace/program_learning/dsl/interpreter.py`: `_freeze()` accepted any int, so pass-through operations (`reverse`, `sort`, `take`, ...) could return values beyond `MAX_ABS` (10^9). Every input element is now range-checked (`EvalError`). Tests in `tests/security/test_ledger_transaction.py` and `tests/security/test_dsl_hostile.py` fail without the change.
