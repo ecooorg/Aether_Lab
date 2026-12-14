@@ -16,7 +16,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from . import gemini, strategy, submission, tasks
+from . import gemini, solve_tasks, strategy, submission, tasks
 from .evidence import Ledger
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "conductor.json"
@@ -76,6 +76,10 @@ def accepted_sources(records: list[dict[str, Any]], candidates: Path, task_id: s
 
 
 def contract(task: tasks.Task) -> str:
+    if task.kind == "solve":
+        examples = "; ".join(f"{e['input']} -> {e['output']}" for e in task.examples()[:3])
+        return (f"Write exactly one Python function {task.function}(values) that is correct on every input. "
+                f"{solve_tasks.RULES} Examples: {examples}. Return only the Python source, no explanation.")
     methods = ", ".join(f"{o}.{a}" for o, a in sorted(task.policy.methods)) or "none"
     return (f"Write exactly one Python function {task.function}(values) with the same results as the baseline. "
             f"Allowed identifiers: {', '.join(sorted(task.policy.names))}. Allowed calls: "
@@ -87,8 +91,11 @@ def contract(task: tasks.Task) -> str:
 
 def build_prompt(task: tasks.Task, genome: dict[str, Any], known: list[tuple[float, str]],
                  rng: random.Random) -> str:
-    parts = [f"Task: {task.description}", strategy.STYLE_TEXT[genome["style"]], contract(task),
-             "Baseline (slow):\n" + task.baseline_source()]
+    style = strategy.STYLE_TEXT[genome["style"]]
+    if task.kind == "solve":
+        style = style.replace("faster", "correct").replace("Make the function", "Implement the function")
+    parts = [f"Task: {task.description}", style, contract(task),
+             ("Signature:\n" if task.kind == "solve" else "Baseline (slow):\n") + task.baseline_source()]
     shown: list[str] = []
     if known and genome["parent"] != "none":
         parent = known[0][1] if genome["parent"] == "best" else rng.choice(known)[1]

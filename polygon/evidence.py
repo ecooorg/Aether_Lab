@@ -78,6 +78,16 @@ class Ledger:
         return {r["candidate"]["sha256"] for r in self.records()
                 if r["verdict"] == "accepted" and r["task"]["id"] == task_id}
 
+    def is_novel(self, body: dict[str, Any]) -> bool:
+        """Speed tasks: the first acceptance of a candidate digest. Solve tasks: the first acceptance by the project."""
+        if body["verdict"] != "accepted":
+            return False
+        task_id = body["task"]["id"]
+        if body["task"].get("kind") == "solve":
+            return not any(r["verdict"] == "accepted" and r["task"]["id"] == task_id
+                           and r["project"]["id"] == body["project"]["id"] for r in self.records())
+        return body["candidate"]["sha256"] not in self.accepted_digests(task_id)
+
     def append(self, body: dict[str, Any]) -> dict[str, Any]:
         record = {"schema": SCHEMA, "created_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), **body,
                   "prev": self.head()}

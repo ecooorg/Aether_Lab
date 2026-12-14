@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 — Phase L5: solve tasks, C5.1 comparison, ACE library A/B
+
+- Task family `solve` (`polygon/solve_tasks.py`): max subarray sum, longest increasing run, longest increasing subsequence, bracket matching, run-length encoding, coin change. No working baseline is given; a candidate is accepted when it is correct on hidden inputs. Wider syntax policy (loops, arithmetic, comparisons, comprehensions; no imports, no dunder names, few builtins and methods). Novelty is the first acceptance per project, so renamed variants earn nothing. Speed-task digests are unchanged.
+- Hidden inputs of every task are drawn per evaluation run (`LAB_FIXTURE_SEED` = run id) and the seed is recorded in each record.
+- `compare.json` on `lab-ledger` (`polygon/compare.py`): per project, generator and task family, attempts, accepted, novel, novel per attempt, refused, failed and solved solve tasks; this is the C5.1 comparison.
+- `ace-library-ab.yml`: ACE library A/B (none, raw, dedupe, cap200; five seeds) on `heldout_v1` with the Cognitive_Lab library snapshot, held-out skills and their dependants removed. ACE 0.33.9 reads its cap at call time for this.
+- Exported tasks and the lab proposer describe solve tasks by rules and examples.
+
 ## 0.5.0 — Phase L4: ACE moves into the lab
 
 - Cognitive_Lab (ACE 0.33.8, MIT) imported into `cognitive/` with its full history (51 commits, git subtree). Its tests run in lab CI from that folder; its workflows stay active in Cognitive_Lab until the freeze after C5.1, so no experiment runs twice.

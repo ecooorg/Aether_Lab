@@ -31,8 +31,7 @@ def merge(published: Path, fresh: Path, out: Path) -> int:
     added = 0
     for record in Ledger(fresh).records():
         body = {k: v for k, v in record.items() if k not in RECOMPUTED + ("schema",)}
-        accepted = body["verdict"] == "accepted"
-        body["novel"] = accepted and record["candidate"]["sha256"] not in target.accepted_digests(body["task"]["id"])
+        body["novel"] = target.is_novel(body)
         created = body.pop("created_at")
         appended = target.append(body)
         if appended["created_at"] != created:  # keep the evaluation time, not the publication time

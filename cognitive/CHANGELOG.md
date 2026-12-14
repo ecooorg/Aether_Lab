@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.9 - The library cap can be varied by an experiment
+
+- ACE now lives in `ecooorg/Aether_Lab/cognitive` (lab 0.5.0). `select_library()` reads `MAX_LIBRARY_OPS` at call time, so the lab's library A/B experiment can compare caps on the same held-out set. Default behaviour is unchanged (cap 200).
+
 ## 0.33.8 - MIT license
 
 - Owner decision 2026-12-14: the repository uses the MIT license, as Aether_Reverse does, so ACE can move into the shared Aether_Lab proving ground with its history.

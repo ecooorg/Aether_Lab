@@ -26,4 +26,5 @@ project → `lab-submission@1` (project, commit, task, source, generator kind, p
 
 - The child reports timing; a lying child could inflate a speedup but not correctness. Moving timing to a separate process that loads only verified sources is a later hardening step.
 - rlimits and a stripped environment are not containment for hostile code.
-- The current task family (list membership speedups) is narrow; it is the starting point, not the target of the comparison.
+- Hidden inputs are drawn from a seed equal to the evaluating workflow run id: unknown before evaluation, recorded afterwards so every verdict can be replayed. The repository is public, so input distributions are known; only the concrete cases are not.
+- Task families: `speed` (eight list tasks, beat a working baseline) and `solve` (six tasks that need state, memory or planning, judged on correctness). Neither family measures motivation, initiative or a self-model; those need probes the projects do not expose yet (L5b).

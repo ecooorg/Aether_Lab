@@ -16,7 +16,7 @@ def sub(source=FAST, project="aether_reverse", kind="model", task="unique_sorted
                              "source": source, "generator": {"kind": kind, "name": "test"}})
 
 
-@pytest.mark.parametrize("task_id", sorted(tasks.REGISTRY))
+@pytest.mark.parametrize("task_id", sorted(t.id for t in tasks.REGISTRY.values() if t.kind == "speed"))
 def test_every_baseline_passes_its_own_policy_and_matches_the_reference(task_id):
     task = tasks.get(task_id)
     function = tasks.load(task.baseline_source(), task)

@@ -8,21 +8,33 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
 
-from . import __version__, benchmark, isolation, submission, tasks
+from . import __version__, benchmark, isolation, solve_tasks, submission, tasks
 from .evidence import Ledger
 
 EVALUATOR = {"name": "polygon.evaluate", "version": __version__, "benchmark": "interleaved_paired@1"}
+DEFAULT_SEED = 20261214
+
+
+def fixture_seed() -> int:
+    """Hidden inputs are drawn per evaluation run (LAB_FIXTURE_SEED, the workflow run id), so no fixed set can be
+    memorised; the seed is recorded in the evidence so every verdict can be replayed."""
+    text = os.environ.get("LAB_FIXTURE_SEED", "").strip()
+    return int(text) if text.isdigit() else DEFAULT_SEED
 
 
 def _body(sub: submission.Submission, verdict: str, reasons: list[str], novel: bool = False,
           extra: dict[str, Any] | None = None) -> dict[str, Any]:
     task = tasks.get(sub.task_id)
+    task_info = {"id": task.id, "digest": task.digest()}
+    if task.kind != "speed":
+        task_info["kind"] = task.kind
     return {"kind": "candidate_evaluation", "verdict": verdict, "reasons": reasons, "novel": novel,
-            "task": {"id": task.id, "digest": task.digest()},
+            "task": task_info, "fixtures": {"seed": fixture_seed()},
             "candidate": {"sha256": sub.candidate_sha256, "parent_sha256": sub.parent_sha256},
             "project": {"id": sub.project, "sha": sub.project_sha}, "generator": sub.generator,
             "evaluator": EVALUATOR, **(extra or {})}
@@ -38,7 +50,11 @@ def evaluate(sub: submission.Submission, ledger: Ledger, *, measure: bool = True
         tasks.check_source(sub.source, task)
     except tasks.PolicyError as error:
         return ledger.append(_body(sub, "rejected", [f"policy: {error}"]))
-    inputs = {f"h{i}": values for i, values in enumerate(isolation.hidden_fixtures())}
+    seed = fixture_seed()
+    if task.kind == "solve" and task.inputs is not None:
+        inputs = {f"h{i}": values for i, values in enumerate(solve_tasks.hidden_inputs(task.inputs, seed))}
+    else:
+        inputs = {f"h{i}": values for i, values in enumerate(isolation.hidden_fixtures(seed))}
     answer = isolation.run_child({"task": task.id, "source": sub.source, "inputs": inputs, "measure": False},
                                  limits=limits)
     if answer.get("status") != "ok":
@@ -46,6 +62,10 @@ def evaluate(sub: submission.Submission, ledger: Ledger, *, measure: bool = True
     problems = isolation.verify_outputs(inputs, answer.get("outputs"), task.reference, task.output)
     if problems:
         return ledger.append(_body(sub, "rejected", [f"correctness: {len(problems)} hidden inputs differ"]))
+    if task.kind == "solve":
+        body = _body(sub, "accepted", [])
+        body["novel"] = ledger.is_novel(body)
+        return ledger.append(body)
     if not measure:
         return ledger.append(_body(sub, "rejected", ["correct, benchmark not run"]))
     timed = isolation.run_child({"task": task.id, "source": sub.source, "inputs": {}, "measure": True}, limits=limits)
@@ -53,10 +73,10 @@ def evaluate(sub: submission.Submission, ledger: Ledger, *, measure: bool = True
     if timed.get("status") != "ok" or not isinstance(measurement, dict):
         return ledger.append(_body(sub, "failed", [f"benchmark run: {timed.get('reason', 'no measurement')}"]))
     decision = benchmark.evaluate(measurement, task.no_regression_sets)
-    accepted = decision["verdict"] == "accepted"
-    novel = accepted and sub.candidate_sha256 not in ledger.accepted_digests(task.id)
     summary = {k: decision[k] for k in ("min_median_ratio", "median_of_median_ratios", "max_noise", "worst_spread")}
-    return ledger.append(_body(sub, decision["verdict"], list(decision["reasons"]), novel, {"benchmark": summary}))
+    body = _body(sub, decision["verdict"], list(decision["reasons"]), False, {"benchmark": summary})
+    body["novel"] = ledger.is_novel(body)
+    return ledger.append(body)
 
 
 def main(argv: list[str] | None = None) -> int:

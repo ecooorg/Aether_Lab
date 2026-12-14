@@ -151,6 +151,8 @@ jobs:
           name: intake-${{ github.run_id }}
           path: intake
       - name: Evaluate lab proposals and project submissions (candidate code runs here)
+        env:
+          LAB_FIXTURE_SEED: ${{ github.run_id }}
         run: |
           files=$(ls proposals/submission-*.json intake/project-*.json intake/ace-*.json 2>/dev/null | grep -v ace-report)
           python -m polygon.evaluate $files --ledger out/fresh.jsonl --sources out/sources
@@ -210,6 +212,7 @@ jobs:
             python -m polygon.collect merge --intake intake.json --report ../intake/intake-report.json
             python -m polygon.export --out tasks.json
             python -m polygon.status --ledger evidence.jsonl --out status.json
+            python -m polygon.compare --ledger evidence.jsonl --out compare.json
             git add -A
             git commit -qm "session ${GITHUB_RUN_ID}"
             if git push -q origin HEAD:refs/heads/lab-ledger; then exit 0; fi

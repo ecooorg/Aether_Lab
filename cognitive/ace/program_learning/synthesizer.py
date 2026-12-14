@@ -51,8 +51,11 @@ def _behaviour(body: Expr, skills: Mapping[str, SkillLike]) -> tuple:
     return tuple(out)
 
 
-def select_library(skills: Mapping[str, SkillLike], candidates: Sequence[str], cap: int = MAX_LIBRARY_OPS) -> list[str]:
-    """Skill ids worth searching: one per distinct behaviour, none equal to a built-in list operation, smallest first."""
+def select_library(skills: Mapping[str, SkillLike], candidates: Sequence[str], cap: int | None = None) -> list[str]:
+    """Skill ids worth searching: one per distinct behaviour, none equal to a built-in list operation, smallest first.
+
+    ``cap`` defaults to the module's MAX_LIBRARY_OPS read at call time, so an experiment can vary it (library A/B)."""
+    cap = MAX_LIBRARY_OPS if cap is None else cap
     known = {_behaviour(Call(name, None, (Var("x"),)), {}) for name in OP_ORDER
              if len(OPS[name].arg_types) == 1 and OPS[name].param is None and OPS[name].arg_types[0] == LIST}
     chosen: list[str] = []

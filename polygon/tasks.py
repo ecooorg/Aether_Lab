@@ -10,10 +10,13 @@ from __future__ import annotations
 import ast
 import hashlib
 import json
+import random
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+
+from . import solve_tasks
 
 TASK_ID = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
 BASELINES = Path(__file__).with_name("baselines")
@@ -47,18 +50,35 @@ class Task:
     reference: Callable[[list[int]], object]
     policy: Policy
     no_regression_sets: tuple[str, ...] = ()
+    kind: str = "speed"  # "speed": beat a working baseline; "solve": be correct (phase L5)
+    inputs: Callable[[random.Random], list[int]] | None = None  # solve tasks: hidden input generator
 
     def baseline_source(self) -> str:
+        if self.kind == "solve":  # no working baseline is given: the contract and examples are the task
+            empty = "[]" if self.output == "list" else "0"
+            return f'def {self.function}(values):\n    """{self.description}"""\n    return {empty}\n'
         return (BASELINES / f"{self.id}.py").read_text(encoding="utf-8")
+
+    def examples(self, count: int = 4) -> list[dict[str, object]]:
+        if self.inputs is None:
+            return []
+        rng = random.Random(7)
+        return [{"input": x, "output": self.reference(list(x))} for x in ([[3, 1, 2]] + [self.inputs(rng) for _ in
+                                                                                     range(count - 1)])]
 
     def digest(self) -> str:
         """Identity of the task as judged: baseline text, policy and acceptance exceptions."""
         body = {"id": self.id, "function": self.function, "output": self.output, "baseline": self.baseline_source(),
                 "names": sorted(self.policy.names), "calls": sorted(self.policy.calls),
                 "methods": sorted(map(list, self.policy.methods)), "no_regression_sets": list(self.no_regression_sets)}
+        if self.kind != "speed":  # speed-task digests stay as they were before L5
+            body["kind"] = self.kind
+            body["examples"] = self.examples()
         return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
 
     def safe_builtins(self) -> dict[str, object]:
+        if self.kind == "solve":
+            return dict(solve_tasks.BUILTINS)
         return {name: BUILTINS[name] for name in self.policy.names if name in BUILTINS}
 
 
@@ -108,6 +128,10 @@ REGISTRY: dict[str, Task] = {t.id: t for t in (
                  {"set", "list"}, {("seen", "append"), ("seen", "add"), ("done", "add"), ("result", "append")})),
 )}
 
+SOLVE_POLICY = Policy(frozenset(), frozenset(solve_tasks.BUILTINS), frozenset())
+for _id, _description, _output, _reference, _inputs in solve_tasks.SPECS:
+    REGISTRY[_id] = Task(_id, _description, _id, _output, _reference, SOLVE_POLICY, kind="solve", inputs=_inputs)
+
 
 def get(task_id: str) -> Task:
     if not TASK_ID.match(str(task_id)) or task_id not in REGISTRY:
@@ -125,6 +149,11 @@ def check_source(source: str, task: Task) -> ast.Module:
         tree = ast.parse(source, filename="candidate.py", mode="exec")
     except SyntaxError as error:
         raise PolicyError(f"syntax error: {error.msg}") from None
+    if task.kind == "solve":
+        problem = solve_tasks.check(tree, task.function)
+        if problem:
+            raise PolicyError(problem)
+        return tree
     body = [n for n in tree.body
             if not (isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str))]
     if len(body) != 1 or not isinstance(body[0], ast.FunctionDef):

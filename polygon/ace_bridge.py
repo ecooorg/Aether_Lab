@@ -39,6 +39,9 @@ def _ace() -> Any:
 def examples(task: tasks.Task, seed: int = 20261214, count: int = 12) -> list[tuple[list[int], object]]:
     rng = random.Random(seed)
     inputs = [[], [3, 1, 3, 2, 1], [5, 5, 5], [4, 3, 2, 1]]
+    if task.inputs is not None:  # solve tasks bring their own input distribution
+        inputs = [[]] + [task.inputs(rng)[:8] for _ in range(count - 1)]
+        return [(list(x), task.reference(list(x))) for x in inputs]
     inputs += [[rng.randint(0, 6) for _ in range(rng.randint(1, 8))] for _ in range(count - len(inputs))]
     return [(list(x), task.reference(list(x))) for x in inputs]
 
