@@ -5,16 +5,16 @@ Ordered phases. A phase is done when code, tests, docs and CI on the exact SHA a
 | Phase | Content | Status |
 |---|---|---|
 | L0 | Neutral core: task registry (8 tasks from Evolution_Lab, 4 duplicate tasks dropped), submission contract, per-project trust policy, isolation, paired benchmark, evaluator, `lab-evidence@1` hash-chained ledger, CI | done (0.1.0) |
-| L1 | Operations: `lab-ledger` branch, submission intake workflow (dispatch with a submission artifact), status summary per project and task, hourly conductor with minimum gap and stop rules | next |
-| L2 | Lab generators: port the Evolution_Lab proposer and strategy meta-evolution (novelty fitness, 35% share cap), MAP-Elites archive; skip already-accepted digests before benchmarking; idle on saturation | open |
+| L1 | Operations: `lab-ledger` branch, intake workflow (evaluate job without write rights, publish job that re-chains records and decides novelty once), status per project and task, reference smoke submissions | done (0.2.0) |
+| L2 | Hourly conductor with minimum gap and stop rules. Lab generators: port the Evolution_Lab proposer and strategy meta-evolution (novelty fitness, 35% share cap), MAP-Elites archive; skip already-accepted digests before benchmarking; idle on saturation | next |
 | L3 | Project adapters: Aether_Reverse submits its candidates; Aether_Genesis submits `deterministic_mutation`/`search` candidates only until its Stage B GO; both receive evidence. Needs the owner decision O-2 | open |
 | L4 | Cognitive research: move ACE from Cognitive_Lab with git history as a `search` generator and a learning subject; library A/B on a fixed held-out set. Needs O-1 | open |
 | L5 | Harder and architecture-relevant task families (multi-step, planning, memory, self-model probes) with held-out sets; cycle C5.1: both projects on the lab tasks | open |
 | L6 | Owner retires Evolution_Lab and Cognitive_Lab to read-only (never deleted). Needs O-3 | open |
 
-## Owner decisions
+## Owner decisions (2026-12-14)
 
-- O-1: license for Cognitive_Lab before ACE moves here. Recommended: the same license as Aether_Reverse, so the code can move both ways.
-- O-2: amend Aether_Genesis AGENTS.md so Genesis may submit candidates to Aether_Lab and read lab evidence (no runtime dependency, no execution change). Recommended: yes; it is the only way Genesis can be compared fairly.
-- O-3: when to freeze the old labs. Recommended: after C5.1 runs on this lab without blockers.
-- Owner action (only the owner can do it): add the Gemini key secrets to this repository before L2.
+- O-1: Cognitive_Lab uses MIT, as Aether_Reverse (done in Cognitive_Lab 0.33.8).
+- O-2: Aether_Genesis may submit to Aether_Lab and read its evidence; recorded in Genesis AGENTS.md and docs/INTEGRATIONS.md.
+- O-3: Evolution_Lab and Cognitive_Lab are frozen read-only after C5.1 runs on this lab without blockers; their data is never deleted.
+- Gemini: the owner added ten key secrets to this repository.

@@ -89,3 +89,54 @@ def test_the_ledger_detects_tampering(tmp_path):
     ledger.path.write_text(lines[1] + "\n")
     with pytest.raises(evidence.EvidenceError):
         ledger.verify()  # a removed head breaks the chain
+
+
+def test_status_counts_novel_per_project(tmp_path):
+    from polygon import status
+
+    ledger = evidence.Ledger(tmp_path / "l.jsonl")
+    evaluate.evaluate(sub(WRONG), ledger, measure=False)
+    evaluate.evaluate(sub(project="aether_genesis", kind="model"), ledger)
+    result = status.build(ledger)
+    assert result["records"] == 2
+    assert result["totals"]["aether_reverse"]["attempts"] == 1
+    assert result["totals"]["aether_genesis"]["refused"] == 1
+
+
+def test_publication_rechains_fresh_records_and_decides_novelty_once(tmp_path):
+    from polygon import publish
+
+    published, out = tmp_path / "published.jsonl", tmp_path / "out.jsonl"
+    first = evidence.Ledger(tmp_path / "a.jsonl")
+    second = evidence.Ledger(tmp_path / "b.jsonl")
+    evaluate.evaluate(sub(), first)  # two independent jobs accept the same candidate
+    evaluate.evaluate(sub(project="aether_genesis", kind="search"), second)
+    assert publish.merge(published, first.path, out) == 1
+    out.replace(published)
+    assert publish.merge(published, second.path, out) == 1
+    records = list(evidence.Ledger(out).records())
+    assert [r["novel"] for r in records] == [True, False]
+    assert records[1]["created_at"] == next(second.records())["created_at"]
+    assert evidence.Ledger(out).verify() == 2
+
+
+def test_publication_refuses_a_tampered_fresh_ledger(tmp_path):
+    from polygon import publish
+
+    fresh = evidence.Ledger(tmp_path / "f.jsonl")
+    evaluate.evaluate(sub(WRONG), fresh, measure=False)
+    record = json.loads(fresh.path.read_text())
+    record["verdict"] = "accepted"
+    fresh.path.write_text(json.dumps(record) + "\n")
+    with pytest.raises(evidence.EvidenceError):
+        publish.merge(tmp_path / "p.jsonl", fresh.path, tmp_path / "o.jsonl")
+
+
+def test_reference_examples_are_valid_submissions():
+    from pathlib import Path
+
+    files = sorted((Path(__file__).resolve().parents[1] / "examples").glob("reference_*.json"))
+    assert files
+    for path in files:
+        parsed = submission.parse(json.loads(path.read_text()))
+        assert parsed.generator["kind"] == "reference" and submission.may_execute(parsed)[0]

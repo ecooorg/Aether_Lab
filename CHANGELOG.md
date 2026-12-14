@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — Phase L1: intake and the lab-ledger branch
+
+- `lab-intake.yml`: the evaluate job runs the candidate with a read-only token and no secrets and writes a fresh ledger; the publish job never runs candidate code, verifies that ledger and re-chains its records onto `lab-ledger` (`polygon/publish.py`), recomputing `novel` against the published state, with retries on concurrent pushes.
+- `polygon/status.py`: `status.json` per project and task (attempts, accepted, novel, refused, failed).
+- Reference submissions in `examples/` as pipeline smoke tests.
+- Owner decisions O-1 to O-3 recorded in `docs/PLAN.md`; the hourly conductor moves to L2 because it needs a generator.
+
 ## 0.1.0 — Phase L0: neutral core
 
 - Owner request 2026-12-14: one shared proving ground for Aether_Reverse and Aether_Genesis, with no copy of either project's code.
