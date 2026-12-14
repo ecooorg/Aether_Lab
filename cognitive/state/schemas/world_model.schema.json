@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "schema": {
+      "const": "ace-world-model@1"
+    },
+    "state": {
+      "additionalProperties": {
+        "properties": {
+          "confidence": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "evidence": {
+            "items": {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "observed",
+              "inferred",
+              "hypothesis",
+              "prediction",
+              "counterexample"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "value",
+          "confidence",
+          "evidence"
+        ],
+        "type": "object"
+      },
+      "type": "object"
+    },
+    "transitions": {
+      "required": [
+        "counts",
+        "records"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "state",
+    "transitions"
+  ],
+  "title": "ACE world model",
+  "type": "object"
+}

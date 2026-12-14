@@ -1,0 +1,17 @@
+{
+  "repo": "ecooorg/Cognitive_Lab",
+  "owner_mention": "ecooorg",
+  "window_hours": 26,
+  "liveness": [
+    {"workflow": "ACE Experiment", "max_age_min": 90},
+    {"workflow": "ACE Finalize Ledger", "max_age_min": 90},
+    {"workflow": "ACE Conductor", "max_age_min": 120},
+    {"workflow": "ACE Watchdog", "max_age_min": 120}
+  ],
+  "branches": [
+    {"branch": "ace-ledger", "max_age_min": 90},
+    {"branch": "workflow-logs", "max_age_min": 150, "self_heal": "archive_workflow_logs.yml"}
+  ],
+  "peers": ["ecooorg/Aether_Reverse", "ecooorg/Evolution_Lab"],
+  "peer_max_age_min": 240
+}

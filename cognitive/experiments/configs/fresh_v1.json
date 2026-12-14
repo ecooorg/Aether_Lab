@@ -1,0 +1,39 @@
+{
+  "name": "fresh_v1",
+  "description": "ACE-4 follow-up: six new tasks fixed before results, disjoint from the demonstrator and held-out families; used only to measure transfer.",
+  "tasks": [
+    "count_negatives",
+    "sum_positives",
+    "odds_asc",
+    "count_distinct_evens",
+    "sum_distinct_negatives",
+    "span_of_negatives"
+  ],
+  "limits": {
+    "max_actions": 12,
+    "wall_seconds": 240.0,
+    "max_candidates": 400000,
+    "max_oracle_queries": 5000,
+    "max_iterations": 12,
+    "max_steps_per_eval": 20000
+  },
+  "budgets": {
+    "small": 20000,
+    "large": 60000
+  },
+  "learn": {
+    "initial_examples": 3,
+    "max_iterations": 12,
+    "max_size": 9,
+    "refine": true,
+    "search_count": 200
+  },
+  "policy": {
+    "min_holdout_size": 100,
+    "min_holdout_accuracy": 1.0,
+    "max_open_counterexamples": 0,
+    "max_steps": 5000,
+    "search_count": 300
+  },
+  "use_library": true
+}

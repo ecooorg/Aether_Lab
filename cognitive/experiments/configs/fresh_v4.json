@@ -1,0 +1,39 @@
+{
+  "name": "fresh_v4",
+  "description": "B1: fourth fresh family (absolute-value ladder), fixed before results; max_actions 2 so the family needs several conductor runs and later rungs depend on skills stored by earlier runs.",
+  "tasks": [
+    "abs_sorted",
+    "abs_top3",
+    "abs_span",
+    "sum_abs_top3",
+    "sum_abs_top3_distinct",
+    "abs_top3_span"
+  ],
+  "limits": {
+    "max_actions": 2,
+    "wall_seconds": 240.0,
+    "max_candidates": 400000,
+    "max_oracle_queries": 5000,
+    "max_iterations": 12,
+    "max_steps_per_eval": 20000
+  },
+  "budgets": {
+    "small": 20000,
+    "large": 60000
+  },
+  "learn": {
+    "initial_examples": 3,
+    "max_iterations": 12,
+    "max_size": 9,
+    "refine": true,
+    "search_count": 200
+  },
+  "policy": {
+    "min_holdout_size": 100,
+    "min_holdout_accuracy": 1.0,
+    "max_open_counterexamples": 0,
+    "max_steps": 5000,
+    "search_count": 300
+  },
+  "use_library": true
+}
