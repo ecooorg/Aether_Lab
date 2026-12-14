@@ -1,0 +1,11 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "0000000000000000000000000000000000000000",
+  "task": "dedupe_stable",
+  "source": "def dedupe_stable(values):\n    seen = set()\n    result = []\n    for value in values:\n        if value not in seen:\n            seen.add(value)\n            result.append(value)\n    return result\n",
+  "generator": {
+    "kind": "reference",
+    "name": "lab-known-solution"
+  }
+}

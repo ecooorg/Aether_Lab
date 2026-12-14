@@ -1,0 +1,95 @@
+name: Lab intake
+
+# Evaluate one lab-submission@1 and publish its evidence record to the lab-ledger branch.
+# The evaluate job runs candidate code: read-only token, no persisted credentials, no secrets.
+# The publish job never runs candidate code: it verifies the fresh records and re-chains them onto the
+# published ledger, retrying on concurrent pushes, so parallel submissions never fork the chain.
+
+on:
+  workflow_dispatch:
+    inputs:
+      submission_path:
+        description: Path of a submission file in this repository (for example examples/reference_unique_sorted.json)
+        required: false
+        default: ""
+      submission_json:
+        description: The submission document itself (JSON), used when no path is given
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Write the submission
+        env:
+          SUBMISSION_PATH: ${{ inputs.submission_path }}
+          SUBMISSION_JSON: ${{ inputs.submission_json }}
+        run: |
+          mkdir -p out
+          if [ -n "$SUBMISSION_PATH" ]; then
+            case "$SUBMISSION_PATH" in examples/*.json|submissions/*.json) ;; *) echo "path outside examples/ or submissions/"; exit 2;; esac
+            cp -- "$SUBMISSION_PATH" out/submission.json
+          else
+            printf '%s' "$SUBMISSION_JSON" > out/submission.json
+          fi
+      - name: Evaluate (candidate code runs here)
+        run: python -m polygon.evaluate out/submission.json --ledger out/fresh.jsonl
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fresh-evidence-${{ github.run_id }}
+          path: out/fresh.jsonl
+          if-no-files-found: error
+          retention-days: 90
+
+  publish:
+    needs: evaluate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          path: code
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: fresh-evidence-${{ github.run_id }}
+          path: fresh
+      - name: Re-chain onto lab-ledger and push
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: ${{ github.workspace }}/code
+        run: |
+          git init -q ledger && cd ledger
+          git config user.name "aether-lab" && git config user.email "aether-lab@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for attempt in 1 2 3 4 5 6; do
+            if git fetch -q --depth 1 origin lab-ledger; then git reset -q --hard FETCH_HEAD; else rm -f evidence.jsonl status.json; fi
+            python -m polygon.publish --published evidence.jsonl --fresh ../fresh/fresh.jsonl --out merged.jsonl
+            mv merged.jsonl evidence.jsonl
+            python -m polygon.status --ledger evidence.jsonl --out status.json
+            git add evidence.jsonl status.json
+            git commit -qm "evidence: run ${GITHUB_RUN_ID}"
+            if git push -q origin HEAD:refs/heads/lab-ledger; then exit 0; fi
+            sleep $((attempt * 5))
+          done
+          exit 1
