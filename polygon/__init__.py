@@ -5,4 +5,4 @@ either project's code. Projects submit candidates through a fixed contract and r
 anything into a project.
 """
 
-__version__ = "0.10.0"
+__version__ = "0.10.1"

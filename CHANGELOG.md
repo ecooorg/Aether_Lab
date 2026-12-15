@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1 — Log archive started by the session
+
+- The hourly cron of `archive_workflow_logs.yml` never fired in this repository; the archive ran only when the health check found `workflow-logs` older than 150 minutes and self-healed it, so the check went red every three to four hours (2026-12-15 06:42 and 10:42 UTC). The session's `next` job now starts the archive when its last run is older than 50 minutes, before it starts the health check. The health check's limits are unchanged.
+
 ## 0.10.0 — Plan X1: metamorphic checks, calibration per task class, signed checkpoints
 
 - Metamorphic checks (`polygon/metamorphic.py`): tasks declare properties their contract implies — permutation (order-free tasks, `kth_distinct`, `pairs_summing`), duplication (`unique_sorted`, `count_distinct`, `dedupe_stable`, `kth_distinct`), reversal (`max_subarray_sum`, `window_max_sum`, `mod_run`). Shuffled, doubled or reversed copies of up to 24 hidden inputs run in the same isolated child; a candidate answering a copy differently from the original is rejected with the property named. A test checks every declared property against the reference, so a correct candidate cannot fail one; 63 stored accepted candidates still pass. Records list the properties in `fixtures.metamorphic`. Task digests and the acceptance rule are unchanged.
