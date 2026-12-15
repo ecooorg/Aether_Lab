@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 from typing import Any
 
@@ -132,8 +133,9 @@ def initiative(records: list[dict[str, Any]], project: str) -> dict[str, Any] | 
             "choice_gain": round(actual / even, 3) if even else None, "largest_share": shares[-1][0]}
 
 
-def build(ledger: Ledger, since: str = "") -> dict[str, Any]:
-    records = [r for r in ledger.records() if not since or r["created_at"] >= since]
+def build(ledger: Ledger, since: str = "", until: str = "") -> dict[str, Any]:
+    records = [r for r in ledger.records()
+               if (not since or r["created_at"] >= since) and (not until or r["created_at"] < until)]
     projects: dict[str, Any] = {}
     members: dict[str, list[dict[str, Any]]] = {}
     for record in records:
@@ -160,7 +162,7 @@ def build(ledger: Ledger, since: str = "") -> dict[str, Any]:
     solve_total = sum(1 for t in tasks.REGISTRY.values() if t.kind == "solve")
     participants = sorted(n for n, p in projects.items() if p["class"] == "participant")
     ranking = sorted(participants, key=lambda n: -(projects[n]["total"]["novel_per_attempt"] or 0.0))
-    return {"schema": "lab-compare@4", "since": since or None, "solve_tasks": solve_total,
+    return {"schema": "lab-compare@4", "since": since or None, "until": until or None, "solve_tasks": solve_total,
             "participants": participants, "ranking_by_novel_rate": ranking,
             "note": "Rankings use participants only; research generators and controls are reported apart. "
                     "choice_gain and the self-model skill are descriptive signals, not proof (RESEARCH_PROTOCOL.md).",
@@ -172,8 +174,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ledger", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--since", default="")
+    parser.add_argument("--until", default="")
+    parser.add_argument("--cycles", type=Path, help="config/cycles.json: also write compare-<cycle>.json next to --out")
     args = parser.parse_args(argv)
-    args.out.write_text(json.dumps(build(Ledger(args.ledger), args.since), indent=2, sort_keys=True) + "\n")
+    ledger = Ledger(args.ledger)
+    args.out.write_text(json.dumps(build(ledger, args.since, args.until), indent=2, sort_keys=True) + "\n")
+    if args.cycles:
+        for name, cycle in json.loads(args.cycles.read_text(encoding="utf-8")).items():
+            if not re.fullmatch(r"[a-z0-9.\-]+", name):
+                raise SystemExit(f"bad cycle name {name!r}")
+            result = {"cycle": name, **cycle, **build(ledger, cycle["start"], cycle["end"])}
+            (args.out.parent / f"compare-{name}.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     return 0
 
 
