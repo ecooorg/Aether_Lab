@@ -1,6 +1,6 @@
 # AGENTS.md — Aether Lab (shared proving ground)
 
-Last reviewed against lab version **0.10.1**.
+Last reviewed against lab version **0.10.2**.
 
 ## Mission
 
@@ -49,6 +49,6 @@ Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`. Those stay unt
 - `polygon/report.py` — `REPORT.md` on `lab-ledger`, readable in the GitHub app.
 - `polygon/metamorphic.py` — per-task properties (permutation, duplication, reversal) checked on transformed hidden inputs; declared only where the reference satisfies them (tested), outside task digests.
 - `polygon/checkpoint.py`, `.github/workflows/lab-checkpoint.yml` — daily signed checkpoint of the evidence-chain head on `lab-ledger` under `checkpoints/`; each checks that earlier checkpoints' heads are still in place.
-- ACE loop (`ace_conductor.yml`, `ace_experiment.yml`, `ace_finalize_ledger.yml`, `ace_watchdog.yml`) runs from the root with `cognitive/` as working directory and branch `ace-ledger`; switched off until Cognitive_Lab freezes.
+- ACE loop (`ace_conductor.yml`, `ace_experiment.yml`, `ace_finalize_ledger.yml`, `ace_watchdog.yml`) runs from the root with `cognitive/` as working directory and branch `ace-ledger`; running since 2026-12-15 (ledger seeded from Cognitive_Lab's `ace-ledger`).
 - `examples/` — lab-owned reference submissions used as pipeline smoke tests.
 - `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/RESEARCH_PROTOCOL.md` (how results are judged; audit `archive/Aether_Lab_Audit.md`).
