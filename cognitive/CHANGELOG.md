@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.34.1 - The experiment loop is switched on in Aether_Lab
+
+- Cognitive_Lab froze at 2026-12-15 15:42 UTC with no experiment in progress. Aether_Lab's `ace-ledger` was created as an exact copy of Cognitive_Lab's (`75925a2`, 1096 commits, no rewrite), and `enabled` in `.github/ace-conductor.json` is now `true`; limits are unchanged.
+
 ## 0.34.0 - ACE's experiment loop moves to Aether_Lab
 
 - The conductor, experiment, finalize and watchdog workflows run from the repository root of ecooorg/Aether_Lab with `cognitive/` as working directory and this repository's `ace-ledger` branch. The loop stays switched off (`enabled: false`) until Cognitive_Lab freezes at 2026-12-15 15:42 UTC; then the ledger is seeded from Cognitive_Lab's `ace-ledger` (library, world model, sequence) and the loop is switched on, so no experiment runs twice and nothing learned is lost.

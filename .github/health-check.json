@@ -14,12 +14,32 @@
     {
       "workflow": "Lab checkpoint",
       "max_age_min": 1560
+    },
+    {
+      "workflow": "ACE Experiment",
+      "max_age_min": 90
+    },
+    {
+      "workflow": "ACE Finalize Ledger",
+      "max_age_min": 90
+    },
+    {
+      "workflow": "ACE Conductor",
+      "max_age_min": 120
+    },
+    {
+      "workflow": "ACE Watchdog",
+      "max_age_min": 120
     }
   ],
   "branches": [
     {
       "branch": "lab-ledger",
       "max_age_min": 180
+    },
+    {
+      "branch": "ace-ledger",
+      "max_age_min": 90
     },
     {
       "branch": "workflow-logs",

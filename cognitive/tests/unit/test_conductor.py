@@ -65,8 +65,8 @@ def test_manual_stop_and_failure_streak_pause_until_forced_and_success_resets():
 
 
 def test_configuration_is_validated_and_the_committed_one_is_valid():
-    # In Aether_Lab the loop is switched off until Cognitive_Lab freezes (2026-12-15 15:42 UTC), so no experiment runs twice.
-    assert conductor.parse_config(Path(conductor.CONFIG_PATH).read_text()) == dict(conductor.DEFAULTS, enabled=False)
+    # The loop runs in Aether_Lab since Cognitive_Lab froze (2026-12-15 15:42 UTC); its ace-ledger was seeded from there.
+    assert conductor.parse_config(Path(conductor.CONFIG_PATH).read_text()) == dict(conductor.DEFAULTS, enabled=True)
     good = dict(conductor.DEFAULTS)
     for bad in ("nope", "[]", json.dumps({**good, "extra": 1}), json.dumps({**good, "enabled": 1}),
                 json.dumps({**good, "experiment_config": "../x.json"}), json.dumps({**good, "experiment_config": "experiments/configs/../../x.json"}),

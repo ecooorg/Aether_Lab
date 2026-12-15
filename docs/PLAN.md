@@ -15,9 +15,9 @@ Ordered phases. A phase is done when code, tests, docs and CI on the exact SHA a
 | S1 | Hardened candidate sandbox (containers with no network, seccomp, read-only root, unprivileged user, or gVisor/Firecracker on disposable runners), as in Aether_Genesis's rootless Docker worker. Needed before the lab accepts submissions from outside ecooorg; not needed while only the two own projects and lab generators submit | planned (before any external participant) |
 | X1 | Before C5.1: daily signed checkpoint of the evidence-chain head, self-model calibration per task class, metamorphic checks in evaluation | done (0.10.0) |
 | T1 | Controlled task-selection experiment: each project runs two arms with equal call and token budgets — its own task choice (outcome predictor / M5 allocator) versus uniform random choice over the open tasks — on the same task pool, and the lab compares unique accepted candidates per call between arms with Wilson intervals. Shows whether initiative in choosing tasks actually pays off | planned (after C5.1) |
-| L5b | ACE's experiment loop ported (0.8.0), off until the freeze; then `ace-ledger` is seeded from Cognitive_Lab and the loop is switched on | scheduled 2026-12-15 15:50 UTC |
+| L5b | ACE's experiment loop ported (0.8.0), off until the freeze; then `ace-ledger` is seeded from Cognitive_Lab and the loop is switched on | done (0.10.2) |
 | L6 (projects) | Real mechanisms on the lab: Reverse 4.85 (outcome predictor for goal choice, predictor forecast, Reflexion lessons, independent critic), Genesis (M4 skill acquisition, M5 UCB budget allocation, call-chain search) | done |
-| L6 | Evolution_Lab and Cognitive_Lab freeze automatically at 2026-12-15 15:42 UTC; afterwards ACE's experiment loop moves here (L5b). Archiving the old repositories on GitHub is optional and only the owner can do it | scheduled |
+| L6 | Evolution_Lab and Cognitive_Lab freeze automatically at 2026-12-15 15:42 UTC; afterwards ACE's experiment loop moves here (L5b). Archiving the old repositories on GitHub is optional and only the owner can do it | frozen 2026-12-15 15:42 UTC; archiving by the owner |
 
 ## Owner decisions (2026-12-14)
 

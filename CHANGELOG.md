@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.2 — ACE loop moved here (plan L5b)
+
+- Cognitive_Lab froze at 15:42 UTC with no ACE experiment in progress. Branch `ace-ledger` here is an exact copy of Cognitive_Lab's (`75925a2`, 1096 commits), and the ACE conductor is switched on (`cognitive/` 0.34.1). The health check now watches ACE Experiment, Finalize Ledger, Conductor and Watchdog and the freshness of `ace-ledger`, with the limits Cognitive_Lab used.
+
 ## 0.10.1 — Log archive started by the session
 
 - The hourly cron of `archive_workflow_logs.yml` never fired in this repository; the archive ran only when the health check found `workflow-logs` older than 150 minutes and self-healed it, so the check went red every three to four hours (2026-12-15 06:42 and 10:42 UTC). The session's `next` job now starts the archive when its last run is older than 50 minutes, before it starts the health check. The health check's limits are unchanged.
