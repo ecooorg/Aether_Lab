@@ -1,7 +1,8 @@
 """Human-readable lab report (``REPORT.md`` on lab-ledger), rebuilt every session from status and comparison data.
 
 Readable in the GitHub app on a phone or tablet: per project the counts, novelty rate with its interval, cost, the
-self-model and initiative probes, solved solve tasks and the open ladder levels.
+self-model and initiative probes, the self-model per task class and ladder level, solved solve tasks and the open
+ladder levels.
 """
 
 from __future__ import annotations
@@ -48,6 +49,21 @@ def render(status: dict[str, Any], compare: dict[str, Any], tasks: dict[str, Any
         for generator, row in sorted(project.get("by_generator", {}).items()):
             lines.append(f"| {name} | {generator} | {row['attempts']} | {row['novel']} | "
                          f"{_fmt(row.get('novel_per_attempt'))} | {row['tokens']} | {_fmt(row['seconds'])} |")
+    calibration_rows = []
+    for name, project in compare.get("projects", {}).items():
+        calib = project.get("calibration") or {}
+        scopes = [("all", calib.get("total") or {})] + sorted((calib.get("by_generator") or {}).items())
+        for generator, scope in scopes:
+            for axis in ("by_class", "by_level"):
+                for key, model in sorted((scope.get(axis) or {}).items()):
+                    if model:
+                        calibration_rows.append(
+                            f"| {name} | {generator} | {key} | {model['forecasts']} | {_fmt(model['brier'])} | "
+                            f"{_fmt(model['base_rate'])} | {_fmt(model.get('skill'))} |")
+    if calibration_rows:
+        lines += ["", "## Self-model calibration by task class and ladder level", "",
+                  "| Project | Generator | Class or level | Forecasts | Brier | Base rate | Skill |",
+                  "|---|---|---|---|---|---|---|", *calibration_rows]
     if tasks is not None:
         open_ids = sorted(tasks.get("tasks", {}))
         lines += ["", "## Tasks", "", f"{len(open_ids)} open, {tasks.get('locked_levels', 0)} ladder levels locked: "
