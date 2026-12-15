@@ -1,0 +1,64 @@
+name: Lab flow guard
+
+# Hourly proof that the comparison is producing evidence (polygon/flowguard.py): during an active window of
+# config/cycles.json every participant needs a judged record younger than 180 minutes, and compare-<cycle>.json must
+# exist. Keeps one owner issue open while a check fails and closes it when the flow is back. Reads data only. The
+# session starts this workflow after every publish; the cron is a backstop.
+
+on:
+  schedule:
+    - cron: "52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-flowguard
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: code
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check the flow
+        id: guard
+        env:
+          PYTHONPATH: ${{ github.workspace }}/code
+        run: |
+          git clone -q --depth 1 --branch lab-ledger "https://github.com/${GITHUB_REPOSITORY}.git" ledger
+          rc=0
+          python -m polygon.flowguard --ledger-dir ledger --projects code/config/projects.json \
+            --cycles code/config/cycles.json --out report.md || rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the owner issue in step with the flow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RC: ${{ steps.guard.outputs.rc }}
+        run: |
+          title="Flow alert: Aether_Lab experiment"
+          number=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number,title \
+            --jq "[.[] | select(.title == \"$title\")][0].number // empty")
+          if [ "$RC" != "0" ]; then
+            { echo "@ecooorg"; echo; cat report.md; echo; echo "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"; } > body.md
+            if [ -n "$number" ]; then gh issue comment "$number" -R "$GITHUB_REPOSITORY" --body-file body.md
+            else gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body-file body.md; fi
+            exit 1
+          fi
+          if [ -n "$number" ]; then
+            gh issue close "$number" -R "$GITHUB_REPOSITORY" --comment "Flow is back: $(head -1 report.md)"
+          fi

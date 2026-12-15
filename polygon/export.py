@@ -1,12 +1,17 @@
-"""Publish the task contract as data (``lab-tasks@1``) so projects can generate candidates without lab code."""
+"""Publish the task contract as data (``lab-tasks@1``) so projects can generate candidates without lab code.
+
+0.11.0 (additive): every task lists its metamorphic ``properties`` (``polygon/metamorphic.py``), and speed tasks
+also get public ``examples``, so both projects can discard wrong candidates before submitting. The same data goes to
+every project."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import random
 from pathlib import Path
 
-from . import __version__, solve_tasks, tasks
+from . import __version__, metamorphic, solve_tasks, tasks
 from .evidence import Ledger
 
 SCHEMA = "lab-tasks@1"
@@ -21,16 +26,24 @@ def build(records: list[dict[str, object]] | None = None) -> dict[str, object]:
                "baseline": t.baseline_source(), "names": sorted(t.policy.names), "calls": sorted(t.policy.calls),
                "methods": sorted([list(m) for m in t.policy.methods]), "no_regression_sets": list(t.no_regression_sets),
                "syntax": "def, assignment, for, if/else, `not in`, calls, list literals, subscripts, return",
-               **_solve_fields(t)}
+               "properties": list(metamorphic.properties(t.id)), **_solve_fields(t)}
         for t in tasks.REGISTRY.values() if t.id in offered}}
 
 
 def _solve_fields(task: tasks.Task) -> dict[str, object]:
     """Speed tasks keep their former fields; solve tasks add kind, rules and examples (correctness is judged)."""
     if task.kind == "speed":
-        return {"kind": "speed"}
+        return {"kind": "speed", "examples": speed_examples(task)}
     return {"kind": task.kind, "rules": solve_tasks.RULES, "examples": task.examples(),
             "syntax": solve_tasks.RULES, "names": [], "methods": []}
+
+
+def speed_examples(task: tasks.Task, count: int = 6) -> list[dict[str, object]]:
+    """Public examples for speed tasks (0.11.0): fixed small lists with repeats, never the hidden inputs."""
+    rng = random.Random(7)
+    inputs = [[3, 1, 2], [5, 5, 1, 2, 5]] + [[rng.randint(-3, 6) for _ in range(rng.randint(0, 9))]
+                                             for _ in range(count - 2)]
+    return [{"input": x, "output": task.reference(list(x))} for x in inputs]
 
 
 def main(argv: list[str] | None = None) -> int:

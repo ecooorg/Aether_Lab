@@ -2,6 +2,16 @@
   "c5.1": {
     "start": "2026-12-15T15:42:00Z",
     "end": "2026-12-16T15:42:00Z",
-    "question": "Which participant (Aether_Reverse or Aether_Genesis) produces more unique accepted candidates per attempt on the same Aether_Lab tasks in 24 hours, and how well does each predict its own outcomes?"
+    "question": "Which participant (Aether_Reverse or Aether_Genesis) produces more unique accepted candidates per attempt on the same Aether_Lab tasks in 24 hours, and how well does each predict its own outcomes?",
+    "criteria": {
+      "min_hours_with_judged_records": 18,
+      "min_judged_attempts": 100,
+      "note": "Pre-registered 2026-12-15 before any C5.1 analysis. A participant below either minimum makes the cycle invalid for ranking; the report then says so instead of ranking."
+    },
+    "questions": [
+      "Which participant has the higher novel accepted rate per judged attempt (Wilson 95% intervals; a difference counts only if the intervals do not overlap)?",
+      "Whose self-model is better calibrated (Brier skill per task class)?",
+      "Does either participant's own task choice beat an even spread (choice_gain)?"
+    ]
   }
 }

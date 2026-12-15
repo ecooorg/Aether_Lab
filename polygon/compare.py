@@ -169,6 +169,27 @@ def build(ledger: Ledger, since: str = "", until: str = "") -> dict[str, Any]:
             "projects": dict(sorted(projects.items()))}
 
 
+def validity(ledger: Ledger, cycle: dict[str, Any]) -> dict[str, Any]:
+    """Pre-registered data minimums of a cycle (``criteria`` in config/cycles.json), per participant."""
+    criteria = cycle.get("criteria") or {}
+    min_hours = int(criteria.get("min_hours_with_judged_records", 0))
+    min_attempts = int(criteria.get("min_judged_attempts", 0))
+    hours: dict[str, set[str]] = {}
+    attempts: dict[str, int] = {}
+    for record in ledger.records():
+        if not cycle["start"] <= record["created_at"] < cycle["end"] or record_class(record) != "participant":
+            continue
+        if record["verdict"] in ("accepted", "rejected"):
+            project = record["project"]["id"]
+            hours.setdefault(project, set()).add(record["created_at"][:13])
+            attempts[project] = attempts.get(project, 0) + 1
+    rows = {p: {"hours_with_judged_records": len(hours[p]), "judged_attempts": attempts[p],
+                "meets_minimums": len(hours[p]) >= min_hours and attempts[p] >= min_attempts} for p in sorted(hours)}
+    return {"criteria": {"min_hours_with_judged_records": min_hours, "min_judged_attempts": min_attempts},
+            "participants": rows,
+            "valid_for_ranking": len(rows) >= 2 and all(r["meets_minimums"] for r in rows.values())}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ledger", type=Path, required=True)
@@ -184,6 +205,7 @@ def main(argv: list[str] | None = None) -> int:
             if not re.fullmatch(r"[a-z0-9.\-]+", name):
                 raise SystemExit(f"bad cycle name {name!r}")
             result = {"cycle": name, **cycle, **build(ledger, cycle["start"], cycle["end"])}
+            result["validity"] = validity(ledger, cycle)
             (args.out.parent / f"compare-{name}.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     return 0
 
