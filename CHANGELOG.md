@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.1 — Old-lab archives moved to branch `archive`
+
+- The owner placed archives of every branch of Evolution_Lab and Cognitive_Lab in `archive/` (53 MB). Each was checked against its branch head: every file present and byte-identical. They now live on the new branch `archive` with a README and `SHA256SUMS` (verified after the push) and are removed from `main`, so checkouts of `main` by every workflow stay small. `archive/README.md` points there. Nothing was deleted from history.
+
 ## 0.11.0 — C5.1 safeguards: real flow, pre-registered validity, shared pre-filter data
 
 - Flow guard (`polygon/flowguard.py`, `lab-flowguard.yml`, started by every session, cron backstop): during an active window each participant needs a judged record (lab verdict accepted or rejected) younger than 180 minutes and `compare-<cycle>.json` must exist; otherwise one owner issue stays open until the flow is back. A green run without records never counts (C5.0 lesson). The health check watches the guard's liveness.
