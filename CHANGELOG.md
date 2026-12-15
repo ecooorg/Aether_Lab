@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 — Plan X1: metamorphic checks, calibration per task class, signed checkpoints
+
+- Metamorphic checks (`polygon/metamorphic.py`): tasks declare properties their contract implies — permutation (order-free tasks, `kth_distinct`, `pairs_summing`), duplication (`unique_sorted`, `count_distinct`, `dedupe_stable`, `kth_distinct`), reversal (`max_subarray_sum`, `window_max_sum`, `mod_run`). Shuffled, doubled or reversed copies of up to 24 hidden inputs run in the same isolated child; a candidate answering a copy differently from the original is rejected with the property named. A test checks every declared property against the reference, so a correct candidate cannot fail one; 63 stored accepted candidates still pass. Records list the properties in `fixtures.metamorphic`. Task digests and the acceptance rule are unchanged.
+- `compare.json` (`lab-compare@4`) adds `calibration` per project: Brier, base rate and skill by task class (speed, fixed solve set, each ladder family) and by ladder level, for the project and each generator; `REPORT.md` shows it as a table.
+- `lab-checkpoint.yml` (daily; the session starts it as a backstop): verifies the chain and that every earlier checkpoint's head is still the record at the same position, writes `checkpoints/<time>.json` (`lab-checkpoint@1`) on `lab-ledger` and signs it with an artifact attestation verified in the same run. The health check requires a successful checkpoint within 26 hours.
+
 ## 0.9.3 — Second review: counting, validation and storage defects
 
 - Records published before 0.9.0 by reference generators still said `novel: true`; every reader (comparison, status, task table, strategy fitness) now counts a control as never novel (`evidence.counts_as_novel`). The ledger itself is not rewritten.

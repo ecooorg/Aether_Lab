@@ -1,0 +1,73 @@
+name: Lab checkpoint
+
+# Daily external checkpoint of the evidence chain (polygon/checkpoint.py): verifies lab-ledger/evidence.jsonl and the
+# continuity of every earlier checkpoint, writes checkpoints/<time>.json on lab-ledger and signs it with a GitHub
+# artifact attestation. Never executes candidate code. The cron is a backstop: the lab session starts this workflow
+# when its last run is older than 24 hours; the health check requires a success within 26 hours.
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-checkpoint
+  cancel-in-progress: false
+
+jobs:
+  checkpoint:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: code
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Verify the chain and write the checkpoint
+        env:
+          PYTHONPATH: ${{ github.workspace }}/code
+        run: |
+          git clone -q --depth 1 --branch lab-ledger "https://github.com/${GITHUB_REPOSITORY}.git" snapshot
+          stamp=$(date -u +%Y-%m-%dT%H%MZ)
+          python -m polygon.checkpoint --ledger snapshot/evidence.jsonl --checkpoints snapshot/checkpoints \
+            --out "out/${stamp}.json"
+          echo "CHECKPOINT=out/${stamp}.json" >> "$GITHUB_ENV"
+      - name: Sign the checkpoint (artifact attestation)
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # pinned as in Aether_Genesis
+        with:
+          subject-path: ${{ env.CHECKPOINT }}
+      - name: Verify the signature
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify "$CHECKPOINT" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/lab-checkpoint.yml"
+      - name: Store the checkpoint on lab-ledger
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q ledger && cd ledger
+          git config user.name "aether-lab" && git config user.email "aether-lab@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for attempt in 1 2 3 4 5 6; do
+            git fetch -q --depth 1 origin lab-ledger && git reset -q --hard FETCH_HEAD
+            mkdir -p checkpoints && cp "../$CHECKPOINT" checkpoints/
+            git add checkpoints
+            git commit -qm "checkpoint ${GITHUB_RUN_ID}"
+            if git push -q origin HEAD:refs/heads/lab-ledger; then exit 0; fi
+            sleep $((attempt * 5))
+          done
+          exit 1

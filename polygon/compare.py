@@ -1,4 +1,4 @@
-"""C5.1 comparison of the architectures on the lab tasks (``lab-compare@2``), rebuilt from the ledger each session.
+"""C5.1 comparison of the architectures on the lab tasks (``lab-compare@4``), rebuilt from the ledger each session.
 
 Per project, per generator and per task family:
 - counts: attempts, accepted, novel, refused, failed; novel per executed attempt with a 95% Wilson interval;
@@ -9,6 +9,9 @@ Per project, per generator and per task family:
 - initiative probe (0.7.0): how well a project chooses where to spend effort: its novel rate divided by the rate it
   would have had with the same attempts spread evenly over the tasks it touched (choice gain > 1 means its own
   choices beat an even spread). A probe, not a proof of initiative.
+- calibration per task class (0.10.0): the same Brier / base rate / skill split by task class (speed, the fixed solve
+  set, each generated ladder family) and by ladder level, for every project and every generator, so a self-model that
+  is good on average but wrong on hard levels shows up.
 Every number is a count over published evidence records; nothing here is a judgement.
 """
 
@@ -49,9 +52,58 @@ def _add(row: dict[str, Any], record: dict[str, Any]) -> None:
     row["requests"] += int(cost.get("requests", 0))
     row["tokens"] += int(cost.get("tokens", 0))
     row["seconds"] += float(cost.get("seconds", 0.0))
+    forecast = _forecast(record)
+    if forecast:
+        row["forecasts"].append(forecast)
+
+
+def self_model(forecasts: list[tuple[float, float]]) -> dict[str, Any] | None:
+    if not forecasts:
+        return None
+    base = sum(o for _, o in forecasts) / len(forecasts)
+    brier = sum((p - o) ** 2 for p, o in forecasts) / len(forecasts)
+    reference = sum((base - o) ** 2 for _, o in forecasts) / len(forecasts)
+    return {"forecasts": len(forecasts), "brier": round(brier, 4), "base_rate": round(base, 4),
+            "skill": round(1 - brier / reference, 4) if reference else None}
+
+
+def task_class(task_id: str) -> tuple[str, str | None]:
+    """(class, level) of a task: ``speed``, ``solve`` (fixed set) or a ladder family with its level task id."""
+    task = tasks.REGISTRY.get(task_id)
+    if task is None:
+        return "unknown", None
+    if task.family:
+        return task.family, task.id
+    return task.kind, None
+
+
+def _forecast(record: dict[str, Any]) -> tuple[float, float] | None:
     prediction = record.get("prediction")
     if prediction and record["verdict"] in ("accepted", "rejected"):
-        row["forecasts"].append((float(prediction["p_accept"]), 1.0 if record["verdict"] == "accepted" else 0.0))
+        return float(prediction["p_accept"]), 1.0 if record["verdict"] == "accepted" else 0.0
+    return None
+
+
+def calibration(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Self-model per task class and per ladder level, for the whole project and for each of its generators."""
+    groups: dict[tuple[str, str, str], list[tuple[float, float]]] = {}
+    for record in records:
+        forecast = _forecast(record)
+        if forecast is None:
+            continue
+        klass, level = task_class(record["task"]["id"])
+        generator = (record.get("generator") or {}).get("name") or record["generator"].get("kind", "?")
+        for scope in ("*", generator):
+            groups.setdefault((scope, "by_class", klass), []).append(forecast)
+            if level:
+                groups.setdefault((scope, "by_level", level), []).append(forecast)
+    out: dict[str, Any] = {}
+    for (scope, axis, key), forecasts in sorted(groups.items()):
+        target = out.setdefault("total" if scope == "*" else "by_generator", {})
+        if scope != "*":
+            target = target.setdefault(scope, {})
+        target.setdefault(axis, {})[key] = self_model(forecasts)
+    return out
 
 
 def _finish(row: dict[str, Any]) -> None:
@@ -61,13 +113,9 @@ def _finish(row: dict[str, Any]) -> None:
     row["novel_per_1k_tokens"] = round(1000 * row["novel"] / row["tokens"], 4) if row["tokens"] else None
     row["novel_per_search_hour"] = round(3600 * row["novel"] / row["seconds"], 2) if row["seconds"] else None
     row["seconds"] = round(row["seconds"], 1)
-    forecasts = row.pop("forecasts")
-    if forecasts:
-        base = sum(o for _, o in forecasts) / len(forecasts)
-        brier = sum((p - o) ** 2 for p, o in forecasts) / len(forecasts)
-        reference = sum((base - o) ** 2 for _, o in forecasts) / len(forecasts)
-        row["self_model"] = {"forecasts": len(forecasts), "brier": round(brier, 4), "base_rate": round(base, 4),
-                             "skill": round(1 - brier / reference, 4) if reference else None}
+    model = self_model(row.pop("forecasts"))
+    if model:
+        row["self_model"] = model
 
 
 def initiative(records: list[dict[str, Any]], project: str) -> dict[str, Any] | None:
@@ -87,6 +135,7 @@ def initiative(records: list[dict[str, Any]], project: str) -> dict[str, Any] | 
 def build(ledger: Ledger, since: str = "") -> dict[str, Any]:
     records = [r for r in ledger.records() if not since or r["created_at"] >= since]
     projects: dict[str, Any] = {}
+    members: dict[str, list[dict[str, Any]]] = {}
     for record in records:
         task = tasks.REGISTRY.get(record["task"]["id"])
         family = task.kind if task else "unknown"
@@ -94,6 +143,7 @@ def build(ledger: Ledger, since: str = "") -> dict[str, Any]:
         key = "control" if klass == "control" else record["project"]["id"]  # controls are reported apart
         project = projects.setdefault(key, {"class": klass, "total": _row(), "by_generator": {}, "by_family": {},
                                             "solved": []})
+        members.setdefault(key, []).append(record)
         _add(project["total"], record)
         generator = (record.get("generator") or {}).get("name") or record["generator"].get("kind", "?")
         _add(project["by_generator"].setdefault(generator, _row()), record)
@@ -104,12 +154,13 @@ def build(ledger: Ledger, since: str = "") -> dict[str, Any]:
         for row in [project["total"], *project["by_generator"].values(), *project["by_family"].values()]:
             _finish(row)
         project["solved"].sort()
+        project["calibration"] = calibration(members[name])
         project["initiative"] = initiative([r for r in records if record_class(r) != "control"], name) \
             if project["class"] != "control" else None
     solve_total = sum(1 for t in tasks.REGISTRY.values() if t.kind == "solve")
     participants = sorted(n for n, p in projects.items() if p["class"] == "participant")
     ranking = sorted(participants, key=lambda n: -(projects[n]["total"]["novel_per_attempt"] or 0.0))
-    return {"schema": "lab-compare@3", "since": since or None, "solve_tasks": solve_total,
+    return {"schema": "lab-compare@4", "since": since or None, "solve_tasks": solve_total,
             "participants": participants, "ranking_by_novel_rate": ranking,
             "note": "Rankings use participants only; research generators and controls are reported apart. "
                     "choice_gain and the self-model skill are descriptive signals, not proof (RESEARCH_PROTOCOL.md).",
