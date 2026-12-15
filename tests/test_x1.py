@@ -129,3 +129,29 @@ def test_checkpoint_cli_writes_and_refuses(tmp_path):
     assert checkpoint.main(["--ledger", str(ledger.path), "--checkpoints", str(old), "--out",
                             str(tmp_path / "c.json")]) == 1
     assert not (tmp_path / "c.json").exists()
+
+
+def test_cycle_windows_are_written_next_to_compare(tmp_path):
+    ledger = evidence.Ledger(tmp_path / "e.jsonl")
+    _forecast_record(ledger, "unique_sorted", 0.9, True)
+    first = next(iter(ledger.records()))["created_at"]
+    cycles = tmp_path / "cycles.json"
+    cycles.write_text(json.dumps({"c9": {"start": "2000-01-01T00:00:00Z", "end": "2000-01-02T00:00:00Z"},
+                                  "c10": {"start": first, "end": "2999-01-01T00:00:00Z"}}))
+    assert compare.main(["--ledger", str(ledger.path), "--out", str(tmp_path / "compare.json"),
+                         "--cycles", str(cycles)]) == 0
+    empty = json.loads((tmp_path / "compare-c9.json").read_text())
+    full = json.loads((tmp_path / "compare-c10.json").read_text())
+    assert empty["cycle"] == "c9" and empty["projects"] == {} and empty["until"] == "2000-01-02T00:00:00Z"
+    assert full["participants"] == ["aether_genesis"]
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps({"../x": {"start": "", "end": ""}}))
+    with pytest.raises(SystemExit):
+        compare.main(["--ledger", str(ledger.path), "--out", str(tmp_path / "c.json"), "--cycles", str(bad)])
+
+
+def test_committed_cycle_config_is_valid():
+    from pathlib import Path
+    cycles = json.loads((Path(__file__).resolve().parent.parent / "config" / "cycles.json").read_text())
+    for name, cycle in cycles.items():
+        assert cycle["start"] < cycle["end"] and name.startswith("c")

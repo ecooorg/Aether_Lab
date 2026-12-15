@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.4 — C5.1 window
+
+- `config/cycles.json` names comparison windows; `polygon.compare --cycles` writes `compare-<cycle>.json` with only the records inside each window (`--until` added beside `--since`). The session publishes them on `lab-ledger` with `compare.json`.
+- C5.1 opens: 2026-12-15 15:42 UTC – 2026-12-16 15:42 UTC, both participants on the same lab tasks (`docs/PLAN.md`). C5.0 findings are in `docs/C5_0_FINDINGS.md`.
+
 ## 0.10.3 — ACE experiment input check runs before the checkout
 
 - The first ACE experiment here failed at 15:55 UTC before doing anything: its input check ran before the checkout with the job's default working directory `cognitive/`, which did not exist yet. The check now runs in the workspace root; the check itself is unchanged.

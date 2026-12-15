@@ -222,7 +222,7 @@ jobs:
             python -m polygon.collect merge --intake intake.json --report ../intake/intake-report.json
             python -m polygon.export --out tasks.json --ledger evidence.jsonl
             python -m polygon.status --ledger evidence.jsonl --out status.json
-            python -m polygon.compare --ledger evidence.jsonl --out compare.json
+            python -m polygon.compare --ledger evidence.jsonl --out compare.json --cycles "$PYTHONPATH/config/cycles.json"
             python -m polygon.report --status status.json --compare compare.json --tasks tasks.json --out REPORT.md
             git add -A
             git commit -qm "session ${GITHUB_RUN_ID}"
