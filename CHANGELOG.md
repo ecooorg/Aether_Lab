@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0 — C5.1 safeguards: real flow, pre-registered validity, shared pre-filter data
+
+- Flow guard (`polygon/flowguard.py`, `lab-flowguard.yml`, started by every session, cron backstop): during an active window each participant needs a judged record (lab verdict accepted or rejected) younger than 180 minutes and `compare-<cycle>.json` must exist; otherwise one owner issue stays open until the flow is back. A green run without records never counts (C5.0 lesson). The health check watches the guard's liveness.
+- `config/cycles.json` pre-registers C5.1's data minimums (judged records in 18 of 24 hours, 100 judged attempts per participant) and its three questions before any analysis; `compare-<cycle>.json` reports `validity` and says `valid_for_ranking: false` when a participant misses a minimum.
+- `tasks.json` (`lab-tasks@1`, additive) lists each task's metamorphic `properties` and gives speed tasks public `examples` (fixed small lists, never hidden inputs), so both participants can discard wrong candidates before submitting. Task digests are unchanged.
+
 ## 0.10.4 — C5.1 window
 
 - `config/cycles.json` names comparison windows; `polygon.compare --cycles` writes `compare-<cycle>.json` with only the records inside each window (`--until` added beside `--since`). The session publishes them on `lab-ledger` with `compare.json`.

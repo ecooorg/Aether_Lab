@@ -281,6 +281,8 @@ jobs:
           # the health check's own cron is unreliable: start it when its last run is older than 50 minutes
           last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/health-check.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at // "1970-01-01T00:00:00Z"')
           if [ $(( ($(date -u +%s) - $(date -u -d "$last" +%s)) / 60 )) -gt 50 ]; then gh workflow run health-check.yml -R "$GITHUB_REPOSITORY" --ref main || true; fi
+          # the flow guard (lab-flowguard.yml) checks after every session that the participants really produce evidence
+          gh workflow run lab-flowguard.yml -R "$GITHUB_REPOSITORY" --ref main || true
           # the daily evidence checkpoint (lab-checkpoint.yml): start it when its last run is older than 24 hours
           last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lab-checkpoint.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at // "1970-01-01T00:00:00Z"')
           if [ $(( ($(date -u +%s) - $(date -u -d "$last" +%s)) / 60 )) -gt 1440 ]; then gh workflow run lab-checkpoint.yml -R "$GITHUB_REPOSITORY" --ref main || true; fi
