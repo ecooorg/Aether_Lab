@@ -36,6 +36,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Validate inputs
+        # runs before the checkout, so not in cognitive/ (which does not exist yet)
+        working-directory: .
         env:
           CONFIG: ${{ inputs.config }}
           SEED: ${{ inputs.seed }}

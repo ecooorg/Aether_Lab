@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.3 — ACE experiment input check runs before the checkout
+
+- The first ACE experiment here failed at 15:55 UTC before doing anything: its input check ran before the checkout with the job's default working directory `cognitive/`, which did not exist yet. The check now runs in the workspace root; the check itself is unchanged.
+
 ## 0.10.2 — ACE loop moved here (plan L5b)
 
 - Cognitive_Lab froze at 15:42 UTC with no ACE experiment in progress. Branch `ace-ledger` here is an exact copy of Cognitive_Lab's (`75925a2`, 1096 commits), and the ACE conductor is switched on (`cognitive/` 0.34.1). The health check now watches ACE Experiment, Finalize Ledger, Conductor and Watchdog and the freshness of `ace-ledger`, with the limits Cognitive_Lab used.
