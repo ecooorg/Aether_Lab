@@ -1,12 +1,12 @@
 # AGENTS.md — Aether Lab (shared proving ground)
 
-Last reviewed against lab version **0.11.0**.
+Last reviewed against lab version **0.11.1**.
 
 ## Mission
 
 Aether Lab is the single neutral proving ground for two competing self-improving architectures, `ecooorg/Aether_Reverse` and `ecooorg/Aether_Genesis`. The lab owns tasks, the evaluator, candidate isolation and the evidence ledger. Both projects are tested here on the same tasks by the same judge so that the owner can choose the better architecture or merge them on evidence. Long-term goal of the ecosystem: a system with motivation, initiative and pseudo-consciousness; the lab supplies the evidence for that work, not the claims.
 
-Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`. Those stay untouched until the owner retires them; never delete their data.
+Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`, frozen and archived on GitHub on 2026-12-15. Archives of all their branches are on branch `archive` here (`archive/README.md`); never delete them.
 
 ## Non-negotiable rules
 
