@@ -5,7 +5,7 @@ name: Archive workflow logs
 
 on:
   schedule:
-    - cron: "41 * * * *"
+    - cron: "41 */3 * * *"
   workflow_dispatch:
     inputs:
       max_runs:

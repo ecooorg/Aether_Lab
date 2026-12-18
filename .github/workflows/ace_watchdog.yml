@@ -9,6 +9,13 @@ name: ACE Watchdog
 
 on:
   workflow_dispatch:
+    inputs:
+      trigger:
+        description: "external = started by the ecooorg-scheduler Cloudflare worker (no wait, no self-arming)"
+        required: false
+        default: ""
+
+run-name: ${{ inputs.trigger == 'external' && 'external' || 'chain' }}
 
 permissions:
   contents: read
@@ -37,7 +44,19 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Detect the external trigger (Cloudflare worker, every 30 minutes); then this run neither waits nor re-arms itself
+        id: external
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d "100 minutes ago" +%Y-%m-%dT%H:%M:%SZ)
+          ext=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ace_watchdog.yml/runs?per_page=10&created=>$since" \
+            --jq '[.workflow_runs[] | select(.display_title == "external")] | length')
+          echo "active=$([ "$ext" != "0" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
       - name: Wait
+        if: steps.external.outputs.active != 'true'
         run: sleep 1200
 
       - name: Ask the conductor to decide (it starts an experiment only when its rules allow)
@@ -68,7 +87,9 @@ jobs:
             --ledger watchdog/ledger.json --event watchdog --disabled "${DISABLED:-}" --recover true \
             --decision-out watchdog/decision.json --status-out watchdog/status.json
           rearm="$(python -c "import json; print(str(json.load(open('watchdog/decision.json')).get('rearm_watchdog', False)).lower())")"
-          if [ "$rearm" = "true" ]; then
+          if [ "${{ steps.external.outputs.active }}" = "true" ]; then
+            echo "External trigger active; no self-arming."
+          elif [ "$rearm" = "true" ]; then
             gh workflow run ace_watchdog.yml --repo "$REPOSITORY" --ref main && echo "Next watchdog armed."
           else
             echo "Watchdog stops: ACE is switched off, stopped by the owner, out of budget or gave up."

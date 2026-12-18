@@ -14,6 +14,12 @@ on:
         description: Do not start before this time (UTC ISO 8601); empty means now
         required: false
         default: ""
+      trigger:
+        description: "external = started by the ecooorg-scheduler Cloudflare worker (no self-chain, no idle wait)"
+        required: false
+        default: ""
+
+run-name: ${{ inputs.trigger == 'external' && 'external' || 'chain' }}
 
 permissions:
   contents: read
@@ -29,6 +35,7 @@ jobs:
     timeout-minutes: 100
     permissions:
       contents: read
+      actions: write
     outputs:
       submitted: ${{ steps.propose.outputs.submitted }}
     steps:
@@ -44,6 +51,18 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Conductor gate for an external start (stop rules; a refused start cancels itself, which is not a failure)
+        if: inputs.trigger == 'external'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lab-session.yml/runs?per_page=100" --jq '.workflow_runs' > runs.json
+          decision=$(python3 -m polygon.conductor --runs runs.json --current-id "$GITHUB_RUN_ID")
+          echo "$decision"
+          if [ "$(echo "$decision" | python3 -c "import json,sys; print(json.load(sys.stdin)['dispatch'])")" != "True" ]; then
+            gh run cancel "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY"
+            sleep 60
+          fi
       - name: Wait for the slot
         env:
           NOT_BEFORE: ${{ inputs.not_before }}
@@ -270,17 +289,24 @@ jobs:
           base="${THIS_SLOT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
           next=$(date -u -d "$base + ${delay} minutes" +%Y-%m-%dT%H:%M:%SZ)
           if [ "$(date -u -d "$next" +%s)" -lt "$(date -u +%s)" ]; then next=$(date -u +%Y-%m-%dT%H:%M:%SZ); fi
-          for attempt in 1 2 3; do
-            gh workflow run lab-session.yml -R "$GITHUB_REPOSITORY" --ref main -f not_before="$next" && break
-            sleep 20
-          done
+          # an external hourly trigger (Cloudflare worker) replaces this self-chain: no run idles for its slot
+          since=$(date -u -d "120 minutes ago" +%Y-%m-%dT%H:%M:%SZ)
+          ext=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lab-session.yml/runs?per_page=10&created=>$since" --jq '[.workflow_runs[] | select(.display_title == "external")] | length')
+          if [ "$ext" = "0" ]; then
+            for attempt in 1 2 3; do
+              gh workflow run lab-session.yml -R "$GITHUB_REPOSITORY" --ref main -f not_before="$next" && break
+              sleep 20
+            done
+          else
+            echo "external trigger active; not chaining"
+          fi
           # the log archive's hourly cron never fired here (only the health check's self-heal ran it, so the check went
-          # red every few hours): start it when its last run is older than 50 minutes, before the health check
+          # red every few hours): start it when its last run is older than 170 minutes, before the health check
           last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/archive_workflow_logs.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at // "1970-01-01T00:00:00Z"')
-          if [ $(( ($(date -u +%s) - $(date -u -d "$last" +%s)) / 60 )) -gt 50 ]; then gh workflow run archive_workflow_logs.yml -R "$GITHUB_REPOSITORY" --ref main || true; fi
-          # the health check's own cron is unreliable: start it when its last run is older than 50 minutes
+          if [ $(( ($(date -u +%s) - $(date -u -d "$last" +%s)) / 60 )) -gt 170 ]; then gh workflow run archive_workflow_logs.yml -R "$GITHUB_REPOSITORY" --ref main || true; fi
+          # the health check's own cron is unreliable: start it when its last run is older than 170 minutes
           last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/health-check.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at // "1970-01-01T00:00:00Z"')
-          if [ $(( ($(date -u +%s) - $(date -u -d "$last" +%s)) / 60 )) -gt 50 ]; then gh workflow run health-check.yml -R "$GITHUB_REPOSITORY" --ref main || true; fi
+          if [ $(( ($(date -u +%s) - $(date -u -d "$last" +%s)) / 60 )) -gt 170 ]; then gh workflow run health-check.yml -R "$GITHUB_REPOSITORY" --ref main || true; fi
           # the flow guard (lab-flowguard.yml) checks after every session that the participants really produce evidence
           gh workflow run lab-flowguard.yml -R "$GITHUB_REPOSITORY" --ref main || true
           # the daily evidence checkpoint (lab-checkpoint.yml): start it when its last run is older than 24 hours

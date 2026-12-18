@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.5 — Sessions start from an external scheduler instead of idling for their slot
+
+- `lab-session.yml` and `ace_watchdog.yml` accept `trigger=external` (hourly / every 30 minutes from the Cloudflare worker `ecooorg-scheduler`); while such runs exist the self-chain and the 20-minute watchdog sleep stop. An external session first asks the conductor and cancels itself when the stop rules refuse it. Health check, log archive and flow guard backstops run every 3 hours (thresholds adjusted); pip is cached in Lab CI.
+
 ## 0.11.4 — Actions-minutes economy rules, direct-to-main rule
 
 - `AGENTS.md` now starts with the owner's rule that assistants change `main` directly and carries the binding Actions-minutes economy rules (owner, 2026-12-18). Lab CI cancels runs superseded by a newer push on the same ref. No test or gate changed.
