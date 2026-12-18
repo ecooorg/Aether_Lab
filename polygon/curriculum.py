@@ -91,8 +91,8 @@ FAMILIES: tuple[tuple[str, Callable[[int], str], str, Callable[[int], Reference]
      "int", _mod_run, (2, 3, 4, 7), lambda p, level: _lists(-30, 30, 20 + 20 * level)),
     # 0.11.3: C5.1 showed 21 of 22 tasks solved by every participant; these two need dynamic programming and
     # prefix sums, which a call-chain search over builtins cannot reach.
-    ("lis_gap", lambda d: f"Length of the longest subsequence whose consecutive chosen values each rise by at least {d}; "
-                          "0 for an empty list.",
+    ("lis_gap", lambda d: f"Length of the longest subsequence whose consecutive chosen values each rise by at least "
+                          f"{d}; 0 for an empty list.",
      "int", _lis_gap, (2, 3, 5, 8), lambda p, level: _lists(-15, 30, 12 + 12 * level)),
     ("subarrays_to", lambda t: f"Number of non-empty contiguous subarrays whose sum equals {t}.",
      "int", _subarrays_to, (0, 5, -4, 10), lambda p, level: _lists(-6, 8, 10 + 15 * level)),
