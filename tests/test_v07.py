@@ -87,7 +87,7 @@ def test_the_ladder_opens_the_next_level_after_an_acceptance():
     assert "kth_distinct_l1" not in curriculum.unlocked([])
     opened = curriculum.unlocked([{"task": {"id": "kth_distinct_l0"}, "verdict": "accepted"}])
     assert "kth_distinct_l1" in opened and "kth_distinct_l2" not in opened
-    assert len(curriculum.levels()) == 24 and all(tasks.get(lv.task_id).kind == "solve" for lv in curriculum.levels())
+    assert len(curriculum.levels()) == 40 and all(tasks.get(lv.task_id).kind == "solve" for lv in curriculum.levels())
     assert set(export.build()["tasks"]) == tasks.open_ids([])
     assert set(propose.task_table([], 4)) == tasks.open_ids([])
 

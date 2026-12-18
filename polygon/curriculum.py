@@ -78,6 +78,42 @@ def _subarrays_to(target: int) -> Reference:
     return reference
 
 
+def _zigzag(d: int) -> Reference:
+    def reference(values: list[int]) -> int:
+        up: list[int] = []
+        down: list[int] = []
+        for i, value in enumerate(values):
+            up.append(1 + max((down[j] for j in range(i) if value - values[j] >= d), default=0))
+            down.append(1 + max((up[j] for j in range(i) if values[j] - value >= d), default=0))
+        return max(up + down, default=0)
+    return reference
+
+
+def _drops_by(d: int) -> Reference:
+    def reference(values: list[int]) -> int:
+        return sum(1 for i in range(len(values)) for j in range(i + 1, len(values)) if values[i] - values[j] >= d)
+    return reference
+
+
+def _balanced_mod(m: int) -> Reference:
+    def reference(values: list[int]) -> int:
+        best = 0
+        for i in range(len(values)):
+            balance = 0
+            for j in range(i, len(values)):
+                balance += 1 if values[j] % m == 0 else -1
+                if balance == 0:
+                    best = max(best, j - i + 1)
+        return best
+    return reference
+
+
+def _distinct_windows(k: int) -> Reference:
+    def reference(values: list[int]) -> int:
+        return sum(1 for i in range(len(values) - k + 1) if len(set(values[i:i + k])) == k)
+    return reference
+
+
 FAMILIES: tuple[tuple[str, Callable[[int], str], str, Callable[[int], Reference], tuple[int, ...],
                       Callable[[int, int], Inputs]], ...] = (
     ("window_max_sum", lambda k: f"Largest sum of {k} consecutive values; 0 if the list has fewer than {k} values.",
@@ -96,6 +132,19 @@ FAMILIES: tuple[tuple[str, Callable[[int], str], str, Callable[[int], Reference]
      "int", _lis_gap, (2, 3, 5, 8), lambda p, level: _lists(-15, 30, 12 + 12 * level)),
     ("subarrays_to", lambda t: f"Number of non-empty contiguous subarrays whose sum equals {t}.",
      "int", _subarrays_to, (0, 5, -4, 10), lambda p, level: _lists(-6, 8, 10 + 15 * level)),
+    # 0.11.13: every participant had solved all 24 generated levels (Genesis 38 of 38 tasks on 2026-12-18), so the
+    # lab ran dry. Four more families need alternating DP, pair counting, prefix balances and sliding windows.
+    ("zigzag", lambda d: f"Length of the longest subsequence whose consecutive chosen values alternate between rising "
+                         f"and falling, each step changing by at least {d}; 0 for an empty list.",
+     "int", _zigzag, (1, 2, 3, 5), lambda p, level: _lists(-15, 15, 12 + 12 * level)),
+    ("drops_by", lambda d: f"Number of index pairs i < j with values[i] - values[j] >= {d}.",
+     "int", _drops_by, (1, 3, 6, 10), lambda p, level: _lists(-12, 12, 10 + 15 * level)),
+    ("balanced_mod", lambda m: f"Length of the longest contiguous subarray with as many values divisible by {m} "
+                               f"(Python %) as values not divisible by {m}; 0 if there is none.",
+     "int", _balanced_mod, (2, 3, 4, 5), lambda p, level: _lists(-20, 20, 12 + 14 * level)),
+    ("distinct_windows", lambda k: f"Number of runs of {k} consecutive values that are all different; 0 if the list "
+                                   f"has fewer than {k} values.",
+     "int", _distinct_windows, (2, 3, 4, 6), lambda p, level: _lists(-6, 6, 10 + 15 * level)),
 )
 
 

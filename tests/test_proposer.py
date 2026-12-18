@@ -147,7 +147,7 @@ def test_task_export_is_complete_data():
     from polygon import export, tasks
 
     data = export.build()
-    assert set(data["tasks"]) == tasks.open_ids([]) and data["locked_levels"] == 18
+    assert set(data["tasks"]) == tasks.open_ids([]) and data["locked_levels"] == 30
     item = data["tasks"]["unique_sorted"]
     assert "def unique_sorted(" in item["baseline"] and ["result", "append"] in item["methods"]
 

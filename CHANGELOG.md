@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.13 — Four new curriculum families; scheduler backstop for the Genesis shadow chain
+
+- The lab had run dry: Genesis had solved all 38 open tasks (all 24 generated levels) and submitted nothing for five hours, which tripped the flow guard. `polygon/curriculum.py` adds `zigzag`, `drops_by`, `balanced_mod` and `distinct_windows` (4 levels each, 16 tasks; alternating DP, pair counting, prefix balances, sliding windows). Level 0 of each opens at once. Noted in the c6.1 cycle note.
+- `ops/ecooorg-scheduler/worker.js` dispatches Aether_Genesis `stage-b-shadow.yml` at :12 and :42 as a backstop of its self-chain (deployed).
+
 ## 0.11.12 — Cycle windows by count, not by date
 
 - Owner decision 2026-12-18: a cycle may end by count (`end_after_judged: {project, count}`) instead of a date. `polygon/compare.py` resolves the end to the N-th judged participant record of that project since `start` and writes `complete` into `compare-<cycle>.json`; `flowguard` treats such a cycle as active until it is complete. c6.1 now ends after 294 judged Reverse attempts, as many as c6.0 had (amended before any c6.1 analysis).
