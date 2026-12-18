@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -30,6 +31,10 @@ TRANSFORMS: dict[str, Callable[[list[int]], list[list[int]]]] = {
     "duplication": lambda v: [v + v],
     "reversal": lambda v: [v[::-1]],
 }
+
+
+RANDOM_INPUTS = [[rng.randint(-12, 12) for _ in range(rng.randint(1, 12))] for rng in [random.Random(20261218)]
+                 for _ in range(40)]
 
 
 def consistent(function: Callable[[list[int]], Any], task: dict[str, Any]) -> bool:
@@ -49,6 +54,12 @@ def consistent(function: Callable[[list[int]], Any], task: dict[str, Any]) -> bo
                         return False
         for edge in ([], [0]):
             function(list(edge))
+        for values in RANDOM_INPUTS:  # declared properties also hold on seeded random inputs
+            result = function(list(values))
+            for prop in task.get("properties") or []:
+                for changed in TRANSFORMS.get(prop, lambda v: [])(values):
+                    if function(list(changed)) != result:
+                        return False
     except (TypeError, ValueError, IndexError, ZeroDivisionError, KeyError):
         return False
     return True
@@ -68,6 +79,7 @@ def plan(offered: dict[str, Any], judged: dict[str, set[str]], count: int) -> li
                 seen.add(structure)
                 queue.append((source, schema))
         if queue:
+            queue.sort(key=lambda item: not schema_programs.mentions_stated(item[0], task))
             queues.append((task_id, queue))
     picks: list[tuple[str, str, str]] = []
     while len(picks) < count and any(queue for _, queue in queues):

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.11 — Schema library synced with Genesis; c6.1 amended before its start
+
+- `polygon/schema_programs.py` re-synced with Aether_Genesis 99c564c: constants stated in a task's public description join the parameter range, new "rises/falls by at least m" predicates and a subarray-sum schema; programs using a stated constant go first. `schema_bridge.consistent` also checks declared properties on 40 seeded random inputs.
+- `config/cycles.json` c6.1 amended at 13:36Z, before the window starts: Genesis is no longer an unchanged control (its schema search changed the same day at the owner's request).
+
 ## 0.11.10 — Program-schema search as a lab generator; C6 windows for live initiative
 
 - `polygon/schema_bridge.py` runs Genesis's program-schema search (library copied to `polygon/schema_programs.py` from Aether_Genesis `scripts/lab_programs.py`) as the research generator `lab-schema-search` of project `lab`: up to 6 candidates per session, round robin over open tasks, only programs that pass the task policy, every public example, every declared property and `[]`/`[0]`, never a structure already judged for that task. Checks run on trusted closures, never on the generated text. Wired into the `collect` job of `lab-session.yml` next to ACE; `compare.json` reports it per generator beside Reverse (research generators are never ranked). Local trial against the current ledger: 2 of 6 accepted and novel (`kth_distinct_l0`, `max_subarray_sum`).

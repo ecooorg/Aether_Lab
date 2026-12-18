@@ -1,5 +1,6 @@
-"""Program schema library of the lab-schema-search generator (copied 2026-12-18 from Aether_Genesis
-``scripts/lab_programs.py`` at the owner's request, MIT; the original docstring follows unchanged).
+"""Program schema library of the lab-schema-search generator (copied from Aether_Genesis
+``scripts/lab_programs.py`` at the owner's request, MIT; last synced 2026-12-18 with Genesis 99c564c; the
+original docstring follows unchanged).
 
 Program schemas for Genesis's Aether_Lab adapter: search, no model, no generated text executed.
 
@@ -18,13 +19,21 @@ Schemas:
   that a candidate can be faster than the list-based baseline);
 - window aggregate, longest run under a predicate, k-th order statistic, pair counting under a
   predicate, best contiguous segment, run encoding, longest subsequence under a predicate, bracket
-  matching with inferred pairs, minimum count of items reaching a target.
+  matching with inferred pairs, minimum count of items reaching a target, count of contiguous
+  subarrays with a given sum (2026-12-18).
+
+Constant harvesting (2026-12-18): parametric schemas use the small default range plus every
+integer the task's public description states; programs that use a stated constant are tried
+first. On the lab's tasks this opened 8 tasks the fixed range -5..5 could not express
+(lis_gap_l0..l3, subarrays_to_l0..l2, pairs_summing_l3); a local run of the lab evaluator
+accepted all 8 first picks.
 """
 
 from __future__ import annotations
 
 import ast
 import itertools
+import re
 from collections.abc import Callable, Iterator
 from typing import Any
 
@@ -339,14 +348,47 @@ PREDICATES: list[tuple[str, Callable[[int, int, int], bool], bool]] = [
     ("{a} % {m} == {b} % {m}", lambda a, b, m: a % m == b % m, True),
     ("{a} + {b} == {m}", lambda a, b, m: a + b == m, True),
     ("{a} - {b} == {m}", lambda a, b, m: a - b == m, True),
+    # 2026-12-18: "rises/falls by at least m" (no predicate could express the lis_gap tasks)
+    ("{b} - {a} >= {m}", lambda a, b, m: b - a >= m, True),
+    ("{a} - {b} >= {m}", lambda a, b, m: a - b >= m, True),
 ]
 MODULI = range(2, 11)
 TARGETS = range(-5, 6)
+CONSTANT_LIMIT = 1000
+_INT = re.compile(r"(?<![\w.])-?\d+(?!\w)(?!\.\d)")
 
 
-def _predicates() -> Iterator[tuple[str, Callable[[int, int], bool]]]:
+def constants(task: dict[str, Any] | None) -> list[int]:
+    """Constant harvesting (2026-12-18): the default small range plus every integer the task's
+    public description states (pairs_summing_l3 needs 11, lis_gap_l3 needs 8, subarrays_to_l2
+    needs -4; the fixed range -5..5 could never express them). Only the lab-published spec text
+    is read; order is stable."""
+    return list(TARGETS) + [value for value in stated(task) if value not in TARGETS]
+
+
+def stated(task: dict[str, Any] | None) -> list[int]:
+    """Integers the task's public description states, in order (no defaults)."""
+    found: list[int] = []
+    for match in _INT.findall(str((task or {}).get("description") or "")):
+        value = int(match)
+        if abs(value) <= CONSTANT_LIMIT and value not in found:
+            found.append(value)
+    return found
+
+
+def mentions_stated(source: str, task: dict[str, Any] | None) -> bool:
+    """True when the program uses a constant the description states (tie-break among
+    consistent programs)."""
+    tokens = set(_INT.findall(source))
+    return any(str(value) in tokens for value in stated(task))
+
+
+def _predicates(
+    targets: list[int] | None = None,
+) -> Iterator[tuple[str, Callable[[int, int], bool]]]:
+    targets = list(TARGETS) if targets is None else targets
     for text, meaning, uses in PREDICATES:
-        params = (MODULI if "%" in text else TARGETS) if uses else [0]
+        params = (MODULI if "%" in text else targets) if uses else [0]
         for m in params:
             yield (
                 text.replace("{m}", str(m)),
@@ -390,8 +432,8 @@ def window_programs(function: str) -> Iterator[Candidate]:
         yield sliding, slide
 
 
-def run_programs(function: str) -> Iterator[Candidate]:
-    for text, pred in _predicates():
+def run_programs(function: str, targets: list[int] | None = None) -> Iterator[Candidate]:
+    for text, pred in _predicates(targets):
         cond = text.format(a="values[i - 1]", b="values[i]")
         source = (
             f"def {function}(values):\n    best = 0\n    run = 0\n"
@@ -432,8 +474,8 @@ def kth_programs(function: str) -> Iterator[Candidate]:
             )
 
 
-def pair_programs(function: str) -> Iterator[Candidate]:
-    for text, pred in _predicates():
+def pair_programs(function: str, targets: list[int] | None = None) -> Iterator[Candidate]:
+    for text, pred in _predicates(targets):
         cond = text.format(a="values[i]", b="values[j]")
 
         def pairs(values: list[int], pred=pred) -> Any:
@@ -511,8 +553,8 @@ def encode_programs(function: str) -> Iterator[Candidate]:
         )
 
 
-def subsequence_programs(function: str) -> Iterator[Candidate]:
-    for text, pred in _predicates():
+def subsequence_programs(function: str, targets: list[int] | None = None) -> Iterator[Candidate]:
+    for text, pred in _predicates(targets):
         cond = text.format(a="values[j]", b="values[i]")
 
         def longest(values: list[int], pred=pred) -> Any:
@@ -607,7 +649,29 @@ def target_programs(function: str) -> Iterator[Candidate]:
     )
 
 
-SOLVE_SCHEMAS: dict[str, Callable[[str], Iterator[Candidate]]] = {
+def subarray_programs(function: str, targets: list[int] | None = None) -> Iterator[Candidate]:
+    """Count of non-empty contiguous subarrays whose sum equals m (2026-12-18)."""
+    for m in list(TARGETS) if targets is None else targets:
+
+        def count(values: list[int], m=m) -> Any:
+            seen = {0: 1}
+            total = found = 0
+            for value in values:
+                total += value
+                found += seen.get(total - m, 0)
+                seen[total] = seen.get(total, 0) + 1
+            return found
+
+        yield (
+            f"def {function}(values):\n    count = 0\n"
+            "    for i in range(len(values)):\n        total = 0\n"
+            "        for j in range(i, len(values)):\n            total = total + values[j]\n"
+            f"            if total == {m}:\n                count = count + 1\n    return count\n",
+            count,
+        )
+
+
+SOLVE_SCHEMAS: dict[str, Callable[..., Iterator[Candidate]]] = {
     "window": window_programs,
     "run": run_programs,
     "kth": kth_programs,
@@ -617,7 +681,9 @@ SOLVE_SCHEMAS: dict[str, Callable[[str], Iterator[Candidate]]] = {
     "subsequence": subsequence_programs,
     "brackets": bracket_programs,
     "target": target_programs,
+    "subarray": subarray_programs,
 }
+PARAMETRIC = {"run", "pairs", "subsequence", "subarray"}
 
 
 def programs(task: dict[str, Any]) -> Iterator[tuple[str, Candidate]]:
@@ -630,8 +696,10 @@ def programs(task: dict[str, Any]) -> Iterator[tuple[str, Candidate]]:
         for candidate in encode_programs(task["function"]):
             yield "encode", candidate
         return
+    targets = constants(task)
     for name, schema in SOLVE_SCHEMAS.items():
         if name == "encode":
             continue
-        for candidate in schema(task["function"]):
+        made = schema(task["function"], targets) if name in PARAMETRIC else schema(task["function"])
+        for candidate in made:
             yield name, candidate
