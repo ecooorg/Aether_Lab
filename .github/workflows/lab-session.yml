@@ -108,6 +108,7 @@ jobs:
       taken: ${{ steps.take.outputs.taken }}
       ace: ${{ steps.ace.outcome }}
       ace_count: ${{ steps.count.outputs.ace }}
+      schema_count: ${{ steps.count.outputs.schema }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -145,9 +146,15 @@ jobs:
         id: ace
         continue-on-error: true
         run: python -m polygon.ace_bridge --ledger ledger/evidence.jsonl --out intake
-      - name: Count ACE submissions
+      - name: Program-schema search proposes candidates (Genesis's schema library as a lab generator; a failure is reported)
+        id: schema
+        continue-on-error: true
+        run: python -m polygon.schema_bridge --ledger ledger/evidence.jsonl --out intake
+      - name: Count ACE and schema-search submissions
         id: count
-        run: echo "ace=$(ls intake/ace-*.json 2>/dev/null | grep -v ace-report | wc -l)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "ace=$(ls intake/ace-*.json 2>/dev/null | grep -v ace-report | wc -l)" >> "$GITHUB_OUTPUT"
+          echo "schema=$(ls intake/schema-*.json 2>/dev/null | grep -v schema-report | wc -l)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: intake-${{ github.run_id }}
@@ -157,7 +164,7 @@ jobs:
 
   evaluate:
     needs: [propose, collect]
-    if: needs.propose.outputs.submitted != '0' || needs.collect.outputs.taken != '0' || needs.collect.outputs.ace_count != '0'
+    if: needs.propose.outputs.submitted != '0' || needs.collect.outputs.taken != '0' || needs.collect.outputs.ace_count != '0' || needs.collect.outputs.schema_count != '0'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -182,7 +189,7 @@ jobs:
         env:
           LAB_FIXTURE_SEED: ${{ github.run_id }}
         run: |
-          files=$(ls proposals/submission-*.json intake/project-*.json intake/ace-*.json 2>/dev/null | grep -v ace-report)
+          files=$(ls proposals/submission-*.json intake/project-*.json intake/ace-*.json intake/schema-*.json 2>/dev/null | grep -v -e ace-report -e schema-report)
           python -m polygon.evaluate $files --ledger out/fresh.jsonl --sources out/sources
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

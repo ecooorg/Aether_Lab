@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.10 — Program-schema search as a lab generator; C6 windows for live initiative
+
+- `polygon/schema_bridge.py` runs Genesis's program-schema search (library copied to `polygon/schema_programs.py` from Aether_Genesis `scripts/lab_programs.py`) as the research generator `lab-schema-search` of project `lab`: up to 6 candidates per session, round robin over open tasks, only programs that pass the task policy, every public example, every declared property and `[]`/`[0]`, never a structure already judged for that task. Checks run on trusted closures, never on the generated text. Wired into the `collect` job of `lab-session.yml` next to ACE; `compare.json` reports it per generator beside Reverse (research generators are never ranked). Local trial against the current ledger: 2 of 6 accepted and novel (`kth_distinct_l0`, `max_subarray_sum`).
+- `config/cycles.json`: pre-registered windows `c6.0` (48 h before Aether_Reverse 4.105 wired motivation and goals into its live loop) and `c6.1` (48 h from 2026-12-18 14:00Z) with criteria and questions: does Reverse's novel rate or task spread change, how does `lab-schema-search` compare with Reverse, and does Genesis stay inside its c6.0 interval as a control.
+
 ## 0.11.9 — DSL interpreter checks input length before copying
 
 - `cognitive/ace/program_learning/dsl/interpreter.py` rejects a list input longer than `max_input_len` (and `MAX_LIST`) before walking and copying it; it used to copy first (external audit 2026-12-18, AL-01). Test in `cognitive/tests/security/test_dsl_hostile.py`.
