@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.3 — Two harder task families for C5.2
+
+- C5.1 left 21 of 22 solve tasks solved by every generator and the novel rate falling (Reverse 16, 10, 5 novel a day; Genesis no new submission since 2026-12-16). Two families with four levels each are added: `lis_gap` (longest subsequence rising by at least d, needs dynamic programming) and `subarrays_to` (contiguous subarrays with a given sum). Level 0 of each opens at once; existing task digests are unchanged. Solve tasks: 6 fixed + 24 generated.
+
 ## 0.11.2 — Health check no longer expects Lab CI to run on a schedule
 
 - Lab CI runs only on pushes to `main`, so after a quiet day the hourly health check reported "alive: Lab CI" as a problem (issue 15 and 43 red health runs since 2026-12-16). The liveness rule is removed; a red Lab CI is still caught by the `red:` check.
