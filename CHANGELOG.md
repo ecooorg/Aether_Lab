@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.7 — Scheduler source in the repository
+
+- `ops/ecooorg-scheduler/` holds the reviewed source of the Cloudflare worker that dispatches the Aether chains, Reverse pulse, attempts and health checks, and the JobSprache monitor.
+
 ## 0.11.6 — One commit per session; speed-task syntax states its refusals
 
 - Every job of `lab-session.yml` checks out `github.sha` instead of `main`. A push during a session used to mix versions: 19 evidence records carry a `lab_sha` whose evaluator version differs (for example `3cfb34f` = 0.11.4 evaluated by 0.11.5).
