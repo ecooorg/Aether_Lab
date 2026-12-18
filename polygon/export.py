@@ -17,6 +17,17 @@ from .evidence import Ledger
 SCHEMA = "lab-tasks@1"
 
 
+# Speed tasks accept only tasks.BASE_NODES. Generators kept submitting `x in seen`, arithmetic and `pass`
+# (about 50 rejected candidates by 2026-12-18) because the old text named only what is allowed; it now also
+# names the common refusals.
+SPEED_SYNTAX = (
+    "def, assignment, for, if/else, membership test `not in` only, calls, list literals, subscripts, return. "
+    "Not allowed: the `in` test (use `if x not in seen:` with an `else:` branch), `not` and other unary "
+    "operators, arithmetic operators (+ - * / // %), augmented assignment, `pass`, while, comprehensions, "
+    "boolean operators, dict or set literals, lambda, imports"
+)
+
+
 def build(records: list[dict[str, object]] | None = None) -> dict[str, object]:
     """Only open tasks are published: fixed tasks plus the unlocked levels of the generated families."""
     offered = tasks.open_ids(records or [])
@@ -25,7 +36,7 @@ def build(records: list[dict[str, object]] | None = None) -> dict[str, object]:
         t.id: {"description": t.description, "function": t.function, "output": t.output, "digest": t.digest(),
                "baseline": t.baseline_source(), "names": sorted(t.policy.names), "calls": sorted(t.policy.calls),
                "methods": sorted([list(m) for m in t.policy.methods]), "no_regression_sets": list(t.no_regression_sets),
-               "syntax": "def, assignment, for, if/else, `not in`, calls, list literals, subscripts, return",
+               "syntax": SPEED_SYNTAX,
                "properties": list(metamorphic.properties(t.id)), **_solve_fields(t)}
         for t in tasks.REGISTRY.values() if t.id in offered}}
 

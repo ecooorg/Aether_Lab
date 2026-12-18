@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.6 — One commit per session; speed-task syntax states its refusals
+
+- Every job of `lab-session.yml` checks out `github.sha` instead of `main`. A push during a session used to mix versions: 19 evidence records carry a `lab_sha` whose evaluator version differs (for example `3cfb34f` = 0.11.4 evaluated by 0.11.5).
+- `tasks.json` speed-task `syntax` now also names what is refused (`in`, unary and arithmetic operators, `pass`, comprehensions …); about 50 candidates had been rejected for those. The policy itself is unchanged.
+
 ## 0.11.5 — Sessions start from an external scheduler instead of idling for their slot
 
 - `lab-session.yml` and `ace_watchdog.yml` accept `trigger=external` (hourly / every 30 minutes from the Cloudflare worker `ecooorg-scheduler`); while such runs exist the self-chain and the 20-minute watchdog sleep stop. An external session first asks the conductor and cancels itself when the stop rules refuse it. Health check, log archive and flow guard backstops run every 3 hours (thresholds adjusted); pip is cached in Lab CI.
