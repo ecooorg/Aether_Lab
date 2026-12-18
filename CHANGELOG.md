@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.2 — Health check no longer expects Lab CI to run on a schedule
+
+- Lab CI runs only on pushes to `main`, so after a quiet day the hourly health check reported "alive: Lab CI" as a problem (issue 15 and 43 red health runs since 2026-12-16). The liveness rule is removed; a red Lab CI is still caught by the `red:` check.
+
 ## 0.11.1 — Old-lab archives moved to branch `archive`
 
 - The owner placed archives of every branch of Evolution_Lab and Cognitive_Lab in `archive/` (53 MB). Each was checked against its branch head: every file present and byte-identical. They now live on the new branch `archive` with a README and `SHA256SUMS` (verified after the push) and are removed from `main`, so checkouts of `main` by every workflow stay small. `archive/README.md` points there. Nothing was deleted from history.
