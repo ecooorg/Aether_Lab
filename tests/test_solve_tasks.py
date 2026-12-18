@@ -86,4 +86,4 @@ def test_comparison_counts_per_project_generator_and_family(tmp_path):
     assert reverse["solved"] == ["max_subarray_sum"] and reverse["total"]["novel_per_attempt"] == 1.0
     assert genesis["total"]["refused"] == 1 and genesis["by_family"]["solve"]["attempts"] == 2
     assert genesis["total"]["novel_per_attempt"] == 0.0
-    assert result["solve_tasks"] == 6 + 16  # six fixed, four generated families x four levels
+    assert result["solve_tasks"] == 6 + 24  # six fixed, six generated families x four levels
