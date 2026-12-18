@@ -15,7 +15,6 @@ on:
         required: false
         default: ""
 
-run-name: ${{ inputs.trigger == 'external' && 'external' || 'chain' }}
 
 permissions:
   contents: read
@@ -52,7 +51,7 @@ jobs:
         run: |
           since=$(date -u -d "100 minutes ago" +%Y-%m-%dT%H:%M:%SZ)
           ext=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ace_watchdog.yml/runs?per_page=10&created=>$since" \
-            --jq '[.workflow_runs[] | select(.display_title == "external")] | length')
+            --jq '[.workflow_runs[] | select(.event == "workflow_dispatch" and .triggering_actor.login != "github-actions[bot]")] | length')
           echo "active=$([ "$ext" != "0" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
       - name: Wait

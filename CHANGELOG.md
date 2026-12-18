@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.8 — External starts recognised by who started them; no watchdog loop
+
+- 0.11.5 marked scheduler starts with a custom run name, but the health check matches runs by that name, so "Lab session" and "ACE Watchdog" looked stale (ACE Watchdog alert at 10:42). The run name is the workflow name again; an external start is recognised as a `workflow_dispatch` that `github-actions[bot]` did not trigger.
+- `ace_conductor.yml` no longer arms a watchdog while the scheduler starts it: without the 20-minute wait, watchdog -> conductor -> new watchdog looped (10 runs between 10:01 and 10:04). The conductor starts the health check after 170 instead of 50 minutes (3-hourly checks).
+
 ## 0.11.7 — Scheduler source in the repository
 
 - `ops/ecooorg-scheduler/` holds the reviewed source of the Cloudflare worker that dispatches the Aether chains, Reverse pulse, attempts and health checks, and the JobSprache monitor.
