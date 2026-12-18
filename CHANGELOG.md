@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.9 — DSL interpreter checks input length before copying
+
+- `cognitive/ace/program_learning/dsl/interpreter.py` rejects a list input longer than `max_input_len` (and `MAX_LIST`) before walking and copying it; it used to copy first (external audit 2026-12-18, AL-01). Test in `cognitive/tests/security/test_dsl_hostile.py`.
+
 ## 0.11.8 — External starts recognised by who started them; no watchdog loop
 
 - 0.11.5 marked scheduler starts with a custom run name, but the health check matches runs by that name, so "Lab session" and "ACE Watchdog" looked stale (ACE Watchdog alert at 10:42). The run name is the workflow name again; an external start is recognised as a `workflow_dispatch` that `github-actions[bot]` did not trigger.

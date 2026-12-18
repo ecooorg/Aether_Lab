@@ -50,3 +50,13 @@ def test_the_range_boundary_itself_is_accepted():
     assert run_text("(sort x)", [10**9, -(10**9), 0]) == [-(10**9), 0, 10**9]
     with pytest.raises(DslError):
         run(Program.parse("(sum (take:1 x))", params=(("x", "list"),)), {"x": [10**9 + 1]})
+
+
+def test_an_oversized_list_input_is_rejected_before_it_is_walked():
+    class Exploding(list):
+        def __iter__(self):
+            raise AssertionError("the list was walked before its length was checked")
+
+    program = Program.parse("(sort x)")
+    with pytest.raises(DslError):
+        run(program, {"x": Exploding(range(10_000))})

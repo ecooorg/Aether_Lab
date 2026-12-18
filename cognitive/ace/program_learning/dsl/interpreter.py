@@ -133,10 +133,11 @@ def run(program: Program, inputs: Mapping[str, Any], *, skills: Mapping[str, Ski
         raise TypeCheckError("inputs do not match the program parameters")
     env = {}
     for name, kind in program.params:
-        value = _freeze(inputs[name], kind)
-        if isinstance(value, tuple) and len(value) > limits.max_input_len:
+        raw = inputs[name]
+        # the length is checked before the list is walked and copied (audit 2026-12-18, AL-01)
+        if isinstance(raw, (list, tuple)) and len(raw) > min(limits.max_input_len, MAX_LIST):
             raise ResourceError("input too long")
-        env[name] = value
+        env[name] = _freeze(raw, kind)
     meter = meter or Meter(limits.max_steps)
     return thaw(evaluate(program.body, env, skills, meter, limits))
 
