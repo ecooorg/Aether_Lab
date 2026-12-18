@@ -1,6 +1,6 @@
 # AGENTS.md — Aether Lab (shared proving ground)
 
-Last reviewed against lab version **0.11.1**.
+Last reviewed against lab version **0.11.2**.
 
 ## Mission
 
