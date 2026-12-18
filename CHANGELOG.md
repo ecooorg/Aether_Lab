@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.12 — Cycle windows by count, not by date
+
+- Owner decision 2026-12-18: a cycle may end by count (`end_after_judged: {project, count}`) instead of a date. `polygon/compare.py` resolves the end to the N-th judged participant record of that project since `start` and writes `complete` into `compare-<cycle>.json`; `flowguard` treats such a cycle as active until it is complete. c6.1 now ends after 294 judged Reverse attempts, as many as c6.0 had (amended before any c6.1 analysis).
+- The publish job of `lab-session.yml` opens one issue "Lab cycle <name> complete" mentioning the owner as soon as a count-based cycle is complete.
+
 ## 0.11.11 — Schema library synced with Genesis; c6.1 amended before its start
 
 - `polygon/schema_programs.py` re-synced with Aether_Genesis 99c564c: constants stated in a task's public description join the parameter range, new "rises/falls by at least m" predicates and a subarray-sum schema; programs using a stated constant go first. `schema_bridge.consistent` also checks declared properties on 40 seeded random inputs.

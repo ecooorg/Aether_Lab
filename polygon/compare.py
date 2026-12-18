@@ -169,6 +169,29 @@ def build(ledger: Ledger, since: str = "", until: str = "") -> dict[str, Any]:
             "projects": dict(sorted(projects.items()))}
 
 
+FAR_END = "9999-12-31T23:59:59Z"
+
+
+def resolve_end(ledger: Ledger, cycle: dict[str, Any]) -> tuple[str, bool]:
+    """End of a cycle and whether it is complete (owner decision 2026-12-18: windows by count, not by date).
+
+    ``end_after_judged: {"project": id, "count": N}`` ends the cycle right after the N-th judged (accepted or
+    rejected) participant record of that project since ``start``; until then the cycle is open (complete False).
+    A fixed ``end`` keeps working; it is complete once the ledger has a record at or after it."""
+    rule = cycle.get("end_after_judged")
+    if not isinstance(rule, dict):
+        end = cycle["end"]
+        return end, any(record["created_at"] >= end for record in ledger.records())
+    seen = 0
+    for record in sorted(ledger.records(), key=lambda item: item["created_at"]):
+        if (record["created_at"] >= cycle["start"] and record["project"]["id"] == rule["project"]
+                and record["verdict"] in ("accepted", "rejected") and record_class(record) == "participant"):
+            seen += 1
+            if seen >= int(rule["count"]):
+                return record["created_at"] + "~", True  # "~" sorts after the timestamp: the N-th record is inside
+    return FAR_END, False
+
+
 def validity(ledger: Ledger, cycle: dict[str, Any]) -> dict[str, Any]:
     """Pre-registered data minimums of a cycle (``criteria`` in config/cycles.json), per participant."""
     criteria = cycle.get("criteria") or {}
@@ -204,8 +227,10 @@ def main(argv: list[str] | None = None) -> int:
         for name, cycle in json.loads(args.cycles.read_text(encoding="utf-8")).items():
             if not re.fullmatch(r"[a-z0-9.\-]+", name):
                 raise SystemExit(f"bad cycle name {name!r}")
-            result = {"cycle": name, **cycle, **build(ledger, cycle["start"], cycle["end"])}
-            result["validity"] = validity(ledger, cycle)
+            end, complete = resolve_end(ledger, cycle)
+            bounded = {**cycle, "end": end}
+            result = {"cycle": name, **bounded, **build(ledger, cycle["start"], end), "complete": complete}
+            result["validity"] = validity(ledger, bounded)
             (args.out.parent / f"compare-{name}.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     return 0
 

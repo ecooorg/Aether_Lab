@@ -25,15 +25,32 @@ def _time(text: str) -> datetime:
     return datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
-def active_cycles(cycles: dict[str, Any], now: datetime) -> dict[str, Any]:
-    return {name: c for name, c in cycles.items() if _time(c["start"]) <= now < _time(c["end"])}
+def _complete(name: str, ledger_dir: Path | None) -> bool:
+    try:
+        return json.loads((ledger_dir / f"compare-{name}.json").read_text()).get("complete") is True  # type: ignore[operator]
+    except (OSError, ValueError, TypeError):
+        return False
+
+
+def active_cycles(cycles: dict[str, Any], now: datetime, ledger_dir: Path | None = None) -> dict[str, Any]:
+    """A dated cycle is active between start and end; a count-based cycle (``end_after_judged``, 2026-12-18)
+    from start until its compare file on lab-ledger says it is complete."""
+    active = {}
+    for name, c in cycles.items():
+        if _time(c["start"]) > now:
+            continue
+        if "end" in c and now < _time(c["end"]):
+            active[name] = c
+        elif "end" not in c and not _complete(name, ledger_dir):
+            active[name] = c
+    return active
 
 
 def check(records: list[dict[str, Any]], participants: list[str], cycles: dict[str, Any], ledger_dir: Path,
           now: datetime, max_age_min: int = 180) -> list[str]:
     """Problems as text; empty when the flow is real."""
     problems: list[str] = []
-    active = active_cycles(cycles, now)
+    active = active_cycles(cycles, now, ledger_dir)
     if not active:
         return problems
     newest: dict[str, datetime] = {}
@@ -71,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
     records = list(Ledger(evidence).records()) if evidence.exists() else []
     now = datetime.now(UTC)
     problems = check(records, participants, cycles, args.ledger_dir, now, args.max_age_min)
-    active = ", ".join(active_cycles(cycles, now)) or "none"
+    active = ", ".join(active_cycles(cycles, now, args.ledger_dir)) or "none"
     lines = [f"Flow guard at {now:%Y-%m-%d %H:%M} UTC; active cycle: {active}; "
              f"participants: {', '.join(participants)}.", ""]
     lines += [f"- PROBLEM: {p}" for p in problems] or ["- every participant has fresh judged records"]

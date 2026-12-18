@@ -55,4 +55,34 @@ def test_c6_windows_are_preregistered_and_ordered():
     from pathlib import Path
     cycles = json.loads((Path(__file__).resolve().parent.parent / "config" / "cycles.json").read_text())
     assert cycles["c6.0"]["end"] < cycles["c6.1"]["start"]
+    assert cycles["c6.1"]["end_after_judged"] == {"project": "aether_reverse", "count": 294}
     assert len(cycles["c6.1"]["questions"]) == 4
+
+
+def test_count_based_cycle_ends_after_the_nth_judged_record_and_flowguard_follows_it(tmp_path):
+    from datetime import UTC, datetime
+
+    from polygon import compare, flowguard
+
+    class FakeLedger:
+        def __init__(self, records):
+            self._records = records
+
+        def records(self):
+            return iter(self._records)
+
+    def rec(ts, project="aether_reverse", verdict="accepted"):
+        return {"created_at": ts, "class": "participant", "project": {"id": project}, "verdict": verdict,
+                "task": {"id": "t"}, "candidate": {}, "generator": {"kind": "llm"}}
+
+    cycle = {"start": "2026-12-18T14:00:00Z", "end_after_judged": {"project": "aether_reverse", "count": 2}}
+    records = [rec("2026-12-18T13:00:00Z"), rec("2026-12-18T15:00:00Z"), rec("2026-12-18T15:30:00Z", verdict="pending"),
+               rec("2026-12-18T16:00:00Z", project="aether_genesis")]
+    assert compare.resolve_end(FakeLedger(records), cycle) == (compare.FAR_END, False)
+    records.append(rec("2026-12-18T17:00:00Z"))
+    end, complete = compare.resolve_end(FakeLedger(records), cycle)
+    assert complete and end.startswith("2026-12-18T17:00:00Z") and "2026-12-18T17:00:00Z" < end
+    now = datetime(2026, 12, 19, tzinfo=UTC)
+    assert "c" in flowguard.active_cycles({"c": cycle}, now, tmp_path)
+    (tmp_path / "compare-c.json").write_text(json.dumps({"complete": True}))
+    assert flowguard.active_cycles({"c": cycle}, now, tmp_path) == {}

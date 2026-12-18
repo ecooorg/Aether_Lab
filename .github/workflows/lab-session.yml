@@ -207,6 +207,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -255,6 +256,22 @@ jobs:
             sleep $((attempt * 5))
           done
           exit 1
+      - name: Report a count-based cycle as soon as it is complete (one issue per cycle)
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Owner 2026-12-18: windows end by count, and completion is reported immediately.
+          for f in ledger/compare-*.json; do
+            [ -f "$f" ] || continue
+            name="$(python -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["cycle"] if d.get("complete") and d.get("end_after_judged") else "")' "$f")"
+            [ -n "$name" ] || continue
+            title="Lab cycle $name complete"
+            if [ -z "$(gh issue list -R "$GITHUB_REPOSITORY" --state all --search "\"$title\" in:title" --json number --jq '.[0].number // empty')" ]; then
+              gh issue create -R "$GITHUB_REPOSITORY" --title "$title" \
+                --body "@ecooorg cycle $name reached its pre-registered number of judged attempts; compare-$name.json on lab-ledger is final and ready for analysis."
+            fi
+          done
 
   next:
     needs: [propose, collect, publish]

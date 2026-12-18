@@ -154,4 +154,9 @@ def test_committed_cycle_config_is_valid():
     from pathlib import Path
     cycles = json.loads((Path(__file__).resolve().parent.parent / "config" / "cycles.json").read_text())
     for name, cycle in cycles.items():
-        assert cycle["start"] < cycle["end"] and name.startswith("c")
+        assert name.startswith("c")
+        if "end" in cycle:
+            assert cycle["start"] < cycle["end"]
+        else:  # count-based window (2026-12-18)
+            rule = cycle["end_after_judged"]
+            assert isinstance(rule["project"], str) and int(rule["count"]) > 0
