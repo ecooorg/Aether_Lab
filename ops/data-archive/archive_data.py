@@ -38,15 +38,20 @@ MAX_FILE_BYTES = 90 * 1024 * 1024  # GitHub refuses files over 100 MB; larger on
 def api(path: str, token: str) -> dict:
     request = urllib.request.Request(
         f"https://api.github.com{path}",
-        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
-                 "X-GitHub-Api-Version": "2022-11-28"})
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+        },
+    )
     with urllib.request.urlopen(request, timeout=60) as response:
         return json.loads(response.read())
 
 
 def download(url: str, token: str) -> bytes:
-    request = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}",
-                                                   "Accept": "application/vnd.github+json"})
+    request = urllib.request.Request(
+        url, headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+    )
     with urllib.request.urlopen(request, timeout=300) as response:
         return response.read()
 
@@ -92,18 +97,33 @@ def archive_artifacts(root: Path, token: str, limit: int) -> dict:
                             if member.is_dir():
                                 continue
                             data = archive.read(member)
-                            files[member.filename] = {"sha256": store(objects, data), "size": len(data),
-                                                      "stored": len(data) <= MAX_FILE_BYTES}
+                            files[member.filename] = {
+                                "sha256": store(objects, data),
+                                "size": len(data),
+                                "stored": len(data) <= MAX_FILE_BYTES,
+                            }
                 except Exception as exc:  # noqa: BLE001 - recorded, retried next run
                     print(f"skip {repo} {artifact['id']}: {type(exc).__name__}")
                     continue
                 workflow = safe(_workflow_name(repo, run, token))
                 manifest = base / repo / workflow / str(run.get("id", "no-run")) / f"{safe(artifact['name'])}.json"
                 manifest.parent.mkdir(parents=True, exist_ok=True)
-                manifest.write_text(json.dumps({
-                    "repository": f"{OWNER}/{repo}", "artifact_id": artifact["id"], "name": artifact["name"],
-                    "created_at": artifact["created_at"], "size_in_bytes": artifact["size_in_bytes"],
-                    "workflow_run": run, "files": files}, indent=2, sort_keys=True) + "\n")
+                manifest.write_text(
+                    json.dumps(
+                        {
+                            "repository": f"{OWNER}/{repo}",
+                            "artifact_id": artifact["id"],
+                            "name": artifact["name"],
+                            "created_at": artifact["created_at"],
+                            "size_in_bytes": artifact["size_in_bytes"],
+                            "workflow_run": run,
+                            "files": files,
+                        },
+                        indent=2,
+                        sort_keys=True,
+                    )
+                    + "\n"
+                )
                 seen.add(str(artifact["id"]))
                 copied += 1
             page += 1
@@ -143,28 +163,70 @@ def archive_branches(root: Path, token: str) -> dict:
             with tempfile.TemporaryDirectory() as tmp:
                 if branch in CODE_BRANCHES:
                     subprocess.run(["git", "clone", "-q", "--filter=blob:none", url, tmp], check=True)
-                    subprocess.run(["git", "-C", tmp, "fetch", "-q", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}"], check=True)
-                    base = subprocess.run(["git", "-C", tmp, "merge-base", "origin/main", f"origin/{branch}"],
-                                          capture_output=True, text=True).stdout.strip()
+                    subprocess.run(
+                        [
+                            "git",
+                            "-C",
+                            tmp,
+                            "fetch",
+                            "-q",
+                            "origin",
+                            f"+refs/heads/{branch}:refs/remotes/origin/{branch}",
+                        ],
+                        check=True,
+                    )
+                    base = subprocess.run(
+                        ["git", "-C", tmp, "merge-base", "origin/main", f"origin/{branch}"],
+                        capture_output=True,
+                        text=True,
+                    ).stdout.strip()
                     shutil.rmtree(target, ignore_errors=True)
                     target.mkdir(parents=True)
                     if base:
-                        subprocess.run(["git", "-C", tmp, "format-patch", "-q", "-o", str(target.resolve()),
-                                        f"{base}..origin/{branch}"], check=True)
-                    head = subprocess.run(["git", "-C", tmp, "rev-parse", f"origin/{branch}"],
-                                          capture_output=True, text=True).stdout.strip()
-                    (target / "BRANCH.json").write_text(json.dumps(
-                        {"repository": f"{OWNER}/{repo}", "branch": branch, "head": head, "merge_base_with_main": base,
-                         "form": "patch series (git am) against merge_base_with_main"}, indent=2) + "\n")
+                        subprocess.run(
+                            [
+                                "git",
+                                "-C",
+                                tmp,
+                                "format-patch",
+                                "-q",
+                                "-o",
+                                str(target.resolve()),
+                                f"{base}..origin/{branch}",
+                            ],
+                            check=True,
+                        )
+                    head = subprocess.run(
+                        ["git", "-C", tmp, "rev-parse", f"origin/{branch}"], capture_output=True, text=True
+                    ).stdout.strip()
+                    (target / "BRANCH.json").write_text(
+                        json.dumps(
+                            {
+                                "repository": f"{OWNER}/{repo}",
+                                "branch": branch,
+                                "head": head,
+                                "merge_base_with_main": base,
+                                "form": "patch series (git am) against merge_base_with_main",
+                            },
+                            indent=2,
+                        )
+                        + "\n"
+                    )
                 else:
                     subprocess.run(["git", "clone", "-q", "--depth", "1", "--branch", branch, url, tmp], check=True)
-                    head = subprocess.run(["git", "-C", tmp, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+                    head = subprocess.run(
+                        ["git", "-C", tmp, "rev-parse", "HEAD"], capture_output=True, text=True
+                    ).stdout.strip()
                     shutil.rmtree(Path(tmp) / ".git")
                     shutil.rmtree(target, ignore_errors=True)
                     shutil.copytree(tmp, target)
-                    (target / "BRANCH.json").write_text(json.dumps(
-                        {"repository": f"{OWNER}/{repo}", "branch": branch, "head": head, "form": "file snapshot"},
-                        indent=2) + "\n")
+                    (target / "BRANCH.json").write_text(
+                        json.dumps(
+                            {"repository": f"{OWNER}/{repo}", "branch": branch, "head": head, "form": "file snapshot"},
+                            indent=2,
+                        )
+                        + "\n"
+                    )
             out[f"{repo}:{branch}"] = "ok"
     return out
 

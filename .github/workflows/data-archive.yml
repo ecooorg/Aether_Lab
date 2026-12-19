@@ -49,3 +49,35 @@ jobs:
             sleep $((attempt * 10))
           done
           exit 1
+
+  chat:
+    # Chat with Aether (Cloudflare KV of aether-chat-api) -> private ecooorg/Aether-data, chat/messages.jsonl.
+    # The worker accepts only this workflow's OIDC token on main (Aether_Reverse 4.111).
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Export the chat and merge it into Aether-data
+        env:
+          GH_TOKEN: ${{ secrets.AETHER_DATA_TOKEN }}
+        run: |
+          set -euo pipefail
+          oidc="$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=aether-chat-export" | python -c 'import json,sys; print(json.load(sys.stdin)["value"])')"
+          curl -sS --fail -H "Authorization: Bearer $oidc" https://aether-chat-api.ecooorg.workers.dev/api/export -o export.json
+          git clone -q "https://x-access-token:${GH_TOKEN}@github.com/ecooorg/Aether-data.git" aether-data
+          python ops/data-archive/merge_chat.py export.json aether-data
+          cd aether-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A chat
+          if git diff --cached --quiet; then echo "Chat archive unchanged."; exit 0; fi
+          git commit -q -m "chat: archive export"
+          for attempt in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1
+
