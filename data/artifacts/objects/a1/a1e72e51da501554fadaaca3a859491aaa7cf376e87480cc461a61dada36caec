@@ -1,0 +1,23 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_genesis",
+  "project_sha": "a24f17e6bd23eab53c73b91e2ed1e24e35248b3a",
+  "task": "zigzag_l0",
+  "source": "def zigzag_l0(values):\n    n = len(values)\n    if n == 0:\n        return 0\n    up = [1] * n\n    down = [1] * n\n    for i in range(n):\n        for j in range(i):\n            if values[i] - values[j] >= 1:\n                up[i] = max(up[i], down[j] + 1)\n            if values[j] - values[i] >= 1:\n                down[i] = max(down[i], up[j] + 1)\n    return max(max(up), max(down))\n",
+  "prediction": {
+    "p_accept": 0.5
+  },
+  "generator": {
+    "kind": "search",
+    "name": "genesis-program-schema-search",
+    "max_depth": 4,
+    "allocation": {
+      "call-chain-search": 4,
+      "skill-acquisition": 1,
+      "program-schema-search": 1
+    },
+    "cost": {
+      "seconds": 0.7498
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "best": {
+    "at": "2026-12-19T05:41:35.796283+00:00",
+    "cases": 40,
+    "correct": 40,
+    "generation": 11,
+    "model": "gemini-3.5-flash-lite",
+    "parent_sha256": null,
+    "run_id": "50449856932",
+    "source": "def solve(values):\n    largest = None\n    second = None\n    for x in values:\n        if largest is None:\n            largest = x\n        elif x > largest:\n            second = largest\n            largest = x\n        elif x < largest:\n            if second is None:\n                second = x\n            elif x > second:\n                second = x\n    if second is None:\n        return 0\n    return second\n",
+    "source_sha256": "c36f855c486f0a94c83d8e5557f81051e666772f38daabd61ce41fb63dd874e4"
+  },
+  "description": "Return the second largest DISTINCT value in the list, or 0 if there are fewer than two distinct values.",
+  "history": [
+    {
+      "at": "2026-12-19T05:41:35.796283+00:00",
+      "cases": 40,
+      "correct": 40,
+      "generation": 11,
+      "parent_sha256": null,
+      "source_sha256": "c36f855c486f0a94c83d8e5557f81051e666772f38daabd61ce41fb63dd874e4"
+    }
+  ],
+  "last_rejections": [],
+  "task": "second_largest_distinct"
+}
