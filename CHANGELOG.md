@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.15 — AGENTS.md: Shared Core v1 plus project rules
+
+- `AGENTS.md` now starts with Rule 0, a start-here paragraph and the Shared Core v1 used identically in all ecooorg repositories (precedence, data in GitHub, Actions minutes, safety, honesty, working with the owner, delivery), followed by the lab's project rules, which keep all previous content (mission, seven non-negotiable rules, working rules, map).
+- `.github/scripts/agents-core-check.mjs` verifies the Core by hash; the Lab CI runs it before ruff.
+
 ## 0.11.14 — Data archive (Owner rule 1)
 
 - `.github/workflows/data-archive.yml` (hourly at :33 via the scheduler worker) copies every non-main branch of the three repositories into `data/branches/` and run artifacts into `data/artifacts/` (content-addressed, 400 per run, resumable); the `chat` job exports the Aether chat through OIDC into the private `ecooorg/Aether-data`. Downloads go through `gh` (the token is dropped on the blob-storage redirect); code branches use shallow clones.
