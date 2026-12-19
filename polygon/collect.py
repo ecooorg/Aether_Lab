@@ -1,7 +1,8 @@
-"""Collect project submissions from each project's public ``lab-submissions`` branch (pull model).
+"""Collect project submissions (pull model; Core C2: no data branches).
 
-The lab never receives credentials from a project and a project needs none for the lab: each project commits
-``submissions/*.json`` (``lab-submission@1``) to its own branch; the lab clones it read-only, takes at most
+The lab never receives credentials from a project and a project needs none for the lab: each project uploads its
+``lab-submission@1`` files as the artifact ``lab-submissions`` of its submission workflow (``intake_workflow``);
+``ops/pull_submissions.py`` downloads them read-only into ``<projects>/<project>/submissions/``; this takes at most
 ``intake_per_project`` files it has not taken before (by file digest, recorded in ``intake.json`` on lab-ledger)
 and evaluates them like its own proposals. A file whose ``project`` field names another project is ignored.
 """
@@ -58,7 +59,7 @@ def collect(projects_dir: Path, intake_file: Path, out: Path, cap: int,
     report: dict[str, Any] = {"schema": SCHEMA, "taken": {}, "ignored": {}, "status": {}, "invalid": {}}
     projects = submission.projects()
     for project in sorted(projects):
-        if not projects[project].get("intake_branch"):
+        if not projects[project].get("intake_workflow"):
             continue
         folder = projects_dir / project / "submissions"
         if not (projects_dir / project).is_dir():

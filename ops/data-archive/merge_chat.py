@@ -29,7 +29,18 @@ def merge(export: dict, archive_dir: Path) -> dict:
     (archive_dir / "chat" / "last-export.json").write_text(
         json.dumps({"exported_at": export.get("exported_at"), "records": len(ordered)}, indent=2) + "\n"
     )
+    check(path, before)
     return {"before": before, "after": len(ordered)}
+
+
+def check(path: Path, before: int) -> None:
+    """Validation before the push (Aether-data runs no checks of its own, Core C3): every line parses, keys are
+    unique and the archive never loses a record."""
+    keys = [json.loads(line)["key"] for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if len(keys) != len(set(keys)):
+        raise SystemExit("chat archive: duplicate keys")
+    if len(keys) < before:
+        raise SystemExit(f"chat archive: {before} records before, {len(keys)} after")
 
 
 if __name__ == "__main__":

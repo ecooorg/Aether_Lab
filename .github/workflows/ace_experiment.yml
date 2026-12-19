@@ -50,6 +50,11 @@ jobs:
       - name: Check out main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          filter: blob:none  # data/ (the archive) is not needed here
+          sparse-checkout: |
+            /*
+            !/data/
+          sparse-checkout-cone-mode: false
           ref: main
           persist-credentials: false
 
@@ -64,14 +69,8 @@ jobs:
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          mkdir -p ledger
-          if git ls-remote --exit-code --heads "https://x-access-token:${TOKEN}@github.com/${REPOSITORY}.git" ace-ledger >/dev/null 2>&1; then
-            git clone -q --depth 1 --branch ace-ledger "https://x-access-token:${TOKEN}@github.com/${REPOSITORY}.git" ledger-clone
-            cp -R ledger-clone/. ledger/
-            rm -rf ledger/.git ledger-clone
-          else
-            echo "No ace-ledger branch yet: starting from an empty state."
-          fi
+          python "$GITHUB_WORKSPACE/ops/store.py" get ace-ledger ledger
+          rm -f ledger/.store-base
 
       - name: Run one bounded experiment
         env:

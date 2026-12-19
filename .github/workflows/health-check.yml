@@ -32,16 +32,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          filter: blob:none  # data/ (the archive) is not needed here
+          sparse-checkout: |
+            /*
+            !/data/
+          sparse-checkout-cone-mode: false
           ref: main
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: lab-ledger
-          path: ledger
-          persist-credentials: false
+      - name: Read the lab-ledger store (data/lab-ledger on main)
+        run: python3 ops/store.py get lab-ledger ledger
       - name: Verify the evidence ledger's hash chain
         run: |
           set -uo pipefail

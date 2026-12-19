@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.0 — main is the only permanent branch (Core C2, owner decision 2026-12-19)
+
+- Data branches replaced by stores, folders of `main`: `data/lab-ledger/`, `data/ace-ledger/`, `data/logs/<repository>/`, `data/archive/` (former branches, copied at their current heads). `ops/store.py` gives workflows get / change / put on a store; `put` never overwrites a store that changed after `get` (the re-chain loops get again). Intake, session, checkpoint, flow guard, ACE A/B, ACE experiment / finalize / conductor / watchdog and the health check use it.
+- Project submissions: `ops/pull_submissions.py` downloads the `lab-submissions` artifacts of each project's submission workflow (`intake_workflow` in `config/projects.json`) instead of cloning `lab-submissions` branches; the data archive keeps the artifacts permanently.
+- Workflow logs of all three repositories are archived here (`archive_workflow_logs.yml`, AETHER_DATA_TOKEN read): failed runs in full without timestamps, successful runs as a summary, cancelled and skipped runs as a header naming the replacing run, without download (Core C2).
+- Lab jobs check out `main` without `data/` (sparse, blobless). The data archive no longer copies disposable `aether-test-evolution/*` and `aether-drill/*` branches. Shared Core v3 in AGENTS.md; the chat writer validates the Aether-data archive before pushing.
+
 ## 0.11.17 — Data manifest
 
 - `ops/data-archive/manifest.py` writes `data/MANIFEST.json` (files, bytes and `.jsonl` rows per group, hash of the file listing) in every archive run and verifies a tree with `--check`. The chat job writes the same manifest at the root of the private `Aether-data`. Tests in `tests/test_data_manifest.py`. `data/README.md` no longer mentions copies of secrets.

@@ -28,6 +28,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          filter: blob:none  # data/ (the archive) is not needed here
+          sparse-checkout: |
+            /*
+            !/data/
+          sparse-checkout-cone-mode: false
           ref: main
           path: code
           persist-credentials: false
@@ -39,7 +44,7 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/code
         run: |
-          git clone -q --depth 1 --branch lab-ledger "https://github.com/${GITHUB_REPOSITORY}.git" ledger
+          python code/ops/store.py get lab-ledger ledger
           rc=0
           python -m polygon.flowguard --ledger-dir ledger --projects code/config/projects.json \
             --cycles code/config/cycles.json --out report.md || rc=$?

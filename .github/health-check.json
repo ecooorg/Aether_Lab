@@ -34,15 +34,18 @@
   ],
   "branches": [
     {
-      "branch": "lab-ledger",
+      "branch": "data/lab-ledger",
+      "path": "data/lab-ledger",
       "max_age_min": 180
     },
     {
-      "branch": "ace-ledger",
+      "branch": "data/ace-ledger",
+      "path": "data/ace-ledger",
       "max_age_min": 90
     },
     {
-      "branch": "workflow-logs",
+      "branch": "data/logs",
+      "path": "data/logs",
       "max_age_min": 330,
       "self_heal": "archive_workflow_logs.yml"
     }

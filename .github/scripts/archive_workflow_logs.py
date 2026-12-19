@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Copy GitHub Actions run logs into the `workflow-logs` branch so they are kept without a time limit.
+"""Copy GitHub Actions run logs into `data/logs/<repository>/` on main so they are kept without a time limit.
+
+Owner decision 2026-12-19 (Core C2): failed runs are kept in full (timestamps stripped), successful runs as a short
+summary (jobs, durations, test counts, warnings and errors), cancelled and skipped runs as one header naming the run
+that replaced them; their log archive is not downloaded at all.
 
 Run hourly by `.github/workflows/archive_workflow_logs.yml`. Standard library only; the GitHub API is reached through
 `gh api` (GH_TOKEN with `actions: read`). The workflow checks out the branch sparsely (index and state only) in --root and
@@ -36,7 +40,9 @@ MAX_FAILURES = 3  # passes in which a download failed before the attempt is reco
 README = """# workflow-logs
 
 Written only by `.github/workflows/archive_workflow_logs.yml` on `main` (script `.github/scripts/archive_workflow_logs.py`).
-Never edit by hand. Nothing here is ever deleted.
+Never edit by hand. Nothing here is ever deleted. Since 2026-12-19 (Core C2) failed runs are kept in full
+(`.log.gz`, timestamps stripped), successful runs as a summary (`.summary.gz`), cancelled and skipped runs as a header
+naming the replacing run (`.header.gz`); earlier files are full logs.
 
 - `workflow-logs/<workflow>/<YYYY-MM-DD>/<run_id>-a<attempt>-<conclusion>.log.gz`: full log of one run attempt
   (header with run metadata, then every job log). Read with `zcat` or Python `gzip`.
@@ -82,19 +88,10 @@ def conclusion_of(run: dict[str, Any], attempt: int) -> str:
 
 
 def render_log(run: dict[str, Any], attempt: int, archive: bytes) -> bytes:
-    """Header with run metadata, then every top-level job log of the zip (the per-step folders repeat them)."""
-    header = [
-        f"run_id: {run['id']}",
-        f"attempt: {attempt}",
-        f"workflow: {run.get('name')} ({run.get('path')})",
-        f"event: {run.get('event')}",
-        f"branch: {run.get('head_branch')}",
-        f"sha: {run.get('head_sha')}",
-        f"conclusion: {conclusion_of(run, attempt)}",
-        f"created_at: {run.get('created_at')}",
-        f"updated_at: {run.get('updated_at')}",
-        f"url: {run.get('html_url')}",
-    ]
+    """Header with run metadata, then every top-level job log of the zip (the per-step folders repeat them): in full
+    without timestamps for a failed run, as a per-job summary for a successful one."""
+    summary = compact_kind(run, attempt) == "summary"
+    header = header_lines(run, attempt) + (["log: summary (Core C2: successful run)"] if summary else [])
     out = io.StringIO()
     out.write("\n".join(header) + "\n")
     with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
@@ -106,8 +103,68 @@ def render_log(run: dict[str, Any], attempt: int, archive: bytes) -> bytes:
 
         for info in sorted(members, key=order):
             out.write(f"\n===== {info.filename} =====\n")
-            out.write(bundle.read(info).decode("utf-8", "replace"))
+            text = bundle.read(info).decode("utf-8", "replace")
+            if summary:
+                out.write("\n".join(summarize_job(text)) + "\n")
+            else:
+                out.write("\n".join(TIMESTAMP.sub("", line) for line in text.splitlines()) + "\n")
     return gzip.compress(out.getvalue().encode("utf-8"), compresslevel=9, mtime=0)
+
+
+TIMESTAMP = re.compile(r"^\ufeff?\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z ?")
+SUMMARY_LINE = re.compile(
+    r"(##\[(warning|error)\]|::(warning|error)|\bwarning\b|\berror\b|\bfailed\b|\bpassed\b|Tests?\b.*\d|"
+    r"Test Files|\d+ (passed|failed|skipped|errors?)|\bok \d+|# (pass|fail|tests)|Process completed with exit code)",
+    re.IGNORECASE,
+)
+MAX_SUMMARY_LINES = 30  # per job
+
+
+def compact_kind(run: dict[str, Any], attempt: int) -> str:
+    conclusion = conclusion_of(run, attempt)
+    if conclusion == "success":
+        return "summary"
+    if conclusion in ("cancelled", "skipped"):
+        return "header"
+    return "full"
+
+
+def header_lines(run: dict[str, Any], attempt: int) -> list[str]:
+    return [
+        f"run_id: {run['id']}",
+        f"attempt: {attempt}",
+        f"workflow: {run.get('name')} ({run.get('path')})",
+        f"event: {run.get('event')}",
+        f"branch: {run.get('head_branch')}",
+        f"sha: {run.get('head_sha')}",
+        f"conclusion: {conclusion_of(run, attempt)}",
+        f"created_at: {run.get('created_at')}",
+        f"updated_at: {run.get('updated_at')}",
+        f"url: {run.get('html_url')}",
+    ]
+
+
+def render_header(run: dict[str, Any], attempt: int, replaced_by: str) -> bytes:
+    lines = header_lines(run, attempt) + [f"replaced_by: {replaced_by or 'unknown'}", "log: not kept (Core C2)"]
+    return gzip.compress(("\n".join(lines) + "\n").encode("utf-8"), compresslevel=9, mtime=0)
+
+
+def summarize_job(text: str) -> list[str]:
+    stamps = [m.group(0).strip() for line in text.splitlines() if (m := TIMESTAMP.match(line))]
+    duration = ""
+    if len(stamps) >= 2:
+        try:
+            first = datetime.strptime(stamps[0][:19], "%Y-%m-%dT%H:%M:%S")
+            last = datetime.strptime(stamps[-1][:19], "%Y-%m-%dT%H:%M:%S")
+            duration = f"{int((last - first).total_seconds())} s"
+        except ValueError:
+            duration = ""
+    picked = []
+    for line in text.splitlines():
+        line = TIMESTAMP.sub("", line).rstrip()
+        if SUMMARY_LINE.search(line) and len(picked) < MAX_SUMMARY_LINES:
+            picked.append("  " + line[:240])
+    return [f"lines: {len(text.splitlines())}, duration: {duration or 'unknown'}"] + picked
 
 
 class Archive:
@@ -150,7 +207,8 @@ class Archive:
         self.dirty_days.add(day)
 
     def store(self, run: dict[str, Any], attempt: int, data: bytes) -> str:
-        name = f"{run['id']}-a{attempt}-{conclusion_of(run, attempt)}.log.gz"
+        suffix = {"full": "log", "summary": "summary", "header": "header"}[compact_kind(run, attempt)]
+        name = f"{run['id']}-a{attempt}-{conclusion_of(run, attempt)}.{suffix}.gz"
         rel = f"{TOP}/{workflow_slug(run)}/{run['created_at'][:10]}/{name}"
         target = self.root / rel
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -186,6 +244,20 @@ def list_window(api: Callable[[str], bytes], repo: str, start: datetime, end: da
         page += 1
 
 
+def replacements(runs: list[dict]) -> dict[Any, str]:
+    """For each cancelled or skipped run: the id of the next run of the same workflow on the same branch."""
+    out: dict[Any, str] = {}
+    ordered = sorted(runs, key=lambda r: (r["created_at"], r["id"]))
+    for i, run in enumerate(ordered):
+        if run.get("conclusion") not in ("cancelled", "skipped"):
+            continue
+        for later in ordered[i + 1 :]:
+            if later.get("workflow_id") == run.get("workflow_id") and later.get("head_branch") == run.get("head_branch"):
+                out[run["id"]] = str(later["id"])
+                break
+    return out
+
+
 def run_pass(
     archive: Archive,
     repo: str,
@@ -211,6 +283,7 @@ def run_pass(
             continue
         hold: datetime | None = None
         stop = False
+        replaced = replacements(runs)
         for run in sorted(runs, key=lambda r: (r["created_at"], r["id"])):
             created = parse_time(run["created_at"])
             if run.get("status") != "completed":
@@ -224,6 +297,12 @@ def run_pass(
                     hold = created if hold is None else min(hold, created)
                     stop = True
                     break
+                if compact_kind(run, attempt) == "header":
+                    blob = render_header(run, attempt, replaced.get(run["id"], ""))
+                    rel = archive.store(run, attempt, blob)
+                    archive.record(run, attempt, "archived", rel, len(blob))
+                    stats["archived"] += 1
+                    continue
                 budget -= 1
                 key = f"{run['id']}-a{attempt}"
                 latest = attempt == int(run.get("run_attempt") or 1)

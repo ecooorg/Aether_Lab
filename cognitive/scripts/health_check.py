@@ -159,8 +159,11 @@ def read_runs(repo: str, since: str, workflow_file: str | None = None) -> list[d
     return [json.loads(line) for line in out.splitlines() if line.strip()]
 
 
-def commit_time(repo: str, branch: str) -> str | None:
+def commit_time(repo: str, branch: str, path: str | None = None) -> str | None:
+    """Newest commit of a branch, or (Core C2: data stores are folders of main) newest commit touching ``path`` on main."""
     try:
+        if path:
+            return gh([f"repos/{repo}/commits?sha=main&path={path}&per_page=1", "--jq", ".[0].commit.committer.date"]).strip() or None
         return gh([f"repos/{repo}/commits/{branch}", "--jq", ".commit.committer.date"]).strip() or None
     except RuntimeError:
         return None
@@ -231,7 +234,7 @@ def run(config: dict, now: datetime, extras: list[dict], dry: bool, fetch: Calla
     checks += evaluate_liveness(runs, config.get("liveness", []), now)
     notes = []
     for rule in config.get("branches", []):
-        item = evaluate_branch(rule, commit_time(repo, rule["branch"]), now)
+        item = evaluate_branch(rule, commit_time(repo, rule["branch"], rule.get("path")), now)
         if not item["ok"] and rule.get("self_heal") and not dry:
             item["detail"] += f"; self-heal: {rule['self_heal']} {dispatch(repo, rule['self_heal'])}"
             notes.append(rule["branch"])

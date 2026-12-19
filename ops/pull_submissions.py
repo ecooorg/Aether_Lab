@@ -1,0 +1,83 @@
+"""Pull project submissions from the artifacts of each project's submission workflow (Core C2: no data branches).
+
+A project uploads the ``lab-submission@1`` files of every run as the artifact ``lab-submissions`` of its submission
+workflow (``intake_workflow`` in ``config/projects.json``). This downloads that artifact from the newest successful
+runs into ``<out>/<project>/submissions/``, the layout ``polygon.collect take`` reads; already taken files are skipped
+there by digest. Read-only: needs a token with Actions read on the project repositories (``GH_TOKEN``). The artifacts
+themselves are kept permanently in ``data/artifacts/`` by the data archive.
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+ARTIFACT = "lab-submissions"
+MAX_FILE_BYTES = 64 * 1024
+
+
+def gh(path: str) -> bytes:
+    done = subprocess.run(["gh", "api", path], capture_output=True, timeout=180, check=False)
+    if done.returncode != 0:
+        raise RuntimeError(f"{path}: {done.stderr.decode('utf-8', 'replace').strip()[:300]}")
+    return done.stdout
+
+
+def pull(config: Path, out: Path, runs: int, api=gh) -> dict[str, int]:
+    projects = json.loads(config.read_text(encoding="utf-8"))["projects"]
+    counts: dict[str, int] = {}
+    for key, row in sorted(projects.items()):
+        workflow = row.get("intake_workflow")
+        if not workflow:
+            continue
+        target = out / key / "submissions"
+        target.mkdir(parents=True, exist_ok=True)
+        counts[key] = 0
+        try:
+            listing = json.loads(
+                api(f"repos/{row['repository']}/actions/workflows/{workflow}/runs?status=success&per_page={runs}")
+            )
+        except RuntimeError as error:
+            print(f"{key}: runs not readable: {error}")
+            continue
+        for run in listing.get("workflow_runs", []):
+            try:
+                artifacts = json.loads(api(f"repos/{row['repository']}/actions/runs/{run['id']}/artifacts"))
+            except RuntimeError:
+                continue
+            for artifact in artifacts.get("artifacts", []):
+                if artifact.get("name") != ARTIFACT or artifact.get("expired"):
+                    continue
+                try:
+                    blob = api(f"repos/{row['repository']}/actions/artifacts/{artifact['id']}/zip")
+                except RuntimeError:
+                    continue
+                with zipfile.ZipFile(io.BytesIO(blob)) as bundle:
+                    for info in bundle.infolist():
+                        name = Path(info.filename).name
+                        if info.is_dir() or not name.endswith(".json") or info.file_size > MAX_FILE_BYTES:
+                            continue
+                        path = target / name
+                        if not path.exists():
+                            path.write_bytes(bundle.read(info))
+                            counts[key] += 1
+    return counts
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--config", type=Path, default=Path("config/projects.json"))
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--runs", type=int, default=24, help="newest successful runs per project to read")
+    args = parser.parse_args(argv)
+    print(json.dumps(pull(args.config, args.out, args.runs)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

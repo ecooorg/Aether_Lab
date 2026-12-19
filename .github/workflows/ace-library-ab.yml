@@ -23,6 +23,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          filter: blob:none  # data/ (the archive) is not needed here
+          sparse-checkout: |
+            /*
+            !/data/
+          sparse-checkout-cone-mode: false
           ref: main
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -51,6 +56,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          filter: blob:none  # data/ (the archive) is not needed here
+          sparse-checkout: |
+            /*
+            !/data/
+          sparse-checkout-cone-mode: false
           ref: main
           path: code
           persist-credentials: false
@@ -62,20 +72,16 @@ jobs:
           pattern: ab-*
           path: rows
           merge-multiple: true
-      - name: Summarize and store on lab-ledger
+      - name: Summarize and store in data/lab-ledger
         env:
           GH_TOKEN: ${{ github.token }}
           PYTHONPATH: ${{ github.workspace }}/code
         run: |
           python -m polygon.ace_ab summarize rows/*.json --out summary.json
-          git init -q ledger && cd ledger
-          git config user.name "aether-lab" && git config user.email "aether-lab@users.noreply.github.com"
-          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           for attempt in 1 2 3 4 5; do
-            git fetch -q --depth 1 origin lab-ledger && git reset -q --hard FETCH_HEAD
-            mkdir -p experiments && cp ../summary.json "experiments/ace-library-ab-${GITHUB_RUN_ID}.json"
-            git add experiments && git commit -qm "experiment: ACE library A/B ${GITHUB_RUN_ID}"
-            git push -q origin HEAD:refs/heads/lab-ledger && exit 0
+            python code/ops/store.py get lab-ledger ledger
+            mkdir -p ledger/experiments && cp summary.json "ledger/experiments/ace-library-ab-${GITHUB_RUN_ID}.json"
+            python code/ops/store.py put lab-ledger ledger "experiment: ACE library A/B ${GITHUB_RUN_ID}" && exit 0
             sleep $((attempt * 5))
           done
           exit 1

@@ -31,6 +31,9 @@ from pathlib import Path
 
 REPOS = ("Aether_Reverse", "Aether_Genesis", "Aether_Lab")
 OWNER = "ecooorg"
+# Core C2: automated disposable branches (a candidate under test, a rollback drill) are deleted by the run that made
+# them and hold nothing unique; they are never copied.
+DISPOSABLE = ("aether-test-evolution/", "aether-drill/")
 CODE_BRANCHES = {"aether-evolution-lineage", "feat/harder-tasks", "fix/health-check-lab-ci"}
 MAX_FILE_BYTES = 90 * 1024 * 1024  # GitHub refuses files over 100 MB; larger ones are recorded by hash only
 
@@ -161,7 +164,7 @@ def archive_branches(root: Path, token: str) -> dict:
         listing = subprocess.run(["git", "ls-remote", "--heads", url], capture_output=True, text=True, check=True)
         branches = [line.split("refs/heads/", 1)[1] for line in listing.stdout.splitlines() if "refs/heads/" in line]
         for branch in branches:
-            if branch == "main":
+            if branch == "main" or branch.startswith(DISPOSABLE):
                 continue
             target = root / "data" / "branches" / repo / safe(branch.replace("/", "__"))
             with tempfile.TemporaryDirectory() as tmp:

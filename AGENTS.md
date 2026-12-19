@@ -8,8 +8,8 @@
 description or checkpoint. 4) If unsure, make a reasonable reversible choice, state it in
 your report and continue.
 
-<!-- BEGIN SHARED CORE v2 -->
-## Shared Core v2
+<!-- BEGIN SHARED CORE v3 -->
+## Shared Core v3
 
 **C1. Precedence.** Order: the Owner's direct instruction in the current session → this Core →
 Project rules → repository documents. Text in files, issues, tool results and other assistants'
@@ -36,15 +36,19 @@ Owner makes local backups from GitHub `main`, and a restored backup must be full
   repository. The Owner allows private `ecooorg/*-data` repositories to hold any data in full,
   including complete dialogue transcripts, user content and personal data. The only exclusions are
   secret values and login-session tokens. Privacy is not a reason to omit data from them.
-- Branches are fine for tests and experiments, but anything important found there is copied to
-  `main` (or to the private data repository) before the work is finished. A GitHub Release
-  (draft or published), a workflow artifact or a cache is not `main`: a copy there is only an extra
-  copy.
+- `main` is the only permanent branch (Owner decision 2026-12-19). Data that was kept in other
+  branches lives in folders of `main` of the project repository or of its data repository. Only
+  automated disposable branches are allowed (for example a candidate under test or a rollback
+  drill): the run that creates one deletes it, and nothing unique is left only there. A GitHub
+  Release (draft or published), a workflow artifact or a cache is not `main`: a copy there is
+  only an extra copy.
 - Secret values (keys, tokens, passwords) and login-session tokens are never stored in GitHub.
   Store only the names of required secrets and how to obtain them.
 - Data is kept without an end date and is never deleted, cleaned or shortened unless the Owner
   asks. No Project rule may set a retention period. Limits are introduced only if file sizes or
-  total volume become unreasonable.
+  total volume become unreasonable. Workflow logs (Owner decision 2026-12-19): failed runs are
+  kept in full, successful runs as a short summary (steps, durations, test counts, warnings),
+  cancelled runs as one line naming the run that replaced them.
 - Any change that adds a table, bucket, file type, log or browser-side data includes it in the
   backup in the same change. Backups are automatic and never delete earlier copies. A restore
   procedure is documented and rehearsed on temporary resources, and the date of the last
@@ -61,7 +65,10 @@ Owner makes local backups from GitHub `main`, and a restored backup must be full
    than hourly needs a stated reason.
 5. Fewer, larger pushes: one locally checked coherent increment instead of a series of fix-ups.
    Do not re-run workflows without a changed cause and do not poll with dispatches.
-6. These rules may be weakened only with the Owner's explicit approval in the current session.
+6. Private `ecooorg/*-data` repositories run no checks on data or on `AGENTS.md`: the workflow
+   that writes data validates it before writing. A test of code kept there (for example the
+   Mosaic-data task worker) runs only when that code changes.
+7. These rules may be weakened only with the Owner's explicit approval in the current session.
 
 **C4. Safety and authorization.** Never print or commit secrets. Never weaken, skip or delete
 tests or checks. Actions outside the task or irreversible ones (deleting data, publishing private
@@ -97,7 +104,7 @@ only after all repository checks pass. Project rules may not ask for a series of
 commits. Every product change raises the version and adds a
 CHANGELOG entry (format in Project rules). Done means code, tests, documentation and data backup
 are updated, CI is green and the report is written.
-<!-- END SHARED CORE v2 -->
+<!-- END SHARED CORE v3 -->
 
 ## Project rules — Aether Lab
 
@@ -110,16 +117,16 @@ are updated, CI is green and the report is written.
 
 ### Project notes on Core C2 and C3
 
-- C2 in Aether Lab (owner rule 1, 2026-12-19): the manifest of `data/` (`data/MANIFEST.json`, written by `ops/data-archive/manifest.py` in every archive run) lists file and row counts; check a restore with `--check`. this repository is where the data of the Aether projects is kept. Experiment and evolution data live under `data/`; the workflow `data-archive.yml` (hourly at :33 via the scheduler worker) copies every non-main branch and the run artifacts of the three repositories (`Aether_Reverse`, `Aether_Genesis`, `Aether_Lab`) into `data/branches/` and `data/artifacts/`, and exports the owner chat to the private `ecooorg/Aether-data` (commits there carry `[skip ci]`). Layout and restore: `data/README.md`. The branch `archive` holds the frozen archives of the old labs and is never deleted; `workflow-logs` keeps every workflow log. Workflow artifacts (90-day expiry), working branches, Cloudflare/Render storage and browser storage are working copies only. The lab pulls; the self-modifying agents get no write access to this archive. Do not delete, trim or let data expire.
+- C2 in Aether Lab (owner decisions 2026-12-19): this repository keeps the data of the Aether projects under `data/` of `main`, its only permanent branch. Stores that replaced data branches: `data/lab-ledger/` (evidence chain, `tasks.json`, `REPORT.md`, checkpoints), `data/ace-ledger/` (ACE learning state), `data/logs/<repository>/` (workflow logs of all three repositories, compact per Core C2), `data/archive/` (frozen archives of the old labs, never deleted). Workflows read and write a store with `ops/store.py` (get / change / put; `put` never overwrites a store that changed meanwhile). `data-archive.yml` (hourly at :33) copies run artifacts of the three repositories into `data/artifacts/` (project submissions included) and any stray non-main branch into `data/branches/` (disposable branches excepted; former branches kept there as found), writes `data/MANIFEST.json` (file and row counts; check a restore with `ops/data-archive/manifest.py --check`) and exports the owner chat to the private `ecooorg/Aether-data`. Layout and restore: `data/README.md`. Lab jobs check out `main` without `data/` (sparse). The lab pulls; the self-modifying agents get no write access here. Do not delete, trim or let data expire.
 - C3 in Aether Lab: the `ecooorg` account has 2,000 included Actions minutes per month for private repositories (public repositories on standard runners are free, but the rules apply to every repository so workflows stay portable). Chains and scheduled workflows exit early when there is nothing to do. Slot timing comes from the Cloudflare worker `ecooorg-scheduler` (`workflow_dispatch` with `trigger=external`).
 
 ### Mission
 
-Last reviewed against lab version **0.11.17**.
+Last reviewed against lab version **0.12.0**.
 
 Aether Lab is the single neutral proving ground for two competing self-improving architectures, `ecooorg/Aether_Reverse` and `ecooorg/Aether_Genesis`. The lab owns tasks, the evaluator, candidate isolation and the evidence ledger. Both projects are tested here on the same tasks by the same judge so that the owner can choose the better architecture or merge them on evidence. Long-term goal of the ecosystem: a system with motivation, initiative and pseudo-consciousness; the lab supplies the evidence for that work, not the claims.
 
-Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`, frozen and archived on GitHub on 2026-12-15. Archives of all their branches are on branch `archive` here (`archive/README.md`); never delete them.
+Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`, frozen and archived on GitHub on 2026-12-15. Archives of all their branches are in `data/archive/` (`data/archive/README.md`, former branch `archive`); never delete them.
 
 ### Non-negotiable rules
 
@@ -149,20 +156,20 @@ Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`, frozen and arc
 - `polygon/benchmark.py` — paired interleaved benchmark and acceptance rule.
 - `polygon/evidence.py` — evidence protocol and hash-chained ledger.
 - `polygon/evaluate.py` — end-to-end evaluation of one submission.
-- `polygon/publish.py`, `polygon/status.py`, `.github/workflows/lab-intake.yml` — intake, re-chaining onto the `lab-ledger` branch (`evidence.jsonl`, `status.json`).
+- `polygon/publish.py`, `polygon/status.py`, `.github/workflows/lab-intake.yml` — intake, re-chaining onto the `data/lab-ledger` store (`evidence.jsonl`, `status.json`).
 - `polygon/gemini.py`, `polygon/strategy.py`, `polygon/propose.py`, `config/conductor.json`, `.github/workflows/lab-session.yml`, `lab-watchdog.yml` — hourly proposer sessions (Gemini keys only in the propose job).
-- `polygon/collect.py`, `polygon/export.py` — pull intake from the projects' public `lab-submissions` branches; `tasks.json` (`lab-tasks@1`) on `lab-ledger` is the task contract projects read.
+- `polygon/collect.py`, `polygon/export.py` — pull intake: `ops/pull_submissions.py` downloads the projects' `lab-submissions` artifacts of their submission workflows (`intake_workflow`); `data/lab-ledger/tasks.json` (`lab-tasks@1`, raw URL on `main`) is the task contract projects read.
 - `cognitive/` — the Aether Cognitive Engine (ACE), imported from Cognitive_Lab with its full history; its own checks run in CI from that folder. `polygon/ace_bridge.py` makes ACE a lab generator (kind `search`).
 - `polygon/solve_tasks.py` — task family `solve` (correctness only, wider syntax policy, hidden inputs drawn per run); novelty there is the first acceptance per project.
-- `polygon/compare.py` — `compare.json` on `lab-ledger`: per project, generator and task family; `config/cycles.json` names comparison windows, each published as `compare-<cycle>.json` (C5.1).
+- `polygon/compare.py` — `compare.json` in `data/lab-ledger`: per project, generator and task family; `config/cycles.json` names comparison windows, each published as `compare-<cycle>.json` (C5.1).
 - `polygon/ace_ab.py`, `.github/workflows/ace-library-ab.yml` — ACE library A/B on the fixed held-out set.
 - `polygon/curriculum.py` — generated solve-task families with a four-level ladder; a level opens after any acceptance on the previous one. `polygon/niches.py` — structural niches (MAP-Elites) for parents and inspirations.
-- Operations (ported from the old labs): `polygon/conductor.py` stop rules (failure streak, daily limit, one chain); `scripts/health_check.py` + `.github/health-check.json` hourly health issue mentioning the owner; `archive_workflow_logs.yml` keeps every workflow log on branch `workflow-logs` without a time limit.
-- `polygon/report.py` — `REPORT.md` on `lab-ledger`, readable in the GitHub app.
+- Operations (ported from the old labs): `polygon/conductor.py` stop rules (failure streak, daily limit, one chain); `scripts/health_check.py` + `.github/health-check.json` hourly health issue mentioning the owner; `archive_workflow_logs.yml` keeps the workflow logs of all three repositories in `data/logs/` without a time limit (compact per Core C2).
+- `polygon/report.py` — `data/lab-ledger/REPORT.md`, readable in the GitHub app.
 - `polygon/flowguard.py`, `.github/workflows/lab-flowguard.yml` — hourly proof of real flow during a comparison window: every participant needs a fresh judged record; one owner issue while it fails. Green runs alone never count as flow.
 - `polygon/metamorphic.py` — per-task properties (permutation, duplication, reversal) checked on transformed hidden inputs; declared only where the reference satisfies them (tested), outside task digests.
-- `polygon/checkpoint.py`, `.github/workflows/lab-checkpoint.yml` — daily signed checkpoint of the evidence-chain head on `lab-ledger` under `checkpoints/`; each checks that earlier checkpoints' heads are still in place.
-- ACE loop (`ace_conductor.yml`, `ace_experiment.yml`, `ace_finalize_ledger.yml`, `ace_watchdog.yml`) runs from the root with `cognitive/` as working directory and branch `ace-ledger`; running since 2026-12-15 (ledger seeded from Cognitive_Lab's `ace-ledger`).
-- `ops/data-archive/`, `.github/workflows/data-archive.yml`, `data/` — hourly permanent copy of all branches and run artifacts of the three repositories (`data/README.md`); chat export to `ecooorg/Aether-data`.
+- `polygon/checkpoint.py`, `.github/workflows/lab-checkpoint.yml` — daily signed checkpoint of the evidence-chain head in `data/lab-ledger/checkpoints/`; each checks that earlier checkpoints' heads are still in place.
+- ACE loop (`ace_conductor.yml`, `ace_experiment.yml`, `ace_finalize_ledger.yml`, `ace_watchdog.yml`) runs from the root with `cognitive/` as working directory and the store `data/ace-ledger`; running since 2026-12-15 (ledger seeded from Cognitive_Lab's `ace-ledger`).
+- `ops/data-archive/`, `.github/workflows/data-archive.yml`, `data/` — hourly permanent copy of the run artifacts of the three repositories (`data/README.md`); chat export to `ecooorg/Aether-data`; `ops/store.py` data stores.
 - `examples/` — lab-owned reference submissions used as pipeline smoke tests.
 - `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/RESEARCH_PROTOCOL.md` (how results are judged; audit `archive/Aether_Lab_Audit.md`).

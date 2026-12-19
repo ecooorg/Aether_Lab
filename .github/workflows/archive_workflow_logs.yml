@@ -1,6 +1,8 @@
-# Copies the logs of every completed workflow run into the branch `workflow-logs` (folder workflow-logs/<workflow>/<day>/),
-# so they are kept after GitHub's log and artifact retention ends. Trusted script from main; the log branch has no workflows,
-# so its commits start nothing. Layout and rules: README.md on that branch and docs (see CHANGELOG).
+# Copies the logs of every completed workflow run of Aether_Reverse, Aether_Genesis and Aether_Lab into
+# data/logs/<repository>/workflow-logs/<workflow>/<day>/ on main (Core C2: main is the only permanent branch), compact
+# per the owner decision of 2026-12-19: failures in full, successes as a summary, cancelled runs as one header.
+# Reading uses AETHER_DATA_TOKEN (Actions read on the three repositories); the push uses GITHUB_TOKEN, so it starts no
+# workflow. This is the only writer of data/logs/.
 name: Archive workflow logs
 
 on:
@@ -34,42 +36,45 @@ jobs:
           sparse-checkout: .github/scripts
           path: trusted
 
-      - name: Check out the log branch (index and state only)
+      - name: Check out data/logs of main (index and state only)
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          url="https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git"
-          if git ls-remote --exit-code --heads "$url" workflow-logs >/dev/null 2>&1; then
-            git clone -q --depth 1 --filter=blob:none --no-checkout --branch workflow-logs "$url" logs
-            git -C logs sparse-checkout set --no-cone '/README.md' '/workflow-logs/_state.json' '/workflow-logs/_index/'
-            git -C logs checkout -q workflow-logs
-          else
-            git init -q -b workflow-logs logs
-            git -C logs remote add origin "$url"
-          fi
+          git clone -q --depth 1 --filter=blob:none --sparse --branch main \
+            "https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git" logs
+          git -C logs sparse-checkout set --no-cone '/data/logs/*/README.md' '/data/logs/*/workflow-logs/_state.json' \
+            '/data/logs/*/workflow-logs/_index/'
 
       - name: Copy logs of completed runs
         env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.AETHER_DATA_TOKEN }}
           MAX_RUNS: ${{ inputs.max_runs || '500' }}
         run: |
           set -euo pipefail
           case "$MAX_RUNS" in ''|*[!0-9]*) echo "max_runs must be a number"; exit 1;; esac
-          python3 -I trusted/.github/scripts/archive_workflow_logs.py --repo "$REPOSITORY" --root logs --max-runs "$MAX_RUNS"
+          for repo in Aether_Reverse Aether_Genesis Aether_Lab; do
+            python3 -I trusted/.github/scripts/archive_workflow_logs.py --repo "ecooorg/$repo" \
+              --root "logs/data/logs/$repo" --max-runs "$MAX_RUNS" --time-budget 900
+          done
 
-      - name: Commit and push the log branch
+      - name: Commit and push to main
         env:
           RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
           cd logs
-          git add --sparse -A .
+          git add --sparse -A data/logs
           if git diff --cached --quiet; then
             echo "Nothing new to archive."
             exit 0
           fi
-          git -c user.name="aether-log-archiver" -c user.email="noreply@github.com" commit -q -m "Archive workflow logs (run $RUN_ID)"
-          git push -q origin HEAD:refs/heads/workflow-logs
+          git -c user.name="aether-log-archiver" -c user.email="noreply@github.com" commit -q -m "logs: archive workflow logs (run $RUN_ID)"
+          for attempt in 1 2 3 4 5 6; do
+            if git push -q origin HEAD:refs/heads/main; then exit 0; fi
+            git fetch -q --depth 200 --filter=blob:none origin main
+            git -c user.name="aether-log-archiver" -c user.email="noreply@github.com" rebase -q FETCH_HEAD
+            sleep $((attempt * 3))
+          done
+          exit 1

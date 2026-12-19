@@ -74,7 +74,7 @@ def test_completed_runs_are_stored_per_workflow_with_index_and_state(tmp_path):
     api = FakeApi([run(1, 30), run(2, 20, conclusion="failure", path=".github/workflows/Lab Ledger.yml")])
     stats = one_pass(tmp_path, api)
     assert stats["archived"] == 2
-    first = tmp_path / "workflow-logs/ci/2026-12-13/1-a1-success.log.gz"
+    first = tmp_path / "workflow-logs/ci/2026-12-13/1-a1-success.summary.gz"  # Core C2: successful runs as summary
     text = gzip.decompress(first.read_bytes()).decode()
     assert text.startswith("run_id: 1\n") and "sha: abc" in text
     assert text.index("0_lint.txt") < text.index("1_build.txt") and "step copy" not in text
@@ -101,7 +101,7 @@ def test_a_run_in_progress_holds_the_cursor_until_it_completes(tmp_path):
     runs[0].update(status="completed", conclusion="cancelled")
     api = FakeApi(runs)
     assert one_pass(tmp_path, api)["archived"] == 1
-    assert (tmp_path / "workflow-logs/ci/2026-12-13/1-a1-cancelled.log.gz").exists()
+    assert (tmp_path / "workflow-logs/ci/2026-12-13/1-a1-cancelled.header.gz").exists()  # Core C2: header only
 
 
 def test_expired_logs_are_recorded_once_and_not_retried(tmp_path):
@@ -119,7 +119,7 @@ def test_a_failing_download_is_retried_then_recorded_after_three_passes(tmp_path
     for expected in (0, 0, 1):
         stats = one_pass(tmp_path, FakeApi([run(1, 30), run(2, 20)], errors=error))
         assert stats["unavailable"] == expected
-    assert (tmp_path / "workflow-logs/ci/2026-12-13/2-a1-success.log.gz").exists()
+    assert (tmp_path / "workflow-logs/ci/2026-12-13/2-a1-success.summary.gz").exists()
     assert json.loads((tmp_path / "workflow-logs/_state.json").read_text())["failures"] == {}
 
 
@@ -128,14 +128,14 @@ def test_the_download_budget_resumes_where_it_stopped(tmp_path):
     assert one_pass(tmp_path, FakeApi(runs), max_runs=1)["archived"] == 1
     assert one_pass(tmp_path, FakeApi(runs), max_runs=1)["archived"] == 1
     assert one_pass(tmp_path, FakeApi(runs), max_runs=5)["archived"] == 1
-    assert len(list((tmp_path / "workflow-logs/ci").rglob("*.log.gz"))) == 3
+    assert len(list((tmp_path / "workflow-logs/ci").rglob("*.summary.gz"))) == 3
 
 
 def test_earlier_attempts_use_the_attempt_endpoint(tmp_path):
     api = FakeApi([run(7, 30, attempt=2)])
     one_pass(tmp_path, api)
     assert api.downloads() == ["repos/o/r/actions/runs/7/attempts/1/logs", "repos/o/r/actions/runs/7/logs"]
-    assert (tmp_path / "workflow-logs/ci/2026-12-13/7-a1-earlier-attempt.log.gz").exists()
+    assert (tmp_path / "workflow-logs/ci/2026-12-13/7-a1-earlier-attempt.log.gz").exists()  # kept in full
 
 
 def test_a_crowded_window_is_split_below_the_listing_limit(tmp_path):

@@ -30,6 +30,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          filter: blob:none  # data/ (the archive) is not needed here
+          sparse-checkout: |
+            /*
+            !/data/
+          sparse-checkout-cone-mode: false
           ref: main
           path: code
           persist-credentials: false
@@ -40,7 +45,7 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/code
         run: |
-          git clone -q --depth 1 --branch lab-ledger "https://github.com/${GITHUB_REPOSITORY}.git" snapshot
+          python code/ops/store.py get lab-ledger snapshot
           stamp=$(date -u +%Y-%m-%dT%H%MZ)
           python -m polygon.checkpoint --ledger snapshot/evidence.jsonl --checkpoints snapshot/checkpoints \
             --out "out/${stamp}.json"
@@ -55,19 +60,14 @@ jobs:
         run: |
           gh attestation verify "$CHECKPOINT" --repo "$GITHUB_REPOSITORY" \
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/lab-checkpoint.yml"
-      - name: Store the checkpoint on lab-ledger
+      - name: Store the checkpoint in data/lab-ledger
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git init -q ledger && cd ledger
-          git config user.name "aether-lab" && git config user.email "aether-lab@users.noreply.github.com"
-          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           for attempt in 1 2 3 4 5 6; do
-            git fetch -q --depth 1 origin lab-ledger && git reset -q --hard FETCH_HEAD
-            mkdir -p checkpoints && cp "../$CHECKPOINT" checkpoints/
-            git add checkpoints
-            git commit -qm "checkpoint ${GITHUB_RUN_ID}"
-            if git push -q origin HEAD:refs/heads/lab-ledger; then exit 0; fi
+            python code/ops/store.py get lab-ledger ledger
+            mkdir -p ledger/checkpoints && cp "$CHECKPOINT" ledger/checkpoints/
+            if python code/ops/store.py put lab-ledger ledger "checkpoint ${GITHUB_RUN_ID}"; then exit 0; fi
             sleep $((attempt * 5))
           done
           exit 1

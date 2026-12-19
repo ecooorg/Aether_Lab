@@ -51,6 +51,11 @@ jobs:
       - name: Check out trusted code from main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          filter: blob:none  # data/ (the archive) is not needed here
+          sparse-checkout: |
+            /*
+            !/data/
+          sparse-checkout-cone-mode: false
           ref: main
           persist-credentials: false
 
@@ -71,10 +76,10 @@ jobs:
           gh api "repos/$REPOSITORY/actions/workflows/ace_finalize_ledger.yml/runs?per_page=30" \
             --jq '[.workflow_runs[] | {id, status, conclusion, created_at, updated_at, head_branch}]' > conductor/finalize_runs.json || echo '[]' > conductor/finalize_runs.json
           seq=0
-          if gh api "repos/$REPOSITORY/contents/head.json?ref=ace-ledger" --jq .content | base64 -d > conductor/head.json 2>/dev/null; then
+          if gh api "repos/$REPOSITORY/contents/data/ace-ledger/head.json?ref=main" --jq .content | base64 -d > conductor/head.json 2>/dev/null; then
             seq="$(python -c "import json; print(int(json.load(open('conductor/head.json')).get('seq', 0)))" 2>/dev/null || echo 0)"
           fi
-          ids="$(gh api "repos/$REPOSITORY/contents/skills?ref=ace-ledger" --jq '[.[] | select(.name | endswith(".json")) | .name[:-5]]' 2>/dev/null || echo '[]')"
+          ids="$(gh api "repos/$REPOSITORY/contents/data/ace-ledger/skills?ref=main" --jq '[.[] | select(.name | endswith(".json")) | .name[:-5]]' 2>/dev/null || echo '[]')"
           printf '{"seq": %s, "skill_ids": %s}\n' "$seq" "${ids:-[]}" > conductor/ledger.json
           git rev-parse HEAD > conductor/main_sha.txt
 
