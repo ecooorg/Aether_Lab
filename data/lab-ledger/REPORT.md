@@ -1,6 +1,6 @@
 # Aether Lab report
 
-Lab 0.13.0 · 2026-12-19T12:13:48Z · 1270 evidence records (chain head `63e8fa94f9ea`).
+Lab 0.13.1 · 2026-12-19T13:13:58Z · 1275 evidence records (chain head `62f05f50b1e7`).
 
 ## Projects
 
@@ -9,7 +9,7 @@ Lab 0.13.0 · 2026-12-19T12:13:48Z · 1270 evidence records (chain head `63e8fa9
 | aether_genesis | participant | 201 | 57 | 46 | 0.229 [0.176, 0.292] | – | 0.269 | 0.325 | 34/46 |
 | aether_reverse | participant | 585 | 375 | 46 | 0.079 [0.059, 0.103] | 0.054 | 0.388 | 0.834 | 33/46 |
 | control | control | 4 | 4 | 0 | 0 [0, 0.49] | – | – | – | 0/46 |
-| lab | research | 480 | 261 | 70 | 0.146 [0.117, 0.18] | 0.159 | 0.122 | 0.951 | 42/46 |
+| lab | research | 485 | 263 | 70 | 0.144 [0.116, 0.178] | 0.157 | 0.117 | 0.953 | 42/46 |
 
 Participant ranking by novel rate: aether_genesis, aether_reverse (participants only; research generators and controls are reported apart).
 
@@ -23,7 +23,7 @@ Participant ranking by novel rate: aether_genesis, aether_reverse (participants 
 | aether_reverse | aether-reverse-cognitive | 585 | 46 | 0.079 | 847398 | 3513.5 |
 | control | lab-known-solution | 4 | 0 | 0 | 0 | 0 |
 | lab | ace-synthesizer | 4 | 3 | 0.75 | 0 | 1 |
-| lab | lab-proposer | 430 | 62 | 0.144 | 439995 | 1641.3 |
+| lab | lab-proposer | 435 | 62 | 0.142 | 447425 | 1654.6 |
 | lab | lab-schema-search | 46 | 5 | 0.109 | 0 | 45.3 |
 
 ## Self-model calibration by task class and ladder level
@@ -198,8 +198,8 @@ Participant ranking by novel rate: aether_genesis, aether_reverse (participants 
 | aether_reverse | aether-reverse-cognitive | window_max_sum_l1 | 11 | 0.106 | 0.909 | -0.281 |
 | aether_reverse | aether-reverse-cognitive | window_max_sum_l2 | 10 | 0.002 | 1 | – |
 | aether_reverse | aether-reverse-cognitive | window_max_sum_l3 | 15 | 0.001 | 1 | – |
-| lab | all | balanced_mod | 10 | 0.247 | 0.2 | -0.544 |
-| lab | all | distinct_windows | 24 | 0.154 | 0.875 | -0.406 |
+| lab | all | balanced_mod | 11 | 0.23 | 0.182 | -0.548 |
+| lab | all | distinct_windows | 27 | 0.165 | 0.852 | -0.309 |
 | lab | all | drops_by | 29 | 0.277 | 0.517 | -0.11 |
 | lab | all | kth_distinct | 17 | 0.162 | 0.941 | -1.928 |
 | lab | all | lis_gap | 38 | 0.213 | 0.789 | -0.282 |
@@ -209,14 +209,14 @@ Participant ranking by novel rate: aether_genesis, aether_reverse (participants 
 | lab | all | speed | 85 | 0.211 | 0.224 | -0.216 |
 | lab | all | subarrays_to | 32 | 0.243 | 0.406 | -0.007 |
 | lab | all | window_max_sum | 39 | 0.194 | 0.795 | -0.187 |
-| lab | all | zigzag | 23 | 0.125 | 0.957 | -2.011 |
+| lab | all | zigzag | 24 | 0.153 | 0.917 | -1.002 |
 | lab | all | balanced_mod_l0 | 4 | 0.278 | 0.5 | -0.11 |
-| lab | all | balanced_mod_l1 | 2 | 0.18 | 0 | – |
+| lab | all | balanced_mod_l1 | 3 | 0.141 | 0 | – |
 | lab | all | balanced_mod_l2 | 4 | 0.25 | 0 | – |
 | lab | all | distinct_windows_l0 | 7 | 0.285 | 0.571 | -0.166 |
-| lab | all | distinct_windows_l1 | 5 | 0.098 | 1 | – |
+| lab | all | distinct_windows_l1 | 7 | 0.178 | 0.857 | -0.454 |
 | lab | all | distinct_windows_l2 | 6 | 0.105 | 1 | – |
-| lab | all | distinct_windows_l3 | 6 | 0.095 | 1 | – |
+| lab | all | distinct_windows_l3 | 7 | 0.084 | 1 | – |
 | lab | all | drops_by_l0 | 7 | 0.252 | 0.714 | -0.235 |
 | lab | all | drops_by_l1 | 6 | 0.277 | 0.333 | -0.246 |
 | lab | all | drops_by_l2 | 7 | 0.319 | 0.571 | -0.304 |
@@ -247,14 +247,14 @@ Participant ranking by novel rate: aether_genesis, aether_reverse (participants 
 | lab | all | window_max_sum_l3 | 8 | 0.229 | 0.75 | -0.222 |
 | lab | all | zigzag_l0 | 4 | 0.116 | 1 | – |
 | lab | all | zigzag_l1 | 6 | 0.085 | 1 | – |
-| lab | all | zigzag_l2 | 7 | 0.08 | 1 | – |
+| lab | all | zigzag_l2 | 8 | 0.169 | 0.875 | -0.542 |
 | lab | all | zigzag_l3 | 6 | 0.224 | 0.833 | -0.615 |
 | lab | ace-synthesizer | kth_distinct | 2 | 0.41 | 0.5 | -0.64 |
 | lab | ace-synthesizer | speed | 2 | 0.01 | 1 | – |
 | lab | ace-synthesizer | kth_distinct_l0 | 1 | 0.01 | 1 | – |
 | lab | ace-synthesizer | kth_distinct_l1 | 1 | 0.81 | 0 | – |
-| lab | lab-proposer | balanced_mod | 10 | 0.247 | 0.2 | -0.544 |
-| lab | lab-proposer | distinct_windows | 24 | 0.154 | 0.875 | -0.406 |
+| lab | lab-proposer | balanced_mod | 11 | 0.23 | 0.182 | -0.548 |
+| lab | lab-proposer | distinct_windows | 27 | 0.165 | 0.852 | -0.309 |
 | lab | lab-proposer | drops_by | 24 | 0.302 | 0.417 | -0.241 |
 | lab | lab-proposer | kth_distinct | 14 | 0.127 | 1 | – |
 | lab | lab-proposer | lis_gap | 32 | 0.21 | 0.812 | -0.382 |
@@ -264,14 +264,14 @@ Participant ranking by novel rate: aether_genesis, aether_reverse (participants 
 | lab | lab-proposer | speed | 83 | 0.216 | 0.205 | -0.326 |
 | lab | lab-proposer | subarrays_to | 31 | 0.245 | 0.387 | -0.035 |
 | lab | lab-proposer | window_max_sum | 37 | 0.195 | 0.784 | -0.152 |
-| lab | lab-proposer | zigzag | 23 | 0.125 | 0.957 | -2.011 |
+| lab | lab-proposer | zigzag | 24 | 0.153 | 0.917 | -1.002 |
 | lab | lab-proposer | balanced_mod_l0 | 4 | 0.278 | 0.5 | -0.11 |
-| lab | lab-proposer | balanced_mod_l1 | 2 | 0.18 | 0 | – |
+| lab | lab-proposer | balanced_mod_l1 | 3 | 0.141 | 0 | – |
 | lab | lab-proposer | balanced_mod_l2 | 4 | 0.25 | 0 | – |
 | lab | lab-proposer | distinct_windows_l0 | 7 | 0.285 | 0.571 | -0.166 |
-| lab | lab-proposer | distinct_windows_l1 | 5 | 0.098 | 1 | – |
+| lab | lab-proposer | distinct_windows_l1 | 7 | 0.178 | 0.857 | -0.454 |
 | lab | lab-proposer | distinct_windows_l2 | 6 | 0.105 | 1 | – |
-| lab | lab-proposer | distinct_windows_l3 | 6 | 0.095 | 1 | – |
+| lab | lab-proposer | distinct_windows_l3 | 7 | 0.084 | 1 | – |
 | lab | lab-proposer | drops_by_l0 | 5 | 0.289 | 0.6 | -0.204 |
 | lab | lab-proposer | drops_by_l1 | 5 | 0.3 | 0.2 | -0.876 |
 | lab | lab-proposer | drops_by_l2 | 6 | 0.346 | 0.5 | -0.384 |
@@ -302,7 +302,7 @@ Participant ranking by novel rate: aether_genesis, aether_reverse (participants 
 | lab | lab-proposer | window_max_sum_l3 | 8 | 0.229 | 0.75 | -0.222 |
 | lab | lab-proposer | zigzag_l0 | 4 | 0.116 | 1 | – |
 | lab | lab-proposer | zigzag_l1 | 6 | 0.085 | 1 | – |
-| lab | lab-proposer | zigzag_l2 | 7 | 0.08 | 1 | – |
+| lab | lab-proposer | zigzag_l2 | 8 | 0.169 | 0.875 | -0.542 |
 | lab | lab-proposer | zigzag_l3 | 6 | 0.224 | 0.833 | -0.615 |
 | lab | lab-schema-search | drops_by | 5 | 0.16 | 1 | – |
 | lab | lab-schema-search | kth_distinct | 1 | 0.16 | 1 | – |
