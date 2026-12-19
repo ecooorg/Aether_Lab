@@ -1,0 +1,97 @@
+{
+  "source_commit": "a631fd6882d1ab4d49353989877e69e78256ccb7",
+  "candidates": {
+    "sum_of_values": [
+      {
+        "source": "def solve(values):\n    def _sum(idx, acc):\n        if idx == len(values):\n            return acc\n        return _sum(idx + 1, acc + values[idx])\n    return _sum(0, 0)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    from functools import reduce\n    return reduce(lambda x, y: x + y, values, 0)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    def _sum(lst, acc):\n        if not lst:\n            return acc\n        return _sum(lst[1:], acc + lst[0])\n    return _sum(values, 0)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      }
+    ],
+    "maximum_or_zero": [
+      {
+        "source": "def solve(values):\n    return sorted(values)[-1] if values else 0\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return sorted(values)[-1] if values else 0\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return sorted(values)[-1] if values else 0\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      }
+    ],
+    "count_distinct": [
+      {
+        "source": "def solve(values):\n    return len(dict.fromkeys(values))\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return len({*values})\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      }
+    ],
+    "count_positive_even": [
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      }
+    ],
+    "second_largest_distinct": [
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      }
+    ]
+  }
+}
