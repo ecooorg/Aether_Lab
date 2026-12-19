@@ -3,6 +3,7 @@
 ## 0.11.14 — Data archive (Owner rule 1)
 
 - `.github/workflows/data-archive.yml` (hourly at :33 via the scheduler worker) copies every non-main branch of the three repositories into `data/branches/` and run artifacts into `data/artifacts/` (content-addressed, 400 per run, resumable); the `chat` job exports the Aether chat through OIDC into the private `ecooorg/Aether-data`. Downloads go through `gh` (the token is dropped on the blob-storage redirect); code branches use shallow clones.
+- Chat export commits to `ecooorg/Aether-data` carry `[skip ci]` (private repository, billable minutes).
 - `data/README.md`: layout and restore; `data/` is excluded from ruff and pytest (archived candidates and branch copies are data, not lab code). The lab pulls; the self-modifying agents get no write access to the archive.
 
 ## 0.11.13 — Four new curriculum families; scheduler backstop for the Genesis shadow chain
