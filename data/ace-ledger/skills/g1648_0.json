@@ -1,0 +1,155 @@
+{
+  "cost": {
+    "max_steps": 73
+  },
+  "counterexamples": [
+    {
+      "expected": 1,
+      "input": [
+        -6
+      ],
+      "reason": "output differs from the checker"
+    },
+    {
+      "expected": 1,
+      "input": [
+        1,
+        -5,
+        -6
+      ],
+      "reason": "output differs from the checker"
+    },
+    {
+      "expected": 1,
+      "input": [
+        -9,
+        1,
+        -5,
+        -6
+      ],
+      "reason": "output differs from the checker"
+    },
+    {
+      "expected": 2,
+      "input": [
+        -4,
+        -4
+      ],
+      "reason": "output differs from the checker"
+    }
+  ],
+  "depends_on": [
+    "count_even",
+    "g1013_0"
+  ],
+  "evidence": {
+    "candidates": 28612,
+    "code_sha": "ebb5290a49edba3999dcd1f6bf3af7a938fd8cb6",
+    "config_digest": "c1a27a3834fbe0f8a2aa2790d67ccc2b07ffd02e6858de2acb57fb89efb1dba6",
+    "iterations": 5,
+    "learn_status": "converged",
+    "learner_version": "0.34.1",
+    "oracle_queries": 326,
+    "seed": 1647
+  },
+  "holdout": {
+    "accuracy": 1.0,
+    "seed": 1647,
+    "size": 100
+  },
+  "input_types": [
+    "list"
+  ],
+  "limitations": [
+    "Verified only on lists of at most 12 integers in [-9, 9].",
+    "Verified by holdout and counterexample search, not by proof."
+  ],
+  "output_type": "int",
+  "postconditions": [],
+  "preconditions": {
+    "input_type": "list",
+    "max_length": 12,
+    "value_range": [
+      -9,
+      9
+    ]
+  },
+  "program": "(@count_even (@g1013_0 x))",
+  "skill_id": "g1648_0",
+  "status": "verified",
+  "task_family": "gen_d4",
+  "task_name": "g1648_0",
+  "training_examples": [
+    {
+      "input": [
+        -2,
+        -7,
+        5,
+        7,
+        -3,
+        -8,
+        2,
+        1,
+        0,
+        8
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        1,
+        5,
+        3,
+        6
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        4,
+        1,
+        1,
+        -7,
+        -5,
+        -8,
+        -6,
+        -5,
+        -2,
+        -5,
+        3
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        -6
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        1,
+        -5,
+        -6
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        -9,
+        1,
+        -5,
+        -6
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        -4,
+        -4
+      ],
+      "output": 2
+    }
+  ],
+  "version": 1
+}
