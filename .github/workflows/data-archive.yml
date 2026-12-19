@@ -1,9 +1,9 @@
 name: Data archive
 
-# Owner decision 2026-12-19: every piece of project data lives permanently in main. This copies workflow artifacts
-# (deleted by GitHub after 90 days) and all non-main branches of Aether_Reverse, Aether_Genesis and Aether_Lab into
-# data/ of this repository (ops/data-archive/archive_data.py). Started hourly by the ecooorg-scheduler worker and on
-# dispatch; idempotent and incremental.
+# Owner decision 2026-12-19 (Core C2, Aether_Lab exception): the whole repository stays under 100 MB. This copies the
+# run artifacts of Aether_Reverse, Aether_Genesis and Aether_Lab into data/ as daily slices (ops/data-archive/slices.py),
+# then prunes old slices and logs (ops/data-archive/prune.py). Started hourly by the ecooorg-scheduler worker and on
+# dispatch; idempotent and incremental. squash-history.yml keeps .git small.
 on:
   workflow_dispatch:
     inputs:
@@ -41,6 +41,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.AETHER_DATA_TOKEN }}
         run: python ops/data-archive/population.py --target data/evolution/genesis
+      - name: Prune old slices and logs (size budget)
+        run: python ops/data-archive/prune.py --root .
       - name: Write the manifest (file and row counts)
         run: python ops/data-archive/manifest.py --root data --out data/MANIFEST.json
       - name: Commit and push

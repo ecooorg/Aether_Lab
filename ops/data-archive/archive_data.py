@@ -27,13 +27,18 @@ import subprocess
 import tempfile
 import urllib.request
 import zipfile
+from datetime import UTC, datetime
 from pathlib import Path
+
+from slices import SKIP_ARTIFACTS, SLICE_ARTIFACTS, SLICE_FILES, artifact_family, slice_dir, write_slice
 
 REPOS = ("Aether_Reverse", "Aether_Genesis", "Aether_Lab")
 OWNER = "ecooorg"
 # Core C2: automated disposable branches (a candidate under test, a rollback drill) are deleted by the run that made
 # them and hold nothing unique; they are never copied.
 DISPOSABLE = ("aether-test-evolution/", "aether-drill/")
+# Former data branches are copied under their own folders of main (data/logs, data/ace-ledger, ...): never again here.
+COPIED_ELSEWHERE = {"workflow-logs", "ace-ledger", "lab-ledger", "archive"}
 CODE_BRANCHES = {"aether-evolution-lineage", "feat/harder-tasks", "fix/health-check-lab-ci"}
 MAX_FILE_BYTES = 90 * 1024 * 1024  # GitHub refuses files over 100 MB; larger ones are recorded by hash only
 
@@ -74,66 +79,96 @@ def safe(name: str) -> str:
     return "".join(ch if ch.isalnum() or ch in "-_." else "_" for ch in name)[:120] or "_"
 
 
+def list_artifacts(repo: str, token: str) -> list:
+    out, page = [], 1
+    while True:
+        batch = api(f"/repos/{OWNER}/{repo}/actions/artifacts?per_page=100&page={page}", token)["artifacts"]
+        if not batch:
+            return out
+        out.extend(a for a in batch if not a["expired"])
+        page += 1
+
+
 def archive_artifacts(root: Path, token: str, limit: int) -> dict:
+    """Copy new artifacts. Size policy (Owner decision 2026-12-19, repository budget 100 MB): log artifacts are skipped
+    (the logs are under data/logs); cumulative files (SLICE_FILES) are kept as one xz slice per day, taken from the
+    newest artifact of a finished UTC day; everything else is stored once by content as before."""
     base = root / "data" / "artifacts"
     objects = base / "objects"
     index_path = base / "index.json"
     index = json.loads(index_path.read_text()) if index_path.exists() else {"done": {}}
     done = {repo: set(ids) for repo, ids in index["done"].items()}
+    today = datetime.now(UTC).strftime("%Y-%m-%d")
     copied = 0
     for repo in REPOS:
         seen = done.setdefault(repo, set())
-        page = 1
-        while copied < limit:
-            batch = api(f"/repos/{OWNER}/{repo}/actions/artifacts?per_page=100&page={page}", token)["artifacts"]
-            if not batch:
+        artifacts = list_artifacts(repo, token)
+        newest: dict = {}
+        for artifact in artifacts:
+            family = artifact_family(artifact["name"])
+            key = (family, artifact["created_at"][:10])
+            if family in SLICE_ARTIFACTS and (key not in newest or artifact["created_at"] > newest[key]["created_at"]):
+                newest[key] = artifact
+        for artifact in artifacts:
+            if copied >= limit:
                 break
-            for artifact in batch:
-                if copied >= limit:
-                    break
-                if artifact["expired"] or str(artifact["id"]) in seen:
-                    continue
-                run = artifact.get("workflow_run") or {}
-                try:
-                    blob = download(artifact["archive_download_url"], token)
-                    files = {}
-                    with zipfile.ZipFile(io.BytesIO(blob)) as archive:
-                        for member in archive.infolist():
-                            if member.is_dir():
-                                continue
-                            data = archive.read(member)
-                            files[member.filename] = {
-                                "sha256": store(objects, data),
-                                "size": len(data),
-                                "stored": len(data) <= MAX_FILE_BYTES,
-                            }
-                except Exception as exc:  # noqa: BLE001 - recorded, retried next run
-                    print(f"skip {repo} {artifact['id']}: {type(exc).__name__}")
-                    continue
-                workflow = safe(_workflow_name(repo, run, token))
-                manifest = base / repo / workflow / str(run.get("id", "no-run")) / f"{safe(artifact['name'])}.json"
-                manifest.parent.mkdir(parents=True, exist_ok=True)
-                manifest.write_text(
-                    json.dumps(
-                        {
-                            "repository": f"{OWNER}/{repo}",
-                            "artifact_id": artifact["id"],
-                            "name": artifact["name"],
-                            "created_at": artifact["created_at"],
-                            "size_in_bytes": artifact["size_in_bytes"],
-                            "workflow_run": run,
-                            "files": files,
-                        },
-                        indent=2,
-                        sort_keys=True,
-                    )
-                    + "\n"
-                )
+            if str(artifact["id"]) in seen:
+                continue
+            family = artifact_family(artifact["name"])
+            day = artifact["created_at"][:10]
+            if family.startswith(SKIP_ARTIFACTS):
                 seen.add(str(artifact["id"]))
-                copied += 1
-                if copied % 50 == 0:
-                    print(f"{copied} artifacts copied", flush=True)
-            page += 1
+                continue
+            sliced = family in SLICE_ARTIFACTS
+            if sliced:
+                if day >= today:
+                    continue  # the day is not finished: its slice comes from the last artifact of the day
+                if newest[(family, day)]["id"] != artifact["id"]:
+                    seen.add(str(artifact["id"]))
+                    continue
+            run = artifact.get("workflow_run") or {}
+            try:
+                blob = download(artifact["archive_download_url"], token)
+                files = {}
+                with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+                    for member in archive.infolist():
+                        if member.is_dir():
+                            continue
+                        data = archive.read(member)
+                        entry = {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+                        if sliced and member.filename in SLICE_FILES:
+                            path = write_slice(slice_dir(root, repo, family, member.filename), day, data)
+                            entry.update(stored=False, slice=path.relative_to(root).as_posix())
+                        else:
+                            entry["sha256"] = store(objects, data)
+                            entry["stored"] = len(data) <= MAX_FILE_BYTES
+                        files[member.filename] = entry
+            except Exception as exc:  # noqa: BLE001 - recorded, retried next run
+                print(f"skip {repo} {artifact['id']}: {type(exc).__name__}")
+                continue
+            workflow = safe(_workflow_name(repo, run, token))
+            manifest = base / repo / workflow / str(run.get("id", "no-run")) / f"{safe(artifact['name'])}.json"
+            manifest.parent.mkdir(parents=True, exist_ok=True)
+            manifest.write_text(
+                json.dumps(
+                    {
+                        "repository": f"{OWNER}/{repo}",
+                        "artifact_id": artifact["id"],
+                        "name": artifact["name"],
+                        "created_at": artifact["created_at"],
+                        "size_in_bytes": artifact["size_in_bytes"],
+                        "workflow_run": run,
+                        "files": files,
+                    },
+                    indent=2,
+                    sort_keys=True,
+                )
+                + "\n"
+            )
+            seen.add(str(artifact["id"]))
+            copied += 1
+            if copied % 50 == 0:
+                print(f"{copied} artifacts copied", flush=True)
     index["done"] = {repo: sorted(ids) for repo, ids in done.items()}
     index_path.parent.mkdir(parents=True, exist_ok=True)
     index_path.write_text(json.dumps(index, indent=1, sort_keys=True) + "\n")
@@ -164,7 +199,7 @@ def archive_branches(root: Path, token: str) -> dict:
         listing = subprocess.run(["git", "ls-remote", "--heads", url], capture_output=True, text=True, check=True)
         branches = [line.split("refs/heads/", 1)[1] for line in listing.stdout.splitlines() if "refs/heads/" in line]
         for branch in branches:
-            if branch == "main" or branch.startswith(DISPOSABLE):
+            if branch == "main" or branch.startswith(DISPOSABLE) or branch in COPIED_ELSEWHERE:
                 continue
             target = root / "data" / "branches" / repo / safe(branch.replace("/", "__"))
             with tempfile.TemporaryDirectory() as tmp:

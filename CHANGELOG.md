@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 — Size budget: slices, 100 MB (owner decision 2026-12-19)
+
+- The whole repository stays under 100 MB (Core v5 C2 exception). `slices.py`: cumulative run files (agent `memory.db`, trial state) are kept as one xz slice per finished day, thinned by tiers, 40 MB budget. `prune.py` (every archive run): failed-run logs 7 days, others 2 days, `_index` lines kept. `squash-history.yml` (weekly) drops the Git history of `data/`. `compact_legacy.py` converted the old data once: 2.6 GB became about 60 MB; duplicate branch copies, disposable-branch snapshots and the retired labs' archives were removed.
+
 ## 0.12.3 — Shared Core v4; data branches retired
 
 - Shared Core v4: rulesets protect only `main`; a former data branch is deleted only at its verified copied commit. `retire-branches.yml` deleted `lab-ledger`, `ace-ledger`, `workflow-logs`, `archive` here, `workflow-logs`, `lab-submissions`, `aether-evolution-lineage` in Aether_Reverse, `genesis-evolution`, `lab-submissions` in Aether_Genesis and `archive` in JobSprache (all at the copied commits).
