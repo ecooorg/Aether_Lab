@@ -72,6 +72,11 @@ jobs:
         run: |
           set -euo pipefail
           python trusted/ops/store.py get ace-ledger ledger
+          # the state before this experiment, for the change journal data/ace-history (owner 2026-12-19)
+          mkdir -p before
+          [ -f ledger/world_model.json ] && cp ledger/world_model.json before/
+          [ -d ledger/skills ] && cp -r ledger/skills before/
+          [ -f ledger/head.json ] && cp ledger/head.json before/
           [ -f ledger/README.md ] || printf '# ACE ledger\n\nWritten only by the trusted ACE Finalize Ledger workflow. Do not edit by hand.\n' > ledger/README.md
 
       - name: Download the experiment artifact (data only)
@@ -115,6 +120,23 @@ jobs:
           # ace-ledger-writer is the only writer of data/ace-ledger, so a conflict (exit 3) cannot come from another
           # ledger write; it fails the run instead of overwriting anything.
           python trusted/ops/store.py put ace-ledger ledger "ledger: experiment run $RUN_ID"
+
+      - name: Record what this experiment changed in data/ace-history (diff journal; owner 2026-12-19)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          seq_of() { python -c 'import json,sys; print(json.load(open(sys.argv[1]))["seq"])' "$1" 2>/dev/null || echo none; }
+          before_seq="$(seq_of before/head.json)"; after_seq="$(seq_of ledger/head.json)"
+          if [ "$after_seq" = "none" ] || [ "$after_seq" = "$before_seq" ]; then echo "Nothing was recorded; no diff."; exit 0; fi
+          for attempt in 1 2 3; do
+            python trusted/ops/store.py get ace-history history
+            python trusted/ops/data-archive/state_history.py record --before before --after ledger --history history \
+              --seq "$after_seq" --run-id "$RUN_ID"
+            if python trusted/ops/store.py put ace-history history "ace-history: experiment run $RUN_ID"; then exit 0; fi
+          done
+          exit 1
 
       - name: Hand the next decision back to the conductor (owner 2026-12-12; the conductor applies every limit)
         # The 6-hour cron rarely fires here; after every finalization (also a failed one) the conductor decides whether to start the next one.

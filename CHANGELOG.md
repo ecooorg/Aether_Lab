@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.4 — Diff journal of the ACE state
+
+- Owner decision 2026-12-19: keep the differences, not copies. `ops/data-archive/state_history.py` records what each experiment changed in the ACE state (`world_model.json`, `skills/`) as a leaf-level JSON diff (set / delete paths) in `data/ace-history/diffs/`, with a snapshot at the start and once per ISO week; `rebuild` restores the state after any recorded experiment. Measured on two consecutive real states: 188 changed leaves, 1.06 KB xz per experiment against 554 KB xz for a full copy (13 MB raw). `ace_finalize_ledger.yml` writes it after every recorded experiment (store `ace-history`); the journal is never pruned.
+- Genesis keeps the program of every improvement in `generations.jsonl` (Aether_Genesis), so the population history is complete too.
+
 ## 0.13.3 — Size budget: artifacts were 2.4 GB
 
 - `data/artifacts/objects` held 2.4 GB on 2026-12-19 (ZIP of main 260 MB, budget 100 MB): every ACE experiment artifact carries the whole ACE state (`world_model.json`, 13 MB, which `data/ace-ledger` already holds; 2.2 GB of copies) and every Stage A matrix run ~200 per-seed files (200 MB). `slices.dropped()` now skips these copies, cumulative Genesis state and any single file over 1 MB (hash and size stay in the manifest; long lists of skipped files are folded into one line); `compact_legacy.py` applied it to the existing store.
