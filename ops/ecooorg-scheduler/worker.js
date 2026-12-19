@@ -13,6 +13,7 @@ export const PLAN = [
   [[0, 30], null, 'Aether_Lab', 'ace_watchdog.yml', EXT],
   [[10, 25, 40, 55], null, 'Aether_Reverse', 'aether_test_evolution.yml', null],
   [[12, 42], null, 'Aether_Genesis', 'stage-b-shadow.yml', null], // backstop of the self-chaining shadow cycle (2026-12-18)
+  [[33], null, 'Aether_Lab', 'data-archive.yml', null], // permanent data archive into main and Aether-data (2026-12-19)
   [[15, 45], null, 'Aether_Reverse', 'aether_pulse.yml', null],
   [[20], EVERY_3H, 'Aether_Reverse', 'health-check.yml', null],
   [[20], EVERY_3H, 'Aether_Genesis', 'health-check.yml', null],
