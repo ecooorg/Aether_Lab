@@ -5,6 +5,8 @@
 // Deployed through the Cloudflare API; this file is the reviewed source.
 const EXT = { trigger: 'external' };
 const EVERY_3H = [0, 3, 6, 9, 12, 15, 18, 21];
+const EVERY_TICK = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+const EVERY_10 = [0, 10, 20, 30, 40, 50];
 export const PLAN = [
   // [minutes, hours (null = every hour), repository, workflow, inputs]
   [[7], null, 'Aether_Genesis', 'lab-submission.yml', EXT],
@@ -19,6 +21,11 @@ export const PLAN = [
   [[20], EVERY_3H, 'Aether_Genesis', 'health-check.yml', null],
   [[20], EVERY_3H, 'Aether_Lab', 'health-check.yml', null],
   [[50], [5], 'JobSprache', 'monitor.yml', null],
+  // Mosaic (public repository, no Actions-minutes cost). Its own GitHub cron fired about once in five hours (2026-12-19).
+  [EVERY_TICK, null, 'Mosaic', 'immogr-archive-collector.yml', null], // source collection, every 5 minutes (own queue)
+  [EVERY_10, null, 'Mosaic', 'immogr-archive-processing.yml', null], // property extraction, every 10 minutes (own queue)
+  [[17], [3], 'Mosaic', 'immogr-candidates-export.yml', null], // daily external-search candidates HTML into Mosaic-data
+  [[41], [2], 'Mosaic', 'data-backup.yml', null], // nightly D1/R2 backup into Mosaic-data
 ];
 async function dispatch(env, repo, workflow, inputs) {
   const body = { ref: 'main' };
