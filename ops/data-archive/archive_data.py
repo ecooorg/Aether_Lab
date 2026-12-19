@@ -49,11 +49,13 @@ def api(path: str, token: str) -> dict:
 
 
 def download(url: str, token: str) -> bytes:
-    request = urllib.request.Request(
-        url, headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+    """Artifact zip through gh, which drops the token on the redirect to blob storage (urllib keeps it, and the
+    storage host then refuses or stalls)."""
+    path = url.split("https://api.github.com", 1)[1]
+    done = subprocess.run(
+        ["gh", "api", path], capture_output=True, timeout=180, check=True, env={**os.environ, "GH_TOKEN": token}
     )
-    with urllib.request.urlopen(request, timeout=300) as response:
-        return response.read()
+    return done.stdout
 
 
 def store(objects: Path, data: bytes) -> str:
@@ -126,6 +128,8 @@ def archive_artifacts(root: Path, token: str, limit: int) -> dict:
                 )
                 seen.add(str(artifact["id"]))
                 copied += 1
+                if copied % 50 == 0:
+                    print(f"{copied} artifacts copied", flush=True)
             page += 1
     index["done"] = {repo: sorted(ids) for repo, ids in done.items()}
     index_path.parent.mkdir(parents=True, exist_ok=True)
@@ -162,7 +166,8 @@ def archive_branches(root: Path, token: str) -> dict:
             target = root / "data" / "branches" / repo / safe(branch.replace("/", "__"))
             with tempfile.TemporaryDirectory() as tmp:
                 if branch in CODE_BRANCHES:
-                    subprocess.run(["git", "clone", "-q", "--filter=blob:none", url, tmp], check=True)
+                    # shallow clones: a blobless full clone made format-patch fetch blobs one by one (an hour+)
+                    subprocess.run(["git", "clone", "-q", "--depth", "300", "--branch", "main", url, tmp], check=True)
                     subprocess.run(
                         [
                             "git",
@@ -170,6 +175,8 @@ def archive_branches(root: Path, token: str) -> dict:
                             tmp,
                             "fetch",
                             "-q",
+                            "--depth",
+                            "300",
                             "origin",
                             f"+refs/heads/{branch}:refs/remotes/origin/{branch}",
                         ],

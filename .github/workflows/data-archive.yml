@@ -10,7 +10,7 @@ on:
       max_artifacts:
         description: "Artifacts to copy in this run"
         required: false
-        default: "800"
+        default: "400"
 
 permissions:
   contents: write
@@ -22,7 +22,7 @@ concurrency:
 jobs:
   archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,7 +36,7 @@ jobs:
           GH_TOKEN: ${{ secrets.AETHER_DATA_TOKEN }}
         run: |
           if [ -z "$GH_TOKEN" ]; then echo "::error::AETHER_DATA_TOKEN is not set"; exit 1; fi
-          python ops/data-archive/archive_data.py --root . --max-artifacts "${{ inputs.max_artifacts || '800' }}"
+          python ops/data-archive/archive_data.py --root . --max-artifacts "${{ inputs.max_artifacts || '400' }}"
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
