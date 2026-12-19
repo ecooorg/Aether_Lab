@@ -8,25 +8,25 @@
     "aether_genesis": {
       "by_family": {
         "solve": {
-          "accepted": 35,
-          "attempts": 145,
+          "accepted": 40,
+          "attempts": 151,
           "failed": 10,
-          "novel": 34,
+          "novel": 39,
           "novel_per_1k_tokens": null,
-          "novel_per_attempt": 0.2345,
-          "novel_per_search_hour": 7490.04,
+          "novel_per_attempt": 0.2583,
+          "novel_per_search_hour": 7033.33,
           "novel_rate_ci95": [
-            0.1729,
-            0.3097
+            0.1951,
+            0.3335
           ],
           "refused": 0,
           "requests": 0,
-          "seconds": 16.3,
+          "seconds": 20.0,
           "self_model": {
-            "base_rate": 0.2593,
-            "brier": 0.1326,
-            "forecasts": 135,
-            "skill": 0.3093
+            "base_rate": 0.2837,
+            "brier": 0.1376,
+            "forecasts": 141,
+            "skill": 0.3227
           },
           "tokens": 0
         },
@@ -79,25 +79,25 @@
           "tokens": 0
         },
         "genesis-program-schema-search": {
-          "accepted": 55,
-          "attempts": 95,
+          "accepted": 60,
+          "attempts": 101,
           "failed": 0,
-          "novel": 44,
+          "novel": 49,
           "novel_per_1k_tokens": null,
-          "novel_per_attempt": 0.4632,
-          "novel_per_search_hour": 7361.48,
+          "novel_per_attempt": 0.4851,
+          "novel_per_search_hour": 7017.32,
           "novel_rate_ci95": [
-            0.3663,
-            0.5629
+            0.39,
+            0.5814
           ],
           "refused": 0,
           "requests": 0,
-          "seconds": 21.5,
+          "seconds": 25.1,
           "self_model": {
-            "base_rate": 0.5789,
-            "brier": 0.226,
-            "forecasts": 95,
-            "skill": 0.0727
+            "base_rate": 0.5941,
+            "brier": 0.2275,
+            "forecasts": 101,
+            "skill": 0.0568
           },
           "tokens": 0
         },
@@ -177,6 +177,18 @@
           },
           "genesis-program-schema-search": {
             "by_class": {
+              "balanced_mod": {
+                "base_rate": 0.75,
+                "brier": 0.25,
+                "forecasts": 4,
+                "skill": -0.3333
+              },
+              "distinct_windows": {
+                "base_rate": 1.0,
+                "brier": 0.25,
+                "forecasts": 2,
+                "skill": null
+              },
               "drops_by": {
                 "base_rate": 1.0,
                 "brier": 0.25,
@@ -233,6 +245,36 @@
               }
             },
             "by_level": {
+              "balanced_mod_l0": {
+                "base_rate": 0.5,
+                "brier": 0.25,
+                "forecasts": 2,
+                "skill": 0.0
+              },
+              "balanced_mod_l1": {
+                "base_rate": 1.0,
+                "brier": 0.25,
+                "forecasts": 1,
+                "skill": null
+              },
+              "balanced_mod_l2": {
+                "base_rate": 1.0,
+                "brier": 0.25,
+                "forecasts": 1,
+                "skill": null
+              },
+              "distinct_windows_l0": {
+                "base_rate": 1.0,
+                "brier": 0.25,
+                "forecasts": 1,
+                "skill": null
+              },
+              "distinct_windows_l1": {
+                "base_rate": 1.0,
+                "brier": 0.25,
+                "forecasts": 1,
+                "skill": null
+              },
               "drops_by_l0": {
                 "base_rate": 1.0,
                 "brier": 0.25,
@@ -416,6 +458,18 @@
         },
         "total": {
           "by_class": {
+            "balanced_mod": {
+              "base_rate": 0.75,
+              "brier": 0.25,
+              "forecasts": 4,
+              "skill": -0.3333
+            },
+            "distinct_windows": {
+              "base_rate": 1.0,
+              "brier": 0.25,
+              "forecasts": 2,
+              "skill": null
+            },
             "drops_by": {
               "base_rate": 1.0,
               "brier": 0.25,
@@ -472,6 +526,36 @@
             }
           },
           "by_level": {
+            "balanced_mod_l0": {
+              "base_rate": 0.5,
+              "brier": 0.25,
+              "forecasts": 2,
+              "skill": 0.0
+            },
+            "balanced_mod_l1": {
+              "base_rate": 1.0,
+              "brier": 0.25,
+              "forecasts": 1,
+              "skill": null
+            },
+            "balanced_mod_l2": {
+              "base_rate": 1.0,
+              "brier": 0.25,
+              "forecasts": 1,
+              "skill": null
+            },
+            "distinct_windows_l0": {
+              "base_rate": 1.0,
+              "brier": 0.25,
+              "forecasts": 1,
+              "skill": null
+            },
+            "distinct_windows_l1": {
+              "base_rate": 1.0,
+              "brier": 0.25,
+              "forecasts": 1,
+              "skill": null
+            },
             "drops_by_l0": {
               "base_rate": 1.0,
               "brier": 0.25,
@@ -645,14 +729,19 @@
       },
       "class": "participant",
       "initiative": {
-        "choice_gain": 0.325,
-        "even_spread_rate": 0.7038,
-        "largest_share": 0.239,
-        "novel_rate": 0.2289,
-        "tasks_touched": 42
+        "choice_gain": 0.34,
+        "even_spread_rate": 0.7246,
+        "largest_share": 0.232,
+        "novel_rate": 0.2464,
+        "tasks_touched": 47
       },
       "solved": [
         "balanced_brackets",
+        "balanced_mod_l0",
+        "balanced_mod_l1",
+        "balanced_mod_l2",
+        "distinct_windows_l0",
+        "distinct_windows_l1",
         "drops_by_l0",
         "drops_by_l1",
         "drops_by_l2",
@@ -688,25 +777,25 @@
         "window_max_sum_l3"
       ],
       "total": {
-        "accepted": 57,
-        "attempts": 201,
+        "accepted": 62,
+        "attempts": 207,
         "failed": 20,
-        "novel": 46,
+        "novel": 51,
         "novel_per_1k_tokens": null,
-        "novel_per_attempt": 0.2289,
-        "novel_per_search_hour": 7667.77,
+        "novel_per_attempt": 0.2464,
+        "novel_per_search_hour": 7280.72,
         "novel_rate_ci95": [
-          0.1762,
-          0.2917
+          0.1927,
+          0.3093
         ],
         "refused": 0,
         "requests": 0,
-        "seconds": 21.6,
+        "seconds": 25.2,
         "self_model": {
-          "base_rate": 0.3149,
-          "brier": 0.1578,
-          "forecasts": 181,
-          "skill": 0.2687
+          "base_rate": 0.3316,
+          "brier": 0.1607,
+          "forecasts": 187,
+          "skill": 0.2747
         },
         "tokens": 0
       }
@@ -714,27 +803,27 @@
     "aether_reverse": {
       "by_family": {
         "solve": {
-          "accepted": 358,
-          "attempts": 489,
+          "accepted": 360,
+          "attempts": 495,
           "failed": 0,
-          "novel": 33,
-          "novel_per_1k_tokens": 0.0439,
-          "novel_per_attempt": 0.0675,
-          "novel_per_search_hour": 42.7,
+          "novel": 34,
+          "novel_per_1k_tokens": 0.0448,
+          "novel_per_attempt": 0.0687,
+          "novel_per_search_hour": 43.51,
           "novel_rate_ci95": [
-            0.0485,
-            0.0933
+            0.0496,
+            0.0945
           ],
           "refused": 0,
-          "requests": 1208,
-          "seconds": 2782.4,
+          "requests": 1220,
+          "seconds": 2813.1,
           "self_model": {
-            "base_rate": 0.7321,
-            "brier": 0.1356,
-            "forecasts": 489,
-            "skill": 0.3087
+            "base_rate": 0.7273,
+            "brier": 0.1366,
+            "forecasts": 495,
+            "skill": 0.3111
           },
-          "tokens": 751988
+          "tokens": 759571
         },
         "speed": {
           "accepted": 17,
@@ -762,27 +851,27 @@
       },
       "by_generator": {
         "aether-reverse-cognitive": {
-          "accepted": 375,
-          "attempts": 585,
+          "accepted": 377,
+          "attempts": 591,
           "failed": 0,
-          "novel": 46,
-          "novel_per_1k_tokens": 0.0543,
-          "novel_per_attempt": 0.0786,
-          "novel_per_search_hour": 47.13,
+          "novel": 47,
+          "novel_per_1k_tokens": 0.055,
+          "novel_per_attempt": 0.0795,
+          "novel_per_search_hour": 47.74,
           "novel_rate_ci95": [
-            0.0595,
-            0.1033
+            0.0603,
+            0.1042
           ],
           "refused": 0,
-          "requests": 1424,
-          "seconds": 3513.5,
+          "requests": 1436,
+          "seconds": 3544.2,
           "self_model": {
-            "base_rate": 0.641,
-            "brier": 0.1408,
-            "forecasts": 585,
-            "skill": 0.3882
+            "base_rate": 0.6379,
+            "brier": 0.1416,
+            "forecasts": 591,
+            "skill": 0.3869
           },
-          "tokens": 847398
+          "tokens": 854981
         }
       },
       "calibration": {
@@ -802,10 +891,10 @@
                 "skill": -0.2149
               },
               "drops_by": {
-                "base_rate": 0.2,
-                "brier": 0.3584,
-                "forecasts": 5,
-                "skill": -1.2399
+                "base_rate": 0.2727,
+                "brier": 0.2841,
+                "forecasts": 11,
+                "skill": -0.4326
               },
               "kth_distinct": {
                 "base_rate": 1.0,
@@ -904,6 +993,12 @@
                 "brier": 0.3584,
                 "forecasts": 5,
                 "skill": -1.2399
+              },
+              "drops_by_l1": {
+                "base_rate": 0.3333,
+                "brier": 0.2223,
+                "forecasts": 6,
+                "skill": -0.0002
               },
               "kth_distinct_l0": {
                 "base_rate": 1.0,
@@ -1067,10 +1162,10 @@
               "skill": -0.2149
             },
             "drops_by": {
-              "base_rate": 0.2,
-              "brier": 0.3584,
-              "forecasts": 5,
-              "skill": -1.2399
+              "base_rate": 0.2727,
+              "brier": 0.2841,
+              "forecasts": 11,
+              "skill": -0.4326
             },
             "kth_distinct": {
               "base_rate": 1.0,
@@ -1169,6 +1264,12 @@
               "brier": 0.3584,
               "forecasts": 5,
               "skill": -1.2399
+            },
+            "drops_by_l1": {
+              "base_rate": 0.3333,
+              "brier": 0.2223,
+              "forecasts": 6,
+              "skill": -0.0002
             },
             "kth_distinct_l0": {
               "base_rate": 1.0,
@@ -1319,11 +1420,11 @@
       },
       "class": "participant",
       "initiative": {
-        "choice_gain": 0.834,
-        "even_spread_rate": 0.0942,
+        "choice_gain": 0.83,
+        "even_spread_rate": 0.0958,
         "largest_share": 0.051,
-        "novel_rate": 0.0786,
-        "tasks_touched": 45
+        "novel_rate": 0.0795,
+        "tasks_touched": 46
       },
       "solved": [
         "balanced_brackets",
@@ -1332,6 +1433,7 @@
         "distinct_windows_l1",
         "distinct_windows_l2",
         "drops_by_l0",
+        "drops_by_l1",
         "kth_distinct_l0",
         "kth_distinct_l1",
         "kth_distinct_l2",
@@ -1361,27 +1463,27 @@
         "window_max_sum_l3"
       ],
       "total": {
-        "accepted": 375,
-        "attempts": 585,
+        "accepted": 377,
+        "attempts": 591,
         "failed": 0,
-        "novel": 46,
-        "novel_per_1k_tokens": 0.0543,
-        "novel_per_attempt": 0.0786,
-        "novel_per_search_hour": 47.13,
+        "novel": 47,
+        "novel_per_1k_tokens": 0.055,
+        "novel_per_attempt": 0.0795,
+        "novel_per_search_hour": 47.74,
         "novel_rate_ci95": [
-          0.0595,
-          0.1033
+          0.0603,
+          0.1042
         ],
         "refused": 0,
-        "requests": 1424,
-        "seconds": 3513.5,
+        "requests": 1436,
+        "seconds": 3544.2,
         "self_model": {
-          "base_rate": 0.641,
-          "brier": 0.1408,
-          "forecasts": 585,
-          "skill": 0.3882
+          "base_rate": 0.6379,
+          "brier": 0.1416,
+          "forecasts": 591,
+          "skill": 0.3869
         },
-        "tokens": 847398
+        "tokens": 854981
       }
     },
     "control": {
@@ -1448,27 +1550,27 @@
     "lab": {
       "by_family": {
         "solve": {
-          "accepted": 235,
-          "attempts": 381,
+          "accepted": 238,
+          "attempts": 387,
           "failed": 1,
           "novel": 42,
-          "novel_per_1k_tokens": 0.1101,
-          "novel_per_attempt": 0.1102,
-          "novel_per_search_hour": 108.56,
+          "novel_per_1k_tokens": 0.108,
+          "novel_per_attempt": 0.1085,
+          "novel_per_search_hour": 107.93,
           "novel_rate_ci95": [
-            0.0826,
-            0.1457
+            0.0813,
+            0.1435
           ],
           "refused": 0,
-          "requests": 575,
-          "seconds": 1392.7,
+          "requests": 586,
+          "seconds": 1400.9,
           "self_model": {
-            "base_rate": 0.618,
-            "brier": 0.2206,
-            "forecasts": 377,
-            "skill": 0.0657
+            "base_rate": 0.6162,
+            "brier": 0.2192,
+            "forecasts": 383,
+            "skill": 0.0734
           },
-          "tokens": 381333
+          "tokens": 389002
         },
         "speed": {
           "accepted": 28,
@@ -1519,27 +1621,27 @@
           "tokens": 0
         },
         "lab-proposer": {
-          "accepted": 244,
-          "attempts": 435,
+          "accepted": 247,
+          "attempts": 441,
           "failed": 7,
           "novel": 62,
-          "novel_per_1k_tokens": 0.1386,
-          "novel_per_attempt": 0.1425,
-          "novel_per_search_hour": 134.9,
+          "novel_per_1k_tokens": 0.1362,
+          "novel_per_attempt": 0.1406,
+          "novel_per_search_hour": 134.23,
           "novel_rate_ci95": [
-            0.1128,
-            0.1785
+            0.1112,
+            0.1761
           ],
           "refused": 0,
-          "requests": 714,
-          "seconds": 1654.6,
+          "requests": 725,
+          "seconds": 1662.8,
           "self_model": {
-            "base_rate": 0.5655,
-            "brier": 0.2109,
-            "forecasts": 412,
-            "skill": 0.1416
+            "base_rate": 0.5646,
+            "brier": 0.2097,
+            "forecasts": 418,
+            "skill": 0.1468
           },
-          "tokens": 447425
+          "tokens": 455094
         },
         "lab-schema-search": {
           "accepted": 16,
@@ -1600,22 +1702,22 @@
           "lab-proposer": {
             "by_class": {
               "balanced_mod": {
-                "base_rate": 0.1818,
-                "brier": 0.2303,
-                "forecasts": 11,
-                "skill": -0.5483
+                "base_rate": 0.1667,
+                "brier": 0.2145,
+                "forecasts": 12,
+                "skill": -0.5442
               },
               "distinct_windows": {
-                "base_rate": 0.8519,
-                "brier": 0.1652,
-                "forecasts": 27,
-                "skill": -0.3091
+                "base_rate": 0.8571,
+                "brier": 0.1607,
+                "forecasts": 28,
+                "skill": -0.3127
               },
               "drops_by": {
-                "base_rate": 0.4167,
-                "brier": 0.3016,
-                "forecasts": 24,
-                "skill": -0.2407
+                "base_rate": 0.4074,
+                "brier": 0.293,
+                "forecasts": 27,
+                "skill": -0.2136
               },
               "kth_distinct": {
                 "base_rate": 1.0,
@@ -1666,10 +1768,10 @@
                 "skill": -0.1524
               },
               "zigzag": {
-                "base_rate": 0.9167,
-                "brier": 0.1529,
-                "forecasts": 24,
-                "skill": -1.002
+                "base_rate": 0.92,
+                "brier": 0.1479,
+                "forecasts": 25,
+                "skill": -1.0099
               }
             },
             "by_level": {
@@ -1681,8 +1783,8 @@
               },
               "balanced_mod_l1": {
                 "base_rate": 0.0,
-                "brier": 0.1412,
-                "forecasts": 3,
+                "brier": 0.1159,
+                "forecasts": 4,
                 "skill": null
               },
               "balanced_mod_l2": {
@@ -1705,8 +1807,8 @@
               },
               "distinct_windows_l2": {
                 "base_rate": 1.0,
-                "brier": 0.1052,
-                "forecasts": 6,
+                "brier": 0.0959,
+                "forecasts": 7,
                 "skill": null
               },
               "distinct_windows_l3": {
@@ -1722,10 +1824,10 @@
                 "skill": -0.2037
               },
               "drops_by_l1": {
-                "base_rate": 0.2,
-                "brier": 0.3002,
-                "forecasts": 5,
-                "skill": -0.8764
+                "base_rate": 0.25,
+                "brier": 0.2718,
+                "forecasts": 8,
+                "skill": -0.4497
               },
               "drops_by_l2": {
                 "base_rate": 0.5,
@@ -1885,8 +1987,8 @@
               },
               "zigzag_l0": {
                 "base_rate": 1.0,
-                "brier": 0.1159,
-                "forecasts": 4,
+                "brier": 0.0983,
+                "forecasts": 5,
                 "skill": null
               },
               "zigzag_l1": {
@@ -2045,22 +2147,22 @@
         "total": {
           "by_class": {
             "balanced_mod": {
-              "base_rate": 0.1818,
-              "brier": 0.2303,
-              "forecasts": 11,
-              "skill": -0.5483
+              "base_rate": 0.1667,
+              "brier": 0.2145,
+              "forecasts": 12,
+              "skill": -0.5442
             },
             "distinct_windows": {
-              "base_rate": 0.8519,
-              "brier": 0.1652,
-              "forecasts": 27,
-              "skill": -0.3091
+              "base_rate": 0.8571,
+              "brier": 0.1607,
+              "forecasts": 28,
+              "skill": -0.3127
             },
             "drops_by": {
-              "base_rate": 0.5172,
-              "brier": 0.2772,
-              "forecasts": 29,
-              "skill": -0.1099
+              "base_rate": 0.5,
+              "brier": 0.2722,
+              "forecasts": 32,
+              "skill": -0.0889
             },
             "kth_distinct": {
               "base_rate": 0.9412,
@@ -2111,10 +2213,10 @@
               "skill": -0.1867
             },
             "zigzag": {
-              "base_rate": 0.9167,
-              "brier": 0.1529,
-              "forecasts": 24,
-              "skill": -1.002
+              "base_rate": 0.92,
+              "brier": 0.1479,
+              "forecasts": 25,
+              "skill": -1.0099
             }
           },
           "by_level": {
@@ -2126,8 +2228,8 @@
             },
             "balanced_mod_l1": {
               "base_rate": 0.0,
-              "brier": 0.1412,
-              "forecasts": 3,
+              "brier": 0.1159,
+              "forecasts": 4,
               "skill": null
             },
             "balanced_mod_l2": {
@@ -2150,8 +2252,8 @@
             },
             "distinct_windows_l2": {
               "base_rate": 1.0,
-              "brier": 0.1052,
-              "forecasts": 6,
+              "brier": 0.0959,
+              "forecasts": 7,
               "skill": null
             },
             "distinct_windows_l3": {
@@ -2168,9 +2270,9 @@
             },
             "drops_by_l1": {
               "base_rate": 0.3333,
-              "brier": 0.2768,
-              "forecasts": 6,
-              "skill": -0.2458
+              "brier": 0.2594,
+              "forecasts": 9,
+              "skill": -0.1673
             },
             "drops_by_l2": {
               "base_rate": 0.5714,
@@ -2330,8 +2432,8 @@
             },
             "zigzag_l0": {
               "base_rate": 1.0,
-              "brier": 0.1159,
-              "forecasts": 4,
+              "brier": 0.0983,
+              "forecasts": 5,
               "skill": null
             },
             "zigzag_l1": {
@@ -2357,10 +2459,10 @@
       },
       "class": "research",
       "initiative": {
-        "choice_gain": 0.953,
-        "even_spread_rate": 0.1515,
+        "choice_gain": 0.956,
+        "even_spread_rate": 0.1491,
         "largest_share": 0.047,
-        "novel_rate": 0.1443,
+        "novel_rate": 0.1426,
         "tasks_touched": 53
       },
       "solved": [
@@ -2408,27 +2510,27 @@
         "zigzag_l3"
       ],
       "total": {
-        "accepted": 263,
-        "attempts": 485,
+        "accepted": 266,
+        "attempts": 491,
         "failed": 7,
         "novel": 70,
-        "novel_per_1k_tokens": 0.1565,
-        "novel_per_attempt": 0.1443,
-        "novel_per_search_hour": 148.16,
+        "novel_per_1k_tokens": 0.1538,
+        "novel_per_attempt": 0.1426,
+        "novel_per_search_hour": 147.45,
         "novel_rate_ci95": [
-          0.1158,
-          0.1784
+          0.1144,
+          0.1763
         ],
         "refused": 0,
-        "requests": 714,
-        "seconds": 1700.9,
+        "requests": 725,
+        "seconds": 1709.1,
         "self_model": {
-          "base_rate": 0.5455,
-          "brier": 0.2188,
-          "forecasts": 462,
-          "skill": 0.1175
+          "base_rate": 0.5449,
+          "brier": 0.2177,
+          "forecasts": 468,
+          "skill": 0.1222
         },
-        "tokens": 447425
+        "tokens": 455094
       }
     }
   },

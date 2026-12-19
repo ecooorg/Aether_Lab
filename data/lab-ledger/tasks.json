@@ -1,6 +1,6 @@
 {
   "lab_version": "0.13.1",
-  "locked_levels": 1,
+  "locked_levels": 0,
   "schema": "lab-tasks@1",
   "tasks": {
     "balanced_brackets": {
@@ -324,6 +324,123 @@
         }
       ],
       "function": "balanced_mod_l2",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "balanced_mod_l3": {
+      "baseline": "def balanced_mod_l3(values):\n    \"\"\"Length of the longest contiguous subarray with as many values divisible by 5 (Python %) as values not divisible by 5; 0 if there is none.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Length of the longest contiguous subarray with as many values divisible by 5 (Python %) as values not divisible by 5; 0 if there is none.",
+      "digest": "3fa27495b297e2265ac707beb13f09dfa0560f4a70470e89a20bb1c50159b204",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -11,
+            5,
+            -17,
+            -16,
+            14,
+            -14,
+            3,
+            17,
+            -17,
+            12,
+            -7,
+            -18,
+            -15,
+            7,
+            6,
+            -16,
+            -5,
+            -15,
+            15,
+            7
+          ],
+          "output": 8
+        },
+        {
+          "input": [
+            16,
+            -13,
+            -6
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            20,
+            17,
+            -17,
+            16,
+            17,
+            5,
+            -17,
+            -6,
+            -18,
+            15,
+            -12,
+            -2,
+            6,
+            -11,
+            14,
+            -13,
+            16,
+            -1,
+            15,
+            -9,
+            -14,
+            17,
+            16,
+            20,
+            -8,
+            3,
+            -14,
+            15,
+            -16,
+            16,
+            -17,
+            19,
+            -7,
+            11,
+            14,
+            7,
+            0,
+            9,
+            17,
+            9
+          ],
+          "output": 2
+        }
+      ],
+      "function": "balanced_mod_l3",
       "kind": "solve",
       "methods": [],
       "names": [],
