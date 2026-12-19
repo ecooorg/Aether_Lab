@@ -20,12 +20,12 @@ version = {attr = "polygon.__version__"}
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-norecursedirs = ["cognitive"]
+norecursedirs = ["cognitive", "data"]
 pythonpath = ["."]
 
 [tool.ruff]
 line-length = 120
-extend-exclude = ["cognitive", "scripts/health_check.py", ".github/scripts"]  # ported as is; their tests live in cognitive/
+extend-exclude = ["cognitive", "data", "scripts/health_check.py", ".github/scripts"]  # ported as is; their tests live in cognitive/
 target-version = "py312"
 
 [tool.ruff.lint]
