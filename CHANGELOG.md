@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.16 — AGENTS.md: Shared Core v2
+
+- Shared Core v2 (security limit in precedence, data held in full in private data repositories, Releases are not main, no retention periods, one commit per logical change). Rule 7 no longer limits the no-delete rule to an experiment period, and commits are one per logical change.
+
 ## 0.11.15 — AGENTS.md: Shared Core v1 plus project rules
 
 - `AGENTS.md` now starts with Rule 0, a start-here paragraph and the Shared Core v1 used identically in all ecooorg repositories (precedence, data in GitHub, Actions minutes, safety, honesty, working with the owner, delivery), followed by the lab's project rules, which keep all previous content (mission, seven non-negotiable rules, working rules, map).
