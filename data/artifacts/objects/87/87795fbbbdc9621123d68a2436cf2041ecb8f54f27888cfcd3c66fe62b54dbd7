@@ -1,0 +1,36 @@
+{
+  "best": {
+    "at": "2026-12-19T05:41:35.796283+00:00",
+    "cases": 40,
+    "correct": 40,
+    "generation": 11,
+    "model": "gemini-3.1-flash-lite",
+    "parent_sha256": null,
+    "run_id": "50449856932",
+    "source": "def solve(values):\n    count = 0\n    for x in values:\n        if x > 0:\n            if x % 2 == 0:\n                count = count + 1\n    return count\n",
+    "source_sha256": "fe2e9ea6eced4bfea50160f5dc6473239c483018ee2e610d869cab745c8a0e39"
+  },
+  "description": "Return how many integers in the list are positive and even.",
+  "history": [
+    {
+      "at": "2026-12-19T05:05:32.907572+00:00",
+      "cases": 40,
+      "correct": 0,
+      "generation": 4,
+      "parent_sha256": null,
+      "source_sha256": "4a2b6f75db46fc72b568ba807247ca831849b41d907ffa9d7651dd78cb0d3338"
+    },
+    {
+      "at": "2026-12-19T05:41:35.796283+00:00",
+      "cases": 40,
+      "correct": 40,
+      "generation": 11,
+      "parent_sha256": null,
+      "source_sha256": "fe2e9ea6eced4bfea50160f5dc6473239c483018ee2e610d869cab745c8a0e39"
+    }
+  ],
+  "last_rejections": [
+    "failed: container exited with code 1"
+  ],
+  "task": "count_positive_even"
+}

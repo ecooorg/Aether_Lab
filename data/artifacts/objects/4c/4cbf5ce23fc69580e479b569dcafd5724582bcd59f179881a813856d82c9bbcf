@@ -1,0 +1,57 @@
+{
+  "accepted_count": 1,
+  "archive_candidate_count": 2,
+  "candidate_count": 2,
+  "ledger_event_count": 10,
+  "ledger_verified": true,
+  "parent_sha256": "0e384e513faef7f91ba1527ea6ae8349623ea4ab816e7bee990fb40c7da54082",
+  "profile_id": "mixed-regression-seed-0",
+  "results": [
+    {
+      "accepted": true,
+      "archived": true,
+      "candidate_sha256": "bfe95d0eb97d2e05d26daa6d2ffeace5e435099437487b79ed2704d93b9b3e19",
+      "experiment_id": "integer-literal-0-minus-one",
+      "failures": [],
+      "metrics": {
+        "accuracy": 1.0,
+        "passed": 13.0,
+        "total": 13.0
+      },
+      "rejection_reasons": [],
+      "status": "passed"
+    },
+    {
+      "accepted": false,
+      "archived": false,
+      "candidate_sha256": "be0c562bbbec65476fd7d93b19e9edecbef72dac126c7863f46f011d910eea4a",
+      "experiment_id": "integer-literal-0-plus-one",
+      "failures": [
+        "integer--1861: candidate error or output mismatch",
+        "integer--966: candidate error or output mismatch",
+        "integer--449: candidate error or output mismatch",
+        "integer--304: candidate error or output mismatch",
+        "integer--42: candidate error or output mismatch",
+        "integer--7: candidate error or output mismatch",
+        "integer-7: candidate error or output mismatch",
+        "integer-42: candidate error or output mismatch",
+        "integer-1078: candidate error or output mismatch",
+        "integer-1432: candidate error or output mismatch",
+        "integer-1620: candidate error or output mismatch",
+        "integer-1928: candidate error or output mismatch",
+        "integer-2026: candidate error or output mismatch"
+      ],
+      "metrics": {
+        "accuracy": 0.0,
+        "passed": 0.0,
+        "total": 13.0
+      },
+      "rejection_reasons": [
+        "candidate does not meet minimum quality improvement"
+      ],
+      "status": "completed"
+    }
+  ],
+  "run_id": "50489170735",
+  "suite_sha256": "728ab50feecf40d2715fff61d37bc73aba5777c24bee8a7fba8ad98f36d09480"
+}

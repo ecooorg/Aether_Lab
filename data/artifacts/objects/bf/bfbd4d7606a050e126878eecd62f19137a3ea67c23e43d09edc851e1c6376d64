@@ -1,0 +1,56 @@
+{
+  "accepted_count": 1,
+  "archive_candidate_count": 2,
+  "candidate_count": 2,
+  "ledger_event_count": 10,
+  "ledger_verified": true,
+  "parent_sha256": "0e384e513faef7f91ba1527ea6ae8349623ea4ab816e7bee990fb40c7da54082",
+  "profile_id": "wide-range-seed-0",
+  "results": [
+    {
+      "accepted": true,
+      "archived": true,
+      "candidate_sha256": "bfe95d0eb97d2e05d26daa6d2ffeace5e435099437487b79ed2704d93b9b3e19",
+      "experiment_id": "integer-literal-0-minus-one",
+      "failures": [],
+      "metrics": {
+        "accuracy": 1.0,
+        "passed": 12.0,
+        "total": 12.0
+      },
+      "rejection_reasons": [],
+      "status": "passed"
+    },
+    {
+      "accepted": false,
+      "archived": false,
+      "candidate_sha256": "be0c562bbbec65476fd7d93b19e9edecbef72dac126c7863f46f011d910eea4a",
+      "experiment_id": "integer-literal-0-plus-one",
+      "failures": [
+        "integer--915099: candidate error or output mismatch",
+        "integer--457013: candidate error or output mismatch",
+        "integer--192083: candidate error or output mismatch",
+        "integer--117998: candidate error or output mismatch",
+        "integer--1000: candidate error or output mismatch",
+        "integer--17: candidate error or output mismatch",
+        "integer-17: candidate error or output mismatch",
+        "integer-1000: candidate error or output mismatch",
+        "integer-72220: candidate error or output mismatch",
+        "integer-589545: candidate error or output mismatch",
+        "integer-770880: candidate error or output mismatch",
+        "integer-866976: candidate error or output mismatch"
+      ],
+      "metrics": {
+        "accuracy": 0.0,
+        "passed": 0.0,
+        "total": 12.0
+      },
+      "rejection_reasons": [
+        "candidate does not meet minimum quality improvement"
+      ],
+      "status": "completed"
+    }
+  ],
+  "run_id": "50447854297",
+  "suite_sha256": "cc88fa399475fcc429511bcd458901b7f5a45e1bd70263b77668ecbca5bd3b58"
+}

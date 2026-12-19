@@ -1,0 +1,169 @@
+{
+  "source_commit": "a2775a454c7d8283b224f45e954688f6c1fa34ef",
+  "candidates": {
+    "sum_of_values": [
+      {
+        "source": "def solve(values):\n    return sum(map(lambda x: x, values)) if values else 0\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      }
+    ],
+    "maximum_or_zero": [
+      {
+        "source": "def solve(values):\n    return (\n        0\n        if not values\n        else sorted(values, key=lambda x: -x)[0]\n    )\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      }
+    ],
+    "count_distinct": [
+      {
+        "source": "def solve(values):\n    unique_list = []\n    for x in values:\n        is_new = True\n        for y in unique_list:\n            if x == y:\n                is_new = False\n                break\n        if is_new:\n            unique_list.append(x)\n    \n    count = 0\n    for _ in unique_list:\n        count += 1\n    return count\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      }
+    ],
+    "count_positive_even": [
+      {
+        "source": "def solve(values):\n    return sum(1 for v in values if v > 0 and v % 2 == 0)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      }
+    ],
+    "second_largest_distinct": [
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      }
+    ],
+    "rising_subsequence_gap2": [
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      }
+    ],
+    "subarrays_summing_to_3": [
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      }
+    ],
+    "zigzag_subsequence": [
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      }
+    ],
+    "balanced_mod3_run": [
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      }
+    ],
+    "max_product_pair": [
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      }
+    ]
+  }
+}

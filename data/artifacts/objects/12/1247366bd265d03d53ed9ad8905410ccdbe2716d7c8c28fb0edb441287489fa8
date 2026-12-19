@@ -1,0 +1,72 @@
+{
+  "source_commit": "5f0fa244a19e329e9a7b68c9562104deeb860aab",
+  "candidates": {
+    "sum_of_values": [],
+    "maximum_or_zero": [],
+    "count_distinct": [],
+    "count_positive_even": [],
+    "second_largest_distinct": [],
+    "rising_subsequence_gap2": [],
+    "subarrays_summing_to_3": [
+      {
+        "source": "def solve(values):\n    count = 0\n    current_sum = 0\n    freq = {0: 1}\n    for v in values:\n        current_sum += v\n        count += freq.get(current_sum - 3, 0)\n        freq[current_sum] = freq.get(current_sum, 0) + 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    prefix_counts = {0: 1}\n    current_sum = 0\n    count = 0\n    for v in values:\n        current_sum += v\n        count += prefix_counts.get(current_sum - 3, 0)\n        prefix_counts[current_sum] = prefix_counts.get(current_sum, 0) + 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    prefix_counts = {0: 1}\n    current_sum = 0\n    count = 0\n    for v in values:\n        current_sum += v\n        count += prefix_counts.get(current_sum - 3, 0)\n        prefix_counts[current_sum] = prefix_counts.get(current_sum, 0) + 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      }
+    ],
+    "zigzag_subsequence": [
+      {
+        "source": "def solve(values):\n    if not values:\n        return 0\n\n    n = len(values)\n    if n <= 1:\n        return n\n\n    # We want to find the length of the longest alternating subsequence.\n    # Instead of the standard DP or state machine, we can analyze the \n    # sequence of differences between adjacent elements.\n    # \n    # An alternating subsequence corresponds to a subsequence of the \n    # differences where signs strictly alternate (+, -, +, - or -, +, -, +).\n    # Since the problem requires \"changes by at least 1\", any step must be non-zero.\n    \n    diffs = []\n    for i in range(n - 1):\n        d = values[i+1] - values[i]\n        if d > 0:\n            diffs.append(1)\n        elif d < 0:\n            diffs.append(-1)\n            \n    if not diffs:\n        return 1\n\n    # Count maximal alternating runs of signs (+1 and -1)\n    length = 1\n    last_sign = diffs[0]\n    length += 1\n\n    for d in diffs[1:]:\n        if d != last_sign:\n            length += 1\n            last_sign = d\n\n    return length\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      }
+    ],
+    "balanced_mod3_run": [
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      }
+    ],
+    "max_product_pair": []
+  }
+}
