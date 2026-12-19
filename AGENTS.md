@@ -181,3 +181,13 @@ Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`, frozen and arc
 - `ops/data-archive/`, `.github/workflows/data-archive.yml`, `data/` — hourly size-bounded copy of the run artifacts of the three repositories (`data/README.md`); chat export to `ecooorg/Aether-data`; `ops/store.py` data stores; `retire-branches.yml` (manual) deletes a copied former branch only if it still points at the copied commit.
 - `examples/` — lab-owned reference submissions used as pipeline smoke tests.
 - `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/RESEARCH_PROTOCOL.md` (how results are judged; audit `archive/Aether_Lab_Audit.md`).
+
+## Recommended connectors — Aether_Lab
+
+Connectors the AI assistant should have enabled for this project:
+
+- **github**: commit directly to main (rule 0), dispatch and read workflow runs
+- **Cloudflare**: `ecooorg-scheduler` Worker (dispatches workflows of all repos every five minutes): cron, deployments, logs
+- **Render**: only when a Render service is part of the task: deploy status and logs
+
+Check what is actually connected with `ListConnectors` at the start of a session; if a needed connector is missing, say which one in one line instead of asking the owner to edit files. Bright Data is not a connector here: its key is a Worker secret (`BRIGHTDATA_API_KEY`) and it is reached only through the Mosaic Worker. Secret values are never printed or committed.
