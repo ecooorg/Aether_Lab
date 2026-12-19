@@ -122,7 +122,7 @@ are updated, CI is green and the report is written.
 
 ### Mission
 
-Last reviewed against lab version **0.12.0**.
+Last reviewed against lab version **0.12.1**.
 
 Aether Lab is the single neutral proving ground for two competing self-improving architectures, `ecooorg/Aether_Reverse` and `ecooorg/Aether_Genesis`. The lab owns tasks, the evaluator, candidate isolation and the evidence ledger. Both projects are tested here on the same tasks by the same judge so that the owner can choose the better architecture or merge them on evidence. Long-term goal of the ecosystem: a system with motivation, initiative and pseudo-consciousness; the lab supplies the evidence for that work, not the claims.
 

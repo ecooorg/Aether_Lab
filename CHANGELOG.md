@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.1 — Genesis population in data/evolution/genesis
+
+- `ops/data-archive/population.py` (step of `data-archive.yml`) unpacks the newest `genesis-population` artifact of Aether_Genesis into `data/evolution/genesis/`; seeded from the former branch `genesis-evolution` (head `3a043948`). Genesis falls back to this copy when no artifact is left.
+
 ## 0.12.0 — main is the only permanent branch (Core C2, owner decision 2026-12-19)
 
 - Data branches replaced by stores, folders of `main`: `data/lab-ledger/`, `data/ace-ledger/`, `data/logs/<repository>/`, `data/archive/` (former branches, copied at their current heads). `ops/store.py` gives workflows get / change / put on a store; `put` never overwrites a store that changed after `get` (the re-chain loops get again). Intake, session, checkpoint, flow guard, ACE A/B, ACE experiment / finalize / conductor / watchdog and the health check use it.

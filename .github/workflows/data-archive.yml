@@ -37,6 +37,10 @@ jobs:
         run: |
           if [ -z "$GH_TOKEN" ]; then echo "::error::AETHER_DATA_TOKEN is not set"; exit 1; fi
           python ops/data-archive/archive_data.py --root . --max-artifacts "${{ inputs.max_artifacts || '400' }}"
+      - name: Unpack the newest Genesis population into data/evolution/genesis
+        env:
+          GH_TOKEN: ${{ secrets.AETHER_DATA_TOKEN }}
+        run: python ops/data-archive/population.py --target data/evolution/genesis
       - name: Write the manifest (file and row counts)
         run: python ops/data-archive/manifest.py --root data --out data/MANIFEST.json
       - name: Commit and push

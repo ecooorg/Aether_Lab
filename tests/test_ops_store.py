@@ -83,3 +83,22 @@ def test_pull_submissions_reads_artifacts(tmp_path):
 
     assert pull_submissions.pull(config, tmp_path / "out", 5, api) == {"p": 1}
     assert (tmp_path / "out" / "p" / "submissions" / "a.json").exists()
+
+
+def test_genesis_population_is_unpacked_once_per_artifact(tmp_path):
+    spec = importlib.util.spec_from_file_location("population", ROOT / "ops" / "data-archive" / "population.py")
+    population = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(population)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("archive/t.json", "{}")
+        z.writestr("../evil.txt", "x")
+    listing = {"artifacts": [{"id": 4, "created_at": "2026-12-19T10:00:00Z", "workflow_run": {"id": 1}}]}
+
+    def api(path):
+        return buf.getvalue() if path.endswith("/zip") else json.dumps(listing).encode()
+
+    target = tmp_path / "data" / "evolution" / "genesis"
+    assert population.refresh(target, api).startswith("updated")
+    assert (target / "archive" / "t.json").exists() and not (tmp_path / "data" / "evolution" / "evil.txt").exists()
+    assert population.refresh(target, api) == "unchanged"
