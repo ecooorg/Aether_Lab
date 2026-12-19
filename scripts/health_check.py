@@ -56,6 +56,8 @@ def evaluate_red(runs: list[dict], ignore: set[str]) -> list[dict]:
     for run in runs:
         if run.get("conclusion") in IGNORED or run.get("name") in ignore:
             continue
+        if run["name"].startswith("Graph Update:") and " /data/" in run["name"]:
+            continue  # Dependabot scans of copied data folders (removed 2026-12-19, size budget): never rerun, never green
         if run["name"] not in latest or run["created_at"] > latest[run["name"]]["created_at"]:
             latest[run["name"]] = run
     return [check(f"red: {name}", run["conclusion"] not in RED,
