@@ -1,0 +1,188 @@
+"""Permanent data archive in Aether_Lab main (owner decision 2026-12-19).
+
+Every piece of project data must live permanently in GitHub main (or, if sensitive, in the private
+ecooorg/Aether-data): never only in workflow artifacts (deleted after 90 days), working branches or clouds.
+This script copies, incrementally and idempotently:
+
+* workflow artifacts of Aether_Reverse, Aether_Genesis and Aether_Lab into ``data/artifacts/``: files are stored
+  once by content (``objects/<sha[:2]>/<sha>``) and each artifact gets a manifest
+  ``<repo>/<workflow>/<run_id>/<artifact>.json`` (name, run, created_at, size, file path -> sha256), so thousands of
+  near-identical artifacts do not multiply the checkout;
+* non-main branches of the three repositories into ``data/branches/<repo>/<branch>/``: data branches as a file
+  snapshot, code branches (listed in CODE_BRANCHES) as a patch series against main plus their head sha.
+
+Usage: python ops/data-archive/archive_data.py --root . [--max-artifacts N]
+Needs GH_TOKEN with Actions read on the three repositories (secret AETHER_DATA_TOKEN).
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import urllib.request
+import zipfile
+from pathlib import Path
+
+REPOS = ("Aether_Reverse", "Aether_Genesis", "Aether_Lab")
+OWNER = "ecooorg"
+CODE_BRANCHES = {"aether-evolution-lineage", "feat/harder-tasks", "fix/health-check-lab-ci"}
+MAX_FILE_BYTES = 90 * 1024 * 1024  # GitHub refuses files over 100 MB; larger ones are recorded by hash only
+
+
+def api(path: str, token: str) -> dict:
+    request = urllib.request.Request(
+        f"https://api.github.com{path}",
+        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                 "X-GitHub-Api-Version": "2022-11-28"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return json.loads(response.read())
+
+
+def download(url: str, token: str) -> bytes:
+    request = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}",
+                                                   "Accept": "application/vnd.github+json"})
+    with urllib.request.urlopen(request, timeout=300) as response:
+        return response.read()
+
+
+def store(objects: Path, data: bytes) -> str:
+    digest = hashlib.sha256(data).hexdigest()
+    path = objects / digest[:2] / digest
+    if not path.exists() and len(data) <= MAX_FILE_BYTES:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    return digest
+
+
+def safe(name: str) -> str:
+    return "".join(ch if ch.isalnum() or ch in "-_." else "_" for ch in name)[:120] or "_"
+
+
+def archive_artifacts(root: Path, token: str, limit: int) -> dict:
+    base = root / "data" / "artifacts"
+    objects = base / "objects"
+    index_path = base / "index.json"
+    index = json.loads(index_path.read_text()) if index_path.exists() else {"done": {}}
+    done = {repo: set(ids) for repo, ids in index["done"].items()}
+    copied = 0
+    for repo in REPOS:
+        seen = done.setdefault(repo, set())
+        page = 1
+        while copied < limit:
+            batch = api(f"/repos/{OWNER}/{repo}/actions/artifacts?per_page=100&page={page}", token)["artifacts"]
+            if not batch:
+                break
+            for artifact in batch:
+                if copied >= limit:
+                    break
+                if artifact["expired"] or str(artifact["id"]) in seen:
+                    continue
+                run = artifact.get("workflow_run") or {}
+                try:
+                    blob = download(artifact["archive_download_url"], token)
+                    files = {}
+                    with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+                        for member in archive.infolist():
+                            if member.is_dir():
+                                continue
+                            data = archive.read(member)
+                            files[member.filename] = {"sha256": store(objects, data), "size": len(data),
+                                                      "stored": len(data) <= MAX_FILE_BYTES}
+                except Exception as exc:  # noqa: BLE001 - recorded, retried next run
+                    print(f"skip {repo} {artifact['id']}: {type(exc).__name__}")
+                    continue
+                workflow = safe(_workflow_name(repo, run, token))
+                manifest = base / repo / workflow / str(run.get("id", "no-run")) / f"{safe(artifact['name'])}.json"
+                manifest.parent.mkdir(parents=True, exist_ok=True)
+                manifest.write_text(json.dumps({
+                    "repository": f"{OWNER}/{repo}", "artifact_id": artifact["id"], "name": artifact["name"],
+                    "created_at": artifact["created_at"], "size_in_bytes": artifact["size_in_bytes"],
+                    "workflow_run": run, "files": files}, indent=2, sort_keys=True) + "\n")
+                seen.add(str(artifact["id"]))
+                copied += 1
+            page += 1
+    index["done"] = {repo: sorted(ids) for repo, ids in done.items()}
+    index_path.parent.mkdir(parents=True, exist_ok=True)
+    index_path.write_text(json.dumps(index, indent=1, sort_keys=True) + "\n")
+    return {"artifacts_copied": copied}
+
+
+_WORKFLOW_NAMES: dict[tuple[str, int], str] = {}
+
+
+def _workflow_name(repo: str, run: dict, token: str) -> str:
+    run_id = run.get("id")
+    if not run_id:
+        return "unknown"
+    key = (repo, run_id)
+    if key not in _WORKFLOW_NAMES:
+        try:
+            info = api(f"/repos/{OWNER}/{repo}/actions/runs/{run_id}", token)
+            _WORKFLOW_NAMES[key] = Path(info.get("path") or info.get("name") or "unknown").stem
+        except Exception:  # noqa: BLE001
+            _WORKFLOW_NAMES[key] = "unknown"
+    return _WORKFLOW_NAMES[key]
+
+
+def archive_branches(root: Path, token: str) -> dict:
+    out = {}
+    for repo in REPOS:
+        url = f"https://x-access-token:{token}@github.com/{OWNER}/{repo}.git"
+        listing = subprocess.run(["git", "ls-remote", "--heads", url], capture_output=True, text=True, check=True)
+        branches = [line.split("refs/heads/", 1)[1] for line in listing.stdout.splitlines() if "refs/heads/" in line]
+        for branch in branches:
+            if branch == "main":
+                continue
+            target = root / "data" / "branches" / repo / safe(branch.replace("/", "__"))
+            with tempfile.TemporaryDirectory() as tmp:
+                if branch in CODE_BRANCHES:
+                    subprocess.run(["git", "clone", "-q", "--filter=blob:none", url, tmp], check=True)
+                    subprocess.run(["git", "-C", tmp, "fetch", "-q", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}"], check=True)
+                    base = subprocess.run(["git", "-C", tmp, "merge-base", "origin/main", f"origin/{branch}"],
+                                          capture_output=True, text=True).stdout.strip()
+                    shutil.rmtree(target, ignore_errors=True)
+                    target.mkdir(parents=True)
+                    if base:
+                        subprocess.run(["git", "-C", tmp, "format-patch", "-q", "-o", str(target.resolve()),
+                                        f"{base}..origin/{branch}"], check=True)
+                    head = subprocess.run(["git", "-C", tmp, "rev-parse", f"origin/{branch}"],
+                                          capture_output=True, text=True).stdout.strip()
+                    (target / "BRANCH.json").write_text(json.dumps(
+                        {"repository": f"{OWNER}/{repo}", "branch": branch, "head": head, "merge_base_with_main": base,
+                         "form": "patch series (git am) against merge_base_with_main"}, indent=2) + "\n")
+                else:
+                    subprocess.run(["git", "clone", "-q", "--depth", "1", "--branch", branch, url, tmp], check=True)
+                    head = subprocess.run(["git", "-C", tmp, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+                    shutil.rmtree(Path(tmp) / ".git")
+                    shutil.rmtree(target, ignore_errors=True)
+                    shutil.copytree(tmp, target)
+                    (target / "BRANCH.json").write_text(json.dumps(
+                        {"repository": f"{OWNER}/{repo}", "branch": branch, "head": head, "form": "file snapshot"},
+                        indent=2) + "\n")
+            out[f"{repo}:{branch}"] = "ok"
+    return out
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path("."))
+    parser.add_argument("--max-artifacts", type=int, default=600)
+    parser.add_argument("--skip-branches", action="store_true")
+    args = parser.parse_args()
+    token = os.environ["GH_TOKEN"]
+    result = {}
+    if not args.skip_branches:
+        result["branches"] = archive_branches(args.root, token)
+    result.update(archive_artifacts(args.root, token, args.max_artifacts))
+    print(json.dumps(result, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

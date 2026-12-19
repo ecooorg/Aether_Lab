@@ -1,0 +1,51 @@
+name: Data archive
+
+# Owner decision 2026-12-19: every piece of project data lives permanently in main. This copies workflow artifacts
+# (deleted by GitHub after 90 days) and all non-main branches of Aether_Reverse, Aether_Genesis and Aether_Lab into
+# data/ of this repository (ops/data-archive/archive_data.py). Started hourly by the ecooorg-scheduler worker and on
+# dispatch; idempotent and incremental.
+on:
+  workflow_dispatch:
+    inputs:
+      max_artifacts:
+        description: "Artifacts to copy in this run"
+        required: false
+        default: "800"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Copy artifacts and branches into data/
+        env:
+          GH_TOKEN: ${{ secrets.AETHER_DATA_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::error::AETHER_DATA_TOKEN is not set"; exit 1; fi
+          python ops/data-archive/archive_data.py --root . --max-artifacts "${{ inputs.max_artifacts || '800' }}"
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -q -m "data: archive artifacts and branches [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((attempt * 10))
+          done
+          exit 1
