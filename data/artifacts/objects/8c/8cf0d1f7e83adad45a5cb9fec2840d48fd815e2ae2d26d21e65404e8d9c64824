@@ -1,0 +1,23 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_genesis",
+  "project_sha": "b5e9566be9c58f992f746d5cdfc04d6618d0d8ae",
+  "task": "balanced_brackets",
+  "source": "def balanced_brackets(values):\n    ordered = sorted(set(values))[::-1]\n    if len(ordered) < 4:\n        return 0\n    return ordered[3]\n",
+  "prediction": {
+    "p_accept": 0.0833
+  },
+  "generator": {
+    "kind": "search",
+    "name": "genesis-program-schema-search",
+    "max_depth": 3,
+    "allocation": {
+      "call-chain-search": 3,
+      "skill-acquisition": 1,
+      "program-schema-search": 2
+    },
+    "cost": {
+      "seconds": 0.1966
+    }
+  }
+}

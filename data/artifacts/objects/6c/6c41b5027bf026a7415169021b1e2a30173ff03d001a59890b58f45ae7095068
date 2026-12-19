@@ -1,0 +1,56 @@
+{
+  "accepted_count": 1,
+  "archive_candidate_count": 2,
+  "candidate_count": 2,
+  "ledger_event_count": 10,
+  "ledger_verified": true,
+  "parent_sha256": "0e384e513faef7f91ba1527ea6ae8349623ea4ab816e7bee990fb40c7da54082",
+  "profile_id": "sparse-extremes-seed-2",
+  "results": [
+    {
+      "accepted": true,
+      "archived": true,
+      "candidate_sha256": "be0c562bbbec65476fd7d93b19e9edecbef72dac126c7863f46f011d910eea4a",
+      "experiment_id": "integer-literal-0-plus-one",
+      "failures": [],
+      "metrics": {
+        "accuracy": 1.0,
+        "passed": 12.0,
+        "total": 12.0
+      },
+      "rejection_reasons": [],
+      "status": "passed"
+    },
+    {
+      "accepted": false,
+      "archived": false,
+      "candidate_sha256": "bfe95d0eb97d2e05d26daa6d2ffeace5e435099437487b79ed2704d93b9b3e19",
+      "experiment_id": "integer-literal-0-minus-one",
+      "failures": [
+        "integer--84819607: candidate error or output mismatch",
+        "integer--77217347: candidate error or output mismatch",
+        "integer--75415395: candidate error or output mismatch",
+        "integer--54611964: candidate error or output mismatch",
+        "integer--17285249: candidate error or output mismatch",
+        "integer--3079373: candidate error or output mismatch",
+        "integer--9999: candidate error or output mismatch",
+        "integer--100: candidate error or output mismatch",
+        "integer-100: candidate error or output mismatch",
+        "integer-9999: candidate error or output mismatch",
+        "integer-79779384: candidate error or output mismatch",
+        "integer-97560439: candidate error or output mismatch"
+      ],
+      "metrics": {
+        "accuracy": 0.0,
+        "passed": 0.0,
+        "total": 12.0
+      },
+      "rejection_reasons": [
+        "candidate does not meet minimum quality improvement"
+      ],
+      "status": "completed"
+    }
+  ],
+  "run_id": "50448685041",
+  "suite_sha256": "a946a71092a901b7db0369e0124f5e57c26a9adbd4ba473524bd3c36d07ad868"
+}

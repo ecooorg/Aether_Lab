@@ -1,0 +1,57 @@
+{
+  "accepted_count": 1,
+  "archive_candidate_count": 2,
+  "candidate_count": 2,
+  "ledger_event_count": 10,
+  "ledger_verified": true,
+  "parent_sha256": "0e384e513faef7f91ba1527ea6ae8349623ea4ab816e7bee990fb40c7da54082",
+  "profile_id": "mixed-regression-seed-3",
+  "results": [
+    {
+      "accepted": false,
+      "archived": false,
+      "candidate_sha256": "be0c562bbbec65476fd7d93b19e9edecbef72dac126c7863f46f011d910eea4a",
+      "experiment_id": "integer-literal-0-plus-one",
+      "failures": [
+        "integer--1492: candidate error or output mismatch",
+        "integer--1052: candidate error or output mismatch",
+        "integer--511: candidate error or output mismatch",
+        "integer--85: candidate error or output mismatch",
+        "integer--42: candidate error or output mismatch",
+        "integer--7: candidate error or output mismatch",
+        "integer-7: candidate error or output mismatch",
+        "integer-42: candidate error or output mismatch",
+        "integer-203: candidate error or output mismatch",
+        "integer-401: candidate error or output mismatch",
+        "integer-447: candidate error or output mismatch",
+        "integer-1725: candidate error or output mismatch",
+        "integer-2026: candidate error or output mismatch"
+      ],
+      "metrics": {
+        "accuracy": 0.0,
+        "passed": 0.0,
+        "total": 13.0
+      },
+      "rejection_reasons": [
+        "candidate does not meet minimum quality improvement"
+      ],
+      "status": "completed"
+    },
+    {
+      "accepted": true,
+      "archived": true,
+      "candidate_sha256": "bfe95d0eb97d2e05d26daa6d2ffeace5e435099437487b79ed2704d93b9b3e19",
+      "experiment_id": "integer-literal-0-minus-one",
+      "failures": [],
+      "metrics": {
+        "accuracy": 1.0,
+        "passed": 13.0,
+        "total": 13.0
+      },
+      "rejection_reasons": [],
+      "status": "passed"
+    }
+  ],
+  "run_id": "50448685041",
+  "suite_sha256": "2b023fd7e5af013a26a2f07fbc79fc476cd31cb3e4bcdebf2ae614f3a45d1449"
+}

@@ -1,0 +1,53 @@
+{
+  "source_commit": "eda076dad8ac7be6507e5644d8bc59086ee7b3a4",
+  "candidates": {
+    "sum_of_values": [],
+    "maximum_or_zero": [],
+    "count_distinct": [],
+    "count_positive_even": [],
+    "second_largest_distinct": [],
+    "rising_subsequence_gap2": [
+      {
+        "source": "def solve(values):\n    if not values:\n        return 0\n    d = {}\n    best = 0\n    for v in values:\n        prev = v - 2\n        length = (d[prev] if prev in d else 0) + 1\n        d[v] = length if ((v not in d) or (length > d[v])) else d[v]\n        best = length if length > best else best\n    return best\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    if not values:\n        return 0\n    dp = {}\n    best = 0\n    i = 0\n    while i < len(values):\n        v = values[i]\n        prev = v - 2\n        length = (dp[prev] if prev in dp else 0) + 1\n        if v not in dp:\n            dp[v] = length\n        else:\n            if length > dp[v]:\n                dp[v] = length\n            else:\n                pass\n        if length > best:\n            best = length\n        else:\n            pass\n        i = i + 1\n    return best\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    if not values:\n        return 0\n    d = {}\n    best = 0\n    for x in values:\n        prev = x - 2\n        curr = (d[prev] if prev in d else 0) + 1\n        if x in d:\n            if curr > d[x]:\n                d[x] = curr\n        else:\n            d[x] = curr\n        if curr > best:\n            best = curr\n    return best\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      }
+    ],
+    "subarrays_summing_to_3": [],
+    "zigzag_subsequence": [],
+    "balanced_mod3_run": [
+      {
+        "source": "def solve(values):\n    # Map values divisible by 3 to 1, others to -1\n    # We look for the longest subarray with sum 0\n    # Using a dictionary to store the first occurrence of each prefix sum\n    prefix_sums = {0: -1}\n    current_sum = 0\n    max_len = 0\n    for i in range(len(values)):\n        if values[i] % 3 == 0:\n            current_sum = current_sum + 1\n        else:\n            current_sum = current_sum - 1\n        \n        if current_sum in prefix_sums:\n            length = i - prefix_sums[current_sum]\n            if length > max_len:\n                max_len = length\n        else:\n            prefix_sums[current_sum] = i\n            \n    return max_len\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      }
+    ],
+    "max_product_pair": []
+  }
+}

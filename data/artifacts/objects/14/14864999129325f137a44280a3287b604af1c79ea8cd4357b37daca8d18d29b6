@@ -1,0 +1,26 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "790721eea5b8698d9fbfc959786706297d008b3d",
+  "task": "drops_by_l0",
+  "source": "def drops_by_l0(values):\n    \"\"\"Number of index pairs i < j with values[i] - values[j] >= 1.\"\"\"\n    enum = sorted([(values[i], i) for i in range(len(values))])\n    bit = [0] * (len(values) + 1)\n    ans = 0\n    for val, idx in enum:\n        temp = idx + 1\n        s = 0\n        while temp > 0:\n            s = s + bit[temp]\n            temp = temp & (temp - 1)\n        ans = ans + (idx - s)\n        temp2 = idx + 1\n        while temp2 <= len(values):\n            bit[temp2] = bit[temp2] + 1\n            temp2 = temp2 + (temp2 & (-temp2))\n    total_inversions = ans\n    eq_pairs = 0\n    i = 0\n    while i < len(enum):\n        j = i\n        while j < len(enum) and enum[j][0] == enum[i][0]:\n            j = j + 1\n        length = j - i\n        eq_pairs = eq_pairs + length * (length - 1) // 2\n        i = j\n    return total_inversions - eq_pairs\n",
+  "prediction": {
+    "p_accept": 0.6454
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1503,
+      "seconds": 1.82
+    },
+    "critic_revised": false,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  }
+}

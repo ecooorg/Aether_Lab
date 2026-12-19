@@ -1,0 +1,27 @@
+{
+  "backend": "docker-rootless",
+  "image": "sha256:1aa873ed0638fc86e5bf7faeb0a6ece1ece151aad1d61f43d4e433fe47d039ad",
+  "image_id": "sha256:1aa873ed0638fc86e5bf7faeb0a6ece1ece151aad1d61f43d4e433fe47d039ad",
+  "image_repo_digests": [
+    "aether-genesis-worker@sha256:1aa873ed0638fc86e5bf7faeb0a6ece1ece151aad1d61f43d4e433fe47d039ad"
+  ],
+  "observed_security_options": [
+    "name=seccomp,profile=builtin",
+    "name=rootless",
+    "name=cgroupns"
+  ],
+  "daemon_mode": "rootless",
+  "platform": "linux",
+  "policy_version": "aether-rootless-docker-v2",
+  "limits": {
+    "wall_seconds": 10,
+    "cpu_seconds": 5,
+    "memory_mb": 256,
+    "max_input_bytes": 1000000,
+    "max_output_bytes": 1000000,
+    "max_processes": 32,
+    "tmpfs_mb": 16,
+    "worker_uid": 65532
+  },
+  "limits_are_requested_not_runtime_verified": true
+}

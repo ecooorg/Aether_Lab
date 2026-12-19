@@ -1,0 +1,491 @@
+{
+  "schema": 1,
+  "crea": "0.1.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "node": "v24.22.2",
+  "osRelease": "25.6.0",
+  "generatedAt": "2026-11-08T17:40:27.512Z",
+  "totals": {
+    "verified": 62,
+    "limitation": 13,
+    "drift": 4,
+    "failed": 0
+  },
+  "records": [
+    {
+      "area": "Package",
+      "name": "built output exists and the library exports the documented API",
+      "status": "verified",
+      "detail": "14 exports present"
+    },
+    {
+      "area": "Package",
+      "name": "bin entry has a shebang and package.json targets exist",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Binary",
+      "name": "ELF64 little-endian x86_64 header is parsed (arch, bitness, endian, entry point)",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Binary",
+      "name": "ELF32 big-endian ARM header is parsed",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Binary",
+      "name": "ELF AArch64 and RISC-V machine codes are mapped",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Binary",
+      "name": "PE32+ (x86_64) and PE32 (x86) headers are parsed",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Binary",
+      "name": "MZ file without a PE signature is reported as DOS/PE-like",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Binary",
+      "name": "Mach-O 64-bit magics (both byte orders) are recognized",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Binary",
+      "name": "Mach-O universal binary: format recognized, bitness field is meaningless",
+      "status": "drift",
+      "detail": "universal binary is reported with bitness=32, which has no meaning for a fat binary"
+    },
+    {
+      "area": "Binary",
+      "name": "Java .class files share the 0xCAFEBABE magic and are misclassified",
+      "status": "limitation",
+      "detail": "Java class files are reported as \"Mach-O universal\" (magic collision, no disambiguation)"
+    },
+    {
+      "area": "Binary",
+      "name": "unrecognized content yields status partial, not a crash",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Binary",
+      "name": "files shorter than 4 bytes are handled gracefully",
+      "status": "drift",
+      "detail": "analyzeBinary throws on a 2-byte file instead of returning partial (RangeError: Attempt to access memory outside buffer bounds)"
+    },
+    {
+      "area": "Binary",
+      "name": "missing file rejects with an error",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Binary",
+      "name": "the Node.js executable on this host is identified with the right format and architecture",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Binary",
+      "name": "result carries a SHA-256 evidence record matching the file",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Binary",
+      "name": "no sections, imports, symbols or disassembly are produced",
+      "status": "limitation",
+      "detail": "header-level only: no sections, imports, symbols, disassembly or decompilation"
+    },
+    {
+      "area": "Source",
+      "name": "inventories files, counts extensions/lines, extracts bare imports, skips excluded dirs",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Source",
+      "name": "import counting is textual and counts imports inside comments",
+      "status": "limitation",
+      "detail": "imports are matched by regex; a commented-out import is counted (no AST)"
+    },
+    {
+      "area": "Source",
+      "name": "scan is capped at 5000 files and reports partial coverage",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Source",
+      "name": "this repository itself can be inventoried",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Dependencies",
+      "name": "reads dependencies, devDependencies and optionalDependencies",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Dependencies",
+      "name": "missing or malformed package.json yields partial with a limitation",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Dependencies",
+      "name": "versions are declared ranges only (no resolution, transitive graph, CVE or license data)",
+      "status": "limitation",
+      "detail": "resolvedVersion is always null; no lockfile parsing, transitive graph, vulnerability or license audit"
+    },
+    {
+      "area": "Processes",
+      "name": "lists visible processes with pid and name, honoring the limit",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Processes",
+      "name": "limit is clamped to the 1..500 range",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Processes",
+      "name": "inspectProcess validates PIDs",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Processes",
+      "name": "unknown PID yields partial with an empty finding list",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Processes",
+      "name": "a freshly started child process can be inspected",
+      "status": "limitation",
+      "detail": "child not visible within the 500-row inventory cap (inspectProcess only searches the first 500 processes)"
+    },
+    {
+      "area": "Processes",
+      "name": "no memory maps, handles, threads, per-process I/O or process tree",
+      "status": "limitation",
+      "detail": "inspector exposes pid/ppid/name/command only"
+    },
+    {
+      "area": "Profiling",
+      "name": "samples CPU/RSS of a live process and aggregates average/peak",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Profiling",
+      "name": "duration and interval are clamped to safe bounds",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Profiling",
+      "name": "a vanished process yields partial with a recorded error",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Profiling",
+      "name": "invalid PID is rejected",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Profiling",
+      "name": "process-level only (no hot functions, I/O, network, child aggregation)",
+      "status": "limitation",
+      "detail": "only CPU%/RSS of one process; no function hotspots, disk/network I/O, thread count or child aggregation"
+    },
+    {
+      "area": "Benchmark",
+      "name": "repeats a command and reports mean/median/min/max with per-run output",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Benchmark",
+      "name": "persists the result as a JSON artifact under CREA_HOME",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Benchmark",
+      "name": "repetitions are clamped to 1..20",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Benchmark",
+      "name": "a timeout kills the command, flags the run and stops further repetitions",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Benchmark",
+      "name": "a missing executable is reported as an error, not thrown",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Benchmark",
+      "name": "an empty command is rejected",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Benchmark",
+      "name": "runs without a shell: metacharacters stay literal arguments",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Benchmark",
+      "name": "stdin is closed (child sees EOF) and stdout/stderr are captured separately",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Benchmark",
+      "name": "captured output is bounded (~1 MiB per stream)",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Benchmark",
+      "name": "honors cwd and records the non-zero exit code",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Benchmark",
+      "name": "compareBenchmarks computes delta and percent change and validates input",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Benchmark",
+      "name": "end to end: a measurably slower command is detected as slower",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Benchmark",
+      "name": "timeout kills only the direct child (grandchildren survive)",
+      "status": "limitation",
+      "detail": "a detached grandchild outlived the timeout; only the direct child is terminated"
+    },
+    {
+      "area": "Benchmark",
+      "name": "only wall-clock time is measured (no CPU time, RAM, I/O, warm-up, percentiles)",
+      "status": "limitation",
+      "detail": "no CPU time, peak RAM, P95, std-dev, MAD, warm-up/cold split or environment fingerprint"
+    },
+    {
+      "area": "Validation",
+      "name": "passes when exit code, stdout and stderr match exactly",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Validation",
+      "name": "detects a stdout mismatch, a wrong exit code and an unexpected non-zero exit",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Validation",
+      "name": "repeated runs must all match (non-deterministic output fails)",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Validation",
+      "name": "exact-match only (no semantic equivalence, test discovery or build integration)",
+      "status": "limitation",
+      "detail": "whitespace-only differences fail; there is no normalization, fixture discovery or test-runner adapter"
+    },
+    {
+      "area": "Evidence",
+      "name": "evidence written by an analysis can be found again by ID",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Evidence",
+      "name": "unknown ID returns undefined; record() and persist() round-trip",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Evidence",
+      "name": "every result uses the documented Result envelope",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Evidence",
+      "name": "records are not signed, chained or tamper-evident, and there are no research sessions",
+      "status": "limitation",
+      "detail": "evidence JSON has no signature, hash chain, session link or confidence/limitations fields"
+    },
+    {
+      "area": "Providers",
+      "name": "built-in header provider is implemented; external engines are extension points only",
+      "status": "limitation",
+      "detail": "Ghidra, Rizin, Frida, GDB, perf, eBPF, ETW and Instruments are labels only; none is invoked"
+    },
+    {
+      "area": "Providers",
+      "name": "a custom provider can be registered, listed and status-checked; duplicates are refused",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "CLI",
+      "name": "--help, no arguments and \"help\" print usage listing every command",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "CLI",
+      "name": "an unknown command fails with exit code 1 and a message on stderr",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "CLI",
+      "name": "binary / source / dependencies print JSON results",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "CLI",
+      "name": "a missing target gives a non-zero exit code",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "CLI",
+      "name": "processes --limit and process <pid>",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "CLI",
+      "name": "profile <pid> --duration --interval",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "CLI",
+      "name": "benchmark -> compare workflow through files",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "CLI",
+      "name": "validate --expected works for argument-less commands",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "CLI",
+      "name": "validate cannot pass arguments to the command (MCP validate_changes can)",
+      "status": "drift",
+      "detail": "`crea validate` ignores --arg, so only argument-less commands can be validated from the CLI (the README/help do not say so)"
+    },
+    {
+      "area": "CLI",
+      "name": "analyzers lists providers",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "CLI",
+      "name": "--json flag is accepted but changes nothing (output is always pretty JSON)",
+      "status": "limitation",
+      "detail": "there is no human-readable output mode; --json is a no-op"
+    },
+    {
+      "area": "MCP",
+      "name": "handshake: initialize, ping and tools/list",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "MCP",
+      "name": "every tool has a description and an object input schema with valid required fields",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "MCP",
+      "name": "protocol errors: unknown method, unknown tool, garbage input, notifications",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "MCP",
+      "name": "all 13 tools can be called and return parseable JSON results",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "MCP",
+      "name": "tool errors (missing file, bad PID) surface as JSON-RPC errors, not crashes",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "MCP",
+      "name": "\"crea mcp\" starts the same stdio server",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Docs",
+      "name": "docs/MCP.md says tools return structuredContent",
+      "status": "drift",
+      "detail": "docs/MCP.md promises `structuredContent`, but tools/call returns only `content[0].text` (isError:false)"
+    },
+    {
+      "area": "Docs",
+      "name": "the tool table in docs/MCP.md matches tools/list",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Docs",
+      "name": "extension points in docs/CAPABILITIES.md match listProviders()",
+      "status": "verified",
+      "detail": ""
+    },
+    {
+      "area": "Platform",
+      "name": "host summary: darwin/arm64, Node v24.22.2",
+      "status": "verified",
+      "detail": "visible processes (capped at 500): 500; artifact kinds written this run: benchmarks, evidence, validations"
+    }
+  ]
+}

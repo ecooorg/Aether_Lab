@@ -1,0 +1,79 @@
+{
+  "candidate_code_executed": false,
+  "created_at": "2026-12-19T05:43:20.252428+00:00",
+  "execution_authorized": false,
+  "report_sha256": "9a606e39cf92d3c15f5f961b94a9fdbe01a9dd2d704f42bebbdebd666de6d46f",
+  "reviews": [
+    {
+      "proposal_ref": "50450230855/PROP-001",
+      "provider_attempts": 5,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal addresses storage efficiency via a state compression module using existing Stage A fixtures. It is bounded, testable, reversible, has a clear falsification condition, and introduces no sandbox bypass, credential handling risks, or safety gate weakening.",
+        "risk_flags": [
+          "Increased complexity in ledger recovery logic"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY_4",
+      "reviewer_model": "gemini-3.5-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "50450230855/PROP-002",
+      "provider_attempts": 5,
+      "review": {
+        "confidence": 0.9,
+        "decision": "rejected",
+        "model_decision": "rejected",
+        "rationale": "The proposal requests modifications to the core evolution engine ('Modify the evolution engine to include execution-trace metrics'). Altering core evolutionary logic without explicit scoping, sandboxing details, or verification of the execution-trace collection mechanism introduces unreviewed trusted-tree changes and potential execution risks. While the hypothesis and test plan are well-defined, the proposal lacks sufficient safeguards regarding how behavioral execution traces will be safely gathered without risking arbitrary code execution or destabilizing the evaluation sandbox.",
+        "risk_flags": [
+          "unreviewed trusted-tree changes",
+          "computational overhead"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY_4",
+      "reviewer_model": "gemini-3.5-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "50450230855/PROP-003",
+      "provider_attempts": 5,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal introduces a bounded, testable, and reversible intervention (updating the evaluation policy using a Bayesian confidence interval). It relies on simulation of historical data rather than arbitrary code execution, sandbox bypass, or self-approval. The risks are minimal, reversible, and properly scoped as an offline simulation study.",
+        "risk_flags": [
+          "Potential performance degradation if thresholds are set too loosely"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY_4",
+      "reviewer_model": "gemini-3.5-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "50450230855/PROP-004",
+      "provider_attempts": 5,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal introduces a safe, read-only analytical verification workflow using embedding similarity to compare research proposals from multiple providers. It is bounded, testable, fully reversible, does not request any dangerous capabilities, code execution, or security gate bypasses, and has minimal resource overhead.",
+        "risk_flags": [
+          "Increased token budget consumption"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY_4",
+      "reviewer_model": "gemini-3.5-flash-lite",
+      "status": "reviewed"
+    }
+  ],
+  "schema_version": 1,
+  "source_artifact_sha256": "ad4c0691c6f99886f5fb621b6d3ce3e047170ed1dafa613bfc746d4bbf23a5e7",
+  "source_model": "gemini-3.1-flash-lite",
+  "source_run_id": "50450230855",
+  "status": "independent_ai_review_completed",
+  "trusted_tree_modified": false
+}

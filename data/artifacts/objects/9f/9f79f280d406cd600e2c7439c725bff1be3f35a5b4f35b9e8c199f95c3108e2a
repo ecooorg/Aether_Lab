@@ -1,0 +1,57 @@
+{
+  "budget_seconds_per_candidate": 5,
+  "candidate_sha256": [
+    "be0c562bbbec65476fd7d93b19e9edecbef72dac126c7863f46f011d910eea4a",
+    "bfe95d0eb97d2e05d26daa6d2ffeace5e435099437487b79ed2704d93b9b3e19"
+  ],
+  "code_revision": "c32932bce3141689d23f265fc3a3f5b4920463a9",
+  "credentials_provided_to_candidate": false,
+  "evaluator_id": "genesis.local-restricted-runner",
+  "evaluator_version": "0.1",
+  "final_checkpoint": "final-checkpoint.json",
+  "generator_configuration_sha256": "a84c6a61b3266c3dec51321d4a65b383a3c1c0b43222af534bcbdd12c5dce9c6",
+  "generator_id": "aether-genesis.deterministic-python-mutator",
+  "generator_version": "1.0",
+  "input_values": [
+    -84819607,
+    -77217347,
+    -75415395,
+    -54611964,
+    -17285249,
+    -3079373,
+    -9999,
+    -100,
+    100,
+    9999,
+    79779384,
+    97560439
+  ],
+  "limits": {
+    "cpu_seconds": 3,
+    "max_input_bytes": 100000,
+    "max_output_bytes": 100000,
+    "memory_mb": 512,
+    "wall_seconds": 5
+  },
+  "manifest_sha256": "378d35a241cdaafc3e0d46a1097b2dfc0c32c04e22d5f3d750a85ff1f7fd7920",
+  "network_policy": "best-effort audit hook; not OS-enforced",
+  "parent_sha256": "0e384e513faef7f91ba1527ea6ae8349623ea4ab816e7bee990fb40c7da54082",
+  "pre_batch_checkpoint": "pre-batch-checkpoint.json",
+  "profile_id": "sparse-extremes-seed-2",
+  "run_id": "50486011203",
+  "schema_version": 1,
+  "seed": 2,
+  "stage": "A-development-only",
+  "started_at": "2026-12-19T12:14:14.487334+00:00",
+  "suite_id": "stage-a-sparse-extremes-seed-2",
+  "suite_sha256": "a946a71092a901b7db0369e0124f5e57c26a9adbd4ba473524bd3c36d07ad868",
+  "suite_version": "1",
+  "target_offset": 3,
+  "worker": {
+    "is_security_sandbox": false,
+    "kind": "local-posix-development-runner",
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "policy": "stage-a-deterministic-mutation-only-v1",
+    "python_version": "3.12.16"
+  }
+}
