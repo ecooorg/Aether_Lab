@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.3 — Shared Core v4; data branches retired
+
+- Shared Core v4: rulesets protect only `main`; a former data branch is deleted only at its verified copied commit. `retire-branches.yml` deleted `lab-ledger`, `ace-ledger`, `workflow-logs`, `archive` here, `workflow-logs`, `lab-submissions`, `aether-evolution-lineage` in Aether_Reverse, `genesis-evolution`, `lab-submissions` in Aether_Genesis and `archive` in JobSprache (all at the copied commits).
+
 ## 0.12.2 — Retire copied branches
 
 - `retire-branches.yml` (manual, AETHER_DATA_TOKEN): deletes former data branches after their copy to main, only when each still points at the commit that was copied; a moved branch is kept and reported.
