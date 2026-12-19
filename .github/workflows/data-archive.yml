@@ -37,6 +37,8 @@ jobs:
         run: |
           if [ -z "$GH_TOKEN" ]; then echo "::error::AETHER_DATA_TOKEN is not set"; exit 1; fi
           python ops/data-archive/archive_data.py --root . --max-artifacts "${{ inputs.max_artifacts || '400' }}"
+      - name: Write the manifest (file and row counts)
+        run: python ops/data-archive/manifest.py --root data --out data/MANIFEST.json
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
@@ -72,10 +74,11 @@ jobs:
           curl -sS --fail -H "Authorization: Bearer $oidc" https://aether-chat-api.ecooorg.workers.dev/api/export -o export.json
           git clone -q "https://x-access-token:${GH_TOKEN}@github.com/ecooorg/Aether-data.git" aether-data
           python ops/data-archive/merge_chat.py export.json aether-data
+          python ops/data-archive/manifest.py --root aether-data --out aether-data/MANIFEST.json --depth 1
           cd aether-data
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A chat
+          git add -A chat MANIFEST.json
           if git diff --cached --quiet; then echo "Chat archive unchanged."; exit 0; fi
           git commit -q -m "chat: archive export [skip ci]"
           for attempt in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done

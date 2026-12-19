@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.17 — Data manifest
+
+- `ops/data-archive/manifest.py` writes `data/MANIFEST.json` (files, bytes and `.jsonl` rows per group, hash of the file listing) in every archive run and verifies a tree with `--check`. The chat job writes the same manifest at the root of the private `Aether-data`. Tests in `tests/test_data_manifest.py`. `data/README.md` no longer mentions copies of secrets.
+
 ## 0.11.16 — AGENTS.md: Shared Core v2
 
 - Shared Core v2 (security limit in precedence, data held in full in private data repositories, Releases are not main, no retention periods, one commit per logical change). Rule 7 no longer limits the no-delete rule to an experiment period, and commits are one per logical change.
