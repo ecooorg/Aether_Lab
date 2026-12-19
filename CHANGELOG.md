@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.2 — Fix: cognitive copy of the health check
+
+- `cognitive/scripts/health_check.py` is again byte-identical to `scripts/health_check.py` (the 0.13.1 change had not been mirrored, Lab CI was red).
+
 ## 0.13.1 — Health check ignores dead Dependabot scans
 
 - `scripts/health_check.py` skips `Graph Update:` runs of copied data folders (`/data/...`): those folders were removed by the size budget, so the runs can never turn green.
