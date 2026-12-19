@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1 — Health check ignores dead Dependabot scans
+
+- `scripts/health_check.py` skips `Graph Update:` runs of copied data folders (`/data/...`): those folders were removed by the size budget, so the runs can never turn green.
+
 ## 0.13.0 — Size budget: slices, 100 MB (owner decision 2026-12-19)
 
 - The whole repository stays under 100 MB (Core v5 C2 exception). `slices.py`: cumulative run files (agent `memory.db`, trial state) are kept as one xz slice per finished day, thinned by tiers, 40 MB budget. `prune.py` (every archive run): failed-run logs 7 days, others 2 days, `_index` lines kept. `squash-history.yml` (weekly) drops the Git history of `data/`. `compact_legacy.py` converted the old data once: 2.6 GB became about 60 MB; duplicate branch copies, disposable-branch snapshots and the retired labs' archives were removed.
