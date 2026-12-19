@@ -1,0 +1,74 @@
+✔ ps CPU time formats (2.428834ms)
+✔ ps row: RSS in KiB and CPU time (4.504792ms)
+✔ /proc/<pid>/stat CPU time includes children and survives a ")" in the process name (0.551208ms)
+✔ /proc status peak: VmHWM wins over VmRSS (0.47725ms)
+✔ executable size is resolved from an absolute path and from PATH (11.51875ms)
+✔ median handles odd, even and empty lists (1.392917ms)
+✔ summarize computes known values (1.894042ms)
+✔ MAD outlier detection flags a far value only (3.04775ms)
+✔ percentile uses nearest rank (0.111333ms)
+✔ Mann-Whitney: separated samples are significant, identical are not; shift has the right sign (0.501791ms)
+✔ bootstrap interval is deterministic and brackets the true shift (10.937208ms)
+✔ compareSamples: minimum run count and verdicts (10.209458ms)
+✔ statistics median uses the mean of both middle observations for even n (0.2125ms)
+✔ benchmark suite runs cases in interleaved rounds and supports baseline comparison (1041.873708ms)
+✔ fixture setup (7.194625ms)
+✔ recognizes ELF header (12.105334ms)
+✔ reads direct npm dependencies (2.315375ms)
+✔ runs a command benchmark without a shell (211.598375ms)
+✔ compares benchmark results (0.947125ms)
+✔ validates expected output (141.464375ms)
+✔ fixture cleanup (4.055875ms)
+✔ every evidence operation maps to exactly one EvidenceType and sources name the Result (7.0685ms)
+✔ operations that are not evidence types produce nothing (0.180583ms)
+✔ confidence reflects the quality of the observation and is never a free choice (0.131333ms)
+✔ limitations, errors and incomplete coverage are carried over to the evidence (0.153292ms)
+✔ several findings are kept together instead of being cut to the first (0.154708ms)
+✔ a suite comparison counts as improved only when every case is improved (0.130458ms)
+✔ collected evidence follows the promotion rule: complete passing validation promotes, partial does not (24.586417ms)
+✔ evidence records are indexed by ID and research hypotheses remain separate from evidence (33.358666ms)
+✔ promotion looks at the content of the evidence, not only its type (closure of the promotion bypass) (63.280042ms)
+✔ MCP: session_id attaches analyzer results as typed evidence with a source taken from the result (431.968834ms)
+✔ MCP: a refused command records no evidence (108.8625ms)
+✔ MCP: OBSERVE verifies ownership before sampling, READ_ONLY does not, and every tool name is kept (9124.020292ms)
+✔ MCP: baseline suites and hash-chained research-session tools work end-to-end (1632.168958ms)
+✔ MCP full schema profile recursively rejects undeclared object properties (57.828375ms)
+✔ process inventory pagination returns stable offsets and a continuation marker (89.673625ms)
+✔ process parsers tolerate hostile, truncated and oversized deterministic inputs (41.310833ms)
+✔ process-tree kill refuses to signal a PID whose identity token does not match (134.9585ms)
+✔ Windows helper scripts: single-PID query is filtered, lean tree query has no command lines, all parse the same way (2.18125ms)
+﹣ refusals happen before any file is touched (3.260709ms) # the limiter is Linux-only
+﹣ success path: limits written, process moved in, result returned, then moved back and removed (0.289958ms) # the limiter is Linux-only
+﹣ only the requested limits are written (0.164458ms) # the limiter is Linux-only
+﹣ a failing operation still moves the process back and removes the cgroup (0.152917ms) # the limiter is Linux-only
+﹣ a limit that cannot be written fails loudly, runs no operation and removes the cgroup (0.291ms) # the limiter is Linux-only
+﹣ a target that is not in a unified cgroup v2 hierarchy is refused (0.205916ms) # the limiter is Linux-only
+﹣ a vanished process is refused (no ownership or identity) (0.159875ms) # the limiter is Linux-only
+﹣ a parent that is not a cgroup v2 node (cgroup v1 or plain tmpfs) is refused before anything is created (0.120292ms) # the limiter is Linux-only
+﹣ a controller that is not enabled in the parent gives an actionable error and the cgroup is removed (0.175791ms) # the limiter is Linux-only
+✔ thresholds are the documented ones (0.996417ms)
+✔ sustained CPU: strictly above 80% on average (0.294333ms)
+✔ CPU spike: strictly above 95% at any sample, even when the mean is low (0.137375ms)
+✔ growing memory: last sample more than 20% above the first, at least three samples (0.177542ms)
+✔ missing or non-finite values are ignored and never invent a finding (0.101459ms)
+✔ findings are attributed to the right process (0.084542ms)
+✔ detect_resource_anomalies wraps the rules in the Result envelope (3.227334ms)
+✔ Compare mode periods: needs four samples and reports the change between the halves (0.990083ms)
+✔ Snapshot takes exactly one sample and no mode-specific extras (104.582209ms)
+✔ Monitor keeps sampling until the bounded duration and adds no extras (1816.110292ms)
+✔ Diagnostic adds the deterministic anomaly findings of the same series (1606.898917ms)
+✔ Compare splits the observation into two periods (2044.780916ms)
+✔ a profile is persisted as JSON and the series respects identity and cancellation (351.717042ms)
+✔ verified ownership (OBSERVE) accepts an owned process and refuses an unverifiable or foreign one (231.348958ms)
+✔ research cycle: real analyzers feed typed evidence through the whole session chain (9158.908042ms)
+✔ capStrings cuts long strings at any depth and counts them (0.826792ms)
+✔ wrapUntrusted keeps arrays as arrays in text and wraps them for structured output (0.752333ms)
+✔ wrapUntrusted enforces the total response budget and marks omitted findings (31.393584ms)
+ℹ tests 66
+ℹ suites 0
+ℹ pass 57
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 9
+ℹ todo 0
+ℹ duration_ms 19175.310292

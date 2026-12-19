@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "712fb1495ff690a1bddb01b9ce7830be7869783c",
+  "task": "pairs_summing_l1",
+  "source": "def pairs_summing_l1(values):\n    \"\"\"Number of index pairs i < j with values[i] + values[j] == 5.\"\"\"\n    seen = {}\n    total = 0\n    for x in values:\n        complement = 5 - x\n        if complement in seen:\n            total += seen[complement]\n        if x in seen:\n            seen[x] += 1\n        else:\n            seen[x] = 1\n    return total\n",
+  "prediction": {
+    "p_accept": 0.5333
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1006,
+      "seconds": 1.74
+    },
+    "critic_revised": true,
+    "feedback_records": 0
+  }
+}

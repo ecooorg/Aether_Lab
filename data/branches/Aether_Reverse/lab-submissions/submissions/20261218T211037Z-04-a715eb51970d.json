@@ -1,0 +1,26 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "f87a45c1aa1b537230d822b2a29beb3d481b3a61",
+  "task": "subarrays_to_l2",
+  "source": "def subarrays_to_l2(values):\n    \"\"\"Number of non-empty contiguous subarrays whose sum equals -4.\"\"\"\n    counts = {}\n    counts[0] = 1\n    current_sum = 0\n    total = 0\n    for v in values:\n        current_sum = current_sum + v\n        target = current_sum - (-4)\n        if target in counts:\n            total = total + counts[target]\n        if current_sum in counts:\n            counts[current_sum] = counts[current_sum] + 1\n        else:\n            counts[current_sum] = 1\n    return total\n",
+  "prediction": {
+    "p_accept": 0.2906
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 4,
+      "tokens": 1485,
+      "seconds": 13.84
+    },
+    "critic_revised": true,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  }
+}

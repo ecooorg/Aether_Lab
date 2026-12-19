@@ -1,0 +1,237 @@
+{
+  "status": "completed",
+  "run_id": "run_20261208T144311Z_244578c8",
+  "repo_sha": "890c263ea8164f24a516b202741c5b64002d186e",
+  "host_class": "gh-linux-x64-ubuntu26-20261129.15.1",
+  "observations": [
+    {
+      "id": "obs_b64e7785c8c74c3b975d32ab22ceb981",
+      "run_id": "run_20261208T144311Z_244578c8",
+      "profile": "bench_cli",
+      "command": "benchmark",
+      "args": [
+        "benchmark",
+        "--command",
+        "node",
+        "--arg",
+        "stable-output.mjs",
+        "--repeat",
+        "10"
+      ],
+      "target": "tests/reverse/grounding-corpus",
+      "target_hash": "sha256:53a618607234ebc5ef72082e2fedc139e0ebf24bf69bc879209ecaf57de33944",
+      "repo_sha": "890c263ea8164f24a516b202741c5b64002d186e",
+      "reverse_version": "2.0.104",
+      "host": {
+        "os": "linux",
+        "arch": "x86_64",
+        "node": "v22",
+        "host_class": "gh-linux-x64-ubuntu26-20261129.15.1",
+        "cpus": 4
+      },
+      "started_at": "2026-12-08T14:43:11.808313Z",
+      "duration_ms": 5043,
+      "status": "completed",
+      "exit_code": 0,
+      "payload_digest": "sha256:b7033d9ac0ca903890fd0347fe230c31fe0bf29eaa97eaecb526ca5b78c320c2",
+      "summary": {
+        "repetitions": 10,
+        "successfulRuns": 10,
+        "meanDurationMs": 22.423368200000002,
+        "medianDurationMs": 22.238971,
+        "stddevMs": 0.7705444698437902,
+        "coefficientVariationPct": 3.4363457932416694,
+        "environmentNoiseDetected": true,
+        "code_fingerprint": "ba8dad3400b2183a8046ea0e2c9515c954b7d56d"
+      },
+      "coverage": {
+        "examined": true,
+        "complete": true
+      },
+      "limitations": [],
+      "artifact_ref": null
+    },
+    {
+      "id": "obs_7cd405d81a5b4ed28a19dc81f55613cd",
+      "run_id": "run_20261208T144311Z_244578c8",
+      "profile": "validate_golden",
+      "command": "validate",
+      "args": [
+        "validate",
+        "--command",
+        "node",
+        "--arg",
+        "stable-output.mjs",
+        "--repeat",
+        "1"
+      ],
+      "target": "tests/reverse/grounding-corpus",
+      "target_hash": "sha256:53a618607234ebc5ef72082e2fedc139e0ebf24bf69bc879209ecaf57de33944",
+      "repo_sha": "890c263ea8164f24a516b202741c5b64002d186e",
+      "reverse_version": "2.0.104",
+      "host": {
+        "os": "linux",
+        "arch": "x86_64",
+        "node": "v22",
+        "host_class": "gh-linux-x64-ubuntu26-20261129.15.1",
+        "cpus": 4
+      },
+      "started_at": "2026-12-08T14:43:11.808313Z",
+      "duration_ms": 5043,
+      "status": "completed",
+      "exit_code": 0,
+      "payload_digest": "sha256:b7033d9ac0ca903890fd0347fe230c31fe0bf29eaa97eaecb526ca5b78c320c2",
+      "summary": {
+        "status": "completed",
+        "passed": true,
+        "checks": [
+          {
+            "name": "exitCode",
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "name": "stdout",
+            "expected": "GROUND_SANDBOX_OK\n",
+            "actual": "GROUND_SANDBOX_OK\n",
+            "passed": true,
+            "normalized": false
+          },
+          {
+            "name": "stderr",
+            "expected": "",
+            "actual": "",
+            "passed": true,
+            "normalized": false
+          }
+        ],
+        "code_fingerprint": "ba8dad3400b2183a8046ea0e2c9515c954b7d56d"
+      },
+      "coverage": {
+        "examined": true,
+        "complete": true
+      },
+      "limitations": [],
+      "artifact_ref": null
+    }
+  ],
+  "evidence": [
+    {
+      "status": "recorded",
+      "id": "ev_9500e5ba6f5cf50e205f4f74"
+    },
+    {
+      "status": "recorded",
+      "id": "ev_a224112a952e1ffd7dc18533"
+    }
+  ],
+  "benchmark": {
+    "repetitions": 10,
+    "successfulRuns": 10,
+    "meanDurationMs": 22.423368200000002,
+    "medianDurationMs": 22.238971,
+    "stddevMs": 0.7705444698437902,
+    "coefficientVariationPct": 3.4363457932416694,
+    "environmentNoiseDetected": true
+  },
+  "validation": {
+    "status": "completed",
+    "passed": true,
+    "checks": [
+      {
+        "name": "exitCode",
+        "expected": 0,
+        "actual": 0,
+        "passed": true
+      },
+      {
+        "name": "stdout",
+        "expected": "GROUND_SANDBOX_OK\n",
+        "actual": "GROUND_SANDBOX_OK\n",
+        "passed": true,
+        "normalized": false
+      },
+      {
+        "name": "stderr",
+        "expected": "",
+        "actual": "",
+        "passed": true,
+        "normalized": false
+      }
+    ]
+  },
+  "seeded_regression": null,
+  "quality_gate": {
+    "results": [
+      {
+        "metric_id": "M-01",
+        "kind": "perf",
+        "status": "insufficient_data",
+        "noisy": false
+      },
+      {
+        "metric_id": "M-02",
+        "kind": "perf",
+        "status": "insufficient_data",
+        "noisy": false
+      },
+      {
+        "metric_id": "M-03",
+        "kind": "perf",
+        "status": "insufficient_data",
+        "noisy": false
+      },
+      {
+        "metric_id": "M-04",
+        "kind": "perf",
+        "status": "insufficient_data",
+        "noisy": false
+      },
+      {
+        "metric_id": "M-05",
+        "kind": "perf",
+        "status": "insufficient_data",
+        "noisy": false
+      },
+      {
+        "metric_id": "M-06",
+        "kind": "perf",
+        "status": "insufficient_data",
+        "noisy": false
+      },
+      {
+        "metric_id": "M-07",
+        "kind": "correctness",
+        "status": "insufficient_data",
+        "noisy": false
+      },
+      {
+        "metric_id": "M-08",
+        "kind": "correctness",
+        "status": "insufficient_data",
+        "noisy": false
+      }
+    ],
+    "gate": {
+      "status": "insufficient_data",
+      "blocking_regressions": [],
+      "noisy_metrics": [],
+      "insufficient_metrics": [
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04",
+        "M-05",
+        "M-06",
+        "M-07",
+        "M-08"
+      ],
+      "missing_correctness_metrics": [],
+      "evolution_blocking": true
+    },
+    "code_fingerprint": "ba8dad3400b2183a8046ea0e2c9515c954b7d56d",
+    "host_class": "gh-linux-x64-ubuntu26-20261129.15.1"
+  },
+  "errors": []
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "f87a45c1aa1b537230d822b2a29beb3d481b3a61",
+  "task": "subarrays_to_l2",
+  "source": "def subarrays_to_l2(values):\n    count = 0\n    prefix_sum = 0\n    sums_seen = {0: 1}\n    for x in values:\n        prefix_sum += x\n        target = prefix_sum - (-4)\n        if target in sums_seen:\n            count += sums_seen[target]\n        if prefix_sum in sums_seen:\n            sums_seen[prefix_sum] = sums_seen[prefix_sum] + 1\n        else:\n            sums_seen[prefix_sum] = 1\n    return count\n",
+  "prediction": {
+    "p_accept": 0.2906
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 4,
+      "tokens": 1444,
+      "seconds": 7.53
+    },
+    "critic_revised": true,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  }
+}

@@ -1,0 +1,896 @@
+{
+  "M-02_repetitions": 20,
+  "acceptance_errors": [],
+  "acceptance_state": "PROVISIONALLY_ACCEPTED",
+  "calibration": {
+    "M-01": {
+      "ci_high": 437.47954929432643,
+      "ci_low": 425.3299507056735,
+      "cv": 0.030689373340151482,
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "mad": 7.643750000000068,
+      "mean": 433.54411300000004,
+      "median": 431.40475,
+      "metric_id": "M-01",
+      "n": 21,
+      "noisy": false,
+      "repo_sha": "ebd72efb596bbbb8207a0620c115fc98f8187d52",
+      "status": "calibrated",
+      "stdev": 13.305197143281823
+    },
+    "M-02": {
+      "ci_high": 9454.098002355864,
+      "ci_low": 9277.901997644136,
+      "cv": 0.011541121753195768,
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "mad": 64.0,
+      "mean": 9409.42857142857,
+      "median": 9366.0,
+      "metric_id": "M-02",
+      "n": 7,
+      "noisy": false,
+      "repo_sha": "ebd72efb596bbbb8207a0620c115fc98f8187d52",
+      "status": "calibrated",
+      "stdev": 108.59536077085605
+    },
+    "M-03": {
+      "ci_high": 24.884368184083353,
+      "ci_low": 24.137244815916677,
+      "cv": 0.023764610972750146,
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "mad": 0.27137900000001736,
+      "mean": 24.637777000000003,
+      "median": 24.510806500000015,
+      "metric_id": "M-03",
+      "n": 7,
+      "noisy": false,
+      "repo_sha": "ebd72efb596bbbb8207a0620c115fc98f8187d52",
+      "status": "calibrated",
+      "stdev": 0.5855071856383712
+    },
+    "M-04": {
+      "ci_high": 64.21569062794207,
+      "ci_low": 63.78430937205793,
+      "cv": 0.006305859753515704,
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "mad": 0.0,
+      "mean": 63.80952380952381,
+      "median": 64.0,
+      "metric_id": "M-04",
+      "n": 21,
+      "noisy": false,
+      "repo_sha": "ebd72efb596bbbb8207a0620c115fc98f8187d52",
+      "status": "calibrated",
+      "stdev": 0.40237390808147827
+    },
+    "M-05": {
+      "ci_high": 64.45304093592816,
+      "ci_low": 63.546959064071835,
+      "cv": 0.007658408644214946,
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "mad": 0.0,
+      "mean": 63.714285714285715,
+      "median": 64.0,
+      "metric_id": "M-05",
+      "n": 7,
+      "noisy": false,
+      "repo_sha": "ebd72efb596bbbb8207a0620c115fc98f8187d52",
+      "status": "calibrated",
+      "stdev": 0.4879500364742666
+    },
+    "M-06": {
+      "ci_high": 64.19220899076994,
+      "ci_low": 63.80779100923006,
+      "cv": 0.005615167963315944,
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "mad": 0.0,
+      "mean": 63.857142857142854,
+      "median": 64.0,
+      "metric_id": "M-06",
+      "n": 21,
+      "noisy": false,
+      "repo_sha": "ebd72efb596bbbb8207a0620c115fc98f8187d52",
+      "status": "calibrated",
+      "stdev": 0.3585685828003181
+    },
+    "M-07": {
+      "ci_high": 1.0,
+      "ci_low": 1.0,
+      "cv": 0.0,
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "mad": 0.0,
+      "mean": 1.0,
+      "median": 1.0,
+      "metric_id": "M-07",
+      "n": 3,
+      "noisy": false,
+      "repo_sha": "ebd72efb596bbbb8207a0620c115fc98f8187d52",
+      "status": "calibrated",
+      "stdev": 0.0
+    },
+    "M-08": {
+      "ci_high": 1.0,
+      "ci_low": 1.0,
+      "cv": 0.0,
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "mad": 0.0,
+      "mean": 1.0,
+      "median": 1.0,
+      "metric_id": "M-08",
+      "n": 3,
+      "noisy": false,
+      "repo_sha": "ebd72efb596bbbb8207a0620c115fc98f8187d52",
+      "status": "calibrated",
+      "stdev": 0.0
+    }
+  },
+  "code_fingerprint": "ebd72efb596bbbb8207a0620c115fc98f8187d52",
+  "controlled_repetitions": 28,
+  "controlled_runs": [
+    {
+      "benchmark": {
+        "coefficientVariationPct": 5.490771648123835,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 25.3734749,
+        "medianDurationMs": 25.19055399999999,
+        "repetitions": 10,
+        "stddevMs": 1.3931995659530176,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 1,
+      "run_id": "run_20261212T150507Z_6a32eb1e"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 5.490628168904116,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 24.416196000000006,
+        "medianDurationMs": 24.22664249999999,
+        "repetitions": 10,
+        "stddevMs": 1.3406025353508404,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 2,
+      "run_id": "run_20261212T150508Z_dd74b891"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 4.86390539883949,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 24.4061508,
+        "medianDurationMs": 24.427358499999997,
+        "repetitions": 10,
+        "stddevMs": 1.1870920864101073,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 3,
+      "run_id": "run_20261212T150509Z_64aff6b7"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 3.1711736666263293,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 26.294269599999996,
+        "medianDurationMs": 26.54158600000001,
+        "repetitions": 10,
+        "stddevMs": 0.8338369533869321,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 4,
+      "run_id": "run_20261212T150511Z_7621b7d7"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 5.141361384912828,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 24.931508199999996,
+        "medianDurationMs": 24.95164549999999,
+        "repetitions": 10,
+        "stddevMs": 1.281818935271175,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 5,
+      "run_id": "run_20261212T150512Z_96e9f577"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 5.928366652337111,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 25.375482500000004,
+        "medianDurationMs": 25.221537499999997,
+        "repetitions": 10,
+        "stddevMs": 1.5043516423996397,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 6,
+      "run_id": "run_20261212T150513Z_d406f395"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 4.406047611269344,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 25.282096499999998,
+        "medianDurationMs": 25.43298399999999,
+        "repetitions": 10,
+        "stddevMs": 1.1139412089170602,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 7,
+      "run_id": "run_20261212T150515Z_434a5b1a"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 4.919255967574456,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 24.7696044,
+        "medianDurationMs": 24.521113000000007,
+        "repetitions": 10,
+        "stddevMs": 1.218480242591585,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 8,
+      "run_id": "run_20261212T150517Z_8d0b5743"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 5.5992244827531135,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 25.7875632,
+        "medianDurationMs": 25.8952465,
+        "repetitions": 10,
+        "stddevMs": 1.4439035521998322,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 9,
+      "run_id": "run_20261212T150518Z_d591f900"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 6.182162060985777,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 25.60094,
+        "medianDurationMs": 25.576055500000024,
+        "repetitions": 10,
+        "stddevMs": 1.5826915999357323,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 10,
+      "run_id": "run_20261212T150519Z_5f2486da"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 4.881673231823569,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 25.700325299999996,
+        "medianDurationMs": 25.661935500000006,
+        "repetitions": 10,
+        "stddevMs": 1.2546059006616803,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 11,
+      "run_id": "run_20261212T150521Z_77484966"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 6.142932565652505,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 25.069142,
+        "medianDurationMs": 24.793316999999995,
+        "repetitions": 10,
+        "stddevMs": 1.5399804878476697,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 12,
+      "run_id": "run_20261212T150522Z_2fc6d8e6"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 3.459895355791856,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 26.160186200000005,
+        "medianDurationMs": 26.191278999999994,
+        "repetitions": 10,
+        "stddevMs": 0.9051150674003021,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 13,
+      "run_id": "run_20261212T150524Z_bedc6201"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 3.7038381733066283,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 24.488249700000004,
+        "medianDurationMs": 24.289645499999992,
+        "repetitions": 10,
+        "stddevMs": 0.9070051403632461,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 14,
+      "run_id": "run_20261212T150525Z_0508ded9"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 4.69966925495969,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 24.484679499999995,
+        "medianDurationMs": 24.008287499999994,
+        "repetitions": 10,
+        "stddevMs": 1.1506989546369177,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 15,
+      "run_id": "run_20261212T150526Z_d1d9256b"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 4.207697535566832,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 25.4214306,
+        "medianDurationMs": 25.236090500000003,
+        "repetitions": 10,
+        "stddevMs": 1.0696569088620327,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 16,
+      "run_id": "run_20261212T150528Z_26c71759"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 5.364645830166357,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 24.768940299999997,
+        "medianDurationMs": 24.3446585,
+        "repetitions": 10,
+        "stddevMs": 1.3287659229803441,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 17,
+      "run_id": "run_20261212T150529Z_4ff84862"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 6.508650488550975,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 26.2524625,
+        "medianDurationMs": 25.797234499999995,
+        "repetitions": 10,
+        "stddevMs": 1.7086810287629117,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 18,
+      "run_id": "run_20261212T150531Z_90a2283d"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 4.405202104397814,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 25.060738899999997,
+        "medianDurationMs": 25.268287499999996,
+        "repetitions": 10,
+        "stddevMs": 1.1039761974004414,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 19,
+      "run_id": "run_20261212T150532Z_82afe283"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 6.066546420837839,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 24.7179586,
+        "medianDurationMs": 23.918114000000003,
+        "repetitions": 10,
+        "stddevMs": 1.4995264327524789,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 20,
+      "run_id": "run_20261212T150533Z_e055d833"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 3.843264452713762,
+        "environmentNoiseDetected": false,
+        "meanDurationMs": 25.988829199999998,
+        "medianDurationMs": 25.994696999999988,
+        "repetitions": 10,
+        "stddevMs": 0.9988194343200943,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 21,
+      "run_id": "run_20261212T150535Z_0bd3a39c"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 5.1209786591207145,
+        "environmentNoiseDetected": true,
+        "meanDurationMs": 24.085847000000005,
+        "medianDurationMs": 23.734401500000004,
+        "repetitions": 10,
+        "stddevMs": 1.233431084738467,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 22,
+      "run_id": "run_20261212T150536Z_781d1c95"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 3.421826756763413,
+        "environmentNoiseDetected": true,
+        "meanDurationMs": 25.409245800000004,
+        "medianDurationMs": 25.275909,
+        "repetitions": 10,
+        "stddevMs": 0.8694603714761838,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 23,
+      "run_id": "run_20261212T150538Z_21bc4565"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 5.8620442405225415,
+        "environmentNoiseDetected": true,
+        "meanDurationMs": 24.8386513,
+        "medianDurationMs": 24.239427499999998,
+        "repetitions": 10,
+        "stddevMs": 1.4560527279551272,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 24,
+      "run_id": "run_20261212T150539Z_eddf643e"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 4.376165656337273,
+        "environmentNoiseDetected": true,
+        "meanDurationMs": 24.769252,
+        "medianDurationMs": 24.50833800000001,
+        "repetitions": 10,
+        "stddevMs": 1.0839434993556332,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 25,
+      "run_id": "run_20261212T150541Z_dabc1e9d"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 5.357746228019843,
+        "environmentNoiseDetected": true,
+        "meanDurationMs": 25.160290100000005,
+        "medianDurationMs": 24.76698250000001,
+        "repetitions": 10,
+        "stddevMs": 1.3480244937916002,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 26,
+      "run_id": "run_20261212T150542Z_e246a955"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 3.2301817731505733,
+        "environmentNoiseDetected": true,
+        "meanDurationMs": 24.575954600000006,
+        "medianDurationMs": 24.510806500000015,
+        "repetitions": 10,
+        "stddevMs": 0.79384800606696,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 27,
+      "run_id": "run_20261212T150543Z_54e335bc"
+    },
+    {
+      "benchmark": {
+        "coefficientVariationPct": 3.7947952149101507,
+        "environmentNoiseDetected": true,
+        "meanDurationMs": 25.6429671,
+        "medianDurationMs": 25.428574000000005,
+        "repetitions": 10,
+        "stddevMs": 0.9730980884717844,
+        "successfulRuns": 10
+      },
+      "host_class": "gh-linux-x64-ubuntu24-20261129.29.1",
+      "quality_gate": null,
+      "run": 28,
+      "run_id": "run_20261212T150545Z_e393190c"
+    }
+  ],
+  "evolution_authorized": false,
+  "full_acceptance_state": "PENDING_ITERATION_EVIDENCE_AND_LONG_TERM_BASELINES",
+  "host_classes": {
+    "M-01": "gh-linux-x64-ubuntu24-20261129.29.1",
+    "M-02": "gh-linux-x64-ubuntu24-20261129.29.1",
+    "M-03": "gh-linux-x64-ubuntu24-20261129.29.1",
+    "M-04": "gh-linux-x64-ubuntu24-20261129.29.1",
+    "M-05": "gh-linux-x64-ubuntu24-20261129.29.1",
+    "M-06": "gh-linux-x64-ubuntu24-20261129.29.1",
+    "M-07": "gh-linux-x64-ubuntu24-20261129.29.1",
+    "M-08": "gh-linux-x64-ubuntu24-20261129.29.1"
+  },
+  "iteration_evidence_waived": false,
+  "profile_repetitions": {
+    "M-04": 27,
+    "M-05": 27,
+    "M-06": 27
+  },
+  "read_only_warmups_per_profile": {
+    "binary_header": 5,
+    "dependencies": 5,
+    "source_inventory": 5
+  },
+  "same_code_control_arm_sizes": {
+    "M-01": 14,
+    "M-02": 10,
+    "M-03": 10,
+    "M-04": 10,
+    "M-05": 10,
+    "M-06": 10,
+    "M-07": 10,
+    "M-08": 10
+  },
+  "same_code_control_window": "latest_20_samples_split_10_plus_10",
+  "same_code_negative_controls": {
+    "M-01": {
+      "baseline": {
+        "ci_high": 438.0387758485524,
+        "ci_low": 424.5975731514476,
+        "cv": 0.039908066832325034,
+        "mad": 6.904576500000019,
+        "mean": 433.33160157142856,
+        "median": 431.3181745,
+        "n": 14,
+        "stdev": 17.293426516071015
+      },
+      "candidate": {
+        "ci_high": 439.19140611967674,
+        "ci_low": 427.92032088032323,
+        "cv": 0.03097531459548188,
+        "mad": 5.789814500000034,
+        "mean": 437.6582887857143,
+        "median": 433.5558635,
+        "n": 14,
+        "stdev": 13.55660318045776
+      },
+      "direction": "lower",
+      "kind": "perf",
+      "metric_id": "M-01",
+      "noise_threshold": 0.1,
+      "noisy": false,
+      "regressed": false,
+      "status": "stable"
+    },
+    "M-02": {
+      "baseline": {
+        "ci_high": 9482.46079330612,
+        "ci_low": 9399.53920669388,
+        "cv": 0.006537921228923986,
+        "mad": 36.0,
+        "mean": 9451.3,
+        "median": 9441.0,
+        "n": 10,
+        "stdev": 61.79185491092927
+      },
+      "candidate": {
+        "ci_high": 9490.387812553283,
+        "ci_low": 9370.612187446717,
+        "cv": 0.009666364061932515,
+        "mad": 52.0,
+        "mean": 9420.9,
+        "median": 9430.5,
+        "n": 10,
+        "stdev": 91.06584919106002
+      },
+      "direction": "lower",
+      "kind": "perf",
+      "metric_id": "M-02",
+      "noise_threshold": 0.1,
+      "noisy": false,
+      "regressed": false,
+      "status": "stable"
+    },
+    "M-03": {
+      "baseline": {
+        "ci_high": 26.040612878297452,
+        "ci_low": 24.771533121702575,
+        "cv": 0.03053575225931221,
+        "mad": 0.5509647500000021,
+        "mean": 25.179375,
+        "median": 25.406073000000013,
+        "n": 10,
+        "stdev": 0.7688711570443194
+      },
+      "candidate": {
+        "ci_high": 25.368148105539152,
+        "ci_low": 23.909640894460875,
+        "cv": 0.029034149357615887,
+        "mad": 0.6332037499999839,
+        "mean": 24.76455375,
+        "median": 24.638894500000013,
+        "n": 10,
+        "stdev": 0.7190177523522067
+      },
+      "direction": "lower",
+      "kind": "perf",
+      "metric_id": "M-03",
+      "noise_threshold": 0.1,
+      "noisy": false,
+      "regressed": false,
+      "status": "stable"
+    },
+    "M-04": {
+      "baseline": {
+        "ci_high": 64.32752906666667,
+        "ci_low": 63.67247093333334,
+        "cv": 0.006608730742253667,
+        "mad": 0.0,
+        "mean": 63.8,
+        "median": 64.0,
+        "n": 10,
+        "stdev": 0.4216370213557839
+      },
+      "candidate": {
+        "ci_high": 64.32752906666667,
+        "ci_low": 63.67247093333334,
+        "cv": 0.006608730742253667,
+        "mad": 0.0,
+        "mean": 63.8,
+        "median": 64.0,
+        "n": 10,
+        "stdev": 0.4216370213557839
+      },
+      "direction": "lower",
+      "kind": "perf",
+      "metric_id": "M-04",
+      "noise_threshold": 0.1,
+      "noisy": false,
+      "regressed": false,
+      "status": "stable"
+    },
+    "M-05": {
+      "baseline": {
+        "ci_high": 64.32752906666667,
+        "ci_low": 63.67247093333334,
+        "cv": 0.006608730742253667,
+        "mad": 0.0,
+        "mean": 63.8,
+        "median": 64.0,
+        "n": 10,
+        "stdev": 0.4216370213557839
+      },
+      "candidate": {
+        "ci_high": 64.37523168507455,
+        "ci_low": 63.62476831492544,
+        "cv": 0.0075831380147511444,
+        "mad": 0.0,
+        "mean": 63.7,
+        "median": 64.0,
+        "n": 10,
+        "stdev": 0.48304589153964794
+      },
+      "direction": "lower",
+      "kind": "perf",
+      "metric_id": "M-05",
+      "noise_threshold": 0.1,
+      "noisy": false,
+      "regressed": false,
+      "status": "stable"
+    },
+    "M-06": {
+      "baseline": {
+        "ci_high": 64.32752906666667,
+        "ci_low": 63.67247093333334,
+        "cv": 0.006608730742253667,
+        "mad": 0.0,
+        "mean": 63.8,
+        "median": 64.0,
+        "n": 10,
+        "stdev": 0.4216370213557839
+      },
+      "candidate": {
+        "ci_high": 64.2456468,
+        "ci_low": 63.7543532,
+        "cv": 0.004948791330466947,
+        "mad": 0.0,
+        "mean": 63.9,
+        "median": 64.0,
+        "n": 10,
+        "stdev": 0.31622776601683794
+      },
+      "direction": "lower",
+      "kind": "perf",
+      "metric_id": "M-06",
+      "noise_threshold": 0.1,
+      "noisy": false,
+      "regressed": false,
+      "status": "stable"
+    },
+    "M-07": {
+      "baseline": {
+        "ci_high": 1.0,
+        "ci_low": 1.0,
+        "cv": 0.0,
+        "mad": 0.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "n": 10,
+        "stdev": 0.0
+      },
+      "candidate": {
+        "ci_high": 1.0,
+        "ci_low": 1.0,
+        "cv": 0.0,
+        "mad": 0.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "n": 10,
+        "stdev": 0.0
+      },
+      "direction": "target",
+      "kind": "correctness",
+      "metric_id": "M-07",
+      "noise_threshold": 0.0,
+      "noisy": false,
+      "regressed": false,
+      "status": "stable"
+    },
+    "M-08": {
+      "baseline": {
+        "ci_high": 1.0,
+        "ci_low": 1.0,
+        "cv": 0.0,
+        "mad": 0.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "n": 10,
+        "stdev": 0.0
+      },
+      "candidate": {
+        "ci_high": 1.0,
+        "ci_low": 1.0,
+        "cv": 0.0,
+        "mad": 0.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "n": 10,
+        "stdev": 0.0
+      },
+      "direction": "target",
+      "kind": "correctness",
+      "metric_id": "M-08",
+      "noise_threshold": 0.0,
+      "noisy": false,
+      "regressed": false,
+      "status": "stable"
+    }
+  },
+  "same_code_quality_gate": {
+    "blocking_regressions": [],
+    "evolution_blocking": true,
+    "insufficient_metrics": [],
+    "missing_correctness_metrics": [],
+    "noisy_metrics": [],
+    "status": "passed"
+  },
+  "samples": {
+    "M-01": 29,
+    "M-02": 20,
+    "M-03": 29,
+    "M-04": 27,
+    "M-05": 27,
+    "M-06": 27,
+    "M-07": 29,
+    "M-08": 26
+  },
+  "seeded_analysis": {
+    "baseline": {
+      "ci_high": 25.00446088178479,
+      "ci_low": 24.075725118215207,
+      "cv": 0.0391874005962698,
+      "mad": 0.5702195000000003,
+      "mean": 24.6098399,
+      "median": 24.540093,
+      "n": 20,
+      "stdev": 0.9643956547713645
+    },
+    "candidate": {
+      "ci_high": 33.36068854218376,
+      "ci_low": 32.12877945781626,
+      "cv": 0.035154876465706364,
+      "mad": 0.7563600000000008,
+      "mean": 32.73899015,
+      "median": 32.74473400000001,
+      "n": 20,
+      "stdev": 1.1509351543352275
+    },
+    "direction": "lower",
+    "kind": "perf",
+    "metric_id": "M-03",
+    "noise_threshold": 0.1,
+    "noisy": false,
+    "regressed": true,
+    "status": "regression"
+  },
+  "seeded_positive_control": {
+    "baseline": {
+      "ci_high": 25.00446088178479,
+      "ci_low": 24.075725118215207,
+      "cv": 0.0391874005962698,
+      "mad": 0.5702195000000003,
+      "mean": 24.6098399,
+      "median": 24.540093,
+      "n": 20,
+      "stdev": 0.9643956547713645
+    },
+    "candidate": {
+      "ci_high": 33.36068854218376,
+      "ci_low": 32.12877945781626,
+      "cv": 0.035154876465706364,
+      "mad": 0.7563600000000008,
+      "mean": 32.73899015,
+      "median": 32.74473400000001,
+      "n": 20,
+      "stdev": 1.1509351543352275
+    },
+    "direction": "lower",
+    "kind": "perf",
+    "metric_id": "M-03",
+    "noise_threshold": 0.1,
+    "noisy": false,
+    "regressed": true,
+    "status": "regression"
+  },
+  "status": "passed"
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "c652dd1aab1ec5c7e56a2433227ae7203ced10b6",
+  "task": "lis_gap_l1",
+  "source": "def lis_gap_l1(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values each rise by at least 3; 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    tails = []\n    for x in values:\n        l = 0\n        r = len(tails)\n        while l < r:\n            m = (l + r) // 2\n            if tails[m] <= x - 3:\n                l = m + 1\n            else:\n                r = m\n        if l == len(tails):\n            tails.append(x)\n        elif x < tails[l]:\n            tails[l] = x\n    return len(tails)\n",
+  "prediction": {
+    "p_accept": 0.8085
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1519,
+      "seconds": 6.34
+    },
+    "critic_revised": false,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  }
+}

@@ -1,0 +1,406 @@
+TAP version 13
+# Subtest: ps CPU time formats
+ok 1 - ps CPU time formats
+  ---
+  duration_ms: 1.185864
+  type: 'test'
+  ...
+# Subtest: ps row: RSS in KiB and CPU time
+ok 2 - ps row: RSS in KiB and CPU time
+  ---
+  duration_ms: 1.06569
+  type: 'test'
+  ...
+# Subtest: /proc/<pid>/stat CPU time includes children and survives a ")" in the process name
+ok 3 - /proc/<pid>/stat CPU time includes children and survives a ")" in the process name
+  ---
+  duration_ms: 3.60216
+  type: 'test'
+  ...
+# Subtest: /proc status peak: VmHWM wins over VmRSS
+ok 4 - /proc status peak: VmHWM wins over VmRSS
+  ---
+  duration_ms: 0.526205
+  type: 'test'
+  ...
+# Subtest: executable size is resolved from an absolute path and from PATH
+ok 5 - executable size is resolved from an absolute path and from PATH
+  ---
+  duration_ms: 18.900388
+  type: 'test'
+  ...
+# Subtest: median handles odd, even and empty lists
+ok 6 - median handles odd, even and empty lists
+  ---
+  duration_ms: 1.299369
+  type: 'test'
+  ...
+# Subtest: summarize computes known values
+ok 7 - summarize computes known values
+  ---
+  duration_ms: 0.581938
+  type: 'test'
+  ...
+# Subtest: MAD outlier detection flags a far value only
+ok 8 - MAD outlier detection flags a far value only
+  ---
+  duration_ms: 2.627247
+  type: 'test'
+  ...
+# Subtest: percentile uses nearest rank
+ok 9 - percentile uses nearest rank
+  ---
+  duration_ms: 0.175398
+  type: 'test'
+  ...
+# Subtest: Mann-Whitney: separated samples are significant, identical are not; shift has the right sign
+ok 10 - Mann-Whitney: separated samples are significant, identical are not; shift has the right sign
+  ---
+  duration_ms: 0.808497
+  type: 'test'
+  ...
+# Subtest: bootstrap interval is deterministic and brackets the true shift
+ok 11 - bootstrap interval is deterministic and brackets the true shift
+  ---
+  duration_ms: 18.752243
+  type: 'test'
+  ...
+# Subtest: compareSamples: minimum run count and verdicts
+ok 12 - compareSamples: minimum run count and verdicts
+  ---
+  duration_ms: 16.352093
+  type: 'test'
+  ...
+# Subtest: statistics median uses the mean of both middle observations for even n
+ok 13 - statistics median uses the mean of both middle observations for even n
+  ---
+  duration_ms: 0.238006
+  type: 'test'
+  ...
+# Subtest: benchmark suite runs cases in interleaved rounds and supports baseline comparison
+ok 14 - benchmark suite runs cases in interleaved rounds and supports baseline comparison
+  ---
+  duration_ms: 551.878324
+  type: 'test'
+  ...
+# Subtest: fixture setup
+ok 15 - fixture setup
+  ---
+  duration_ms: 7.647742
+  type: 'test'
+  ...
+# Subtest: recognizes ELF header
+ok 16 - recognizes ELF header
+  ---
+  duration_ms: 6.662268
+  type: 'test'
+  ...
+# Subtest: reads direct npm dependencies
+ok 17 - reads direct npm dependencies
+  ---
+  duration_ms: 2.961205
+  type: 'test'
+  ...
+# Subtest: runs a command benchmark without a shell
+ok 18 - runs a command benchmark without a shell
+  ---
+  duration_ms: 79.020232
+  type: 'test'
+  ...
+# Subtest: compares benchmark results
+ok 19 - compares benchmark results
+  ---
+  duration_ms: 0.802583
+  type: 'test'
+  ...
+# Subtest: validates expected output
+ok 20 - validates expected output
+  ---
+  duration_ms: 51.898687
+  type: 'test'
+  ...
+# Subtest: fixture cleanup
+ok 21 - fixture cleanup
+  ---
+  duration_ms: 2.083154
+  type: 'test'
+  ...
+# Subtest: every evidence operation maps to exactly one EvidenceType and sources name the Result
+ok 22 - every evidence operation maps to exactly one EvidenceType and sources name the Result
+  ---
+  duration_ms: 3.111657
+  type: 'test'
+  ...
+# Subtest: operations that are not evidence types produce nothing
+ok 23 - operations that are not evidence types produce nothing
+  ---
+  duration_ms: 0.24079
+  type: 'test'
+  ...
+# Subtest: confidence reflects the quality of the observation and is never a free choice
+ok 24 - confidence reflects the quality of the observation and is never a free choice
+  ---
+  duration_ms: 0.17471
+  type: 'test'
+  ...
+# Subtest: limitations, errors and incomplete coverage are carried over to the evidence
+ok 25 - limitations, errors and incomplete coverage are carried over to the evidence
+  ---
+  duration_ms: 0.218555
+  type: 'test'
+  ...
+# Subtest: several findings are kept together instead of being cut to the first
+ok 26 - several findings are kept together instead of being cut to the first
+  ---
+  duration_ms: 0.225906
+  type: 'test'
+  ...
+# Subtest: a suite comparison counts as improved only when every case is improved
+ok 27 - a suite comparison counts as improved only when every case is improved
+  ---
+  duration_ms: 0.191931
+  type: 'test'
+  ...
+# Subtest: collected evidence follows the promotion rule: complete passing validation promotes, partial does not
+ok 28 - collected evidence follows the promotion rule: complete passing validation promotes, partial does not
+  ---
+  duration_ms: 18.341215
+  type: 'test'
+  ...
+# Subtest: evidence records are indexed by ID and research hypotheses remain separate from evidence
+ok 29 - evidence records are indexed by ID and research hypotheses remain separate from evidence
+  ---
+  duration_ms: 33.178961
+  type: 'test'
+  ...
+# Subtest: promotion looks at the content of the evidence, not only its type (closure of the promotion bypass)
+ok 30 - promotion looks at the content of the evidence, not only its type (closure of the promotion bypass)
+  ---
+  duration_ms: 39.789422
+  type: 'test'
+  ...
+# Subtest: MCP: session_id attaches analyzer results as typed evidence with a source taken from the result
+ok 31 - MCP: session_id attaches analyzer results as typed evidence with a source taken from the result
+  ---
+  duration_ms: 127.635585
+  type: 'test'
+  ...
+# Subtest: MCP: a refused command records no evidence
+ok 32 - MCP: a refused command records no evidence
+  ---
+  duration_ms: 66.567114
+  type: 'test'
+  ...
+# Subtest: MCP: OBSERVE verifies ownership before sampling, READ_ONLY does not, and every tool name is kept
+ok 33 - MCP: OBSERVE verifies ownership before sampling, READ_ONLY does not, and every tool name is kept
+  ---
+  duration_ms: 4877.090236
+  type: 'test'
+  ...
+# Subtest: MCP: baseline suites and hash-chained research-session tools work end-to-end
+ok 34 - MCP: baseline suites and hash-chained research-session tools work end-to-end
+  ---
+  duration_ms: 921.598275
+  type: 'test'
+  ...
+# Subtest: MCP full schema profile recursively rejects undeclared object properties
+ok 35 - MCP full schema profile recursively rejects undeclared object properties
+  ---
+  duration_ms: 83.226455
+  type: 'test'
+  ...
+# Subtest: process inventory pagination returns stable offsets and a continuation marker
+ok 36 - process inventory pagination returns stable offsets and a continuation marker
+  ---
+  duration_ms: 276.168178
+  type: 'test'
+  ...
+# Subtest: process parsers tolerate hostile, truncated and oversized deterministic inputs
+ok 37 - process parsers tolerate hostile, truncated and oversized deterministic inputs
+  ---
+  duration_ms: 37.473423
+  type: 'test'
+  ...
+# Subtest: process-tree kill refuses to signal a PID whose identity token does not match
+ok 38 - process-tree kill refuses to signal a PID whose identity token does not match
+  ---
+  duration_ms: 163.376014
+  type: 'test'
+  ...
+# Subtest: Windows helper scripts: single-PID query is filtered, lean tree query has no command lines, all parse the same way
+ok 39 - Windows helper scripts: single-PID query is filtered, lean tree query has no command lines, all parse the same way
+  ---
+  duration_ms: 2.079385
+  type: 'test'
+  ...
+# Subtest: refusals happen before any file is touched
+ok 40 - refusals happen before any file is touched
+  ---
+  duration_ms: 5.287363
+  type: 'test'
+  ...
+# Subtest: success path: limits written, process moved in, result returned, then moved back and removed
+ok 41 - success path: limits written, process moved in, result returned, then moved back and removed
+  ---
+  duration_ms: 33.166287
+  type: 'test'
+  ...
+# Subtest: only the requested limits are written
+ok 42 - only the requested limits are written
+  ---
+  duration_ms: 11.856139
+  type: 'test'
+  ...
+# Subtest: a failing operation still moves the process back and removes the cgroup
+ok 43 - a failing operation still moves the process back and removes the cgroup
+  ---
+  duration_ms: 15.952427
+  type: 'test'
+  ...
+# Subtest: a limit that cannot be written fails loudly, runs no operation and removes the cgroup
+ok 44 - a limit that cannot be written fails loudly, runs no operation and removes the cgroup
+  ---
+  duration_ms: 18.751901
+  type: 'test'
+  ...
+# Subtest: a target that is not in a unified cgroup v2 hierarchy is refused
+ok 45 - a target that is not in a unified cgroup v2 hierarchy is refused
+  ---
+  duration_ms: 22.255279
+  type: 'test'
+  ...
+# Subtest: a vanished process is refused (no ownership or identity)
+ok 46 - a vanished process is refused (no ownership or identity)
+  ---
+  duration_ms: 2.548265
+  type: 'test'
+  ...
+# Subtest: a parent that is not a cgroup v2 node (cgroup v1 or plain tmpfs) is refused before anything is created
+ok 47 - a parent that is not a cgroup v2 node (cgroup v1 or plain tmpfs) is refused before anything is created
+  ---
+  duration_ms: 7.797481
+  type: 'test'
+  ...
+# Subtest: a controller that is not enabled in the parent gives an actionable error and the cgroup is removed
+ok 48 - a controller that is not enabled in the parent gives an actionable error and the cgroup is removed
+  ---
+  duration_ms: 12.048803
+  type: 'test'
+  ...
+# Subtest: thresholds are the documented ones
+ok 49 - thresholds are the documented ones
+  ---
+  duration_ms: 1.300367
+  type: 'test'
+  ...
+# Subtest: sustained CPU: strictly above 80% on average
+ok 50 - sustained CPU: strictly above 80% on average
+  ---
+  duration_ms: 0.463178
+  type: 'test'
+  ...
+# Subtest: CPU spike: strictly above 95% at any sample, even when the mean is low
+ok 51 - CPU spike: strictly above 95% at any sample, even when the mean is low
+  ---
+  duration_ms: 0.172345
+  type: 'test'
+  ...
+# Subtest: growing memory: last sample more than 20% above the first, at least three samples
+ok 52 - growing memory: last sample more than 20% above the first, at least three samples
+  ---
+  duration_ms: 0.395909
+  type: 'test'
+  ...
+# Subtest: missing or non-finite values are ignored and never invent a finding
+ok 53 - missing or non-finite values are ignored and never invent a finding
+  ---
+  duration_ms: 1.157895
+  type: 'test'
+  ...
+# Subtest: findings are attributed to the right process
+ok 54 - findings are attributed to the right process
+  ---
+  duration_ms: 0.160903
+  type: 'test'
+  ...
+# Subtest: detect_resource_anomalies wraps the rules in the Result envelope
+ok 55 - detect_resource_anomalies wraps the rules in the Result envelope
+  ---
+  duration_ms: 0.911548
+  type: 'test'
+  ...
+# Subtest: Compare mode periods: needs four samples and reports the change between the halves
+ok 56 - Compare mode periods: needs four samples and reports the change between the halves
+  ---
+  duration_ms: 0.21587
+  type: 'test'
+  ...
+# Subtest: Snapshot takes exactly one sample and no mode-specific extras
+ok 57 - Snapshot takes exactly one sample and no mode-specific extras
+  ---
+  duration_ms: 20.946585
+  type: 'test'
+  ...
+# Subtest: Monitor keeps sampling until the bounded duration and adds no extras
+ok 58 - Monitor keeps sampling until the bounded duration and adds no extras
+  ---
+  duration_ms: 840.61428
+  type: 'test'
+  ...
+# Subtest: Diagnostic adds the deterministic anomaly findings of the same series
+ok 59 - Diagnostic adds the deterministic anomaly findings of the same series
+  ---
+  duration_ms: 868.496931
+  type: 'test'
+  ...
+# Subtest: Compare splits the observation into two periods
+ok 60 - Compare splits the observation into two periods
+  ---
+  duration_ms: 1025.344031
+  type: 'test'
+  ...
+# Subtest: a profile is persisted as JSON and the series respects identity and cancellation
+ok 61 - a profile is persisted as JSON and the series respects identity and cancellation
+  ---
+  duration_ms: 254.875475
+  type: 'test'
+  ...
+# Subtest: verified ownership (OBSERVE) accepts an owned process and refuses an unverifiable or foreign one
+ok 62 - verified ownership (OBSERVE) accepts an owned process and refuses an unverifiable or foreign one
+  ---
+  duration_ms: 10.426646
+  type: 'test'
+  ...
+# Subtest: research cycle: real analyzers feed typed evidence through the whole session chain
+ok 63 - research cycle: real analyzers feed typed evidence through the whole session chain
+  ---
+  duration_ms: 6458.309119
+  type: 'test'
+  ...
+# Subtest: capStrings cuts long strings at any depth and counts them
+ok 64 - capStrings cuts long strings at any depth and counts them
+  ---
+  duration_ms: 1.003578
+  type: 'test'
+  ...
+# Subtest: wrapUntrusted keeps arrays as arrays in text and wraps them for structured output
+ok 65 - wrapUntrusted keeps arrays as arrays in text and wraps them for structured output
+  ---
+  duration_ms: 0.708336
+  type: 'test'
+  ...
+# Subtest: wrapUntrusted enforces the total response budget and marks omitted findings
+ok 66 - wrapUntrusted enforces the total response budget and marks omitted findings
+  ---
+  duration_ms: 43.705214
+  type: 'test'
+  ...
+1..66
+# tests 66
+# suites 0
+# pass 66
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8011.449807

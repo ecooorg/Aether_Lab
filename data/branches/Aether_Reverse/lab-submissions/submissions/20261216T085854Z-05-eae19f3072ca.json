@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "60e70741d1ca9ec0bf91b30da76187b2d0855f8e",
+  "task": "window_max_sum_l1",
+  "source": "def window_max_sum_l1(values):\n    \"\"\"Largest sum of 3 consecutive values; 0 if the list has fewer than 3 values.\"\"\"\n    return max([0] + [values[i] + values[i+1] + values[i+2] for i in range(len(values) - 2)]) if len(values) >= 3 else 0\n",
+  "prediction": {
+    "p_accept": 0.9923
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1342,
+      "seconds": 1.72
+    },
+    "critic_revised": false,
+    "feedback_records": 4
+  }
+}

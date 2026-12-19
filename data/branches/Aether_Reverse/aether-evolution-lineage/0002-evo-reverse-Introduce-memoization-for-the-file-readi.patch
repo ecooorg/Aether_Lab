@@ -1,0 +1,39 @@
+From 61ff2e6d16256bdc9d0037fd5e09fe2c0c6a2bb2 Mon Sep 17 00:00:00 2001
+From: "github-actions[bot]"
+ <41898282+github-actions[bot]@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 01:58:09 +0000
+Subject: [PATCH 2/2] evo(reverse): Introduce memoization for the file-reading
+ metadata cache to minimize repetitive fs.stat and fs.readFileSync operations
+
+---
+ src/analysis-source.ts | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/src/analysis-source.ts b/src/analysis-source.ts
+index 99c86ea..4ddc27b 100644
+--- a/src/analysis-source.ts
++++ b/src/analysis-source.ts
+@@ -6,6 +6,7 @@ const MAX_FILES = 5000;
+ const MAX_FILE_BYTES = 2 * 1024 * 1024;
+ const SKIP = new Set(['node_modules', '.git', 'dist', 'build', '.next', 'coverage']);
+ const SOURCE = /\.(ts|tsx|js|jsx|mjs|cjs|py|rs|go|java|cs|cpp|c|h|hpp)$/i;
++const FILE_CACHE = new Map<string, string>();
+ /**
+  * Walk source text, skip // /* # comments, but KEEP string contents so import
+  * paths remain visible. Returns the text with comments blanked to spaces
+@@ -169,7 +170,11 @@ export async function analyzeSource(root: string) {
+                 skipped++;
+                 continue;
+             }
+-            const t = await readFile(f, 'utf8');
++            let t = FILE_CACHE.get(f);
++            if (t === undefined) {
++                t = await readFile(f, 'utf8');
++                FILE_CACHE.set(f, t);
++            }
+             lines += t.split(/\r?\n/).length;
+             const cleaned = blankCommentsOnly(t, x);
+             for (const pkg of extractImports(cleaned, x)) {
+-- 
+2.56.1
+

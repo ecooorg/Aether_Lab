@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "36c7a0c98e4566116042de51a525bfe2db7bc19e",
+  "task": "longest_increasing_run",
+  "source": "def longest_increasing_run(values):\n    \"\"\"Length of the longest strictly increasing contiguous run; 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    best = 1\n    current = 1\n    index = 1\n    while index < len(values):\n        if values[index] > values[index - 1]:\n            current += 1\n        else:\n            if current > best:\n                best = current\n            current = 1\n        index += 1\n    if current > best:\n        best = current\n    return best\n",
+  "prediction": {
+    "p_accept": 0.5801
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1502,
+      "seconds": 5.61
+    },
+    "critic_revised": false,
+    "feedback_records": 0
+  }
+}

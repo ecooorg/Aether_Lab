@@ -1,0 +1,6058 @@
+{
+  "lab_version": "0.12.3",
+  "locked_levels": 1,
+  "schema": "lab-tasks@1",
+  "tasks": {
+    "balanced_brackets": {
+      "baseline": "def balanced_brackets(values):\n    \"\"\"Codes 1='(' 2=')' 3='[' 4=']': return 1 if the sequence is balanced and properly nested, else 0; any other code makes it unbalanced.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Codes 1='(' 2=')' 3='[' 4=']': return 1 if the sequence is balanced and properly nested, else 0; any other code makes it unbalanced.",
+      "digest": "6530f6999b8cc39888996af8af56b0c26b7a3d2913a282bf4dc385bdf202c8b4",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            4,
+            1,
+            1,
+            1
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            4,
+            1,
+            2,
+            1,
+            4,
+            1,
+            1,
+            2,
+            1,
+            4,
+            1,
+            2,
+            1
+          ],
+          "output": 0
+        }
+      ],
+      "function": "balanced_brackets",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "balanced_mod_l0": {
+      "baseline": "def balanced_mod_l0(values):\n    \"\"\"Length of the longest contiguous subarray with as many values divisible by 2 (Python %) as values not divisible by 2; 0 if there is none.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Length of the longest contiguous subarray with as many values divisible by 2 (Python %) as values not divisible by 2; 0 if there is none.",
+      "digest": "76343b1073e497bc478b764f8f281c36029fd6c9dea0dad13e166520b0fa6172",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 2
+        },
+        {
+          "input": [
+            -11,
+            5,
+            -17,
+            -16,
+            14
+          ],
+          "output": 4
+        },
+        {
+          "input": [
+            3
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -17,
+            12,
+            -7,
+            -18,
+            -15,
+            7,
+            6,
+            -16,
+            -5
+          ],
+          "output": 8
+        }
+      ],
+      "function": "balanced_mod_l0",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "balanced_mod_l1": {
+      "baseline": "def balanced_mod_l1(values):\n    \"\"\"Length of the longest contiguous subarray with as many values divisible by 3 (Python %) as values not divisible by 3; 0 if there is none.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Length of the longest contiguous subarray with as many values divisible by 3 (Python %) as values not divisible by 3; 0 if there is none.",
+      "digest": "8f67f72918cbcd7ac65b609195f4bd8546e2443702cd6dbbed4689edc7dd3291",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 2
+        },
+        {
+          "input": [
+            -11,
+            5,
+            -17,
+            -16,
+            14,
+            -14,
+            3,
+            17,
+            -17,
+            12
+          ],
+          "output": 4
+        },
+        {
+          "input": [
+            -18,
+            -15,
+            7,
+            6,
+            -16,
+            -5
+          ],
+          "output": 6
+        },
+        {
+          "input": [
+            15,
+            7
+          ],
+          "output": 2
+        }
+      ],
+      "function": "balanced_mod_l1",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "balanced_mod_l2": {
+      "baseline": "def balanced_mod_l2(values):\n    \"\"\"Length of the longest contiguous subarray with as many values divisible by 4 (Python %) as values not divisible by 4; 0 if there is none.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Length of the longest contiguous subarray with as many values divisible by 4 (Python %) as values not divisible by 4; 0 if there is none.",
+      "digest": "0c63dd4f9254af3e3dd17b57a46f3ead7885c0d5f9fa421ee578c396242467db",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -11,
+            5,
+            -17,
+            -16,
+            14,
+            -14,
+            3,
+            17,
+            -17,
+            12,
+            -7,
+            -18,
+            -15,
+            7,
+            6,
+            -16,
+            -5,
+            -15,
+            15,
+            7
+          ],
+          "output": 2
+        },
+        {
+          "input": [
+            16,
+            -13,
+            -6
+          ],
+          "output": 2
+        },
+        {
+          "input": [
+            20,
+            17,
+            -17,
+            16,
+            17,
+            5,
+            -17,
+            -6,
+            -18,
+            15,
+            -12,
+            -2,
+            6,
+            -11,
+            14,
+            -13,
+            16,
+            -1,
+            15,
+            -9,
+            -14,
+            17,
+            16,
+            20,
+            -8,
+            3,
+            -14,
+            15,
+            -16,
+            16,
+            -17,
+            19,
+            -7,
+            11,
+            14,
+            7,
+            0,
+            9,
+            17,
+            9
+          ],
+          "output": 10
+        }
+      ],
+      "function": "balanced_mod_l2",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "count_distinct": {
+      "baseline": "def count_distinct(values: list[int]) -> int:\n    \"\"\"Number of distinct values. Baseline builds a list with a slow membership test.\"\"\"\n    result: list[int] = []\n    for value in values:\n        if value not in result:\n            result.append(value)\n    return len(result)\n",
+      "calls": [
+        "len",
+        "list",
+        "set"
+      ],
+      "description": "Number of distinct integers.",
+      "digest": "41e28d600a65f59bf966cd4267c0708ecf34d9059da2324f8100b8e1a19da528",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 3
+        },
+        {
+          "input": [
+            5,
+            5,
+            1,
+            2,
+            5
+          ],
+          "output": 3
+        },
+        {
+          "input": [
+            -1,
+            3,
+            -3,
+            -2,
+            5
+          ],
+          "output": 5
+        },
+        {
+          "input": [
+            2
+          ],
+          "output": 1
+        },
+        {
+          "input": [
+            -3,
+            5,
+            0,
+            -3,
+            -2,
+            3,
+            3,
+            -2,
+            0
+          ],
+          "output": 5
+        },
+        {
+          "input": [
+            5
+          ],
+          "output": 1
+        }
+      ],
+      "function": "count_distinct",
+      "kind": "speed",
+      "methods": [
+        [
+          "result",
+          "append"
+        ]
+      ],
+      "names": [
+        "count_distinct",
+        "int",
+        "len",
+        "list",
+        "result",
+        "set",
+        "value",
+        "values"
+      ],
+      "no_regression_sets": [
+        "dense_duplicates"
+      ],
+      "output": "int",
+      "properties": [
+        "permutation",
+        "duplication"
+      ],
+      "syntax": "def, assignment, for, if/else, membership test `not in` only, calls, list literals, subscripts, return. Not allowed: the `in` test (use `if x not in seen:` with an `else:` branch), `not` and other unary operators, arithmetic operators (+ - * / // %), augmented assignment, `pass`, while, comprehensions, boolean operators, dict or set literals, lambda, imports"
+    },
+    "count_repeated": {
+      "baseline": "def count_repeated(values: list[int]) -> int:\n    \"\"\"How many distinct values occur more than once. Baseline uses slow list membership tests.\"\"\"\n    seen: list[int] = []\n    result: list[int] = []\n    for value in values:\n        if value not in seen:\n            seen.append(value)\n        else:\n            if value not in result:\n                result.append(value)\n    return len(result)\n",
+      "calls": [
+        "len",
+        "list",
+        "set"
+      ],
+      "description": "How many distinct values occur more than once.",
+      "digest": "a6f0d3b77d4ecf66021e733d7d24b67d6634776824be5105708311377ddd5e48",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            5,
+            5,
+            1,
+            2,
+            5
+          ],
+          "output": 1
+        },
+        {
+          "input": [
+            -1,
+            3,
+            -3,
+            -2,
+            5
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -3,
+            5,
+            0,
+            -3,
+            -2,
+            3,
+            3,
+            -2,
+            0
+          ],
+          "output": 4
+        },
+        {
+          "input": [
+            5
+          ],
+          "output": 0
+        }
+      ],
+      "function": "count_repeated",
+      "kind": "speed",
+      "methods": [
+        [
+          "result",
+          "add"
+        ],
+        [
+          "result",
+          "append"
+        ],
+        [
+          "seen",
+          "add"
+        ],
+        [
+          "seen",
+          "append"
+        ]
+      ],
+      "names": [
+        "count_repeated",
+        "int",
+        "len",
+        "list",
+        "result",
+        "seen",
+        "set",
+        "value",
+        "values"
+      ],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [
+        "permutation"
+      ],
+      "syntax": "def, assignment, for, if/else, membership test `not in` only, calls, list literals, subscripts, return. Not allowed: the `in` test (use `if x not in seen:` with an `else:` branch), `not` and other unary operators, arithmetic operators (+ - * / // %), augmented assignment, `pass`, while, comprehensions, boolean operators, dict or set literals, lambda, imports"
+    },
+    "dedupe_stable": {
+      "baseline": "def dedupe_stable(values: list[int]) -> list[int]:\n    \"\"\"Remove duplicates and keep the first occurrence order. Baseline uses a slow list membership test.\"\"\"\n    result: list[int] = []\n    for value in values:\n        if value not in result:\n            result.append(value)\n    return result\n",
+      "calls": [
+        "list",
+        "set"
+      ],
+      "description": "Remove duplicates, keep first-occurrence order.",
+      "digest": "0542e56a0dbb8b4a82f14bde6b622888d24b067d2b401c6f8771ed4ea4ab335e",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": [
+            3,
+            1,
+            2
+          ]
+        },
+        {
+          "input": [
+            5,
+            5,
+            1,
+            2,
+            5
+          ],
+          "output": [
+            5,
+            1,
+            2
+          ]
+        },
+        {
+          "input": [
+            -1,
+            3,
+            -3,
+            -2,
+            5
+          ],
+          "output": [
+            -1,
+            3,
+            -3,
+            -2,
+            5
+          ]
+        },
+        {
+          "input": [
+            2
+          ],
+          "output": [
+            2
+          ]
+        },
+        {
+          "input": [
+            -3,
+            5,
+            0,
+            -3,
+            -2,
+            3,
+            3,
+            -2,
+            0
+          ],
+          "output": [
+            -3,
+            5,
+            0,
+            -2,
+            3
+          ]
+        },
+        {
+          "input": [
+            5
+          ],
+          "output": [
+            5
+          ]
+        }
+      ],
+      "function": "dedupe_stable",
+      "kind": "speed",
+      "methods": [
+        [
+          "result",
+          "append"
+        ],
+        [
+          "seen",
+          "add"
+        ]
+      ],
+      "names": [
+        "dedupe_stable",
+        "int",
+        "list",
+        "result",
+        "seen",
+        "set",
+        "value",
+        "values"
+      ],
+      "no_regression_sets": [],
+      "output": "list",
+      "properties": [
+        "duplication"
+      ],
+      "syntax": "def, assignment, for, if/else, membership test `not in` only, calls, list literals, subscripts, return. Not allowed: the `in` test (use `if x not in seen:` with an `else:` branch), `not` and other unary operators, arithmetic operators (+ - * / // %), augmented assignment, `pass`, while, comprehensions, boolean operators, dict or set literals, lambda, imports"
+    },
+    "distinct_windows_l0": {
+      "baseline": "def distinct_windows_l0(values):\n    \"\"\"Number of runs of 2 consecutive values that are all different; 0 if the list has fewer than 2 values.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Number of runs of 2 consecutive values that are all different; 0 if the list has fewer than 2 values.",
+      "digest": "8d52bfeae30d9b079f33b478deb3b0d5cf2f8d2e25a3af1aea07264e56ad4e32",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 2
+        },
+        {
+          "input": [
+            -4,
+            0,
+            4,
+            -6,
+            -5
+          ],
+          "output": 4
+        },
+        {
+          "input": [
+            -5,
+            -1,
+            3,
+            -6,
+            2,
+            -3,
+            -6,
+            -5
+          ],
+          "output": 7
+        },
+        {
+          "input": [
+            0,
+            -5,
+            -3,
+            -5,
+            2,
+            0
+          ],
+          "output": 5
+        }
+      ],
+      "function": "distinct_windows_l0",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "distinct_windows_l1": {
+      "baseline": "def distinct_windows_l1(values):\n    \"\"\"Number of runs of 3 consecutive values that are all different; 0 if the list has fewer than 3 values.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Number of runs of 3 consecutive values that are all different; 0 if the list has fewer than 3 values.",
+      "digest": "042eea1b8c1c05b5997013f50e684f015b4a5b7e254a8aef95f933308b30c4a5",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 1
+        },
+        {
+          "input": [
+            -4,
+            0,
+            4,
+            -6,
+            -5,
+            2,
+            -5,
+            -1,
+            3,
+            -6
+          ],
+          "output": 7
+        },
+        {
+          "input": [
+            -3,
+            -6,
+            -5,
+            0,
+            0,
+            -5,
+            -3,
+            -5,
+            2,
+            0,
+            -6,
+            3,
+            -5,
+            -3,
+            4,
+            4
+          ],
+          "output": 10
+        },
+        {
+          "input": [
+            -6,
+            3,
+            3,
+            0,
+            -6,
+            -3,
+            -6,
+            2,
+            -4,
+            -2,
+            0,
+            -4,
+            2,
+            -5,
+            3,
+            -2,
+            2,
+            4
+          ],
+          "output": 13
+        }
+      ],
+      "function": "distinct_windows_l1",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "distinct_windows_l2": {
+      "baseline": "def distinct_windows_l2(values):\n    \"\"\"Number of runs of 4 consecutive values that are all different; 0 if the list has fewer than 4 values.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Number of runs of 4 consecutive values that are all different; 0 if the list has fewer than 4 values.",
+      "digest": "b6a7e59a8a75e413d45e279378956d1c5e21dd0b3b84001ef77fbcbdb84cd6c9",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -4,
+            0,
+            4,
+            -6,
+            -5,
+            2,
+            -5,
+            -1,
+            3,
+            -6,
+            2,
+            -3,
+            -6,
+            -5,
+            0,
+            0,
+            -5,
+            -3,
+            -5,
+            2
+          ],
+          "output": 9
+        },
+        {
+          "input": [
+            -6,
+            3,
+            -5,
+            -3,
+            4,
+            4,
+            3,
+            -6,
+            3,
+            3,
+            0,
+            -6,
+            -3,
+            -6,
+            2,
+            -4,
+            -2,
+            0,
+            -4,
+            2,
+            -5,
+            3,
+            -2,
+            2,
+            4,
+            -4,
+            -5
+          ],
+          "output": 14
+        },
+        {
+          "input": [
+            3,
+            4,
+            -3,
+            -1,
+            -5,
+            2,
+            5,
+            -5,
+            3,
+            -6,
+            3,
+            -3,
+            1,
+            4,
+            2,
+            0,
+            6,
+            -1,
+            1,
+            3,
+            1,
+            -1,
+            -2,
+            -3,
+            6,
+            -4,
+            5,
+            6,
+            -3,
+            -5,
+            3,
+            -2,
+            2,
+            1,
+            -1,
+            5,
+            1
+          ],
+          "output": 27
+        }
+      ],
+      "function": "distinct_windows_l2",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "distinct_windows_l3": {
+      "baseline": "def distinct_windows_l3(values):\n    \"\"\"Number of runs of 6 consecutive values that are all different; 0 if the list has fewer than 6 values.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Number of runs of 6 consecutive values that are all different; 0 if the list has fewer than 6 values.",
+      "digest": "7f8e2617eed106b04939c93b50c71da046f9877268828471fbc2cc2d8e973dcb",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -4,
+            0,
+            4,
+            -6,
+            -5,
+            2,
+            -5,
+            -1,
+            3,
+            -6,
+            2,
+            -3,
+            -6,
+            -5,
+            0,
+            0,
+            -5,
+            -3,
+            -5,
+            2
+          ],
+          "output": 2
+        },
+        {
+          "input": [
+            -6,
+            3,
+            -5,
+            -3,
+            4,
+            4,
+            3,
+            -6,
+            3,
+            3,
+            0,
+            -6,
+            -3,
+            -6,
+            2,
+            -4,
+            -2,
+            0,
+            -4,
+            2,
+            -5,
+            3,
+            -2,
+            2,
+            4,
+            -4,
+            -5
+          ],
+          "output": 5
+        },
+        {
+          "input": [
+            3,
+            4,
+            -3,
+            -1,
+            -5,
+            2,
+            5,
+            -5,
+            3,
+            -6,
+            3,
+            -3,
+            1,
+            4,
+            2,
+            0,
+            6,
+            -1,
+            1,
+            3,
+            1,
+            -1,
+            -2,
+            -3,
+            6,
+            -4,
+            5,
+            6,
+            -3,
+            -5,
+            3,
+            -2,
+            2,
+            1,
+            -1,
+            5,
+            1
+          ],
+          "output": 17
+        }
+      ],
+      "function": "distinct_windows_l3",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "drops_by_l0": {
+      "baseline": "def drops_by_l0(values):\n    \"\"\"Number of index pairs i < j with values[i] - values[j] >= 1.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Number of index pairs i < j with values[i] - values[j] >= 1.",
+      "digest": "89d2bc77d5a1d3cbc1cc2ea331551f6b0c15382366b4e7bebd65397596725c57",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 2
+        },
+        {
+          "input": [
+            -8,
+            0,
+            8,
+            -11,
+            -10
+          ],
+          "output": 6
+        },
+        {
+          "input": [
+            -9,
+            -1,
+            6,
+            -11,
+            4,
+            -6,
+            -11,
+            -10
+          ],
+          "output": 17
+        },
+        {
+          "input": [
+            1,
+            -10,
+            -5,
+            -10,
+            5,
+            1
+          ],
+          "output": 5
+        }
+      ],
+      "function": "drops_by_l0",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "drops_by_l1": {
+      "baseline": "def drops_by_l1(values):\n    \"\"\"Number of index pairs i < j with values[i] - values[j] >= 3.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Number of index pairs i < j with values[i] - values[j] >= 3.",
+      "digest": "b4db1586c206b1372cd6573435e9605f7c7c3b33c086a1be1ada82ddb78f598d",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -8,
+            0,
+            8,
+            -11,
+            -10,
+            5,
+            -9,
+            -1,
+            6,
+            -11
+          ],
+          "output": 17
+        },
+        {
+          "input": [
+            -6,
+            -11,
+            -10,
+            1,
+            1,
+            -10,
+            -5,
+            -10,
+            5,
+            1,
+            -11,
+            6,
+            -9,
+            -5,
+            8,
+            8
+          ],
+          "output": 30
+        },
+        {
+          "input": [
+            -11,
+            6,
+            6,
+            0,
+            -11,
+            -5,
+            -11,
+            5,
+            -8,
+            -3,
+            1,
+            -8,
+            5,
+            -9,
+            6,
+            -3,
+            5,
+            9
+          ],
+          "output": 46
+        }
+      ],
+      "function": "drops_by_l1",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "drops_by_l2": {
+      "baseline": "def drops_by_l2(values):\n    \"\"\"Number of index pairs i < j with values[i] - values[j] >= 6.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Number of index pairs i < j with values[i] - values[j] >= 6.",
+      "digest": "193d22b0bb54814c4e3ac92adc7f99104a6d5a29691ece799dde066225b65890",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -8,
+            0,
+            8,
+            -11,
+            -10,
+            5,
+            -9,
+            -1,
+            6,
+            -11,
+            4,
+            -6,
+            -11,
+            -10,
+            1,
+            1,
+            -10,
+            -5,
+            -10,
+            5
+          ],
+          "output": 55
+        },
+        {
+          "input": [
+            -11,
+            6,
+            -9,
+            -5,
+            8,
+            8,
+            6,
+            -11,
+            6,
+            6,
+            0,
+            -11,
+            -5,
+            -11,
+            5,
+            -8,
+            -3,
+            1,
+            -8,
+            5,
+            -9,
+            6,
+            -3,
+            5,
+            9,
+            -7,
+            -9
+          ],
+          "output": 110
+        },
+        {
+          "input": [
+            6,
+            8,
+            -6,
+            -1,
+            -9,
+            5,
+            10,
+            -10,
+            6,
+            -11,
+            7,
+            -6,
+            3,
+            9,
+            5,
+            1,
+            12,
+            -2,
+            2,
+            6,
+            2,
+            -1,
+            -3,
+            -5,
+            -7,
+            10,
+            12,
+            -5,
+            -10,
+            6,
+            -3,
+            4,
+            3,
+            -2,
+            11,
+            2,
+            -3
+          ],
+          "output": 197
+        }
+      ],
+      "function": "drops_by_l2",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "drops_by_l3": {
+      "baseline": "def drops_by_l3(values):\n    \"\"\"Number of index pairs i < j with values[i] - values[j] >= 10.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Number of index pairs i < j with values[i] - values[j] >= 10.",
+      "digest": "bc0ccf8afe835bd8a79ccc09c83e805bd01610e75253e2165a923635b5299f59",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -8,
+            0,
+            8,
+            -11,
+            -10,
+            5,
+            -9,
+            -1,
+            6,
+            -11,
+            4,
+            -6,
+            -11,
+            -10,
+            1,
+            1,
+            -10,
+            -5,
+            -10,
+            5
+          ],
+          "output": 43
+        },
+        {
+          "input": [
+            -11,
+            6,
+            -9,
+            -5,
+            8,
+            8,
+            6,
+            -11,
+            6,
+            6,
+            0,
+            -11,
+            -5,
+            -11,
+            5,
+            -8,
+            -3,
+            1,
+            -8,
+            5,
+            -9,
+            6,
+            -3,
+            5,
+            9,
+            -7,
+            -9
+          ],
+          "output": 76
+        },
+        {
+          "input": [
+            6,
+            8,
+            -6,
+            -1,
+            -9,
+            5,
+            10,
+            -10,
+            6,
+            -11,
+            7,
+            -6,
+            3,
+            9,
+            5,
+            1,
+            12,
+            -2,
+            2,
+            6,
+            2,
+            -1,
+            -3,
+            -5,
+            -7,
+            10,
+            12,
+            -5,
+            -10,
+            6,
+            -3,
+            4,
+            3,
+            -2,
+            11,
+            2,
+            -3
+          ],
+          "output": 106
+        }
+      ],
+      "function": "drops_by_l3",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "duplicates_sorted": {
+      "baseline": "def duplicates_sorted(values: list[int]) -> list[int]:\n    \"\"\"Sorted distinct values that occur more than once. Baseline uses slow list membership tests.\"\"\"\n    seen: list[int] = []\n    result: list[int] = []\n    for value in values:\n        if value not in seen:\n            seen.append(value)\n        else:\n            if value not in result:\n                result.append(value)\n    result.sort()\n    return result\n",
+      "calls": [
+        "list",
+        "set",
+        "sorted"
+      ],
+      "description": "Sorted distinct values that occur more than once.",
+      "digest": "0d2ecd871e15fd0332342f997a0750933b88ab4d11dd98ae4a71c9fb37fd9318",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": []
+        },
+        {
+          "input": [
+            5,
+            5,
+            1,
+            2,
+            5
+          ],
+          "output": [
+            5
+          ]
+        },
+        {
+          "input": [
+            -1,
+            3,
+            -3,
+            -2,
+            5
+          ],
+          "output": []
+        },
+        {
+          "input": [
+            2
+          ],
+          "output": []
+        },
+        {
+          "input": [
+            -3,
+            5,
+            0,
+            -3,
+            -2,
+            3,
+            3,
+            -2,
+            0
+          ],
+          "output": [
+            -3,
+            -2,
+            0,
+            3
+          ]
+        },
+        {
+          "input": [
+            5
+          ],
+          "output": []
+        }
+      ],
+      "function": "duplicates_sorted",
+      "kind": "speed",
+      "methods": [
+        [
+          "result",
+          "add"
+        ],
+        [
+          "result",
+          "append"
+        ],
+        [
+          "result",
+          "sort"
+        ],
+        [
+          "seen",
+          "add"
+        ],
+        [
+          "seen",
+          "append"
+        ]
+      ],
+      "names": [
+        "duplicates_sorted",
+        "int",
+        "list",
+        "result",
+        "seen",
+        "set",
+        "sorted",
+        "value",
+        "values"
+      ],
+      "no_regression_sets": [],
+      "output": "list",
+      "properties": [
+        "permutation"
+      ],
+      "syntax": "def, assignment, for, if/else, membership test `not in` only, calls, list literals, subscripts, return. Not allowed: the `in` test (use `if x not in seen:` with an `else:` branch), `not` and other unary operators, arithmetic operators (+ - * / // %), augmented assignment, `pass`, while, comprehensions, boolean operators, dict or set literals, lambda, imports"
+    },
+    "first_repeat": {
+      "baseline": "def first_repeat(values: list[int]) -> int:\n    \"\"\"The first value whose earlier occurrence was already seen (0 if none). Baseline uses a slow list membership test.\"\"\"\n    seen: list[int] = []\n    for value in values:\n        if value not in seen:\n            seen.append(value)\n        else:\n            return value\n    return 0\n",
+      "calls": [
+        "list",
+        "set"
+      ],
+      "description": "The first value already seen earlier in the list (0 if none).",
+      "digest": "10ca07086c9e686e7e47de63d94574029474e36dd2b56580df504e407e1744a9",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            5,
+            5,
+            1,
+            2,
+            5
+          ],
+          "output": 5
+        },
+        {
+          "input": [
+            -1,
+            3,
+            -3,
+            -2,
+            5
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -3,
+            5,
+            0,
+            -3,
+            -2,
+            3,
+            3,
+            -2,
+            0
+          ],
+          "output": -3
+        },
+        {
+          "input": [
+            5
+          ],
+          "output": 0
+        }
+      ],
+      "function": "first_repeat",
+      "kind": "speed",
+      "methods": [
+        [
+          "seen",
+          "add"
+        ],
+        [
+          "seen",
+          "append"
+        ]
+      ],
+      "names": [
+        "first_repeat",
+        "int",
+        "list",
+        "seen",
+        "set",
+        "value",
+        "values"
+      ],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "syntax": "def, assignment, for, if/else, membership test `not in` only, calls, list literals, subscripts, return. Not allowed: the `in` test (use `if x not in seen:` with an `else:` branch), `not` and other unary operators, arithmetic operators (+ - * / // %), augmented assignment, `pass`, while, comprehensions, boolean operators, dict or set literals, lambda, imports"
+    },
+    "kth_distinct_l0": {
+      "baseline": "def kth_distinct_l0(values):\n    \"\"\"The 1-th smallest distinct value; 0 if there are fewer than 1 distinct values.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "The 1-th smallest distinct value; 0 if there are fewer than 1 distinct values.",
+      "digest": "686b3e4658552a2bc9736fab574188df23055d222fd08b2b8df03212dff124af",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 1
+        },
+        {
+          "input": [
+            -6,
+            2,
+            10,
+            -9,
+            -8
+          ],
+          "output": -9
+        },
+        {
+          "input": [
+            -7,
+            1,
+            8,
+            -9,
+            6,
+            -4,
+            -9,
+            -8
+          ],
+          "output": -9
+        },
+        {
+          "input": [
+            3,
+            -8,
+            -3,
+            -8,
+            7,
+            3
+          ],
+          "output": -8
+        }
+      ],
+      "function": "kth_distinct_l0",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [
+        "permutation",
+        "duplication"
+      ],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "kth_distinct_l1": {
+      "baseline": "def kth_distinct_l1(values):\n    \"\"\"The 2-th smallest distinct value; 0 if there are fewer than 2 distinct values.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "The 2-th smallest distinct value; 0 if there are fewer than 2 distinct values.",
+      "digest": "2791bf8970794bab7746b912b8660766e618f0ac40d4ba9fb6b4e8c3808e2d91",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 2
+        },
+        {
+          "input": [
+            -6,
+            2,
+            10,
+            -9,
+            -8,
+            7,
+            -7,
+            1,
+            8,
+            -9
+          ],
+          "output": -8
+        },
+        {
+          "input": [
+            -4,
+            -9,
+            -8,
+            3,
+            3,
+            -8,
+            -3,
+            -8,
+            7,
+            3,
+            -9,
+            8,
+            -7,
+            -3,
+            10,
+            10
+          ],
+          "output": -8
+        },
+        {
+          "input": [
+            -9,
+            8,
+            8,
+            2,
+            -9,
+            -3,
+            -9,
+            7,
+            -6,
+            -1,
+            3,
+            -6,
+            7,
+            -7,
+            8,
+            -1,
+            7,
+            -5
+          ],
+          "output": -7
+        }
+      ],
+      "function": "kth_distinct_l1",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [
+        "permutation",
+        "duplication"
+      ],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "kth_distinct_l2": {
+      "baseline": "def kth_distinct_l2(values):\n    \"\"\"The 3-th smallest distinct value; 0 if there are fewer than 3 distinct values.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "The 3-th smallest distinct value; 0 if there are fewer than 3 distinct values.",
+      "digest": "98cfc9b232d7421a73ba04a938f14b3ff6e2f5eabb86538178f5938c727bf684",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 3
+        },
+        {
+          "input": [
+            -6,
+            2,
+            10,
+            -9,
+            -8,
+            7,
+            -7,
+            1,
+            8,
+            -9,
+            6,
+            -4,
+            -9,
+            -8,
+            3,
+            3,
+            -8,
+            -3,
+            -8,
+            7
+          ],
+          "output": -7
+        },
+        {
+          "input": [
+            -9,
+            8,
+            -7,
+            -3,
+            10,
+            10,
+            8,
+            -9,
+            8,
+            8,
+            2,
+            -9,
+            -3,
+            -9,
+            7,
+            -6,
+            -1,
+            3,
+            -6,
+            7,
+            -7,
+            8,
+            -1,
+            7,
+            -5,
+            -7,
+            8
+          ],
+          "output": -6
+        },
+        {
+          "input": [
+            10,
+            -4,
+            1,
+            -7,
+            7,
+            -8,
+            8,
+            -9,
+            9,
+            -4,
+            5,
+            7,
+            3,
+            0,
+            4,
+            8,
+            4,
+            1,
+            -1,
+            -3,
+            -5,
+            -3,
+            -8,
+            8,
+            -1,
+            6,
+            5,
+            0,
+            4,
+            -1,
+            9,
+            -8,
+            -7,
+            6,
+            3,
+            -5
+          ],
+          "output": -7
+        }
+      ],
+      "function": "kth_distinct_l2",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [
+        "permutation",
+        "duplication"
+      ],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "kth_distinct_l3": {
+      "baseline": "def kth_distinct_l3(values):\n    \"\"\"The 5-th smallest distinct value; 0 if there are fewer than 5 distinct values.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "The 5-th smallest distinct value; 0 if there are fewer than 5 distinct values.",
+      "digest": "55852d6a4b280ffd25cc1eeecfdb27cf7fde3df430c48db9cce6034ded42d589",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -6,
+            2,
+            10,
+            -9,
+            -8,
+            7,
+            -7,
+            1,
+            8,
+            -9,
+            6,
+            -4,
+            -9,
+            -8,
+            3,
+            3,
+            -8,
+            -3,
+            -8,
+            7
+          ],
+          "output": -4
+        },
+        {
+          "input": [
+            -9,
+            8,
+            -7,
+            -3,
+            10,
+            10,
+            8,
+            -9,
+            8,
+            8,
+            2,
+            -9,
+            -3,
+            -9,
+            7,
+            -6,
+            -1,
+            3,
+            -6,
+            7,
+            -7,
+            8,
+            -1,
+            7,
+            -5,
+            -7,
+            8
+          ],
+          "output": -3
+        },
+        {
+          "input": [
+            10,
+            -4,
+            1,
+            -7,
+            7,
+            -8,
+            8,
+            -9,
+            9,
+            -4,
+            5,
+            7,
+            3,
+            0,
+            4,
+            8,
+            4,
+            1,
+            -1,
+            -3,
+            -5,
+            -3,
+            -8,
+            8,
+            -1,
+            6,
+            5,
+            0,
+            4,
+            -1,
+            9,
+            -8,
+            -7,
+            6,
+            3,
+            -5
+          ],
+          "output": -4
+        }
+      ],
+      "function": "kth_distinct_l3",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [
+        "permutation",
+        "duplication"
+      ],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "lis_gap_l0": {
+      "baseline": "def lis_gap_l0(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values each rise by at least 2; 0 for an empty list.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Length of the longest subsequence whose consecutive chosen values each rise by at least 2; 0 for an empty list.",
+      "digest": "e4430ddf09cf4f42400825cc5d9b6b7ff912f004520898a8d9b49fd9a8e8e011",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 1
+        },
+        {
+          "input": [
+            -6,
+            10,
+            26,
+            -12,
+            -11
+          ],
+          "output": 3
+        },
+        {
+          "input": [
+            -9,
+            8,
+            22,
+            -12,
+            17,
+            -2,
+            -13,
+            -10
+          ],
+          "output": 3
+        },
+        {
+          "input": [
+            11,
+            -11,
+            0,
+            -10,
+            20,
+            12
+          ],
+          "output": 3
+        }
+      ],
+      "function": "lis_gap_l0",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "lis_gap_l1": {
+      "baseline": "def lis_gap_l1(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values each rise by at least 3; 0 for an empty list.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Length of the longest subsequence whose consecutive chosen values each rise by at least 3; 0 for an empty list.",
+      "digest": "697a7facd83216bff8768cd308ef77a231af1fa18b87625f9289520207d1e8ab",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 1
+        },
+        {
+          "input": [
+            -6,
+            10,
+            26,
+            -12,
+            -11,
+            19,
+            -9,
+            8,
+            22,
+            -12
+          ],
+          "output": 4
+        },
+        {
+          "input": [
+            -2,
+            -13,
+            -10,
+            12,
+            11,
+            -11,
+            0,
+            -10,
+            20,
+            12,
+            -12,
+            21,
+            -8,
+            -1,
+            25,
+            25
+          ],
+          "output": 6
+        },
+        {
+          "input": [
+            -12,
+            21,
+            22,
+            10,
+            -12,
+            -1,
+            -13,
+            20,
+            -7,
+            3,
+            11,
+            -6,
+            19,
+            -8,
+            21,
+            4,
+            20,
+            28
+          ],
+          "output": 6
+        }
+      ],
+      "function": "lis_gap_l1",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "lis_gap_l2": {
+      "baseline": "def lis_gap_l2(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values each rise by at least 5; 0 for an empty list.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Length of the longest subsequence whose consecutive chosen values each rise by at least 5; 0 for an empty list.",
+      "digest": "37bba77b59ea0c9ba0e058044ef6be5575414f6dbd4cf74bf9328bd1456aa2c6",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 1
+        },
+        {
+          "input": [
+            -6,
+            10,
+            26,
+            -12,
+            -11,
+            19,
+            -9,
+            8,
+            22,
+            -12,
+            17,
+            -2,
+            -13,
+            -10,
+            12,
+            11,
+            -11,
+            0,
+            -10,
+            20
+          ],
+          "output": 4
+        },
+        {
+          "input": [
+            -12,
+            21,
+            -8,
+            -1,
+            25,
+            25,
+            22,
+            -12,
+            21,
+            22,
+            10,
+            -12,
+            -1,
+            -13,
+            20,
+            -7,
+            3,
+            11,
+            -6,
+            19,
+            -8,
+            21,
+            4,
+            20,
+            28,
+            -4,
+            -9
+          ],
+          "output": 6
+        },
+        {
+          "input": [
+            25,
+            -3,
+            8,
+            -9,
+            20,
+            30,
+            -11,
+            21,
+            -12,
+            24,
+            -2,
+            16,
+            28,
+            19,
+            12,
+            5,
+            14,
+            22,
+            14,
+            8,
+            4,
+            0,
+            -4,
+            29,
+            0,
+            -10,
+            21,
+            4,
+            18,
+            16,
+            6,
+            13,
+            3,
+            23,
+            -11,
+            -8
+          ],
+          "output": 6
+        }
+      ],
+      "function": "lis_gap_l2",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "lis_gap_l3": {
+      "baseline": "def lis_gap_l3(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values each rise by at least 8; 0 for an empty list.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Length of the longest subsequence whose consecutive chosen values each rise by at least 8; 0 for an empty list.",
+      "digest": "0c3f0742e5aaa5efd5753eee9a642de594631a17348f05822ba7fd255ec8e1bd",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 1
+        },
+        {
+          "input": [
+            -6,
+            10,
+            26,
+            -12,
+            -11,
+            19,
+            -9,
+            8,
+            22,
+            -12,
+            17,
+            -2,
+            -13,
+            -10,
+            12,
+            11,
+            -11,
+            0,
+            -10,
+            20
+          ],
+          "output": 4
+        },
+        {
+          "input": [
+            -12,
+            21,
+            -8,
+            -1,
+            25,
+            25,
+            22,
+            -12,
+            21,
+            22,
+            10,
+            -12,
+            -1,
+            -13,
+            20,
+            -7,
+            3,
+            11,
+            -6,
+            19,
+            -8,
+            21,
+            4,
+            20,
+            28,
+            -4,
+            -9
+          ],
+          "output": 5
+        },
+        {
+          "input": [
+            21,
+            25,
+            -3,
+            8,
+            -9,
+            20,
+            30,
+            -11,
+            21,
+            -12,
+            24,
+            -2,
+            16,
+            28,
+            19,
+            12,
+            5,
+            14,
+            22,
+            14,
+            8,
+            4,
+            0,
+            -4,
+            29,
+            0,
+            -10,
+            21,
+            4,
+            18,
+            16,
+            6,
+            13,
+            3,
+            23,
+            -11,
+            -8
+          ],
+          "output": 5
+        }
+      ],
+      "function": "lis_gap_l3",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "lis_length": {
+      "baseline": "def lis_length(values):\n    \"\"\"Length of the longest strictly increasing subsequence (not necessarily contiguous).\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Length of the longest strictly increasing subsequence (not necessarily contiguous).",
+      "digest": "cad218a0b1606651df354cca1bde52ef325838568fd9e8f4d3a820faff005545",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 2
+        },
+        {
+          "input": [
+            30,
+            -21,
+            -5,
+            11,
+            -27,
+            -26,
+            22,
+            4,
+            -24,
+            -7,
+            7,
+            -27,
+            28,
+            2,
+            -17,
+            -28,
+            -25,
+            -3,
+            -4,
+            -26
+          ],
+          "output": 6
+        },
+        {
+          "input": [
+            -25,
+            5,
+            -3,
+            -27,
+            22,
+            6,
+            -23,
+            30,
+            -16,
+            10,
+            10,
+            7,
+            30,
+            -27,
+            6
+          ],
+          "output": 5
+        },
+        {
+          "input": [
+            -5,
+            -27,
+            -16,
+            -28,
+            5,
+            24,
+            -22,
+            -12,
+            -4,
+            -21,
+            4,
+            -23,
+            6,
+            -11,
+            5,
+            22,
+            13,
+            -19,
+            -24,
+            7,
+            6,
+            10,
+            -18,
+            -7,
+            -24,
+            5,
+            15,
+            -26,
+            6,
+            -27,
+            9,
+            -17,
+            1,
+            13,
+            4,
+            -3,
+            19
+          ],
+          "output": 11
+        }
+      ],
+      "function": "lis_length",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "longest_increasing_run": {
+      "baseline": "def longest_increasing_run(values):\n    \"\"\"Length of the longest strictly increasing contiguous run; 0 for an empty list.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Length of the longest strictly increasing contiguous run; 0 for an empty list.",
+      "digest": "c4fbc725eb39c0a8da7d527ae8232dc7f823f70bb6ff554a5132422bcaddecc8",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 2
+        },
+        {
+          "input": [
+            -3,
+            1,
+            5,
+            -5,
+            -4,
+            3,
+            -4,
+            0,
+            4,
+            -5,
+            3,
+            -2,
+            -5,
+            -4,
+            1,
+            1,
+            -4,
+            -2,
+            -4,
+            3
+          ],
+          "output": 3
+        },
+        {
+          "input": [
+            -5,
+            4,
+            -4,
+            -2,
+            5,
+            5,
+            4,
+            -5,
+            4,
+            4,
+            1,
+            -5,
+            -2,
+            -5,
+            3,
+            -3,
+            -1,
+            1,
+            -3,
+            3,
+            -4,
+            4,
+            -1,
+            3,
+            5,
+            -3,
+            -4
+          ],
+          "output": 3
+        },
+        {
+          "input": [
+            4,
+            5,
+            -2,
+            0,
+            -4,
+            3,
+            -4,
+            4,
+            -5,
+            4,
+            -2,
+            2,
+            5,
+            3,
+            1,
+            0,
+            2,
+            4,
+            2,
+            0,
+            -1,
+            -2,
+            -3,
+            -2,
+            -4,
+            4,
+            -1,
+            3,
+            2,
+            0,
+            2,
+            -1,
+            4,
+            -4,
+            -4,
+            3,
+            1
+          ],
+          "output": 3
+        }
+      ],
+      "function": "longest_increasing_run",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "max_subarray_sum": {
+      "baseline": "def max_subarray_sum(values):\n    \"\"\"Largest sum of a non-empty contiguous slice; 0 for an empty list.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Largest sum of a non-empty contiguous slice; 0 for an empty list.",
+      "digest": "79b0395d0c8da722848426a92abdbce452fbb6bd3b8610dcd0cb887b03f66751",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 6
+        },
+        {
+          "input": [
+            -11,
+            5,
+            -17,
+            -16,
+            14,
+            -14,
+            3,
+            17,
+            -17,
+            12,
+            -7,
+            -18,
+            -15,
+            7,
+            6,
+            -16,
+            -5,
+            -15,
+            15,
+            7
+          ],
+          "output": 22
+        },
+        {
+          "input": [
+            16,
+            -13,
+            -6
+          ],
+          "output": 16
+        },
+        {
+          "input": [
+            20,
+            17,
+            -17,
+            16,
+            17,
+            5,
+            -17,
+            -6,
+            -18,
+            15,
+            -12,
+            -2,
+            6,
+            -11,
+            14,
+            -13,
+            16,
+            -1,
+            15,
+            -9,
+            -14,
+            17,
+            16,
+            20,
+            -8,
+            3,
+            -14,
+            15,
+            -16,
+            16,
+            -17,
+            19,
+            -7,
+            11,
+            14,
+            7,
+            0,
+            9,
+            17,
+            9
+          ],
+          "output": 132
+        }
+      ],
+      "function": "max_subarray_sum",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [
+        "reversal"
+      ],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "min_coins": {
+      "baseline": "def min_coins(values):\n    \"\"\"values[0] is a target amount, the rest are coin values with unlimited supply (ignore values <= 0): the minimum number of coins summing to the target, 0 for target 0, -1 if impossible or the list is empty.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "values[0] is a target amount, the rest are coin values with unlimited supply (ignore values <= 0): the minimum number of coins summing to the target, 0 for target 0, -1 if impossible or the list is empty.",
+      "digest": "1a88506e338a86c61610a546f44024c40ec4c4897cc4feecb9b74b7ae50d79e0",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 2
+        },
+        {
+          "input": [
+            9,
+            11,
+            1,
+            2
+          ],
+          "output": 5
+        },
+        {
+          "input": [
+            6,
+            10,
+            1
+          ],
+          "output": 6
+        },
+        {
+          "input": [
+            13
+          ],
+          "output": -1
+        }
+      ],
+      "function": "min_coins",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "mod_run_l0": {
+      "baseline": "def mod_run_l0(values):\n    \"\"\"Length of the longest contiguous run whose values have the same remainder modulo 2 (Python %); 0 for an empty list.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Length of the longest contiguous run whose values have the same remainder modulo 2 (Python %); 0 for an empty list.",
+      "digest": "b5df75de875bfcbc3e5d2241c2197f69cce4303c9d1c2038ea3de67a583ffc36",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 2
+        },
+        {
+          "input": [
+            30,
+            -21,
+            -5,
+            11,
+            -27,
+            -26,
+            22,
+            4,
+            -24,
+            -7
+          ],
+          "output": 4
+        },
+        {
+          "input": [
+            -27,
+            28,
+            2,
+            -17,
+            -28,
+            -25,
+            -3,
+            -4,
+            -26,
+            -15,
+            -25,
+            5,
+            -3,
+            -27,
+            22,
+            6,
+            -23,
+            30
+          ],
+          "output": 5
+        },
+        {
+          "input": [
+            10,
+            10,
+            7,
+            30,
+            -27,
+            6,
+            7
+          ],
+          "output": 2
+        }
+      ],
+      "function": "mod_run_l0",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [
+        "reversal"
+      ],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "mod_run_l1": {
+      "baseline": "def mod_run_l1(values):\n    \"\"\"Length of the longest contiguous run whose values have the same remainder modulo 3 (Python %); 0 for an empty list.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Length of the longest contiguous run whose values have the same remainder modulo 3 (Python %); 0 for an empty list.",
+      "digest": "a68ca7f85c2ecec6cc25dac6ed8a9a51b0e1f6fabe5ba1a70a92aebbb882be2e",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 1
+        },
+        {
+          "input": [
+            30,
+            -21,
+            -5,
+            11,
+            -27,
+            -26,
+            22,
+            4,
+            -24,
+            -7,
+            7,
+            -27,
+            28,
+            2,
+            -17,
+            -28,
+            -25,
+            -3,
+            -4,
+            -26
+          ],
+          "output": 3
+        },
+        {
+          "input": [
+            -25,
+            5,
+            -3,
+            -27,
+            22,
+            6,
+            -23,
+            30,
+            -16,
+            10,
+            10,
+            7,
+            30,
+            -27,
+            6
+          ],
+          "output": 3
+        },
+        {
+          "input": [
+            -5,
+            -27,
+            -16,
+            -28,
+            5,
+            24,
+            -22,
+            -12,
+            -4,
+            -21,
+            4,
+            -23,
+            6,
+            -11,
+            5,
+            22,
+            13,
+            -19,
+            -24,
+            7,
+            6,
+            10,
+            -18,
+            -7,
+            -24,
+            5,
+            15,
+            -26,
+            6,
+            -27,
+            9,
+            -17,
+            1,
+            13,
+            4,
+            -3,
+            19
+          ],
+          "output": 4
+        }
+      ],
+      "function": "mod_run_l1",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [
+        "reversal"
+      ],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "mod_run_l2": {
+      "baseline": "def mod_run_l2(values):\n    \"\"\"Length of the longest contiguous run whose values have the same remainder modulo 4 (Python %); 0 for an empty list.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Length of the longest contiguous run whose values have the same remainder modulo 4 (Python %); 0 for an empty list.",
+      "digest": "5bd3997d35852fa85b4b50d7b82554c114089d82bf0733734e8d66f5b27cd2d7",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 1
+        },
+        {
+          "input": [
+            30,
+            -21,
+            -5,
+            11,
+            -27,
+            -26,
+            22,
+            4,
+            -24,
+            -7,
+            7,
+            -27,
+            28,
+            2,
+            -17,
+            -28,
+            -25,
+            -3,
+            -4,
+            -26
+          ],
+          "output": 3
+        },
+        {
+          "input": [
+            -25,
+            5,
+            -3,
+            -27,
+            22,
+            6,
+            -23,
+            30,
+            -16,
+            10,
+            10,
+            7,
+            30,
+            -27,
+            6
+          ],
+          "output": 3
+        },
+        {
+          "input": [
+            -5,
+            -27,
+            -16,
+            -28,
+            5,
+            24,
+            -22,
+            -12,
+            -4,
+            -21,
+            4,
+            -23,
+            6,
+            -11,
+            5,
+            22,
+            13,
+            -19,
+            -24,
+            7,
+            6,
+            10,
+            -18,
+            -7,
+            -24,
+            5,
+            15,
+            -26,
+            6,
+            -27,
+            9,
+            -17,
+            1,
+            13,
+            4,
+            -3,
+            19
+          ],
+          "output": 3
+        }
+      ],
+      "function": "mod_run_l2",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [
+        "reversal"
+      ],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "mod_run_l3": {
+      "baseline": "def mod_run_l3(values):\n    \"\"\"Length of the longest contiguous run whose values have the same remainder modulo 7 (Python %); 0 for an empty list.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Length of the longest contiguous run whose values have the same remainder modulo 7 (Python %); 0 for an empty list.",
+      "digest": "f7a857604b732207737486b1bbbcc30267787e5c28118421ede5eb3a3bfecc42",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 1
+        },
+        {
+          "input": [
+            30,
+            -21,
+            -5,
+            11,
+            -27,
+            -26,
+            22,
+            4,
+            -24,
+            -7,
+            7,
+            -27,
+            28,
+            2,
+            -17,
+            -28,
+            -25,
+            -3,
+            -4,
+            -26,
+            -15,
+            -25,
+            5,
+            -3,
+            -27,
+            22,
+            6,
+            -23,
+            30,
+            -16,
+            10,
+            10,
+            7,
+            30,
+            -27,
+            6,
+            7,
+            -5,
+            -27,
+            -16,
+            -28
+          ],
+          "output": 2
+        },
+        {
+          "input": [
+            24,
+            -22,
+            -12,
+            -4,
+            -21,
+            4,
+            -23,
+            6,
+            -11,
+            5,
+            22,
+            13,
+            -19,
+            -24,
+            7,
+            6,
+            10,
+            -18,
+            -7,
+            -24,
+            5,
+            15,
+            -26,
+            6,
+            -27,
+            9,
+            -17,
+            1,
+            13,
+            4,
+            -3,
+            19,
+            -10,
+            -1,
+            7,
+            29,
+            -1,
+            -7,
+            -11,
+            -15,
+            20,
+            -19,
+            14,
+            19,
+            -15,
+            -25,
+            6,
+            -11,
+            3,
+            1,
+            26,
+            -9,
+            16,
+            -2,
+            -12,
+            8,
+            -26,
+            -23,
+            2,
+            -4,
+            -20,
+            18,
+            -9,
+            -21,
+            29,
+            1,
+            -4,
+            -28,
+            12,
+            -26,
+            18
+          ],
+          "output": 2
+        },
+        {
+          "input": [
+            6,
+            20,
+            26,
+            22,
+            -10,
+            -9,
+            14,
+            -8,
+            8,
+            1,
+            7,
+            21,
+            -1,
+            -26,
+            23,
+            -25,
+            30,
+            -13,
+            0,
+            14,
+            12,
+            -26,
+            -27,
+            16,
+            14,
+            -11,
+            11,
+            6,
+            13,
+            22,
+            -2,
+            -12,
+            15,
+            -6,
+            26,
+            12,
+            -8,
+            -29,
+            30,
+            -1,
+            -8,
+            -20,
+            9,
+            -23,
+            1,
+            -27,
+            -17,
+            19,
+            -12,
+            -22,
+            17,
+            -15,
+            -5,
+            -5,
+            28,
+            25,
+            1,
+            -25,
+            -20,
+            -2,
+            -5,
+            5,
+            -13,
+            26,
+            -22,
+            22,
+            -3,
+            25,
+            5,
+            -13,
+            15
+          ],
+          "output": 2
+        }
+      ],
+      "function": "mod_run_l3",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [
+        "reversal"
+      ],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "pairs_summing_l0": {
+      "baseline": "def pairs_summing_l0(values):\n    \"\"\"Number of index pairs i < j with values[i] + values[j] == 0.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Number of index pairs i < j with values[i] + values[j] == 0.",
+      "digest": "26bb3d2afb80da44aad10bc859f8c0501bc22b9befeb9931c2126bb488aa38dc",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -4,
+            4,
+            12,
+            -7,
+            -6
+          ],
+          "output": 1
+        },
+        {
+          "input": [
+            -5,
+            3,
+            10,
+            -7,
+            8,
+            -2,
+            -7,
+            -6
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            5,
+            -6,
+            -1,
+            -6,
+            9,
+            5
+          ],
+          "output": 0
+        }
+      ],
+      "function": "pairs_summing_l0",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [
+        "permutation"
+      ],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "pairs_summing_l1": {
+      "baseline": "def pairs_summing_l1(values):\n    \"\"\"Number of index pairs i < j with values[i] + values[j] == 5.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Number of index pairs i < j with values[i] + values[j] == 5.",
+      "digest": "807fa0ffec47c088b9220ea153dc9535e0e44dfcd909ca4a70656ddaf88bde8e",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 1
+        },
+        {
+          "input": [
+            -4,
+            4,
+            12,
+            -7,
+            -6,
+            9,
+            -5,
+            3,
+            10,
+            -7
+          ],
+          "output": 4
+        },
+        {
+          "input": [
+            -2,
+            -7,
+            -6,
+            5,
+            5,
+            -6,
+            -1,
+            -6,
+            9,
+            5,
+            -7,
+            10,
+            -5,
+            -1,
+            12,
+            12
+          ],
+          "output": 5
+        },
+        {
+          "input": [
+            -7,
+            10,
+            10,
+            4,
+            -7,
+            -1,
+            -7,
+            9,
+            -4,
+            1,
+            5,
+            -4,
+            9,
+            -5,
+            10,
+            1,
+            9,
+            -3
+          ],
+          "output": 11
+        }
+      ],
+      "function": "pairs_summing_l1",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [
+        "permutation"
+      ],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "pairs_summing_l2": {
+      "baseline": "def pairs_summing_l2(values):\n    \"\"\"Number of index pairs i < j with values[i] + values[j] == -3.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Number of index pairs i < j with values[i] + values[j] == -3.",
+      "digest": "4783a4ab431a66dda3fc9a5a3290ee5c7e278fb4b320e5f227081a0245e3a78c",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -4,
+            4,
+            12,
+            -7,
+            -6,
+            9,
+            -5,
+            3,
+            10,
+            -7,
+            8,
+            -2,
+            -7,
+            -6,
+            5,
+            5,
+            -6,
+            -1,
+            -6,
+            9
+          ],
+          "output": 8
+        },
+        {
+          "input": [
+            -7,
+            10,
+            -5,
+            -1,
+            12,
+            12,
+            10,
+            -7,
+            10,
+            10,
+            4,
+            -7,
+            -1,
+            -7,
+            9,
+            -4,
+            1,
+            5,
+            -4,
+            9,
+            -5,
+            10,
+            1,
+            9,
+            -3,
+            -5,
+            10
+          ],
+          "output": 8
+        },
+        {
+          "input": [
+            12,
+            -2,
+            3,
+            -5,
+            9,
+            -6,
+            10,
+            -7,
+            11,
+            -2,
+            7,
+            9,
+            5,
+            2,
+            6,
+            10,
+            6,
+            3,
+            1,
+            -1,
+            -3,
+            -1,
+            -6,
+            10,
+            1,
+            8,
+            7,
+            2,
+            6,
+            1,
+            11,
+            -6,
+            -5,
+            8,
+            5,
+            -3
+          ],
+          "output": 14
+        }
+      ],
+      "function": "pairs_summing_l2",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [
+        "permutation"
+      ],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "pairs_summing_l3": {
+      "baseline": "def pairs_summing_l3(values):\n    \"\"\"Number of index pairs i < j with values[i] + values[j] == 11.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Number of index pairs i < j with values[i] + values[j] == 11.",
+      "digest": "8f4c7022c2b63b8aeb685fba94e5d7f063242fd34145276c755651d03b29e464",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -4,
+            4,
+            12,
+            -7,
+            -6,
+            9,
+            -5,
+            3,
+            10,
+            -7,
+            8,
+            -2,
+            -7,
+            -6,
+            5,
+            5,
+            -6,
+            -1,
+            -6,
+            9
+          ],
+          "output": 2
+        },
+        {
+          "input": [
+            -7,
+            10,
+            -5,
+            -1,
+            12,
+            12,
+            10,
+            -7,
+            10,
+            10,
+            4,
+            -7,
+            -1,
+            -7,
+            9,
+            -4,
+            1,
+            5,
+            -4,
+            9,
+            -5,
+            10,
+            1,
+            9,
+            -3,
+            -5,
+            10
+          ],
+          "output": 16
+        },
+        {
+          "input": [
+            12,
+            -2,
+            3,
+            -5,
+            9,
+            -6,
+            10,
+            -7,
+            11,
+            -2,
+            7,
+            9,
+            5,
+            2,
+            6,
+            10,
+            6,
+            3,
+            1,
+            -1,
+            -3,
+            -1,
+            -6,
+            10,
+            1,
+            8,
+            7,
+            2,
+            6,
+            1,
+            11,
+            -6,
+            -5,
+            8,
+            5,
+            -3
+          ],
+          "output": 25
+        }
+      ],
+      "function": "pairs_summing_l3",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [
+        "permutation"
+      ],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "repeated_in_order": {
+      "baseline": "def repeated_in_order(values: list[int]) -> list[int]:\n    \"\"\"Distinct repeated values in the order of their second occurrence. Baseline uses slow list membership tests.\"\"\"\n    seen: list[int] = []\n    result: list[int] = []\n    for value in values:\n        if value not in seen:\n            seen.append(value)\n        else:\n            if value not in result:\n                result.append(value)\n    return result\n",
+      "calls": [
+        "list",
+        "set"
+      ],
+      "description": "Distinct repeated values in the order of their second occurrence.",
+      "digest": "87476f7ac0ed4aee4078deccf046d74a377ffde9dbacf867ea4849bb21a4c53d",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": []
+        },
+        {
+          "input": [
+            5,
+            5,
+            1,
+            2,
+            5
+          ],
+          "output": [
+            5
+          ]
+        },
+        {
+          "input": [
+            -1,
+            3,
+            -3,
+            -2,
+            5
+          ],
+          "output": []
+        },
+        {
+          "input": [
+            2
+          ],
+          "output": []
+        },
+        {
+          "input": [
+            -3,
+            5,
+            0,
+            -3,
+            -2,
+            3,
+            3,
+            -2,
+            0
+          ],
+          "output": [
+            -3,
+            3,
+            -2,
+            0
+          ]
+        },
+        {
+          "input": [
+            5
+          ],
+          "output": []
+        }
+      ],
+      "function": "repeated_in_order",
+      "kind": "speed",
+      "methods": [
+        [
+          "done",
+          "add"
+        ],
+        [
+          "result",
+          "append"
+        ],
+        [
+          "seen",
+          "add"
+        ],
+        [
+          "seen",
+          "append"
+        ]
+      ],
+      "names": [
+        "done",
+        "int",
+        "list",
+        "repeated_in_order",
+        "result",
+        "seen",
+        "set",
+        "value",
+        "values"
+      ],
+      "no_regression_sets": [],
+      "output": "list",
+      "properties": [],
+      "syntax": "def, assignment, for, if/else, membership test `not in` only, calls, list literals, subscripts, return. Not allowed: the `in` test (use `if x not in seen:` with an `else:` branch), `not` and other unary operators, arithmetic operators (+ - * / // %), augmented assignment, `pass`, while, comprehensions, boolean operators, dict or set literals, lambda, imports"
+    },
+    "run_length_encode": {
+      "baseline": "def run_length_encode(values):\n    \"\"\"Run-length encoding as a flat list [value, count, value, count, ...].\"\"\"\n    return []\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Run-length encoding as a flat list [value, count, value, count, ...].",
+      "digest": "f5696d9261c8e2a4ba611db78923b69e0e201510c5d3dd22eff8f8a6a86cc8e7",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": [
+            3,
+            1,
+            1,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "input": [
+            1,
+            3,
+            0,
+            0,
+            0,
+            2,
+            0,
+            1,
+            0,
+            0,
+            3,
+            3,
+            0,
+            1,
+            0,
+            3,
+            0,
+            0,
+            1,
+            0
+          ],
+          "output": [
+            1,
+            1,
+            3,
+            1,
+            0,
+            3,
+            2,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            2,
+            3,
+            2,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            3,
+            1,
+            0,
+            2,
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "input": [
+            3,
+            0,
+            1,
+            0,
+            1,
+            2,
+            3,
+            1,
+            0,
+            2,
+            1,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            1,
+            3,
+            3,
+            2,
+            3,
+            3,
+            2,
+            2,
+            1,
+            1,
+            1,
+            0,
+            2,
+            3,
+            2,
+            3,
+            2,
+            0,
+            0
+          ],
+          "output": [
+            3,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            2,
+            1,
+            3,
+            1,
+            1,
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            2,
+            1,
+            0,
+            3,
+            1,
+            1,
+            3,
+            2,
+            2,
+            1,
+            3,
+            2,
+            2,
+            2,
+            1,
+            3,
+            0,
+            1,
+            2,
+            1,
+            3,
+            1,
+            2,
+            1,
+            3,
+            1,
+            2,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "input": [
+            3,
+            1,
+            2,
+            1,
+            3,
+            3,
+            0,
+            0,
+            2,
+            2,
+            2,
+            3,
+            3,
+            0,
+            0,
+            2,
+            3,
+            0,
+            0,
+            2,
+            3,
+            2,
+            3,
+            2,
+            0,
+            3,
+            2,
+            1,
+            0,
+            3,
+            0,
+            1
+          ],
+          "output": [
+            3,
+            1,
+            1,
+            1,
+            2,
+            1,
+            1,
+            1,
+            3,
+            2,
+            0,
+            2,
+            2,
+            3,
+            3,
+            2,
+            0,
+            2,
+            2,
+            1,
+            3,
+            1,
+            0,
+            2,
+            2,
+            1,
+            3,
+            1,
+            2,
+            1,
+            3,
+            1,
+            2,
+            1,
+            0,
+            1,
+            3,
+            1,
+            2,
+            1,
+            1,
+            1,
+            0,
+            1,
+            3,
+            1,
+            0,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "function": "run_length_encode",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "list",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "singles_sorted": {
+      "baseline": "def singles_sorted(values: list[int]) -> list[int]:\n    \"\"\"Sorted values that occur exactly once. Baseline uses slow list membership tests.\"\"\"\n    seen: list[int] = []\n    repeated: list[int] = []\n    for value in values:\n        if value not in seen:\n            seen.append(value)\n        else:\n            if value not in repeated:\n                repeated.append(value)\n    result: list[int] = []\n    for value in seen:\n        if value not in repeated:\n            result.append(value)\n    result.sort()\n    return result\n",
+      "calls": [
+        "list",
+        "set",
+        "sorted"
+      ],
+      "description": "Sorted values that occur exactly once.",
+      "digest": "d71fe281be0c053b61220f7b6e4de84096d2b063c81796578611855d2be71953",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "input": [
+            5,
+            5,
+            1,
+            2,
+            5
+          ],
+          "output": [
+            1,
+            2
+          ]
+        },
+        {
+          "input": [
+            -1,
+            3,
+            -3,
+            -2,
+            5
+          ],
+          "output": [
+            -3,
+            -2,
+            -1,
+            3,
+            5
+          ]
+        },
+        {
+          "input": [
+            2
+          ],
+          "output": [
+            2
+          ]
+        },
+        {
+          "input": [
+            -3,
+            5,
+            0,
+            -3,
+            -2,
+            3,
+            3,
+            -2,
+            0
+          ],
+          "output": [
+            5
+          ]
+        },
+        {
+          "input": [
+            5
+          ],
+          "output": [
+            5
+          ]
+        }
+      ],
+      "function": "singles_sorted",
+      "kind": "speed",
+      "methods": [
+        [
+          "repeated",
+          "add"
+        ],
+        [
+          "repeated",
+          "append"
+        ],
+        [
+          "result",
+          "append"
+        ],
+        [
+          "result",
+          "sort"
+        ],
+        [
+          "seen",
+          "add"
+        ],
+        [
+          "seen",
+          "append"
+        ]
+      ],
+      "names": [
+        "int",
+        "list",
+        "repeated",
+        "result",
+        "seen",
+        "set",
+        "singles_sorted",
+        "sorted",
+        "value",
+        "values"
+      ],
+      "no_regression_sets": [],
+      "output": "list",
+      "properties": [
+        "permutation"
+      ],
+      "syntax": "def, assignment, for, if/else, membership test `not in` only, calls, list literals, subscripts, return. Not allowed: the `in` test (use `if x not in seen:` with an `else:` branch), `not` and other unary operators, arithmetic operators (+ - * / // %), augmented assignment, `pass`, while, comprehensions, boolean operators, dict or set literals, lambda, imports"
+    },
+    "subarrays_to_l0": {
+      "baseline": "def subarrays_to_l0(values):\n    \"\"\"Number of non-empty contiguous subarrays whose sum equals 0.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Number of non-empty contiguous subarrays whose sum equals 0.",
+      "digest": "2a71c7f138bfd4ec8f24a1ba319d79769d80e85e28d22a4c570efb5c7b6168d5",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -4,
+            0,
+            4,
+            -6,
+            -5
+          ],
+          "output": 2
+        },
+        {
+          "input": [
+            -5,
+            -1,
+            3,
+            -6,
+            8,
+            2,
+            -3,
+            -6
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            0
+          ],
+          "output": 1
+        }
+      ],
+      "function": "subarrays_to_l0",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "subarrays_to_l1": {
+      "baseline": "def subarrays_to_l1(values):\n    \"\"\"Number of non-empty contiguous subarrays whose sum equals 5.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Number of non-empty contiguous subarrays whose sum equals 5.",
+      "digest": "a85c834a632d47bd5c98cdaa98bf25b2bedfadceed27859d4249ee26ec2fde9e",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -4,
+            0,
+            4,
+            -6,
+            -5,
+            7,
+            2,
+            -5,
+            -1,
+            3
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            8
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -3,
+            -6,
+            -5,
+            0,
+            0,
+            -5,
+            -3,
+            -5,
+            2,
+            0,
+            -6,
+            7,
+            3,
+            -5,
+            -3,
+            4
+          ],
+          "output": 1
+        }
+      ],
+      "function": "subarrays_to_l1",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "subarrays_to_l2": {
+      "baseline": "def subarrays_to_l2(values):\n    \"\"\"Number of non-empty contiguous subarrays whose sum equals -4.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Number of non-empty contiguous subarrays whose sum equals -4.",
+      "digest": "50aab0f920d9733c4f7a704a3f3fde8488d00c430495b3611d5c5c4b5d8ef5dd",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -4,
+            0,
+            4,
+            -6,
+            -5,
+            7,
+            2,
+            -5,
+            -1,
+            3,
+            -6,
+            8,
+            2,
+            -3,
+            -6,
+            -5,
+            0,
+            0,
+            -5,
+            -3
+          ],
+          "output": 17
+        },
+        {
+          "input": [
+            2,
+            0,
+            -6,
+            7,
+            3
+          ],
+          "output": 1
+        },
+        {
+          "input": [
+            -3,
+            4,
+            4,
+            3,
+            -6,
+            3,
+            3
+          ],
+          "output": 0
+        }
+      ],
+      "function": "subarrays_to_l2",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "subarrays_to_l3": {
+      "baseline": "def subarrays_to_l3(values):\n    \"\"\"Number of non-empty contiguous subarrays whose sum equals 10.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Number of non-empty contiguous subarrays whose sum equals 10.",
+      "digest": "3bcd92b1fe911d0721f4a5ab088e7328d13c5c19d29cd61ecf1efa4b1fdb5471",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -4,
+            0,
+            4,
+            -6,
+            -5,
+            7,
+            2,
+            -5,
+            -1,
+            3,
+            -6,
+            8,
+            2,
+            -3,
+            -6,
+            -5,
+            0,
+            0,
+            -5,
+            -3
+          ],
+          "output": 2
+        },
+        {
+          "input": [
+            2,
+            0,
+            -6,
+            7,
+            3
+          ],
+          "output": 1
+        },
+        {
+          "input": [
+            -3,
+            4,
+            4,
+            3,
+            -6,
+            3,
+            3
+          ],
+          "output": 0
+        }
+      ],
+      "function": "subarrays_to_l3",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "unique_sorted": {
+      "baseline": "\"\"\"The deliberately simple, measurable object that the lab agent may improve.\"\"\"\n\n\ndef unique_sorted(values: list[int]) -> list[int]:\n    \"\"\"Return sorted unique integers. This baseline intentionally uses a slow algorithm.\"\"\"\n    result: list[int] = []\n    for value in values:\n        if value not in result:\n            result.append(value)\n    result.sort()\n    return result\n",
+      "calls": [
+        "list",
+        "set",
+        "sorted"
+      ],
+      "description": "Sorted unique integers.",
+      "digest": "a5fd62aa4b4365d510016d518a7cd0453743867d143e66bd1ae65f3c1528450e",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "input": [
+            5,
+            5,
+            1,
+            2,
+            5
+          ],
+          "output": [
+            1,
+            2,
+            5
+          ]
+        },
+        {
+          "input": [
+            -1,
+            3,
+            -3,
+            -2,
+            5
+          ],
+          "output": [
+            -3,
+            -2,
+            -1,
+            3,
+            5
+          ]
+        },
+        {
+          "input": [
+            2
+          ],
+          "output": [
+            2
+          ]
+        },
+        {
+          "input": [
+            -3,
+            5,
+            0,
+            -3,
+            -2,
+            3,
+            3,
+            -2,
+            0
+          ],
+          "output": [
+            -3,
+            -2,
+            0,
+            3,
+            5
+          ]
+        },
+        {
+          "input": [
+            5
+          ],
+          "output": [
+            5
+          ]
+        }
+      ],
+      "function": "unique_sorted",
+      "kind": "speed",
+      "methods": [
+        [
+          "result",
+          "append"
+        ],
+        [
+          "result",
+          "sort"
+        ]
+      ],
+      "names": [
+        "int",
+        "list",
+        "result",
+        "set",
+        "sorted",
+        "unique_sorted",
+        "value",
+        "values"
+      ],
+      "no_regression_sets": [],
+      "output": "list",
+      "properties": [
+        "permutation",
+        "duplication"
+      ],
+      "syntax": "def, assignment, for, if/else, membership test `not in` only, calls, list literals, subscripts, return. Not allowed: the `in` test (use `if x not in seen:` with an `else:` branch), `not` and other unary operators, arithmetic operators (+ - * / // %), augmented assignment, `pass`, while, comprehensions, boolean operators, dict or set literals, lambda, imports"
+    },
+    "window_max_sum_l0": {
+      "baseline": "def window_max_sum_l0(values):\n    \"\"\"Largest sum of 2 consecutive values; 0 if the list has fewer than 2 values.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Largest sum of 2 consecutive values; 0 if the list has fewer than 2 values.",
+      "digest": "7d0065240cf4f91d68409966063458b86b0cf72f706b01da39548b4abfc9f4ab",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 4
+        },
+        {
+          "input": [
+            -11,
+            5,
+            -17,
+            -16,
+            14,
+            -14,
+            3,
+            17,
+            -17,
+            12
+          ],
+          "output": 20
+        },
+        {
+          "input": [
+            -18,
+            -15,
+            7,
+            6,
+            -16,
+            -5
+          ],
+          "output": 13
+        },
+        {
+          "input": [
+            15,
+            7
+          ],
+          "output": 22
+        }
+      ],
+      "function": "window_max_sum_l0",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [
+        "reversal"
+      ],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "window_max_sum_l1": {
+      "baseline": "def window_max_sum_l1(values):\n    \"\"\"Largest sum of 3 consecutive values; 0 if the list has fewer than 3 values.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Largest sum of 3 consecutive values; 0 if the list has fewer than 3 values.",
+      "digest": "491d58f953b285cb5ebf2c3e0045dbf321661cef65c747aeab81ef142fe8a9e6",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 6
+        },
+        {
+          "input": [
+            -11,
+            5,
+            -17,
+            -16,
+            14,
+            -14,
+            3,
+            17,
+            -17,
+            12,
+            -7,
+            -18,
+            -15,
+            7,
+            6,
+            -16,
+            -5,
+            -15,
+            15,
+            7
+          ],
+          "output": 12
+        },
+        {
+          "input": [
+            16,
+            -13,
+            -6
+          ],
+          "output": -3
+        },
+        {
+          "input": [
+            20,
+            17,
+            -17,
+            16,
+            17,
+            5,
+            -17,
+            -6,
+            -18,
+            15,
+            -12,
+            -2,
+            6,
+            -11,
+            14,
+            -13,
+            16,
+            -1,
+            15,
+            -9,
+            -14,
+            17,
+            16,
+            20,
+            -8,
+            3,
+            -14,
+            15,
+            -16,
+            16,
+            -17,
+            19,
+            -7,
+            11,
+            14,
+            7,
+            0,
+            9,
+            17,
+            9
+          ],
+          "output": 53
+        }
+      ],
+      "function": "window_max_sum_l1",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [
+        "reversal"
+      ],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "window_max_sum_l2": {
+      "baseline": "def window_max_sum_l2(values):\n    \"\"\"Largest sum of 5 consecutive values; 0 if the list has fewer than 5 values.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Largest sum of 5 consecutive values; 0 if the list has fewer than 5 values.",
+      "digest": "3313e23d4adfdd2eb7afd24263462b18043d5e07a7d784ca5c051993b712a61d",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -11,
+            5,
+            -17,
+            -16,
+            14,
+            -14,
+            3,
+            17,
+            -17,
+            12,
+            -7,
+            -18,
+            -15,
+            7,
+            6,
+            -16,
+            -5,
+            -15,
+            15,
+            7
+          ],
+          "output": 8
+        },
+        {
+          "input": [
+            16,
+            -13,
+            -6
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            20,
+            17,
+            -17,
+            16,
+            17,
+            5,
+            -17,
+            -6,
+            -18,
+            15,
+            -12,
+            -2,
+            6,
+            -11,
+            14,
+            -13,
+            16,
+            -1,
+            15,
+            -9,
+            -14,
+            17,
+            16,
+            20,
+            -8,
+            3,
+            -14,
+            15,
+            -16,
+            16,
+            -17,
+            19,
+            -7,
+            11,
+            14,
+            7,
+            0,
+            9,
+            17,
+            9
+          ],
+          "output": 53
+        }
+      ],
+      "function": "window_max_sum_l2",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [
+        "reversal"
+      ],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "window_max_sum_l3": {
+      "baseline": "def window_max_sum_l3(values):\n    \"\"\"Largest sum of 8 consecutive values; 0 if the list has fewer than 8 values.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Largest sum of 8 consecutive values; 0 if the list has fewer than 8 values.",
+      "digest": "fc88647c6544bcd906f7b62f66ab098b69be3c85cda13a4dd9bac36ba22d2fbc",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 0
+        },
+        {
+          "input": [
+            -11,
+            5,
+            -17,
+            -16,
+            14,
+            -14,
+            3,
+            17,
+            -17,
+            12,
+            -7,
+            -18,
+            -15,
+            7,
+            6,
+            -16,
+            -5,
+            -15,
+            15,
+            7,
+            -17,
+            16,
+            -13,
+            -6,
+            20,
+            20,
+            17,
+            -17,
+            16,
+            17,
+            5,
+            -17,
+            -6,
+            -18,
+            15,
+            -12,
+            -2,
+            6,
+            -11,
+            14,
+            -13
+          ],
+          "output": 72
+        },
+        {
+          "input": [
+            -1,
+            15,
+            -9,
+            -14,
+            17,
+            16,
+            20,
+            -8,
+            3,
+            -14,
+            15,
+            -16,
+            16,
+            -17,
+            19,
+            -7,
+            11,
+            14,
+            7,
+            0,
+            9,
+            17,
+            9,
+            3,
+            -1,
+            -5,
+            -9,
+            -5,
+            -15,
+            16,
+            -1,
+            13,
+            11,
+            1,
+            8,
+            -2,
+            18,
+            -16,
+            -13,
+            12,
+            6,
+            -10,
+            1,
+            -11,
+            11,
+            6,
+            -18,
+            -16,
+            15,
+            16,
+            0,
+            1,
+            2,
+            18,
+            11,
+            17,
+            9,
+            -16,
+            -15,
+            -3,
+            10,
+            -16,
+            -17,
+            -1,
+            16,
+            8,
+            -2,
+            4,
+            2,
+            -19,
+            9,
+            2,
+            -10
+          ],
+          "output": 80
+        },
+        {
+          "input": [
+            -13,
+            11,
+            -17,
+            -7,
+            -2,
+            -12,
+            -5,
+            5,
+            5,
+            11,
+            -15,
+            -10,
+            8,
+            5,
+            15,
+            -3,
+            -12,
+            7,
+            15,
+            -3,
+            6,
+            2,
+            4,
+            -6,
+            -11,
+            -15,
+            -9,
+            -11,
+            -6,
+            -6,
+            -20,
+            11,
+            17,
+            -9,
+            -4,
+            -2,
+            -20,
+            -11,
+            6,
+            14,
+            3,
+            19,
+            16,
+            0,
+            -12,
+            12,
+            19,
+            -17,
+            9,
+            15,
+            5,
+            5,
+            5,
+            5,
+            -14,
+            10,
+            20,
+            5,
+            -17,
+            -8,
+            -16,
+            -7,
+            8,
+            -10,
+            -13,
+            1,
+            18,
+            -17,
+            -14,
+            -20,
+            16,
+            -11,
+            14,
+            -14,
+            3,
+            19,
+            -19,
+            -16
+          ],
+          "output": 71
+        }
+      ],
+      "function": "window_max_sum_l3",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [
+        "reversal"
+      ],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "zigzag_l0": {
+      "baseline": "def zigzag_l0(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values alternate between rising and falling, each step changing by at least 1; 0 for an empty list.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Length of the longest subsequence whose consecutive chosen values alternate between rising and falling, each step changing by at least 1; 0 for an empty list.",
+      "digest": "daa0d4566e052eedfa0dbae724cd0d50d26f1e2d70e82e30d0ba038f00ff0e95",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 3
+        },
+        {
+          "input": [
+            15,
+            -11,
+            -3,
+            5,
+            -14
+          ],
+          "output": 4
+        },
+        {
+          "input": [
+            11
+          ],
+          "output": 1
+        },
+        {
+          "input": [
+            -12,
+            -4,
+            3,
+            -14,
+            14,
+            1,
+            -9,
+            -14
+          ],
+          "output": 5
+        }
+      ],
+      "function": "zigzag_l0",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "zigzag_l1": {
+      "baseline": "def zigzag_l1(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values alternate between rising and falling, each step changing by at least 2; 0 for an empty list.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Length of the longest subsequence whose consecutive chosen values alternate between rising and falling, each step changing by at least 2; 0 for an empty list.",
+      "digest": "c683a7123c135cfb44b1966530902efca3455f05aeab0fe63134bfcccc93a6a2",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 2
+        },
+        {
+          "input": [
+            15,
+            -11,
+            -3,
+            5,
+            -14,
+            -13,
+            11,
+            2,
+            -12,
+            -4
+          ],
+          "output": 7
+        },
+        {
+          "input": [
+            -14,
+            14,
+            1,
+            -9,
+            -14,
+            -13,
+            -2,
+            -2,
+            -13,
+            -8,
+            -13,
+            2,
+            -2,
+            -14,
+            11,
+            3,
+            -12,
+            15
+          ],
+          "output": 12
+        },
+        {
+          "input": [
+            5,
+            5,
+            3,
+            15,
+            -14,
+            3,
+            3
+          ],
+          "output": 5
+        }
+      ],
+      "function": "zigzag_l1",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "zigzag_l2": {
+      "baseline": "def zigzag_l2(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values alternate between rising and falling, each step changing by at least 3; 0 for an empty list.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Length of the longest subsequence whose consecutive chosen values alternate between rising and falling, each step changing by at least 3; 0 for an empty list.",
+      "digest": "70fb67ce40743bc38e82270159c73078049914a355a30275bf71ffa2b92e002a",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 1
+        },
+        {
+          "input": [
+            15,
+            -11,
+            -3,
+            5,
+            -14,
+            -13,
+            11,
+            2,
+            -12,
+            -4,
+            3,
+            -14,
+            14,
+            1,
+            -9,
+            -14,
+            -13,
+            -2,
+            -2,
+            -13
+          ],
+          "output": 12
+        },
+        {
+          "input": [
+            -13,
+            2,
+            -2,
+            -14,
+            11,
+            3,
+            -12,
+            15,
+            -8,
+            5,
+            5,
+            3,
+            15,
+            -14,
+            3
+          ],
+          "output": 10
+        },
+        {
+          "input": [
+            -14,
+            -8,
+            -14,
+            2,
+            12,
+            -11,
+            -6,
+            -2,
+            -11,
+            2,
+            -12,
+            3,
+            -6,
+            2,
+            11,
+            6,
+            -10,
+            -12,
+            3,
+            3,
+            5,
+            -9,
+            -4,
+            -12,
+            2
+          ],
+          "output": 18
+        }
+      ],
+      "function": "zigzag_l2",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    },
+    "zigzag_l3": {
+      "baseline": "def zigzag_l3(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values alternate between rising and falling, each step changing by at least 5; 0 for an empty list.\"\"\"\n    return 0\n",
+      "calls": [
+        "abs",
+        "bool",
+        "enumerate",
+        "int",
+        "len",
+        "list",
+        "max",
+        "min",
+        "range",
+        "reversed",
+        "set",
+        "sorted",
+        "sum"
+      ],
+      "description": "Length of the longest subsequence whose consecutive chosen values alternate between rising and falling, each step changing by at least 5; 0 for an empty list.",
+      "digest": "b6a032182dd44930471c374d10f0ae9bde86edbbffc5cfac6cb0007c9b7cd4d7",
+      "examples": [
+        {
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "output": 1
+        },
+        {
+          "input": [
+            15,
+            -11,
+            -3,
+            5,
+            -14,
+            -13,
+            11,
+            2,
+            -12,
+            -4,
+            3,
+            -14,
+            14,
+            1,
+            -9,
+            -14,
+            -13,
+            -2,
+            -2,
+            -13
+          ],
+          "output": 12
+        },
+        {
+          "input": [
+            -13,
+            2,
+            -2,
+            -14,
+            11,
+            3,
+            -12,
+            15,
+            -8,
+            5,
+            5,
+            3,
+            15,
+            -14,
+            3
+          ],
+          "output": 10
+        },
+        {
+          "input": [
+            -3,
+            -14,
+            -8,
+            -14,
+            2,
+            12,
+            -11,
+            -6,
+            -2,
+            -11,
+            2,
+            -12,
+            3,
+            -6,
+            2,
+            11,
+            6,
+            -10,
+            -12,
+            3,
+            3,
+            5,
+            -9,
+            -4,
+            -12,
+            2,
+            7,
+            -13,
+            3,
+            -14,
+            4,
+            -9,
+            0,
+            6,
+            2,
+            -2,
+            9
+          ],
+          "output": 27
+        }
+      ],
+      "function": "zigzag_l3",
+      "kind": "solve",
+      "methods": [],
+      "names": [],
+      "no_regression_sets": [],
+      "output": "int",
+      "properties": [],
+      "rules": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints.",
+      "syntax": "One function only, no imports, no helper functions, no lambda, no classes, no names starting with an underscore. Allowed: loops (for, while), if/else, assignments, arithmetic (+ - * // %), comparisons, and/or/not, list literals, tuples, subscripts and slices, list comprehensions and generator expressions. Builtins: abs, bool, enumerate, int, len, list, max, min, range, reversed, set, sorted, sum. Methods: add, append, discard, extend, pop, sort. Values are plain ints."
+    }
+  }
+}

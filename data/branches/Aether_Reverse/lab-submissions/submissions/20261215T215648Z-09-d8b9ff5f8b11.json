@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "2cc1eebb8ed43bfef090006c845d60466914b870",
+  "task": "count_distinct",
+  "source": "def count_distinct(values):\n    result = []\n    for x in values:\n        if x not in result:\n            result = result + [x]\n    count = 0\n    for x in result:\n        count = count + 1\n    return count\n",
+  "prediction": {
+    "p_accept": 0.4726
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 3,
+      "tokens": 596,
+      "seconds": 7.95
+    },
+    "critic_revised": true,
+    "feedback_records": 0
+  }
+}

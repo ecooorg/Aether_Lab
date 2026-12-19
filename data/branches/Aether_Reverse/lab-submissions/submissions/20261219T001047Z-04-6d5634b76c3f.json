@@ -1,0 +1,26 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "affea6b60912730b42476eef435c51b88ec67aa0",
+  "task": "balanced_mod_l1",
+  "source": "def balanced_mod_l1(values):\n    \"\"\"Length of the longest contiguous subarray with as many values divisible by 3 (Python %) as values not divisible by 3; 0 if there is none.\"\"\"\n    diff_map = {0: -1}\n    max_len = 0\n    current_diff = 0\n    for i, x in enumerate(values):\n        if x % 3 == 0:\n            current_diff += 1\n        else:\n            current_diff -= 1\n        if current_diff in diff_map:\n            length = i - diff_map[current_diff]\n            if length > max_len:\n                max_len = length\n        else:\n            diff_map[current_diff] = i\n    return max_len\n",
+  "prediction": {
+    "p_accept": 0.7033
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 4,
+      "tokens": 1162,
+      "seconds": 1.82
+    },
+    "critic_revised": true,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  }
+}

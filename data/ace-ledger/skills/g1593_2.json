@@ -1,0 +1,113 @@
+{
+  "cost": {
+    "max_steps": 46
+  },
+  "counterexamples": [
+    {
+      "expected": 0,
+      "input": [
+        5
+      ],
+      "reason": "output differs from the checker"
+    },
+    {
+      "expected": 3,
+      "input": [
+        4
+      ],
+      "reason": "output differs from the checker"
+    }
+  ],
+  "depends_on": [
+    "g1069_3"
+  ],
+  "evidence": {
+    "candidates": 23941,
+    "code_sha": "b79a95e64d75a63ab19c4fc5db91b72e5b153bc0",
+    "config_digest": "64760e2db257961f9fd55df6fd2144ffe0958e69db228d4feb43bb1c93d84a0e",
+    "iterations": 3,
+    "learn_status": "converged",
+    "learner_version": "0.34.1",
+    "oracle_queries": 275,
+    "seed": 1592
+  },
+  "holdout": {
+    "accuracy": 1.0,
+    "seed": 1592,
+    "size": 100
+  },
+  "input_types": [
+    "list"
+  ],
+  "limitations": [
+    "Verified only on lists of at most 12 integers in [-9, 9].",
+    "Verified by holdout and counterexample search, not by proof."
+  ],
+  "output_type": "int",
+  "postconditions": [],
+  "preconditions": {
+    "input_type": "list",
+    "max_length": 12,
+    "value_range": [
+      -9,
+      9
+    ]
+  },
+  "program": "(@g1069_3 (filter_even x))",
+  "skill_id": "g1593_2",
+  "status": "verified",
+  "task_family": "gen_d4",
+  "task_name": "g1593_2",
+  "training_examples": [
+    {
+      "input": [
+        -6,
+        1,
+        4,
+        6,
+        5,
+        -9,
+        -9,
+        1
+      ],
+      "output": 5
+    },
+    {
+      "input": [
+        4,
+        -4,
+        -1,
+        -5,
+        -6,
+        0,
+        -9,
+        -3
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        -2,
+        -1,
+        8,
+        3,
+        -8,
+        -4
+      ],
+      "output": 7
+    },
+    {
+      "input": [
+        5
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        4
+      ],
+      "output": 3
+    }
+  ],
+  "version": 1
+}

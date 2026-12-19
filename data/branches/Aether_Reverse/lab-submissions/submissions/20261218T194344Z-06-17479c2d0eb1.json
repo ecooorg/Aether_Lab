@@ -1,0 +1,26 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "e60f88bbf044ae44ab7dec1e1d86fb6e676a2e2a",
+  "task": "subarrays_to_l3",
+  "source": "def subarrays_to_l3(values):\n    \"\"\"Number of non-empty contiguous subarrays whose sum equals 10.\"\"\"\n    freq = {}\n    freq[0] = 1\n    current_sum = 0\n    count = 0\n    for v in values:\n        current_sum = current_sum + v\n        target = current_sum - 10\n        if target in freq:\n            count = count + freq[target]\n        if current_sum in freq:\n            freq[current_sum] = freq[current_sum] + 1\n        else:\n            freq[current_sum] = 1\n    return count\n",
+  "prediction": {
+    "p_accept": 0.2906
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1256,
+      "seconds": 6.39
+    },
+    "critic_revised": true,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  }
+}

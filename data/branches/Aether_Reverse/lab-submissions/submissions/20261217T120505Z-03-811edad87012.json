@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "060ee9f67351d7a7b565bdf5b5a73c82b56334ad",
+  "task": "pairs_summing_l0",
+  "source": "def pairs_summing_l0(values):\n    \"\"\"Number of index pairs i < j with values[i] + values[j] == 0.\"\"\"\n    seen = set()\n    counts = {}\n    for x in values:\n        if x in counts:\n            counts[x] = counts[x] + 1\n        else:\n            counts[x] = 1\n        seen.add(x)\n    \n    total = 0\n    if 0 in counts:\n        zero_count = counts[0]\n        total = total + (zero_count * (zero_count - 1)) // 2\n        seen.discard(0)\n    \n    for x in seen:\n        neg = -x\n        if neg in counts:\n            total = total + counts[x] * counts[neg]\n            counts[neg] = 0\n            \n    return total\n",
+  "prediction": {
+    "p_accept": 0.2366
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1139,
+      "seconds": 1.51
+    },
+    "critic_revised": false,
+    "feedback_records": 3
+  }
+}

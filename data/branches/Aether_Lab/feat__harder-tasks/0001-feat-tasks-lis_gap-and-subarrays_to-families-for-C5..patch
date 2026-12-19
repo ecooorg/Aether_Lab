@@ -1,0 +1,131 @@
+From 4f7125646e861c60e2c82a6d0297bfa54823dc69 Mon Sep 17 00:00:00 2001
+From: claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 06:35:46 +0000
+Subject: [PATCH 1/2] feat(tasks): lis_gap and subarrays_to families for C5.2
+ (0.11.3)
+
+---
+ AGENTS.md                 |  2 +-
+ CHANGELOG.md              |  4 ++++
+ polygon/__init__.py       |  2 +-
+ polygon/curriculum.py     | 22 ++++++++++++++++++++++
+ tests/test_proposer.py    |  2 +-
+ tests/test_solve_tasks.py |  2 +-
+ tests/test_v07.py         |  2 +-
+ 7 files changed, 31 insertions(+), 5 deletions(-)
+
+diff --git a/AGENTS.md b/AGENTS.md
+index a5aeedd..f7c7469 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -1,6 +1,6 @@
+ # AGENTS.md — Aether Lab (shared proving ground)
+ 
+-Last reviewed against lab version **0.11.2**.
++Last reviewed against lab version **0.11.3**.
+ 
+ ## Mission
+ 
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index eb3c88d..bbe1c69 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,9 @@
+ # Changelog
+ 
++## 0.11.3 — Two harder task families for C5.2
++
++- C5.1 left 21 of 22 solve tasks solved by every generator and the novel rate falling (Reverse 16, 10, 5 novel a day; Genesis no new submission since 2026-12-16). Two families with four levels each are added: `lis_gap` (longest subsequence rising by at least d, needs dynamic programming) and `subarrays_to` (contiguous subarrays with a given sum). Level 0 of each opens at once; existing task digests are unchanged. Solve tasks: 6 fixed + 24 generated.
++
+ ## 0.11.2 — Health check no longer expects Lab CI to run on a schedule
+ 
+ - Lab CI runs only on pushes to `main`, so after a quiet day the hourly health check reported "alive: Lab CI" as a problem (issue 15 and 43 red health runs since 2026-12-16). The liveness rule is removed; a red Lab CI is still caught by the `red:` check.
+diff --git a/polygon/__init__.py b/polygon/__init__.py
+index 2ff4fff..10e4b53 100644
+--- a/polygon/__init__.py
++++ b/polygon/__init__.py
+@@ -5,4 +5,4 @@ either project's code. Projects submit candidates through a fixed contract and r
+ anything into a project.
+ """
+ 
+-__version__ = "0.11.2"
++__version__ = "0.11.3"
+diff --git a/polygon/curriculum.py b/polygon/curriculum.py
+index 1a2bcfe..ffd429b 100644
+--- a/polygon/curriculum.py
++++ b/polygon/curriculum.py
+@@ -63,6 +63,21 @@ def _mod_run(m: int) -> Reference:
+     return reference
+ 
+ 
++def _lis_gap(d: int) -> Reference:
++    def reference(values: list[int]) -> int:
++        best: list[int] = []
++        for i, value in enumerate(values):
++            best.append(1 + max((best[j] for j in range(i) if value - values[j] >= d), default=0))
++        return max(best, default=0)
++    return reference
++
++
++def _subarrays_to(target: int) -> Reference:
++    def reference(values: list[int]) -> int:
++        return sum(1 for i in range(len(values)) for j in range(i, len(values)) if sum(values[i:j + 1]) == target)
++    return reference
++
++
+ FAMILIES: tuple[tuple[str, Callable[[int], str], str, Callable[[int], Reference], tuple[int, ...],
+                       Callable[[int, int], Inputs]], ...] = (
+     ("window_max_sum", lambda k: f"Largest sum of {k} consecutive values; 0 if the list has fewer than {k} values.",
+@@ -74,6 +89,13 @@ FAMILIES: tuple[tuple[str, Callable[[int], str], str, Callable[[int], Reference]
+     ("mod_run", lambda m: f"Length of the longest contiguous run whose values have the same remainder modulo {m} "
+                           "(Python %); 0 for an empty list.",
+      "int", _mod_run, (2, 3, 4, 7), lambda p, level: _lists(-30, 30, 20 + 20 * level)),
++    # 0.11.3: C5.1 showed 21 of 22 tasks solved by every participant; these two need dynamic programming and
++    # prefix sums, which a call-chain search over builtins cannot reach.
++    ("lis_gap", lambda d: f"Length of the longest subsequence whose consecutive chosen values each rise by at least {d}; "
++                          "0 for an empty list.",
++     "int", _lis_gap, (2, 3, 5, 8), lambda p, level: _lists(-15, 30, 12 + 12 * level)),
++    ("subarrays_to", lambda t: f"Number of non-empty contiguous subarrays whose sum equals {t}.",
++     "int", _subarrays_to, (0, 5, -4, 10), lambda p, level: _lists(-6, 8, 10 + 15 * level)),
+ )
+ 
+ 
+diff --git a/tests/test_proposer.py b/tests/test_proposer.py
+index a4d2808..e3c5f6e 100644
+--- a/tests/test_proposer.py
++++ b/tests/test_proposer.py
+@@ -147,7 +147,7 @@ def test_task_export_is_complete_data():
+     from polygon import export, tasks
+ 
+     data = export.build()
+-    assert set(data["tasks"]) == tasks.open_ids([]) and data["locked_levels"] == 12
++    assert set(data["tasks"]) == tasks.open_ids([]) and data["locked_levels"] == 18
+     item = data["tasks"]["unique_sorted"]
+     assert "def unique_sorted(" in item["baseline"] and ["result", "append"] in item["methods"]
+ 
+diff --git a/tests/test_solve_tasks.py b/tests/test_solve_tasks.py
+index 88f55ed..0e024eb 100644
+--- a/tests/test_solve_tasks.py
++++ b/tests/test_solve_tasks.py
+@@ -86,4 +86,4 @@ def test_comparison_counts_per_project_generator_and_family(tmp_path):
+     assert reverse["solved"] == ["max_subarray_sum"] and reverse["total"]["novel_per_attempt"] == 1.0
+     assert genesis["total"]["refused"] == 1 and genesis["by_family"]["solve"]["attempts"] == 2
+     assert genesis["total"]["novel_per_attempt"] == 0.0
+-    assert result["solve_tasks"] == 6 + 16  # six fixed, four generated families x four levels
++    assert result["solve_tasks"] == 6 + 24  # six fixed, six generated families x four levels
+diff --git a/tests/test_v07.py b/tests/test_v07.py
+index 656a7c0..b3a452c 100644
+--- a/tests/test_v07.py
++++ b/tests/test_v07.py
+@@ -87,7 +87,7 @@ def test_the_ladder_opens_the_next_level_after_an_acceptance():
+     assert "kth_distinct_l1" not in curriculum.unlocked([])
+     opened = curriculum.unlocked([{"task": {"id": "kth_distinct_l0"}, "verdict": "accepted"}])
+     assert "kth_distinct_l1" in opened and "kth_distinct_l2" not in opened
+-    assert len(curriculum.levels()) == 16 and all(tasks.get(lv.task_id).kind == "solve" for lv in curriculum.levels())
++    assert len(curriculum.levels()) == 24 and all(tasks.get(lv.task_id).kind == "solve" for lv in curriculum.levels())
+     assert set(export.build()["tasks"]) == tasks.open_ids([])
+     assert set(propose.task_table([], 4)) == tasks.open_ids([])
+ 
+-- 
+2.56.1
+

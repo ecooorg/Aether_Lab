@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0",
+  "id": "2ffddaeb-7fc1-4445-a4c7-3736455b4978",
+  "target": "node",
+  "operation": "behavior_validation",
+  "status": "completed",
+  "generatedAt": "2026-12-07T20:08:17.525Z",
+  "host": {
+    "hostname": "afa8e3a545d0",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "findings": [
+    {
+      "passed": true,
+      "checks": [
+        {
+          "name": "exitCode",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "stdout",
+          "expected": "49995000",
+          "actual": "49995000",
+          "passed": true,
+          "normalized": false
+        }
+      ],
+      "benchmarkId": "02bfde2a-adfe-452d-b67e-3950d7e5f475",
+      "equivalenceProven": false,
+      "normalization": null,
+      "artifactPath": "/tmp/reverse-home/validations/2ffddaeb-7fc1-4445-a4c7-3736455b4978.json"
+    }
+  ],
+  "evidence": [],
+  "limitations": [
+    "Exact output/exit-code checking with optional normalization; not proof of semantic equivalence.",
+    "The expected output must be supplied by the caller or a fixture.",
+    "Output cut at the 1 MiB capture cap is a failed outputNotTruncated check, never a match."
+  ],
+  "errors": [],
+  "coverage": {
+    "examined": true,
+    "complete": true,
+    "notes": []
+  }
+}

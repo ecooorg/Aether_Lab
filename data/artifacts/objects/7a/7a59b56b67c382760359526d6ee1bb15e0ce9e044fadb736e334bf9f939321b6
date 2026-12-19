@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "1.0",
+  "id": "32aa3759-0705-4d33-9012-fa8b4353c0e2",
+  "target": "/home/runner/work/reverse/reverse/.grounding-probe/fixtures/mini-project",
+  "operation": "source_inventory",
+  "status": "completed",
+  "generatedAt": "2026-12-07T20:08:08.653Z",
+  "host": {
+    "hostname": "runnervm5g69j",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "findings": [
+    {
+      "fileCount": 2,
+      "totalBytes": 98,
+      "approximateLines": 5,
+      "filesByExtension": {
+        ".ts": 2
+      },
+      "externalImportReferences": [],
+      "packageManifest": {
+        "name": "grounding-mini-project",
+        "version": "1.0.0",
+        "dependencies": {
+          "left-pad": "1.3.0"
+        }
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "cc8bdcc8-8033-4b5c-a1b1-e8c12d3a84ed",
+      "kind": "directory",
+      "source": "/home/runner/work/reverse/reverse/.grounding-probe/fixtures/mini-project",
+      "observedAt": "2026-12-07T20:08:08.653Z",
+      "details": {
+        "sizeBytes": 4096,
+        "mtime": "2026-12-07T20:08:08.432Z",
+        "artifactPath": "/home/runner/work/_temp/reverse-grounding-home/evidence/cc8bdcc8-8033-4b5c-a1b1-e8c12d3a84ed.json"
+      }
+    }
+  ],
+  "limitations": [
+    "Source inventory with comment-aware import extraction (string paths preserved).",
+    "No call graph, dead-code proof, or vulnerability scan.",
+    "Import extraction covers JS/TS, Python, Go, Rust and Java patterns; other languages are inventory-only."
+  ],
+  "errors": [],
+  "coverage": {
+    "examined": true,
+    "complete": true,
+    "notes": [
+      "Scanned up to 2 source files.",
+      "Excluded directories: node_modules, .git, dist, build, .next, coverage.",
+      "Commented-out imports are not counted; string literal import paths are kept."
+    ]
+  }
+}

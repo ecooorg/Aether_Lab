@@ -1,0 +1,67 @@
+From f8c67a673214c5aa5c7489338b6cadbb3f912e25 Mon Sep 17 00:00:00 2001
+From: claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 06:29:07 +0000
+Subject: [PATCH] fix(health): drop Lab CI liveness rule, CI runs only on push
+ (0.11.2)
+
+---
+ .github/health-check.json | 4 ----
+ AGENTS.md                 | 2 +-
+ CHANGELOG.md              | 4 ++++
+ polygon/__init__.py       | 2 +-
+ 4 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/.github/health-check.json b/.github/health-check.json
+index 822feb6..c0a0abf 100644
+--- a/.github/health-check.json
++++ b/.github/health-check.json
+@@ -7,10 +7,6 @@
+       "workflow": "Lab session",
+       "max_age_min": 180
+     },
+-    {
+-      "workflow": "Lab CI",
+-      "max_age_min": 1500
+-    },
+     {
+       "workflow": "Lab checkpoint",
+       "max_age_min": 1560
+diff --git a/AGENTS.md b/AGENTS.md
+index 827e633..a5aeedd 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -1,6 +1,6 @@
+ # AGENTS.md — Aether Lab (shared proving ground)
+ 
+-Last reviewed against lab version **0.11.1**.
++Last reviewed against lab version **0.11.2**.
+ 
+ ## Mission
+ 
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 36576d3..eb3c88d 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,9 @@
+ # Changelog
+ 
++## 0.11.2 — Health check no longer expects Lab CI to run on a schedule
++
++- Lab CI runs only on pushes to `main`, so after a quiet day the hourly health check reported "alive: Lab CI" as a problem (issue 15 and 43 red health runs since 2026-12-16). The liveness rule is removed; a red Lab CI is still caught by the `red:` check.
++
+ ## 0.11.1 — Old-lab archives moved to branch `archive`
+ 
+ - The owner placed archives of every branch of Evolution_Lab and Cognitive_Lab in `archive/` (53 MB). Each was checked against its branch head: every file present and byte-identical. They now live on the new branch `archive` with a README and `SHA256SUMS` (verified after the push) and are removed from `main`, so checkouts of `main` by every workflow stay small. `archive/README.md` points there. Nothing was deleted from history.
+diff --git a/polygon/__init__.py b/polygon/__init__.py
+index d6be0bd..2ff4fff 100644
+--- a/polygon/__init__.py
++++ b/polygon/__init__.py
+@@ -5,4 +5,4 @@ either project's code. Projects submit candidates through a fixed contract and r
+ anything into a project.
+ """
+ 
+-__version__ = "0.11.1"
++__version__ = "0.11.2"
+-- 
+2.56.1
+

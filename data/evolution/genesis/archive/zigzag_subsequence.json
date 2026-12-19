@@ -1,0 +1,34 @@
+{
+  "best": {
+    "at": "2026-12-19T05:46:38.537307+00:00",
+    "cases": 40,
+    "correct": 40,
+    "generation": 12,
+    "model": "gemini-3.1-flash-lite",
+    "parent_sha256": null,
+    "run_id": "50450227713",
+    "source": "def solve(values):\n    if len(values) == 0:\n        return 0\n    up = 1\n    down = 1\n    for i in range(1, len(values)):\n        if values[i] > values[i - 1]:\n            up = down + 1\n        if values[i] < values[i - 1]:\n            down = up + 1\n    return max(up, down)\n",
+    "source_sha256": "8afd8f18676a13825d1cac1d3095e1c9771f864e8dfc6d9ed4b9f9fd0fae13f8"
+  },
+  "description": "Return the length of the longest subsequence whose consecutive chosen values strictly alternate between rising and falling (each step changes by at least 1); 0 for an empty list.",
+  "history": [
+    {
+      "at": "2026-12-19T05:32:44.229410+00:00",
+      "cases": 40,
+      "correct": 0,
+      "generation": 9,
+      "parent_sha256": null,
+      "source_sha256": "b711cf62fc0f99d344cd82976f2858756ff03d439897e70a5c06f771c2c56d5c"
+    },
+    {
+      "at": "2026-12-19T05:46:38.537307+00:00",
+      "cases": 40,
+      "correct": 40,
+      "generation": 12,
+      "parent_sha256": null,
+      "source_sha256": "8afd8f18676a13825d1cac1d3095e1c9771f864e8dfc6d9ed4b9f9fd0fae13f8"
+    }
+  ],
+  "last_rejections": [],
+  "task": "zigzag_subsequence"
+}

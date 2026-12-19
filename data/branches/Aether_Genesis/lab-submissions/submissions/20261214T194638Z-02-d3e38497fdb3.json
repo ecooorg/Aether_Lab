@@ -1,0 +1,22 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_genesis",
+  "project_sha": "951da57b09133f18e9c85d1d0ced372c90879cce",
+  "task": "count_repeated",
+  "source": "def count_repeated(values):\n    return len(values)\n",
+  "prediction": {
+    "p_accept": 0.5
+  },
+  "generator": {
+    "kind": "search",
+    "name": "genesis-call-chain-search",
+    "max_depth": 3,
+    "allocation": {
+      "call-chain-search": 2,
+      "skill-acquisition": 2
+    },
+    "cost": {
+      "seconds": 0.0002
+    }
+  }
+}

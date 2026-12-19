@@ -1,0 +1,1279 @@
+
+> reverse-compact@2.0.95 test:coverage
+> npm run build && tsc -p tsconfig.tests.json && node --experimental-test-coverage --test dist-tests/*.test.js
+
+
+> reverse-compact@2.0.95 build
+> tsc -p tsconfig.json
+
+TAP version 13
+# Subtest: capture refuses without CONTROLLED_EXECUTION
+ok 1 - capture refuses without CONTROLLED_EXECUTION
+  ---
+  duration_ms: 1.223435
+  type: 'test'
+  ...
+# Subtest: capture refuses without a legal authorization declaration
+ok 2 - capture refuses without a legal authorization declaration
+  ---
+  duration_ms: 0.35823
+  type: 'test'
+  ...
+# Subtest: capture then replay of a deterministic node script matches
+ok 3 - capture then replay of a deterministic node script matches
+  ---
+  duration_ms: 108.425377
+  type: 'test'
+  ...
+# Subtest: compareObservations reports stdout drift
+ok 4 - compareObservations reports stdout drift
+  ---
+  duration_ms: 0.294564
+  type: 'test'
+  ...
+# Subtest: controlled command gate requires explicit mode and exact allowlist
+ok 5 - controlled command gate requires explicit mode and exact allowlist
+  ---
+  duration_ms: 1.166169
+  type: 'test'
+  ...
+# Subtest: controlled paths and expected files stay inside the corpus root
+ok 6 - controlled paths and expected files stay inside the corpus root
+  ---
+  duration_ms: 0.331249
+  type: 'test'
+  ...
+# Subtest: ps CPU time formats
+ok 7 - ps CPU time formats
+  ---
+  duration_ms: 0.964704
+  type: 'test'
+  ...
+# Subtest: ps row: RSS in KiB and CPU time
+ok 8 - ps row: RSS in KiB and CPU time
+  ---
+  duration_ms: 0.925536
+  type: 'test'
+  ...
+# Subtest: /proc/<pid>/stat CPU time includes children and survives a ")" in the process name
+ok 9 - /proc/<pid>/stat CPU time includes children and survives a ")" in the process name
+  ---
+  duration_ms: 0.147132
+  type: 'test'
+  ...
+# Subtest: /proc status peak: VmHWM wins over VmRSS
+ok 10 - /proc status peak: VmHWM wins over VmRSS
+  ---
+  duration_ms: 0.242085
+  type: 'test'
+  ...
+# Subtest: executable size is resolved from an absolute path and from PATH
+ok 11 - executable size is resolved from an absolute path and from PATH
+  ---
+  duration_ms: 8.035846
+  type: 'test'
+  ...
+# Subtest: median handles odd, even and empty lists
+ok 12 - median handles odd, even and empty lists
+  ---
+  duration_ms: 0.92196
+  type: 'test'
+  ...
+# Subtest: summarize computes known values
+ok 13 - summarize computes known values
+  ---
+  duration_ms: 0.455547
+  type: 'test'
+  ...
+# Subtest: MAD outlier detection flags a far value only
+ok 14 - MAD outlier detection flags a far value only
+  ---
+  duration_ms: 0.797272
+  type: 'test'
+  ...
+# Subtest: percentile uses nearest rank
+ok 15 - percentile uses nearest rank
+  ---
+  duration_ms: 0.101433
+  type: 'test'
+  ...
+# Subtest: Mann-Whitney: separated samples are significant, identical are not; shift has the right sign
+ok 16 - Mann-Whitney: separated samples are significant, identical are not; shift has the right sign
+  ---
+  duration_ms: 0.377349
+  type: 'test'
+  ...
+# Subtest: bootstrap interval is deterministic and brackets the true shift
+ok 17 - bootstrap interval is deterministic and brackets the true shift
+  ---
+  duration_ms: 16.532609
+  type: 'test'
+  ...
+# Subtest: compareSamples: minimum run count and verdicts
+ok 18 - compareSamples: minimum run count and verdicts
+  ---
+  duration_ms: 11.408482
+  type: 'test'
+  ...
+# Subtest: statistics median uses the mean of both middle observations for even n
+ok 19 - statistics median uses the mean of both middle observations for even n
+  ---
+  duration_ms: 0.111468
+  type: 'test'
+  ...
+# Subtest: benchmark suite runs cases in interleaved rounds and supports baseline comparison
+ok 20 - benchmark suite runs cases in interleaved rounds and supports baseline comparison
+  ---
+  duration_ms: 466.016606
+  type: 'test'
+  ...
+# Subtest: fixture setup
+ok 21 - fixture setup
+  ---
+  duration_ms: 8.109598
+  type: 'test'
+  ...
+# Subtest: recognizes ELF header
+ok 22 - recognizes ELF header
+  ---
+  duration_ms: 5.423618
+  type: 'test'
+  ...
+# Subtest: reads direct npm dependencies
+ok 23 - reads direct npm dependencies
+  ---
+  duration_ms: 3.054957
+  type: 'test'
+  ...
+# Subtest: runs a command benchmark without a shell
+ok 24 - runs a command benchmark without a shell
+  ---
+  duration_ms: 75.65868
+  type: 'test'
+  ...
+# Subtest: compares benchmark results
+ok 25 - compares benchmark results
+  ---
+  duration_ms: 0.653666
+  type: 'test'
+  ...
+# Subtest: validates expected output
+ok 26 - validates expected output
+  ---
+  duration_ms: 38.451168
+  type: 'test'
+  ...
+# Subtest: fixture cleanup
+ok 27 - fixture cleanup
+  ---
+  duration_ms: 1.783299
+  type: 'test'
+  ...
+# Subtest: every evidence operation maps to exactly one EvidenceType and sources name the Result
+ok 28 - every evidence operation maps to exactly one EvidenceType and sources name the Result
+  ---
+  duration_ms: 3.931348
+  type: 'test'
+  ...
+# Subtest: operations that are not evidence types produce nothing
+ok 29 - operations that are not evidence types produce nothing
+  ---
+  duration_ms: 0.191999
+  type: 'test'
+  ...
+# Subtest: confidence reflects the quality of the observation and is never a free choice
+ok 30 - confidence reflects the quality of the observation and is never a free choice
+  ---
+  duration_ms: 0.173862
+  type: 'test'
+  ...
+# Subtest: limitations, errors and incomplete coverage are carried over to the evidence
+ok 31 - limitations, errors and incomplete coverage are carried over to the evidence
+  ---
+  duration_ms: 0.175655
+  type: 'test'
+  ...
+# Subtest: several findings are kept together instead of being cut to the first
+ok 32 - several findings are kept together instead of being cut to the first
+  ---
+  duration_ms: 0.141072
+  type: 'test'
+  ...
+# Subtest: a suite comparison counts as improved only when every case is improved
+ok 33 - a suite comparison counts as improved only when every case is improved
+  ---
+  duration_ms: 0.172409
+  type: 'test'
+  ...
+# Subtest: collected evidence follows the promotion rule: complete passing validation promotes, partial does not
+ok 34 - collected evidence follows the promotion rule: complete passing validation promotes, partial does not
+  ---
+  duration_ms: 20.256193
+  type: 'test'
+  ...
+# Subtest: evidence records are indexed by ID and research hypotheses remain separate from evidence
+ok 35 - evidence records are indexed by ID and research hypotheses remain separate from evidence
+  ---
+  duration_ms: 23.681161
+  type: 'test'
+  ...
+# Subtest: promotion looks at the content of the evidence, not only its type (closure of the promotion bypass)
+ok 36 - promotion looks at the content of the evidence, not only its type (closure of the promotion bypass)
+  ---
+  duration_ms: 21.288125
+  type: 'test'
+  ...
+# Subtest: sandbox refuses to run without CONTROLLED_EXECUTION and confirm
+ok 37 - sandbox refuses to run without CONTROLLED_EXECUTION and confirm
+  ---
+  duration_ms: 1.463557
+  type: 'test'
+  ...
+# Subtest: sandbox runs a probe in a scratch directory with a real mechanism report
+ok 38 - sandbox runs a probe in a scratch directory with a real mechanism report
+  ---
+  duration_ms: 58.77327
+  type: 'test'
+  ...
+# Subtest: wine/dosbox/qemu adapters report unsupported when binary is absent
+ok 39 - wine/dosbox/qemu adapters report unsupported when binary is absent
+  ---
+  duration_ms: 1.674564
+  type: 'test'
+  ...
+# Subtest: legacy execution matrix refuses without authorization
+ok 40 - legacy execution matrix refuses without authorization
+  ---
+  duration_ms: 0.433283
+  type: 'test'
+  ...
+# Subtest: works/fails matrix marks missing engines as unsupported
+ok 41 - works/fails matrix marks missing engines as unsupported
+  ---
+  duration_ms: 2.760573
+  type: 'test'
+  ...
+# Subtest: collectAndroidUiObservations refuses without authorization
+ok 42 - collectAndroidUiObservations refuses without authorization
+  ---
+  duration_ms: 1.00108
+  type: 'test'
+  ...
+# Subtest: collectAndroidUiObservations refuses without CONTROLLED_EXECUTION/confirm
+ok 43 - collectAndroidUiObservations refuses without CONTROLLED_EXECUTION/confirm
+  ---
+  duration_ms: 0.31876
+  type: 'test'
+  ...
+# Subtest: collectAndroidUiObservations rejects invalid serial without calling adb
+ok 44 - collectAndroidUiObservations rejects invalid serial without calling adb
+  ---
+  duration_ms: 0.128964
+  type: 'test'
+  ...
+# Subtest: collectAndroidUiObservations returns hierarchy and screenshot digest
+ok 45 - collectAndroidUiObservations returns hierarchy and screenshot digest
+  ---
+  duration_ms: 0.855249
+  type: 'test'
+  ...
+# Subtest: replayAndroidSeededInput refuses without confirm
+ok 46 - replayAndroidSeededInput refuses without confirm
+  ---
+  duration_ms: 1.72439
+  type: 'test'
+  ...
+# Subtest: replayAndroidSeededInput rejects bad package without adb
+ok 47 - replayAndroidSeededInput rejects bad package without adb
+  ---
+  duration_ms: 0.201955
+  type: 'test'
+  ...
+# Subtest: replayAndroidSeededInput runs monkey with fixed seed and reports stability
+ok 48 - replayAndroidSeededInput runs monkey with fixed seed and reports stability
+  ---
+  duration_ms: 0.467805
+  type: 'test'
+  ...
+# Subtest: compareAndroidObservations treats pixel drift as non-fatal
+ok 49 - compareAndroidObservations treats pixel drift as non-fatal
+  ---
+  duration_ms: 0.387885
+  type: 'test'
+  ...
+# Subtest: compareAndroidObservations reports UI hierarchy differences
+ok 50 - compareAndroidObservations reports UI hierarchy differences
+  ---
+  duration_ms: 0.095985
+  type: 'test'
+  ...
+# Subtest: collectAndroidUiObservations wraps untrusted hierarchy text
+ok 51 - collectAndroidUiObservations wraps untrusted hierarchy text
+  ---
+  duration_ms: 0.543785
+  type: 'test'
+  ...
+# Subtest: parseAxmlManifest extracts uses-sdk minSdk from crafted AXML
+ok 52 - parseAxmlManifest extracts uses-sdk minSdk from crafted AXML
+  ---
+  duration_ms: 1.562296
+  type: 'test'
+  ...
+# Subtest: parseAxmlSdkHints delegates to full walker
+ok 53 - parseAxmlSdkHints delegates to full walker
+  ---
+  duration_ms: 0.319271
+  type: 'test'
+  ...
+# Subtest: parseAxmlManifest does not throw on hostile buffers
+ok 54 - parseAxmlManifest does not throw on hostile buffers
+  ---
+  duration_ms: 0.21192
+  type: 'test'
+  ...
+# Subtest: parseArscSummary reads packageCount from ResTable header
+ok 55 - parseArscSummary reads packageCount from ResTable header
+  ---
+  duration_ms: 0.40429
+  type: 'test'
+  ...
+# Subtest: parseArscSummary tolerates garbage
+ok 56 - parseArscSummary tolerates garbage
+  ---
+  duration_ms: 0.647136
+  type: 'test'
+  ...
+# Subtest: parseDexClasses reads magic and empty class list
+ok 57 - parseDexClasses reads magic and empty class list
+  ---
+  duration_ms: 0.489518
+  type: 'test'
+  ...
+# Subtest: parseDexClasses rejects non-dex
+ok 58 - parseDexClasses rejects non-dex
+  ---
+  duration_ms: 0.151398
+  type: 'test'
+  ...
+# Subtest: detectApkSignatures finds APK Sig Block magic
+ok 59 - detectApkSignatures finds APK Sig Block magic
+  ---
+  duration_ms: 0.392081
+  type: 'test'
+  ...
+# Subtest: detectApkSignatures lists v1 META-INF entries
+ok 60 - detectApkSignatures lists v1 META-INF entries
+  ---
+  duration_ms: 0.198099
+  type: 'test'
+  ...
+# Subtest: parseAxmlManifest never throws on random buffers
+ok 61 - parseAxmlManifest never throws on random buffers
+  ---
+  duration_ms: 3.706428
+  type: 'test'
+  ...
+# Subtest: parseArscSummary never throws on random buffers
+ok 62 - parseArscSummary never throws on random buffers
+  ---
+  duration_ms: 3.094766
+  type: 'test'
+  ...
+# Subtest: parseDexClasses never throws on random buffers
+ok 63 - parseDexClasses never throws on random buffers
+  ---
+  duration_ms: 1.049984
+  type: 'test'
+  ...
+# Subtest: detectApkSignatures never throws on random buffers
+ok 64 - detectApkSignatures never throws on random buffers
+  ---
+  duration_ms: 0.780827
+  type: 'test'
+  ...
+# Subtest: analyzeLegacyAndroid refuses without authorization
+ok 65 - analyzeLegacyAndroid refuses without authorization
+  ---
+  duration_ms: 8.688291
+  type: 'test'
+  ...
+# Subtest: DEX magic yields format DEX and Target Profile Android family
+ok 66 - DEX magic yields format DEX and Target Profile Android family
+  ---
+  duration_ms: 3.241418
+  type: 'test'
+  ...
+# Subtest: parseAxmlSdkHints reads embedded minSdkVersion
+ok 67 - parseAxmlSdkHints reads embedded minSdkVersion
+  ---
+  duration_ms: 0.653456
+  type: 'test'
+  ...
+# Subtest: Android calibration crafted fixtures pass
+ok 68 - Android calibration crafted fixtures pass
+  ---
+  duration_ms: 10.522612
+  type: 'test'
+  ...
+# Subtest: Android compatibility tables validate and diagnose 32-bit + low SDK
+ok 69 - Android compatibility tables validate and diagnose 32-bit + low SDK
+  ---
+  duration_ms: 0.244358
+  type: 'test'
+  ...
+# Subtest: Android works/fails matrix reports unsupported without device
+ok 70 - Android works/fails matrix reports unsupported without device
+  ---
+  duration_ms: 4.999107
+  type: 'test'
+  ...
+# Subtest: planAndroidControlledInstall refuses without controlled mode/serial
+ok 71 - planAndroidControlledInstall refuses without controlled mode/serial
+  ---
+  duration_ms: 0.203357
+  type: 'test'
+  ...
+# Subtest: Android L0 reference trials pass on crafted fixtures
+ok 72 - Android L0 reference trials pass on crafted fixtures
+  ---
+  duration_ms: 6.080863
+  type: 'test'
+  ...
+# Subtest: Android device observations require controlled mode and report unsupported without serial
+ok 73 - Android device observations require controlled mode and report unsupported without serial
+  ---
+  duration_ms: 0.440564
+  type: 'test'
+  ...
+# Subtest: Android device text is marked untrusted and capped
+ok 74 - Android device text is marked untrusted and capped
+  ---
+  duration_ms: 0.512193
+  type: 'test'
+  ...
+# Subtest: summarizeVerneed ranks max GLIBC and GLIBCXX
+ok 75 - summarizeVerneed ranks max GLIBC and GLIBCXX
+  ---
+  duration_ms: 1.712532
+  type: 'test'
+  ...
+# Subtest: analyzeLegacyLinux exposes verneedSummary and version diagnosis
+ok 76 - analyzeLegacyLinux exposes verneedSummary and version diagnosis
+  ---
+  duration_ms: 10.747415
+  type: 'test'
+  ...
+# Subtest: lief provider is detect-only and never simulates
+ok 77 - lief provider is detect-only and never simulates
+  ---
+  duration_ms: 10.307362
+  type: 'test'
+  ...
+# Subtest: linux reference + behavior helpers still pass
+ok 78 - linux reference + behavior helpers still pass
+  ---
+  duration_ms: 82.314092
+  type: 'test'
+  ...
+# Subtest: linux sourced tables validate
+ok 79 - linux sourced tables validate
+  ---
+  duration_ms: 1.258478
+  type: 'test'
+  ...
+# Subtest: a.out diagnosis cites a.out loader table row
+ok 80 - a.out diagnosis cites a.out loader table row
+  ---
+  duration_ms: 0.562889
+  type: 'test'
+  ...
+# Subtest: calibration fixtures score a.out and ELF detectors
+ok 81 - calibration fixtures score a.out and ELF detectors
+  ---
+  duration_ms: 14.808689
+  type: 'test'
+  ...
+# Subtest: analyzeLegacyLinux attaches compatibilityFindings for libc5 markers
+ok 82 - analyzeLegacyLinux attaches compatibilityFindings for libc5 markers
+  ---
+  duration_ms: 1.946635
+  type: 'test'
+  ...
+# Subtest: hostile-input: random buffers never throw from analyzeLegacyLinux
+ok 83 - hostile-input: random buffers never throw from analyzeLegacyLinux
+  ---
+  duration_ms: 26.592417
+  type: 'test'
+  ...
+# Subtest: symbol version hints extract GLIBC and GLIBCXX strings
+ok 84 - symbol version hints extract GLIBC and GLIBCXX strings
+  ---
+  duration_ms: 1.287952
+  type: 'test'
+  ...
+# Subtest: RPM lead magic is detected without executing payload
+ok 85 - RPM lead magic is detected without executing payload
+  ---
+  duration_ms: 0.4244
+  type: 'test'
+  ...
+# Subtest: Debian ar with debian-binary is classified as deb
+ok 86 - Debian ar with debian-binary is classified as deb
+  ---
+  duration_ms: 0.144537
+  type: 'test'
+  ...
+# Subtest: makeself-style shell installer markers
+ok 87 - makeself-style shell installer markers
+  ---
+  duration_ms: 0.177507
+  type: 'test'
+  ...
+# Subtest: analyzeLegacyLinux reports symbolVersionHints from GLIBC strings
+ok 88 - analyzeLegacyLinux reports symbolVersionHints from GLIBC strings
+  ---
+  duration_ms: 9.067653
+  type: 'test'
+  ...
+# Subtest: readelf/objdump providers report unavailable when missing (never simulate)
+ok 89 - readelf/objdump providers report unavailable when missing (never simulate)
+  ---
+  duration_ms: 6.100558
+  type: 'test'
+  ...
+# Subtest: Linux analysis marks ELF-derived strings as untrusted and caps adversarial lengths
+ok 90 - Linux analysis marks ELF-derived strings as untrusted and caps adversarial lengths
+  ---
+  duration_ms: 3.124471
+  type: 'test'
+  ...
+# Subtest: linux environments register qemu-user, chroot-rootfs, oss-shim
+ok 91 - linux environments register qemu-user, chroot-rootfs, oss-shim
+  ---
+  duration_ms: 1.33964
+  type: 'test'
+  ...
+# Subtest: chroot-rootfs is unavailable without REVERSE_LINUX_ROOTFS
+ok 92 - chroot-rootfs is unavailable without REVERSE_LINUX_ROOTFS
+  ---
+  duration_ms: 4.281566
+  type: 'test'
+  ...
+# Subtest: qemu-user and oss-shim report not installed when PATH is empty
+ok 93 - qemu-user and oss-shim report not installed when PATH is empty
+  ---
+  duration_ms: 2.893288
+  type: 'test'
+  ...
+# Subtest: desktop/audio table diagnoses libX11 and OSS markers
+ok 94 - desktop/audio table diagnoses libX11 and OSS markers
+  ---
+  duration_ms: 0.718304
+  type: 'test'
+  ...
+# Subtest: linux reference trials run both scenarios with L0 limitations
+ok 95 - linux reference trials run both scenarios with L0 limitations
+  ---
+  duration_ms: 10.484679
+  type: 'test'
+  ...
+# Subtest: linux behavior round-trip matches under CONTROLLED_EXECUTION
+ok 96 - linux behavior round-trip matches under CONTROLLED_EXECUTION
+  ---
+  duration_ms: 87.325652
+  type: 'test'
+  ...
+# Subtest: property: analyzeLegacyLinux never throws on arbitrary, ELF-shaped or a.out-shaped bytes
+ok 97 - property: analyzeLegacyLinux never throws on arbitrary, ELF-shaped or a.out-shaped bytes
+  ---
+  duration_ms: 105.556573
+  type: 'test'
+  ...
+# Subtest: property: a buffer that starts with a known a.out magic is never classified as ELF
+ok 98 - property: a buffer that starts with a known a.out magic is never classified as ELF
+  ---
+  duration_ms: 55.384466
+  type: 'test'
+  ...
+# Subtest: property: inspectPackageBuffer never throws and always returns a well-formed record
+ok 99 - property: inspectPackageBuffer never throws and always returns a well-formed record
+  ---
+  duration_ms: 12.888748
+  type: 'test'
+  ...
+# Subtest: property: RPM lead magic and a debian-binary ar member always win over trailing noise
+ok 100 - property: RPM lead magic and a debian-binary ar member always win over trailing noise
+  ---
+  duration_ms: 7.403874
+  type: 'test'
+  ...
+# Subtest: property: summarizeVerneed never throws and reports only well-formed hints
+ok 101 - property: summarizeVerneed never throws and reports only well-formed hints
+  ---
+  duration_ms: 6.162312
+  type: 'test'
+  ...
+# Subtest: property: maxGlibc is the highest GLIBC_ tag planted between binary noise
+ok 102 - property: maxGlibc is the highest GLIBC_ tag planted between binary noise
+  ---
+  duration_ms: 41.193193
+  type: 'test'
+  ...
+# Subtest: analyzeLegacyLinux refuses without authorization
+ok 103 - analyzeLegacyLinux refuses without authorization
+  ---
+  duration_ms: 5.847297
+  type: 'test'
+  ...
+# Subtest: ELF64 pie binary: format, interpreter, Linux profile fields
+ok 104 - ELF64 pie binary: format, interpreter, Linux profile fields
+  ---
+  duration_ms: 5.863913
+  type: 'test'
+  ...
+# Subtest: a.out ZMAGIC is detected as 32-bit x86
+ok 105 - a.out ZMAGIC is detected as 32-bit x86
+  ---
+  duration_ms: 2.310774
+  type: 'test'
+  ...
+# Subtest: glibc and libstdc++ soname markers surface in profile
+ok 106 - glibc and libstdc++ soname markers surface in profile
+  ---
+  duration_ms: 1.594801
+  type: 'test'
+  ...
+# Subtest: Mac calibration fixtures score expected detectors
+ok 107 - Mac calibration fixtures score expected detectors
+  ---
+  duration_ms: 18.472374
+  type: 'test'
+  ...
+# Subtest: property: analyzeLegacyMac never throws on arbitrary or format-shaped bytes
+ok 108 - property: analyzeLegacyMac never throws on arbitrary or format-shaped bytes
+  ---
+  duration_ms: 85.746647
+  type: 'test'
+  ...
+# Subtest: property: PEF magic is never classified as Mach-O
+ok 109 - property: PEF magic is never classified as Mach-O
+  ---
+  duration_ms: 34.073917
+  type: 'test'
+  ...
+# Subtest: analyzeLegacyMac refuses without authorization
+ok 110 - analyzeLegacyMac refuses without authorization
+  ---
+  duration_ms: 18.059011
+  type: 'test'
+  ...
+# Subtest: analyzeLegacyMac recognizes little-endian Mach-O 32-bit x86
+ok 111 - analyzeLegacyMac recognizes little-endian Mach-O 32-bit x86
+  ---
+  duration_ms: 4.937154
+  type: 'test'
+  ...
+# Subtest: analyzeLegacyMac recognizes PEF PowerPC
+ok 112 - analyzeLegacyMac recognizes PEF PowerPC
+  ---
+  duration_ms: 2.409649
+  type: 'test'
+  ...
+# Subtest: analyzeLegacyMac reads AppleDouble Finder type/creator
+ok 113 - analyzeLegacyMac reads AppleDouble Finder type/creator
+  ---
+  duration_ms: 1.895108
+  type: 'test'
+  ...
+# Subtest: analyzeLegacyMac unknown bytes yield partial
+ok 114 - analyzeLegacyMac unknown bytes yield partial
+  ---
+  duration_ms: 9.551587
+  type: 'test'
+  ...
+# Subtest: analyzeLegacyMac recognizes MacBinary II and HFS+ volume header
+ok 115 - analyzeLegacyMac recognizes MacBinary II and HFS+ volume header
+  ---
+  duration_ms: 5.390629
+  type: 'test'
+  ...
+# Subtest: analyzeLegacyMac PEF yields sourced PEF/Classic diagnosis
+ok 116 - analyzeLegacyMac PEF yields sourced PEF/Classic diagnosis
+  ---
+  duration_ms: 2.404251
+  type: 'test'
+  ...
+# Subtest: Mac builtin tables validate
+ok 117 - Mac builtin tables validate
+  ---
+  duration_ms: 1.524654
+  type: 'test'
+  ...
+# Subtest: Mac execution environments register and report absence
+ok 118 - Mac execution environments register and report absence
+  ---
+  duration_ms: 5.438967
+  type: 'test'
+  ...
+# Subtest: PEF section count is reported when header is complete
+ok 119 - PEF section count is reported when header is complete
+  ---
+  duration_ms: 2.21287
+  type: 'test'
+  ...
+# Subtest: Mac behavior round-trip reuses capture/replay under CONTROLLED_EXECUTION
+ok 120 - Mac behavior round-trip reuses capture/replay under CONTROLLED_EXECUTION
+  ---
+  duration_ms: 95.095859
+  type: 'test'
+  ...
+# Subtest: fingerprintMacRoms reports missing paths as limitations
+ok 121 - fingerprintMacRoms reports missing paths as limitations
+  ---
+  duration_ms: 2.872542
+  type: 'test'
+  ...
+# Subtest: HFS MDB reports catalog first extent when present
+ok 122 - HFS MDB reports catalog first extent when present
+  ---
+  duration_ms: 5.205379
+  type: 'test'
+  ...
+# Subtest: PEF loader string window is scanned for printable names
+ok 123 - PEF loader string window is scanned for printable names
+  ---
+  duration_ms: 3.064811
+  type: 'test'
+  ...
+# Subtest: A-line Toolbox trap words surface as toolbox-traps detector
+ok 124 - A-line Toolbox trap words surface as toolbox-traps detector
+  ---
+  duration_ms: 2.177944
+  type: 'test'
+  ...
+# Subtest: HFS catalog btree walk reports nodes when extent data present
+ok 125 - HFS catalog btree walk reports nodes when extent data present
+  ---
+  duration_ms: 1.688756
+  type: 'test'
+  ...
+# Subtest: Mac reference trials complete on crafted fixtures
+ok 126 - Mac reference trials complete on crafted fixtures
+  ---
+  duration_ms: 4.859888
+  type: 'test'
+  ...
+# Subtest: named Toolbox traps appear in detector evidence
+ok 127 - named Toolbox traps appear in detector evidence
+  ---
+  duration_ms: 2.9645
+  type: 'test'
+  ...
+# Subtest: Mac works/fails matrix reports unsupported without ROM
+ok 128 - Mac works/fails matrix reports unsupported without ROM
+  ---
+  duration_ms: 21.982977
+  type: 'test'
+  ...
+# Subtest: PEF fragment graph detector surfaces import edges
+ok 129 - PEF fragment graph detector surfaces import edges
+  ---
+  duration_ms: 3.226265
+  type: 'test'
+  ...
+# Subtest: diffDiskImageHashes detects added changed and removed files
+ok 130 - diffDiskImageHashes detects added changed and removed files
+  ---
+  duration_ms: 5.713675
+  type: 'test'
+  ...
+# Subtest: reference trials run both scenarios on crafted fixtures
+ok 131 - reference trials run both scenarios on crafted fixtures
+  ---
+  duration_ms: 17.677891
+  type: 'test'
+  ...
+# Subtest: legacy Windows detector recognizes DOS MZ and 16-bit NE
+ok 132 - legacy Windows detector recognizes DOS MZ and 16-bit NE
+  ---
+  duration_ms: 10.519592
+  type: 'test'
+  ...
+# Subtest: legacy Windows detector reads PE subsystem when the optional header contains it
+ok 133 - legacy Windows detector reads PE subsystem when the optional header contains it
+  ---
+  duration_ms: 2.479198
+  type: 'test'
+  ...
+# Subtest: legacy Windows detector leaves PE subsystem unknown when the optional header is truncated
+ok 134 - legacy Windows detector leaves PE subsystem unknown when the optional header is truncated
+  ---
+  duration_ms: 1.723559
+  type: 'test'
+  ...
+# Subtest: legacy analysis requires a declared authorization record
+ok 135 - legacy analysis requires a declared authorization record
+  ---
+  duration_ms: 11.659431
+  type: 'test'
+  ...
+# Subtest: legacy Windows detector extracts bounded PE imports and derives runtime compatibility evidence
+ok 136 - legacy Windows detector extracts bounded PE imports and derives runtime compatibility evidence
+  ---
+  duration_ms: 3.86661
+  type: 'test'
+  ...
+# Subtest: legacy Windows detector identifies Delphi form and RTTI-style signatures as static evidence
+ok 137 - legacy Windows detector identifies Delphi form and RTTI-style signatures as static evidence
+  ---
+  duration_ms: 2.424616
+  type: 'test'
+  ...
+# Subtest: legacy analysis result carries the declared authorization provenance
+ok 138 - legacy analysis result carries the declared authorization provenance
+  ---
+  duration_ms: 4.401467
+  type: 'test'
+  ...
+# Subtest: shared gate refuses analyze_legacy_windows without authorization
+ok 139 - shared gate refuses analyze_legacy_windows without authorization
+  ---
+  duration_ms: 2.8383
+  type: 'test'
+  ...
+# Subtest: sourced data table validator accepts a valid table and rejects the failing fixture
+ok 140 - sourced data table validator accepts a valid table and rejects the failing fixture
+  ---
+  duration_ms: 0.769421
+  type: 'test'
+  ...
+# Subtest: calibration manifests require provenance and hashes for operator corpus and reject embedded payloads
+ok 141 - calibration manifests require provenance and hashes for operator corpus and reject embedded payloads
+  ---
+  duration_ms: 7.442132
+  type: 'test'
+  ...
+# Subtest: calibration harness scores crafted fixtures and reports precision/recall
+ok 142 - calibration harness scores crafted fixtures and reports precision/recall
+  ---
+  duration_ms: 9.128314
+  type: 'test'
+  ...
+# Subtest: PE hardening flags are read from DllCharacteristics
+ok 143 - PE hardening flags are read from DllCharacteristics
+  ---
+  duration_ms: 2.694773
+  type: 'test'
+  ...
+# Subtest: UPX-like packer stub is reported as a heuristic
+ok 144 - UPX-like packer stub is reported as a heuristic
+  ---
+  duration_ms: 1.888988
+  type: 'test'
+  ...
+# Subtest: hostile-input property: random buffers never throw from analyzeLegacyWindows
+ok 145 - hostile-input property: random buffers never throw from analyzeLegacyWindows
+  ---
+  duration_ms: 29.735532
+  type: 'test'
+  ...
+# Subtest: builtin compatibility tables validate and diagnosis cites table ids
+ok 146 - builtin compatibility tables validate and diagnosis cites table ids
+  ---
+  duration_ms: 0.764162
+  type: 'test'
+  ...
+# Subtest: MCP: session_id attaches analyzer results as typed evidence with a source taken from the result
+ok 147 - MCP: session_id attaches analyzer results as typed evidence with a source taken from the result
+  ---
+  duration_ms: 146.828423
+  type: 'test'
+  ...
+# Subtest: MCP: a refused command records no evidence
+ok 148 - MCP: a refused command records no evidence
+  ---
+  duration_ms: 98.42999
+  type: 'test'
+  ...
+# Subtest: MCP: OBSERVE verifies ownership before sampling, READ_ONLY does not, and every tool name is kept
+ok 149 - MCP: OBSERVE verifies ownership before sampling, READ_ONLY does not, and every tool name is kept
+  ---
+  duration_ms: 4674.865632
+  type: 'test'
+  ...
+# Subtest: MCP: baseline suites and hash-chained research-session tools work end-to-end
+ok 150 - MCP: baseline suites and hash-chained research-session tools work end-to-end
+  ---
+  duration_ms: 847.1537
+  type: 'test'
+  ...
+# Subtest: MCP: Android device observations use session authorization and refuse missing serial
+ok 151 - MCP: Android device observations use session authorization and refuse missing serial
+  ---
+  duration_ms: 73.333856
+  type: 'test'
+  ...
+# Subtest: MCP full schema profile recursively rejects undeclared object properties
+ok 152 - MCP full schema profile recursively rejects undeclared object properties
+  ---
+  duration_ms: 70.468305
+  type: 'test'
+  ...
+# Subtest: without oracle preservation level is L0 and cannot be raised
+ok 153 - without oracle preservation level is L0 and cannot be raised
+  ---
+  duration_ms: 1.173189
+  type: 'test'
+  ...
+# Subtest: unavailable oracle still forces L0
+ok 154 - unavailable oracle still forces L0
+  ---
+  duration_ms: 0.225219
+  type: 'test'
+  ...
+# Subtest: available oracle with matching scenarios can reach L2/L3
+ok 155 - available oracle with matching scenarios can reach L2/L3
+  ---
+  duration_ms: 0.213012
+  type: 'test'
+  ...
+# Subtest: preservation report and migration advisor require authorization
+ok 156 - preservation report and migration advisor require authorization
+  ---
+  duration_ms: 0.621838
+  type: 'test'
+  ...
+# Subtest: migration advisor only emits options with evidence
+ok 157 - migration advisor only emits options with evidence
+  ---
+  duration_ms: 0.378842
+  type: 'test'
+  ...
+# Subtest: process inventory pagination returns stable offsets and a continuation marker
+ok 158 - process inventory pagination returns stable offsets and a continuation marker
+  ---
+  duration_ms: 257.988715
+  type: 'test'
+  ...
+# Subtest: inspectProcess rejects non-positive PIDs
+ok 159 - inspectProcess rejects non-positive PIDs
+  ---
+  duration_ms: 0.719474
+  type: 'test'
+  ...
+# Subtest: inspectProcess returns partial for a non-existent PID
+ok 160 - inspectProcess returns partial for a non-existent PID
+  ---
+  duration_ms: 1.43882
+  type: 'test'
+  ...
+# Subtest: inspectProcess finds the current process on this host
+ok 161 - inspectProcess finds the current process on this host
+  ---
+  duration_ms: 1.04133
+  type: 'test'
+  ...
+# Subtest: process parsers tolerate hostile, truncated and oversized deterministic inputs
+ok 162 - process parsers tolerate hostile, truncated and oversized deterministic inputs
+  ---
+  duration_ms: 16.969697
+  type: 'test'
+  ...
+# Subtest: process-tree kill refuses to signal a PID whose identity token does not match
+ok 163 - process-tree kill refuses to signal a PID whose identity token does not match
+  ---
+  duration_ms: 142.970547
+  type: 'test'
+  ...
+# Subtest: Windows helper scripts: single-PID query is filtered, lean tree query has no command lines, all parse the same way
+ok 164 - Windows helper scripts: single-PID query is filtered, lean tree query has no command lines, all parse the same way
+  ---
+  duration_ms: 1.444168
+  type: 'test'
+  ...
+# Subtest: refusals happen before any file is touched
+ok 165 - refusals happen before any file is touched
+  ---
+  duration_ms: 4.597552
+  type: 'test'
+  ...
+# Subtest: success path: limits written, process moved in, result returned, then moved back and removed
+ok 166 - success path: limits written, process moved in, result returned, then moved back and removed
+  ---
+  duration_ms: 23.951825
+  type: 'test'
+  ...
+# Subtest: only the requested limits are written
+ok 167 - only the requested limits are written
+  ---
+  duration_ms: 12.185795
+  type: 'test'
+  ...
+# Subtest: a failing operation still moves the process back and removes the cgroup
+ok 168 - a failing operation still moves the process back and removes the cgroup
+  ---
+  duration_ms: 8.134986
+  type: 'test'
+  ...
+# Subtest: a limit that cannot be written fails loudly, runs no operation and removes the cgroup
+ok 169 - a limit that cannot be written fails loudly, runs no operation and removes the cgroup
+  ---
+  duration_ms: 11.525468
+  type: 'test'
+  ...
+# Subtest: a target that is not in a unified cgroup v2 hierarchy is refused
+ok 170 - a target that is not in a unified cgroup v2 hierarchy is refused
+  ---
+  duration_ms: 10.482106
+  type: 'test'
+  ...
+# Subtest: a vanished process is refused (no ownership or identity)
+ok 171 - a vanished process is refused (no ownership or identity)
+  ---
+  duration_ms: 0.982571
+  type: 'test'
+  ...
+# Subtest: a parent that is not a cgroup v2 node (cgroup v1 or plain tmpfs) is refused before anything is created
+ok 172 - a parent that is not a cgroup v2 node (cgroup v1 or plain tmpfs) is refused before anything is created
+  ---
+  duration_ms: 5.853356
+  type: 'test'
+  ...
+# Subtest: a controller that is not enabled in the parent gives an actionable error and the cgroup is removed
+ok 173 - a controller that is not enabled in the parent gives an actionable error and the cgroup is removed
+  ---
+  duration_ms: 7.060241
+  type: 'test'
+  ...
+# Subtest: persistent Windows helper is platform-gated and returns process JSON on Windows
+ok 174 - persistent Windows helper is platform-gated and returns process JSON on Windows
+  ---
+  duration_ms: 1.82392
+  type: 'test'
+  ...
+# Subtest: PowerShell helper uses UTF-16LE EncodedCommand with real script and protocol newlines
+ok 175 - PowerShell helper uses UTF-16LE EncodedCommand with real script and protocol newlines
+  ---
+  duration_ms: 0.836731
+  type: 'test'
+  ...
+# Subtest: thresholds are the documented ones
+ok 176 - thresholds are the documented ones
+  ---
+  duration_ms: 1.024676
+  type: 'test'
+  ...
+# Subtest: sustained CPU: strictly above 80% on average
+ok 177 - sustained CPU: strictly above 80% on average
+  ---
+  duration_ms: 0.368475
+  type: 'test'
+  ...
+# Subtest: CPU spike: strictly above 95% at any sample, even when the mean is low
+ok 178 - CPU spike: strictly above 95% at any sample, even when the mean is low
+  ---
+  duration_ms: 0.115143
+  type: 'test'
+  ...
+# Subtest: growing memory: last sample more than 20% above the first, at least three samples
+ok 179 - growing memory: last sample more than 20% above the first, at least three samples
+  ---
+  duration_ms: 0.156506
+  type: 'test'
+  ...
+# Subtest: missing or non-finite values are ignored and never invent a finding
+ok 180 - missing or non-finite values are ignored and never invent a finding
+  ---
+  duration_ms: 0.085078
+  type: 'test'
+  ...
+# Subtest: findings are attributed to the right process
+ok 181 - findings are attributed to the right process
+  ---
+  duration_ms: 0.069575
+  type: 'test'
+  ...
+# Subtest: detect_resource_anomalies wraps the rules in the Result envelope
+ok 182 - detect_resource_anomalies wraps the rules in the Result envelope
+  ---
+  duration_ms: 0.672545
+  type: 'test'
+  ...
+# Subtest: Compare mode periods: needs four samples and reports the change between the halves
+ok 183 - Compare mode periods: needs four samples and reports the change between the halves
+  ---
+  duration_ms: 0.160632
+  type: 'test'
+  ...
+# Subtest: Snapshot takes exactly one sample and no mode-specific extras
+ok 184 - Snapshot takes exactly one sample and no mode-specific extras
+  ---
+  duration_ms: 17.394377
+  type: 'test'
+  ...
+# Subtest: Monitor keeps sampling until the bounded duration and adds no extras
+ok 185 - Monitor keeps sampling until the bounded duration and adds no extras
+  ---
+  duration_ms: 823.816575
+  type: 'test'
+  ...
+# Subtest: Diagnostic adds the deterministic anomaly findings of the same series
+ok 186 - Diagnostic adds the deterministic anomaly findings of the same series
+  ---
+  duration_ms: 821.580275
+  type: 'test'
+  ...
+# Subtest: Compare splits the observation into two periods
+ok 187 - Compare splits the observation into two periods
+  ---
+  duration_ms: 1048.429776
+  type: 'test'
+  ...
+# Subtest: a profile is persisted as JSON and the series respects identity and cancellation
+ok 188 - a profile is persisted as JSON and the series respects identity and cancellation
+  ---
+  duration_ms: 255.787134
+  type: 'test'
+  ...
+# Subtest: verified ownership (OBSERVE) accepts an owned process and refuses an unverifiable or foreign one
+ok 189 - verified ownership (OBSERVE) accepts an owned process and refuses an unverifiable or foreign one
+  ---
+  duration_ms: 10.513176
+  type: 'test'
+  ...
+# Subtest: research cycle: real analyzers feed typed evidence through the whole session chain
+ok 190 - research cycle: real analyzers feed typed evidence through the whole session chain
+  ---
+  duration_ms: 5893.620145
+  type: 'test'
+  ...
+# Subtest: capStrings cuts long strings at any depth and counts them
+ok 191 - capStrings cuts long strings at any depth and counts them
+  ---
+  duration_ms: 1.517477
+  type: 'test'
+  ...
+# Subtest: wrapUntrusted keeps arrays as arrays in text and wraps them for structured output
+ok 192 - wrapUntrusted keeps arrays as arrays in text and wraps them for structured output
+  ---
+  duration_ms: 0.698537
+  type: 'test'
+  ...
+# Subtest: wrapUntrusted enforces the total response budget and marks omitted findings
+ok 193 - wrapUntrusted enforces the total response budget and marks omitted findings
+  ---
+  duration_ms: 28.100146
+  type: 'test'
+  ...
+1..193
+# tests 193
+# suites 0
+# pass 193
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8291.800287
+# start of coverage report
+# ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# file                                | line % | branch % | funcs % | uncovered lines
+# ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# dist-tests                          |        |          |         | 
+#  behavior-capture.test.js           |  97.75 |    90.00 |  100.00 | 87-88
+#  benchmark-gate.test.js             | 100.00 |    37.50 |  100.00 | 
+#  benchmark-resources.test.js        | 100.00 |   100.00 |  100.00 | 
+#  benchmark-stats.test.js            | 100.00 |    90.00 |  100.00 | 
+#  benchmark-suite.test.js            |  93.75 |    85.71 |  100.00 | 28-29
+#  core.test.js                       | 100.00 |   100.00 |  100.00 | 
+#  evidence-collect.test.js           |  97.65 |    94.44 |  100.00 | 81-82
+#  evidence.test.js                   |  96.30 |    83.33 |  100.00 | 60-61 104-105
+#  execution-sandbox.test.js          |  95.65 |    76.47 |  100.00 | 63-65 113-114
+#  legacy-android-capture.test.js     |  95.14 |    83.33 |   89.47 | 18-21 25 55-56 103-104
+#  legacy-android-parsers.test.js     | 100.00 |   100.00 |  100.00 | 
+#  legacy-android-property.test.js    | 100.00 |   100.00 |  100.00 | 
+#  legacy-android.test.js             |  97.10 |    76.19 |  100.00 | 121-122 125-126
+#  legacy-linux-n-closeup.test.js     | 100.00 |   100.00 |  100.00 | 
+#  legacy-linux-n-step2.test.js       | 100.00 |   100.00 |   90.91 | 
+#  legacy-linux-n-step3.test.js       | 100.00 |   100.00 |  100.00 | 
+#  legacy-linux-n-step5.test.js       |  95.92 |    88.89 |  100.00 | 24-25
+#  legacy-linux-n-step6.test.js       |  94.29 |    80.00 |  100.00 | 33-34
+#  legacy-linux-property.test.js      |  97.89 |    93.02 |   96.15 | 123-125
+#  legacy-linux.test.js               | 100.00 |    81.82 |  100.00 | 
+#  legacy-mac-calibration.test.js     | 100.00 |   100.00 |  100.00 | 
+#  legacy-mac-property.test.js        | 100.00 |   100.00 |  100.00 | 
+#  legacy-mac.test.js                 |  99.51 |    91.49 |  100.00 | 228-229
+#  legacy-reference-trials.test.js    | 100.00 |    87.50 |  100.00 | 
+#  legacy-windows.test.js             |  99.43 |    95.35 |   96.77 | 100-101
+#  mcp-evidence.test.js               |  97.92 |    94.44 |   93.75 | 124-126
+#  mcp-new-tools.test.js              |  98.13 |    91.30 |   90.91 | 39-40 146-147
+#  preservation-migration.test.js     | 100.00 |    91.67 |  100.00 | 
+#  process-inspector.test.js          |  93.55 |    87.50 |  100.00 | 29-30
+#  process-parse.test.js              | 100.00 |    96.15 |  100.00 | 
+#  process-safety.test.js             |  98.57 |    91.43 |   83.33 | 101 133
+#  process-windows-helper.test.js     |  68.57 |    37.50 |   66.67 | 10-18 25-26
+#  profiling-anomalies.test.js        | 100.00 |   100.00 |  100.00 | 
+#  profiling-modes.test.js            |  96.47 |    92.31 |  100.00 | 72-74
+#  research-cycle.test.js             |  98.60 |    92.00 |  100.00 | 139-140
+#  sampling-window.js                 | 100.00 |   100.00 |  100.00 | 
+#  untrusted.test.js                  | 100.00 |   100.00 |  100.00 | 
+# dist                                |        |          |         | 
+#  analysis-android.js                |  85.06 |    13.79 |   50.00 | 67-72 74-79 97-101 107-108 114-115 127-128 133-135
+#  analysis-binary-parse.js           |  45.67 |    51.67 |   75.00 | 80-81 87-89 116-219 253-300 309-333
+#  analysis-binary.js                 |  72.78 |    18.18 |   71.43 | 36-41 43-47 53-55 57-59 86-87 100-123
+#  analysis-dependencies.js           |  29.22 |    32.35 |   50.00 | 12-152 166-167 184-188 192-194 211-215 230-234 238-278 282-310 315-325 328-353 364-366 368-369 371-378
+#  analysis-source.js                 |  64.86 |    46.00 |   85.71 | 23-29 31-37 39-52 61-64 70-84 99-100 102-123 144-145 171-173 182-183
+#  behavior-capture.js                |  91.55 |    48.57 |   76.92 | 24-29 44-45 103-104 125-126 207-212
+#  benchmark-engine.js                |  88.67 |    51.14 |   88.10 | 25-26 42-46 95-115 137-141 181
+#  benchmark-environment.js           |  94.67 |    53.33 |   83.33 | 70-73
+#  benchmark-gate.js                  | 100.00 |    81.82 |  100.00 | 
+#  benchmark-resources.js             |  74.84 |    85.25 |   88.24 | 44-45 90-107 109-121 129-135
+#  benchmark-stats.js                 | 100.00 |    94.12 |  100.00 | 
+#  benchmark-suite.js                 |  75.69 |    67.39 |   84.62 | 31-39 116-127 129-137 139-143
+#  benchmark-validation.js            |  49.21 |    38.10 |   77.78 | 10-20 45-52 55-61 72-73 75-81 97-125
+#  core-types.js                      | 100.00 |   100.00 |  100.00 | 
+#  core-untrusted.js                  | 100.00 |   100.00 |  100.00 | 
+#  core-util.js                       |  92.06 |    88.89 |   69.23 | 17-19 60-61
+#  core-version.js                    | 100.00 |   100.00 |  100.00 | 
+#  evidence-collect.js                | 100.00 |   100.00 |  100.00 | 
+#  evidence-engine.js                 |  98.11 |    81.08 |  100.00 | 54-55 169-170
+#  execution-environment.js           |  78.53 |    68.42 |   65.00 | 28-29 41-43 92-93 98 162-164 167-173 176-211 330-332 336-347 354-363
+#  execution-sandbox.js               |  56.07 |    60.47 |   60.00 | 24 27-52 64-93 124-130 181-183 188-190 194-209 213-214 244-271 273-279
+#  legacy-android-behavior.js         |  50.97 |    26.47 |   66.67 | 32-33 35-42 44-58 67-98 114-124 138-144 151-159 194-200 222-256
+#  legacy-android-calibration.js      | 100.00 |    63.64 |  100.00 | 
+#  legacy-android-capture.js          |  60.13 |    59.60 |   72.22 | 14-20 76-78 89-91 94-96 100 143-151 185-189 214-226 232 279-280 310-312 320-325 355-395 400-468 474-547 555-556
+#  legacy-android-parsers.js          |  61.98 |    62.50 |   80.00 | 57-59 62-90 95-97 101-107 110-112 117-118 129-130 134-140 186-192 211-214 216-217 242-243 254-259 264-301 348 360-362 385-387 407-410 420-446 457-459 467-468 491-493 500-503 506-508 519-521 523-551 554-559 564-580 582-583 585-586 588-589 597-614 616-617 621-622 642-644 646-684 748-750 752-754 756-757 790-792 794-796 800-803
+#  legacy-android-reference-trials.js | 100.00 |    72.73 |  100.00 | 
+#  legacy-android-tables.js           | 100.00 |    93.55 |  100.00 | 
+#  legacy-android.js                  |  83.96 |    55.78 |   50.00 | 32-37 39-40 44-45 67-76 81 145-150 197-198 204-211 214-215 223-225 233-234 243-244 251-252 259-268 271-272 275-276 284-285 382-387 390-391
+#  legacy-calibration.js              |  88.24 |    67.14 |   88.24 | 21-22 33-34 47-48 57-58 92-95 100-103 109-110 112-113 133-142 159-162
+#  legacy-compat-tables.js            | 100.00 |    90.00 |  100.00 | 
+#  legacy-gate.js                     |  84.91 |    68.75 |  100.00 | 20-27
+#  legacy-linux-behavior.js           | 100.00 |    66.67 |  100.00 | 
+#  legacy-linux-calibration.js        |  89.60 |    58.97 |  100.00 | 131-134 139-142 147-150 173-182 203-206
+#  legacy-linux-packages.js           |  90.80 |   100.00 |   50.00 | 13-20
+#  legacy-linux-reference-trials.js   |  87.69 |    37.50 |   81.82 | 89-97 106-111 144-152
+#  legacy-linux-symver.js             |  91.67 |    96.00 |  100.00 | 35-40
+#  legacy-linux-tables.js             |  87.18 |    79.41 |  100.00 | 207-214 226-233 246-253 274-281 284-291
+#  legacy-linux.js                    |  96.65 |    81.66 |   92.31 | 119-122 124-126 192-201
+#  legacy-mac-behavior.js             |  82.49 |    62.50 |   88.89 | 21-27 69-73 118-119 180-196 206-212
+#  legacy-mac-calibration.js          |  89.77 |    71.05 |   93.75 | 128-131 134-137 159-168 185-188
+#  legacy-mac-parsers.js              |  85.74 |    72.90 |  100.00 | 113-130 176-179 185 212-221 262-286 365-372 472-477 490-491 526-528
+#  legacy-mac-reference-trials.js     |  86.96 |    58.82 |  100.00 | 58-66 91-99
+#  legacy-mac-tables.js               | 100.00 |    92.86 |   54.55 | 
+#  legacy-mac.js                      |  92.41 |    91.20 |   50.00 | 51-64 224-231 248-253 256-261
+#  legacy-reference-trials.js         |  87.43 |    40.00 |   81.82 | 75-83 96-101 140-148
+#  legacy-tables.js                   |  96.77 |    68.00 |  100.00 | 27-29
+#  legacy-types.js                    | 100.00 |   100.00 |  100.00 | 
+#  legacy-windows.js                  |  92.05 |    84.78 |   96.30 | 155-156 179-185 188-194 200-206 295-299 328-329 376-386
+#  preservation-migration.js          |  97.08 |    87.10 |  100.00 | 120-121 133-134
+#  process-inspector.js               |  57.78 |    81.03 |   72.22 | 82-113 123-124 126-148 193-248 251-269 313
+#  process-parse.js                   |  89.23 |    65.91 |   85.71 | 17-18 38-49
+#  process-safety.js                  |  75.00 |    90.24 |   42.86 | 17-45
+#  process-tree.js                    |  50.88 |    34.48 |   63.64 | 7-20 45-61 68-71 90-91 93-94 98-99 106-136 144-145 150-154 163-167
+#  process-windows-helper.js          |  34.97 |    57.14 |   30.00 | 55-129 134-165 169-180
+#  profiling-profiler.js              |  92.64 |    84.91 |   94.12 | 55-56 60-63 94-96 98-100 130-132 188-189
+#  providers-detect-tools.js          |  50.54 |    57.14 |   47.62 | 14-15 18 28-29 33-61 72-74 80-82 97-113 119-125 128-135 138-144 146-158
+# ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# all files                           |  82.93 |    72.94 |   86.63 | 
+# ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# end of coverage report

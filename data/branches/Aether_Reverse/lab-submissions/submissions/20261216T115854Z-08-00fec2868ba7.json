@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "6d37f73beee305d12815d68b4252cd5c27b8f847",
+  "task": "run_length_encode",
+  "source": "def run_length_encode(values):\n    \"\"\"Run-length encoding as a flat list [value, count, value, count, ...].\"\"\"\n    if not values:\n        return []\n    res = []\n    val = values[0]\n    cnt = 0\n    for v in values:\n        if v == val:\n            cnt += 1\n        else:\n            res.append(val)\n            res.append(cnt)\n            val = v\n            cnt = 1\n    res.append(val)\n    res.append(cnt)\n    return res\n",
+  "prediction": {
+    "p_accept": 0.7876
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 2209,
+      "seconds": 5.93
+    },
+    "critic_revised": false,
+    "feedback_records": 4
+  }
+}

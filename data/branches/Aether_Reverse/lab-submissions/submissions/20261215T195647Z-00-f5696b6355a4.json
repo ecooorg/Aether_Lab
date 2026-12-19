@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "ba19b159f05c7571f64fb0a93f836c77f091d912",
+  "task": "count_repeated",
+  "source": "def count_repeated(values: list[int]) -> int:\n    seen = []\n    repeated = []\n    for x in values:\n        if x not in seen:\n            seen.append(x)\n        else:\n            if x not in repeated:\n                repeated.append(x)\n    count = 0\n    for x in repeated:\n        count = count + 1\n    return count\n",
+  "prediction": {
+    "p_accept": 0.5238
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 721,
+      "seconds": 8.15
+    },
+    "critic_revised": true,
+    "feedback_records": 0
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0",
+  "id": "d8f5d584-1c6e-49f5-be79-5bf11625566b",
+  "target": "/home/runner/work/reverse/reverse/.grounding-probe/fixtures/mini.elf",
+  "operation": "binary_analysis",
+  "status": "completed",
+  "generatedAt": "2026-12-07T20:08:08.736Z",
+  "host": {
+    "hostname": "runnervm5g69j",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "findings": [
+    {
+      "format": "ELF",
+      "bitness": 64,
+      "endian": "little",
+      "architecture": "x86_64",
+      "fileSize": 64,
+      "entryPoint": "0"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e7958b1d-0d72-4353-8d6c-d6dfb244ac13",
+      "kind": "file",
+      "source": "/home/runner/work/reverse/reverse/.grounding-probe/fixtures/mini.elf",
+      "observedAt": "2026-12-07T20:08:08.735Z",
+      "sha256": "fac1ecd4990500ce3d68a41947d21e042f592eb9007dddd2d636e8f514605ca0",
+      "details": {
+        "sizeBytes": 64,
+        "mtime": "2026-12-07T20:08:08.467Z",
+        "artifactPath": "/home/runner/work/_temp/reverse-grounding-home/evidence/e7958b1d-0d72-4353-8d6c-d6dfb244ac13.json"
+      }
+    }
+  ],
+  "limitations": [
+    "Header recognized but section/symbol/import tables were not fully recovered (truncated header or unusual layout).",
+    "No disassembly, decompilation or control-flow graph is produced.",
+    "A recognized magic value does not prove the file is safe or executable.",
+    "No symbol table recovered (stripped binary or tables outside the read window)."
+  ],
+  "errors": [],
+  "coverage": {
+    "examined": true,
+    "complete": false,
+    "notes": [
+      "Read 64 bytes of 64."
+    ]
+  }
+}

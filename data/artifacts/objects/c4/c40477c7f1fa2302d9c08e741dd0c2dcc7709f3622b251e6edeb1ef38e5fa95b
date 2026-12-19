@@ -1,0 +1,64 @@
+
+> reverse-compact@2.0.95 format:check
+> node tests/format-check.mjs
+
+TypeScript format check passed (142 files).
+
+> reverse-compact@2.0.95 size:check
+> node tests/size-gate.mjs
+
+Source size gate passed: 93 files, 20007 lines, no line over 140 characters.
+
+> reverse-compact@2.0.95 quality:static
+> node tests/quality-static.mjs
+
+quality-static ok (93 src files)
+
+> reverse-compact@2.0.95 lint
+> biome lint --error-on-warnings
+
+Checked 143 files in 98ms. No fixes applied.
+
+> reverse-compact@2.0.95 dup:check
+> jscpd
+
+Using config from .jscpd.json
+[1mClone found (typescript)[22m
+ - [1m[32mbenchmark-engine.ts[39m[22m [23:36 - 36:6] (14 lines, 108 tokens)
+   process-tree.ts [82:24 - 95:6]
+[1mClone found (typescript)[22m
+ - [1m[32mlegacy-android-parsers.ts[39m[22m [73:33 - 84:16] (12 lines, 82 tokens)
+   newer-generation-inventory.ts [31:6 - 41:16]
+[1mClone found (typescript)[22m
+ - [1m[32mlegacy-android-tables.ts[39m[22m [5:66 - 26:13] (22 lines, 106 tokens)
+   legacy-mac-tables.ts [5:51 - 27:13]
+[1mClone found (typescript)[22m
+ - [1m[32mlegacy-calibration.ts[39m[22m [233:9 - 255:22] (23 lines, 246 tokens)
+   legacy-linux-calibration.ts [219:9 - 241:22]
+[1mClone found (typescript)[22m
+ - [1m[32mlegacy-compat-tables.ts[39m[22m [128:43 - 142:31] (15 lines, 105 tokens)
+   legacy-mac-tables.ts [198:46 - 212:31]
+[1mClone found (typescript)[22m
+ - [1m[32mlegacy-linux-calibration.ts[39m[22m [124:5 - 145:10] (22 lines, 109 tokens)
+   legacy-mac-calibration.ts [127:5 - 146:10]
+[1mClone found (typescript)[22m
+ - [1m[32mlegacy-linux-calibration.ts[39m[22m [192:77 - 203:19] (12 lines, 87 tokens)
+   legacy-mac-calibration.ts [182:81 - 193:19]
+[1mClone found (typescript)[22m
+ - [1m[32mlegacy-linux-reference-trials.ts[39m[22m [172:17 - 196:2] (25 lines, 122 tokens)
+   legacy-reference-trials.ts [185:17 - 209:2]
+[1mClone found (typescript)[22m
+ - [1m[32mlegacy-windows.ts[39m[22m [88:62 - 115:19] (28 lines, 222 tokens)
+   legacy-windows.ts [230:29 - 258:19]
+[1mClone found (typescript)[22m
+ - [1m[32mmcp-tools-research.ts[39m[22m [5:119 - 29:14] (25 lines, 87 tokens)
+   mcp-tools-research.ts [31:49 - 55:14]
+[90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐[39m
+[90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+[90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+[90m│[39m typescript [90m│[39m 92             [90m│[39m 20004       [90m│[39m 131509       [90m│[39m 10           [90m│[39m 198 (0.99%)      [90m│[39m 1274 (0.97%)      [90m│[39m
+[90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+[90m│[39m [1mTotal:[22m     [90m│[39m 92             [90m│[39m 20004       [90m│[39m 131509       [90m│[39m 10           [90m│[39m 198 (0.99%)      [90m│[39m 1274 (0.97%)      [90m│[39m
+[90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘[39m
+[90mFound 10 clones.[39m
+[90mtime: 39.409ms[39m

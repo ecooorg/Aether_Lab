@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "d821d4397834682cb7c9cb4ff59b3e7797392b55",
+  "task": "kth_distinct_l1",
+  "source": "def kth_distinct_l1(values):\n    unique_list = list(set(values))\n    if len(unique_list) < 2:\n        return 0\n    unique_list.sort()\n    return unique_list[1]\n",
+  "prediction": {
+    "p_accept": 0.9959
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 3,
+      "tokens": 1198,
+      "seconds": 4.56
+    },
+    "critic_revised": false,
+    "feedback_records": 4
+  }
+}

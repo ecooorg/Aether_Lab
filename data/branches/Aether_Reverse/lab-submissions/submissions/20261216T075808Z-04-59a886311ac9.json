@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "60e70741d1ca9ec0bf91b30da76187b2d0855f8e",
+  "task": "pairs_summing_l3",
+  "source": "def pairs_summing_l3(values):\n    seen = {}\n    total = 0\n    for x in values:\n        needed = 11 - x\n        if needed in seen:\n            total += seen[needed]\n        if x in seen:\n            seen[x] += 1\n        else:\n            seen[x] = 1\n    return total\n",
+  "prediction": {
+    "p_accept": 0.4249
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1632,
+      "seconds": 5.3
+    },
+    "critic_revised": true,
+    "feedback_records": 2
+  }
+}

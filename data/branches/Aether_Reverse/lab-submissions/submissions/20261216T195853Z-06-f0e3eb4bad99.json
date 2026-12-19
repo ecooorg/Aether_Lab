@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "e42a29d5710eb247982163e53a3d0c7929d1c930",
+  "task": "window_max_sum_l3",
+  "source": "def window_max_sum_l3(values):\n    \"\"\"Largest sum of 8 consecutive values; 0 if the list has fewer than 8 values.\"\"\"\n    if len(values) < 8:\n        return 0\n    max_val = sum(values[:8])\n    current_sum = max_val\n    for i in range(len(values) - 8):\n        current_sum = current_sum - values[i] + values[i + 8]\n        if current_sum > max_val:\n            max_val = current_sum\n    return max_val\n",
+  "prediction": {
+    "p_accept": 0.9617
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 3,
+      "tokens": 2217,
+      "seconds": 2.76
+    },
+    "critic_revised": true,
+    "feedback_records": 4
+  }
+}

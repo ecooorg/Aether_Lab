@@ -1,0 +1,26 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "e60f88bbf044ae44ab7dec1e1d86fb6e676a2e2a",
+  "task": "subarrays_to_l3",
+  "source": "def subarrays_to_l3(values):\n    \"\"\"Number of non-empty contiguous subarrays whose sum equals 10.\"\"\"\n    count = 0\n    d = {}\n    d[0] = 1\n    s = 0\n    for v in values:\n        s = s + v\n        if (s - 10) in d:\n            count = count + d[s - 10]\n        if s in d:\n            d[s] = d[s] + 1\n        else:\n            d[s] = 1\n    return count\n",
+  "prediction": {
+    "p_accept": 0.2906
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1198,
+      "seconds": 6.82
+    },
+    "critic_revised": true,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "060ee9f67351d7a7b565bdf5b5a73c82b56334ad",
+  "task": "pairs_summing_l0",
+  "source": "def pairs_summing_l0(values):\n    counts = {}\n    for x in values:\n        if x in counts:\n            counts[x] = counts[x] + 1\n        else:\n            counts[x] = 1\n    total = 0\n    for x in counts:\n        if x < 0:\n            opp = -x\n            if opp in counts:\n                total = total + counts[x] * counts[opp]\n        elif x == 0:\n            c = counts[0]\n            total = total + (c * (c - 1)) // 2\n    return total\n",
+  "prediction": {
+    "p_accept": 0.2366
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1257,
+      "seconds": 6.17
+    },
+    "critic_revised": true,
+    "feedback_records": 3
+  }
+}

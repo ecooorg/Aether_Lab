@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "f14bb718a6353334061e429d6dd4d515790e0f39",
+  "task": "max_subarray_sum",
+  "source": "def max_subarray_sum(values):\n    \"\"\"Largest sum of a non-empty contiguous slice; 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    current_max = values[0]\n    global_max = values[0]\n    for x in values[1:]:\n        if current_max > 0:\n            current_max = current_max + x\n        else:\n            current_max = x\n        if current_max > global_max:\n            global_max = current_max\n    return global_max\n",
+  "prediction": {
+    "p_accept": 0.5377
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 3,
+      "tokens": 1174,
+      "seconds": 2.35
+    },
+    "critic_revised": false,
+    "feedback_records": 1
+  }
+}

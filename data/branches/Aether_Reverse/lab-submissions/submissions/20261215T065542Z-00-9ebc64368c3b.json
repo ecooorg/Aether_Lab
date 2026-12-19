@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "36c7a0c98e4566116042de51a525bfe2db7bc19e",
+  "task": "lis_length",
+  "source": "def lis_length(values):\n    \"\"\"Length of the longest strictly increasing subsequence (not necessarily contiguous).\"\"\"\n    tails = []\n    for x in values:\n        if not values:\n            break\n        low = 0\n        high = len(tails)\n        while low < high:\n            mid = (low + high) // 2\n            if tails[mid] < x:\n                low = mid + 1\n            else:\n                high = mid\n        if low == len(tails):\n            tails.append(x)\n        else:\n            tails[low] = x\n    return len(tails)\n",
+  "prediction": {
+    "p_accept": 0.7857
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1537,
+      "seconds": 3.71
+    },
+    "critic_revised": false,
+    "feedback_records": 1
+  }
+}

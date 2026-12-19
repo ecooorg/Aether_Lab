@@ -1,0 +1,37 @@
+{
+  "benchmark": "trace-t0-exact-enumeration-microbenchmark",
+  "limitations": [
+    "Synthetic SIMULATED histories only; no real Aether evidence is read or written.",
+    "The probe measures exact enumeration, not the future full retrodiction pipeline.",
+    "The 1,000-trial projection is a planning estimate, not an observed Actions charge."
+  ],
+  "measurements": {
+    "map_correct_count": 21,
+    "max_ms": 16.4476,
+    "max_posterior_normalization_error": 2.220446049250313e-16,
+    "mean_posterior_true_state": 0.06054622,
+    "median_ms": 13.4123,
+    "p95_ms": 13.9905,
+    "total_seconds": 2.691203
+  },
+  "observations_per_history": 24,
+  "projection": {
+    "assumption": "linear scaling from measured fixed-size histories; validate again in T4",
+    "linear_seconds": 13.456,
+    "runner_minutes_with_25_percent_reserve": 0.2803,
+    "seconds_with_25_percent_reserve": 16.82,
+    "trials": 1000
+  },
+  "runner": {
+    "architecture": "x86_64",
+    "logical_cpus": 4,
+    "os": "Linux",
+    "python": "3.12.16"
+  },
+  "scope": "synthetic test-only lower-level workload; not production retrodiction",
+  "seed_digest_sha256": "d5466bda997159c9a1e2f9f2360c91215d0e05e84947efb64fa05ffdeae0a979",
+  "seed_start": 20261209,
+  "states_per_history": 4096,
+  "trials": 200,
+  "variables_per_world": 12
+}

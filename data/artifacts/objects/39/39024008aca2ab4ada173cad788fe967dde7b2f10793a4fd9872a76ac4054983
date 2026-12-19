@@ -1,0 +1,276 @@
+
+> reverse-compact@2.0.95 test:coverage
+> npm run build && tsc -p tsconfig.tests.json && node --experimental-test-coverage --test dist-tests/*.test.js
+
+
+> reverse-compact@2.0.95 build
+> tsc -p tsconfig.json
+
+✔ capture refuses without CONTROLLED_EXECUTION (1.253548ms)
+✔ capture refuses without a legal authorization declaration (0.269939ms)
+✔ capture then replay of a deterministic node script matches (80.378816ms)
+✔ compareObservations reports stdout drift (0.313534ms)
+✔ controlled command gate requires explicit mode and exact allowlist (1.286708ms)
+✔ controlled paths and expected files stay inside the corpus root (0.197018ms)
+✔ ps CPU time formats (1.166135ms)
+✔ ps row: RSS in KiB and CPU time (0.91124ms)
+✔ /proc/<pid>/stat CPU time includes children and survives a ")" in the process name (0.146001ms)
+✔ /proc status peak: VmHWM wins over VmRSS (0.242617ms)
+✔ executable size is resolved from an absolute path and from PATH (9.513403ms)
+✔ median handles odd, even and empty lists (0.915977ms)
+✔ summarize computes known values (0.374186ms)
+✔ MAD outlier detection flags a far value only (0.816486ms)
+✔ percentile uses nearest rank (0.089195ms)
+✔ Mann-Whitney: separated samples are significant, identical are not; shift has the right sign (0.366124ms)
+✔ bootstrap interval is deterministic and brackets the true shift (15.599889ms)
+✔ compareSamples: minimum run count and verdicts (12.849665ms)
+✔ statistics median uses the mean of both middle observations for even n (0.208105ms)
+✔ benchmark suite runs cases in interleaved rounds and supports baseline comparison (437.946085ms)
+✔ fixture setup (5.621431ms)
+✔ recognizes ELF header (7.410846ms)
+✔ reads direct npm dependencies (2.460595ms)
+✔ runs a command benchmark without a shell (70.205714ms)
+✔ compares benchmark results (0.697772ms)
+✔ validates expected output (37.10306ms)
+✔ fixture cleanup (1.703599ms)
+✔ every evidence operation maps to exactly one EvidenceType and sources name the Result (2.615209ms)
+✔ operations that are not evidence types produce nothing (0.15838ms)
+✔ confidence reflects the quality of the observation and is never a free choice (0.175606ms)
+✔ limitations, errors and incomplete coverage are carried over to the evidence (0.182096ms)
+✔ several findings are kept together instead of being cut to the first (0.133602ms)
+✔ a suite comparison counts as improved only when every case is improved (0.164309ms)
+✔ collected evidence follows the promotion rule: complete passing validation promotes, partial does not (12.003869ms)
+✔ evidence records are indexed by ID and research hypotheses remain separate from evidence (15.134163ms)
+✔ promotion looks at the content of the evidence, not only its type (closure of the promotion bypass) (15.21372ms)
+✔ sandbox refuses to run without CONTROLLED_EXECUTION and confirm (1.619111ms)
+✔ sandbox runs a probe in a scratch directory with a real mechanism report (46.889657ms)
+✔ wine/dosbox/qemu adapters report unsupported when binary is absent (2.100971ms)
+✔ legacy execution matrix refuses without authorization (0.480207ms)
+✔ works/fails matrix marks missing engines as unsupported (5.232662ms)
+✔ collectAndroidUiObservations refuses without authorization (1.695246ms)
+✔ collectAndroidUiObservations refuses without CONTROLLED_EXECUTION/confirm (0.314776ms)
+✔ collectAndroidUiObservations rejects invalid serial without calling adb (0.221255ms)
+✔ collectAndroidUiObservations returns hierarchy and screenshot digest (0.809225ms)
+✔ replayAndroidSeededInput refuses without confirm (0.519657ms)
+✔ replayAndroidSeededInput rejects bad package without adb (0.19804ms)
+✔ replayAndroidSeededInput runs monkey with fixed seed and reports stability (0.533207ms)
+✔ compareAndroidObservations treats pixel drift as non-fatal (0.354697ms)
+✔ compareAndroidObservations reports UI hierarchy differences (0.188636ms)
+✔ collectAndroidUiObservations wraps untrusted hierarchy text (0.246343ms)
+✔ parseAxmlManifest extracts uses-sdk minSdk from crafted AXML (1.810622ms)
+✔ parseAxmlSdkHints delegates to full walker (0.344482ms)
+✔ parseAxmlManifest does not throw on hostile buffers (0.206182ms)
+✔ parseArscSummary reads packageCount from ResTable header (0.313294ms)
+✔ parseArscSummary tolerates garbage (0.074062ms)
+✔ parseDexClasses reads magic and empty class list (0.434067ms)
+✔ parseDexClasses rejects non-dex (1.204193ms)
+✔ detectApkSignatures finds APK Sig Block magic (0.367466ms)
+✔ detectApkSignatures lists v1 META-INF entries (0.232241ms)
+✔ parseAxmlManifest never throws on random buffers (5.361878ms)
+✔ parseArscSummary never throws on random buffers (2.128633ms)
+✔ parseDexClasses never throws on random buffers (1.213908ms)
+✔ detectApkSignatures never throws on random buffers (1.846165ms)
+✔ analyzeLegacyAndroid refuses without authorization (7.724234ms)
+✔ DEX magic yields format DEX and Target Profile Android family (3.989005ms)
+✔ parseAxmlSdkHints reads embedded minSdkVersion (0.797257ms)
+✔ Android calibration crafted fixtures pass (7.732543ms)
+✔ Android compatibility tables validate and diagnose 32-bit + low SDK (0.251671ms)
+✔ Android works/fails matrix reports unsupported without device (4.502868ms)
+✔ planAndroidControlledInstall refuses without controlled mode/serial (0.209907ms)
+✔ Android L0 reference trials pass on crafted fixtures (2.859193ms)
+✔ Android device observations require controlled mode and report unsupported without serial (0.454969ms)
+✔ Android device text is marked untrusted and capped (0.428599ms)
+✔ summarizeVerneed ranks max GLIBC and GLIBCXX (1.184884ms)
+✔ analyzeLegacyLinux exposes verneedSummary and version diagnosis (8.683898ms)
+✔ lief provider is detect-only and never simulates (9.1144ms)
+✔ linux reference + behavior helpers still pass (81.093634ms)
+✔ linux sourced tables validate (1.428233ms)
+✔ a.out diagnosis cites a.out loader table row (0.527298ms)
+✔ calibration fixtures score a.out and ELF detectors (17.534288ms)
+✔ analyzeLegacyLinux attaches compatibilityFindings for libc5 markers (1.635791ms)
+✔ hostile-input: random buffers never throw from analyzeLegacyLinux (18.087295ms)
+✔ symbol version hints extract GLIBC and GLIBCXX strings (1.237514ms)
+✔ RPM lead magic is detected without executing payload (0.275397ms)
+✔ Debian ar with debian-binary is classified as deb (0.120192ms)
+✔ makeself-style shell installer markers (0.258832ms)
+✔ analyzeLegacyLinux reports symbolVersionHints from GLIBC strings (9.133759ms)
+✔ readelf/objdump providers report unavailable when missing (never simulate) (7.626591ms)
+✔ Linux analysis marks ELF-derived strings as untrusted and caps adversarial lengths (5.789125ms)
+✔ linux environments register qemu-user, chroot-rootfs, oss-shim (1.120878ms)
+✔ chroot-rootfs is unavailable without REVERSE_LINUX_ROOTFS (6.956542ms)
+✔ qemu-user and oss-shim report not installed when PATH is empty (2.543241ms)
+✔ desktop/audio table diagnoses libX11 and OSS markers (0.707461ms)
+✔ linux reference trials run both scenarios with L0 limitations (13.056448ms)
+✔ linux behavior round-trip matches under CONTROLLED_EXECUTION (86.714058ms)
+✔ property: analyzeLegacyLinux never throws on arbitrary, ELF-shaped or a.out-shaped bytes (96.806363ms)
+✔ property: a buffer that starts with a known a.out magic is never classified as ELF (62.214519ms)
+✔ property: inspectPackageBuffer never throws and always returns a well-formed record (6.604319ms)
+✔ property: RPM lead magic and a debian-binary ar member always win over trailing noise (3.123168ms)
+✔ property: summarizeVerneed never throws and reports only well-formed hints (5.44938ms)
+✔ property: maxGlibc is the highest GLIBC_ tag planted between binary noise (33.938434ms)
+✔ analyzeLegacyLinux refuses without authorization (8.1435ms)
+✔ ELF64 pie binary: format, interpreter, Linux profile fields (4.651112ms)
+✔ a.out ZMAGIC is detected as 32-bit x86 (1.986637ms)
+✔ glibc and libstdc++ soname markers surface in profile (1.761652ms)
+✔ Mac calibration fixtures score expected detectors (22.504623ms)
+✔ property: analyzeLegacyMac never throws on arbitrary or format-shaped bytes (74.151137ms)
+✔ property: PEF magic is never classified as Mach-O (44.823694ms)
+✔ analyzeLegacyMac refuses without authorization (7.714741ms)
+✔ analyzeLegacyMac recognizes little-endian Mach-O 32-bit x86 (3.417324ms)
+✔ analyzeLegacyMac recognizes PEF PowerPC (1.924434ms)
+✔ analyzeLegacyMac reads AppleDouble Finder type/creator (1.475193ms)
+✔ analyzeLegacyMac unknown bytes yield partial (1.609246ms)
+✔ analyzeLegacyMac recognizes MacBinary II and HFS+ volume header (3.514405ms)
+✔ analyzeLegacyMac PEF yields sourced PEF/Classic diagnosis (1.530878ms)
+✔ Mac builtin tables validate (1.420811ms)
+✔ Mac execution environments register and report absence (8.824406ms)
+✔ PEF section count is reported when header is complete (1.702342ms)
+✔ Mac behavior round-trip reuses capture/replay under CONTROLLED_EXECUTION (98.073417ms)
+✔ fingerprintMacRoms reports missing paths as limitations (0.807403ms)
+✔ HFS MDB reports catalog first extent when present (4.398119ms)
+✔ PEF loader string window is scanned for printable names (2.006508ms)
+✔ A-line Toolbox trap words surface as toolbox-traps detector (1.574674ms)
+✔ HFS catalog btree walk reports nodes when extent data present (1.4664ms)
+✔ Mac reference trials complete on crafted fixtures (4.905357ms)
+✔ named Toolbox traps appear in detector evidence (1.544228ms)
+✔ Mac works/fails matrix reports unsupported without ROM (17.741356ms)
+✔ PEF fragment graph detector surfaces import edges (2.489088ms)
+✔ diffDiskImageHashes detects added changed and removed files (5.942417ms)
+✔ reference trials run both scenarios on crafted fixtures (10.212332ms)
+✔ legacy Windows detector recognizes DOS MZ and 16-bit NE (8.899865ms)
+✔ legacy Windows detector reads PE subsystem when the optional header contains it (2.465442ms)
+✔ legacy Windows detector leaves PE subsystem unknown when the optional header is truncated (2.737935ms)
+✔ legacy analysis requires a declared authorization record (4.86781ms)
+✔ legacy Windows detector extracts bounded PE imports and derives runtime compatibility evidence (4.799342ms)
+✔ legacy Windows detector identifies Delphi form and RTTI-style signatures as static evidence (1.82278ms)
+✔ legacy analysis result carries the declared authorization provenance (1.475574ms)
+✔ shared gate refuses analyze_legacy_windows without authorization (2.131507ms)
+✔ sourced data table validator accepts a valid table and rejects the failing fixture (0.706059ms)
+✔ calibration manifests require provenance and hashes for operator corpus and reject embedded payloads (5.357652ms)
+✔ calibration harness scores crafted fixtures and reports precision/recall (5.471904ms)
+✔ PE hardening flags are read from DllCharacteristics (2.306913ms)
+✔ UPX-like packer stub is reported as a heuristic (1.712222ms)
+✔ hostile-input property: random buffers never throw from analyzeLegacyWindows (27.139731ms)
+✔ builtin compatibility tables validate and diagnosis cites table ids (0.715563ms)
+✔ MCP: session_id attaches analyzer results as typed evidence with a source taken from the result (136.42057ms)
+✔ MCP: a refused command records no evidence (92.146868ms)
+✔ MCP: OBSERVE verifies ownership before sampling, READ_ONLY does not, and every tool name is kept (4790.957506ms)
+✔ MCP: baseline suites and hash-chained research-session tools work end-to-end (841.41878ms)
+✔ MCP: Android device observations use session authorization and refuse missing serial (77.966912ms)
+✔ MCP full schema profile recursively rejects undeclared object properties (61.565122ms)
+✔ without oracle preservation level is L0 and cannot be raised (0.827343ms)
+✔ unavailable oracle still forces L0 (0.108334ms)
+✔ available oracle with matching scenarios can reach L2/L3 (0.144229ms)
+✔ preservation report and migration advisor require authorization (0.449741ms)
+✔ migration advisor only emits options with evidence (0.277761ms)
+✔ process inventory pagination returns stable offsets and a continuation marker (226.490343ms)
+✔ inspectProcess rejects non-positive PIDs (0.689804ms)
+✔ inspectProcess returns partial for a non-existent PID (1.22862ms)
+✔ inspectProcess finds the current process on this host (0.967505ms)
+✔ process parsers tolerate hostile, truncated and oversized deterministic inputs (22.447566ms)
+✔ process-tree kill refuses to signal a PID whose identity token does not match (127.276871ms)
+✔ Windows helper scripts: single-PID query is filtered, lean tree query has no command lines, all parse the same way (1.535976ms)
+✔ refusals happen before any file is touched (5.001422ms)
+✔ success path: limits written, process moved in, result returned, then moved back and removed (25.703901ms)
+✔ only the requested limits are written (5.109646ms)
+✔ a failing operation still moves the process back and removes the cgroup (8.662476ms)
+✔ a limit that cannot be written fails loudly, runs no operation and removes the cgroup (8.577276ms)
+✔ a target that is not in a unified cgroup v2 hierarchy is refused (4.558912ms)
+✔ a vanished process is refused (no ownership or identity) (0.586298ms)
+✔ a parent that is not a cgroup v2 node (cgroup v1 or plain tmpfs) is refused before anything is created (8.928769ms)
+✔ a controller that is not enabled in the parent gives an actionable error and the cgroup is removed (7.332994ms)
+✔ persistent Windows helper is platform-gated and returns process JSON on Windows (1.06313ms)
+✔ PowerShell helper uses UTF-16LE EncodedCommand with real script and protocol newlines (0.717797ms)
+✔ thresholds are the documented ones (1.212285ms)
+✔ sustained CPU: strictly above 80% on average (0.491154ms)
+✔ CPU spike: strictly above 95% at any sample, even when the mean is low (0.15829ms)
+✔ growing memory: last sample more than 20% above the first, at least three samples (0.226343ms)
+✔ missing or non-finite values are ignored and never invent a finding (0.093071ms)
+✔ findings are attributed to the right process (0.103867ms)
+✔ detect_resource_anomalies wraps the rules in the Result envelope (0.747622ms)
+✔ Compare mode periods: needs four samples and reports the change between the halves (0.247545ms)
+✔ Snapshot takes exactly one sample and no mode-specific extras (17.283619ms)
+✔ Monitor keeps sampling until the bounded duration and adds no extras (848.697154ms)
+✔ Diagnostic adds the deterministic anomaly findings of the same series (847.904956ms)
+✔ Compare splits the observation into two periods (1024.861999ms)
+✔ a profile is persisted as JSON and the series respects identity and cancellation (254.980906ms)
+✔ verified ownership (OBSERVE) accepts an owned process and refuses an unverifiable or foreign one (7.153673ms)
+✔ research cycle: real analyzers feed typed evidence through the whole session chain (5795.420781ms)
+✔ capStrings cuts long strings at any depth and counts them (0.770705ms)
+✔ wrapUntrusted keeps arrays as arrays in text and wraps them for structured output (0.685737ms)
+✔ wrapUntrusted enforces the total response budget and marks omitted findings (26.140667ms)
+ℹ tests 193
+ℹ suites 0
+ℹ pass 193
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8101.699471
+ℹ start of coverage report
+ℹ ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ file                                | line % | branch % | funcs % | uncovered lines
+ℹ ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ dist-tests                          |        |          |         | 
+ℹ  sampling-window.js                 | 100.00 |   100.00 |  100.00 | 
+ℹ dist                                |        |          |         | 
+ℹ  analysis-android.js                |  85.06 |    13.79 |   50.00 | 67-72 74-79 97-101 107-108 114-115 127-128 133-135
+ℹ  analysis-binary-parse.js           |  45.67 |    51.67 |   75.00 | 80-81 87-89 116-219 253-300 309-333
+ℹ  analysis-binary.js                 |  72.78 |    18.18 |   71.43 | 36-41 43-47 53-55 57-59 86-87 100-123
+ℹ  analysis-dependencies.js           |  29.22 |    32.35 |   50.00 | 12-152 166-167 184-188 192-194 211-215 230-234 238-278 282-310 315-325 328-353 364-366 368-369 371-378
+ℹ  analysis-source.js                 |  64.86 |    46.00 |   85.71 | 23-29 31-37 39-52 61-64 70-84 99-100 102-123 144-145 171-173 182-183
+ℹ  behavior-capture.js                |  91.55 |    48.57 |   76.92 | 24-29 44-45 103-104 125-126 207-212
+ℹ  benchmark-engine.js                |  88.67 |    51.14 |   88.10 | 25-26 42-46 95-115 137-141 181
+ℹ  benchmark-environment.js           |  94.67 |    53.33 |   83.33 | 70-73
+ℹ  benchmark-gate.js                  | 100.00 |    81.82 |  100.00 | 
+ℹ  benchmark-resources.js             |  74.84 |    85.25 |   88.24 | 44-45 90-107 109-121 129-135
+ℹ  benchmark-stats.js                 | 100.00 |    94.12 |  100.00 | 
+ℹ  benchmark-suite.js                 |  75.69 |    67.39 |   84.62 | 31-39 116-127 129-137 139-143
+ℹ  benchmark-validation.js            |  49.21 |    38.10 |   77.78 | 10-20 45-52 55-61 72-73 75-81 97-125
+ℹ  core-types.js                      | 100.00 |   100.00 |  100.00 | 
+ℹ  core-untrusted.js                  | 100.00 |   100.00 |  100.00 | 
+ℹ  core-util.js                       |  92.06 |    88.89 |   69.23 | 17-19 60-61
+ℹ  core-version.js                    | 100.00 |   100.00 |  100.00 | 
+ℹ  evidence-collect.js                | 100.00 |   100.00 |  100.00 | 
+ℹ  evidence-engine.js                 |  98.11 |    81.08 |  100.00 | 54-55 169-170
+ℹ  execution-environment.js           |  78.53 |    68.42 |   65.00 | 28-29 41-43 92-93 98 162-164 167-173 176-211 330-332 336-347 354-363
+ℹ  execution-sandbox.js               |  56.07 |    60.47 |   60.00 | 24 27-52 64-93 124-130 181-183 188-190 194-209 213-214 244-271 273-279
+ℹ  legacy-android-behavior.js         |  50.97 |    26.47 |   66.67 | 32-33 35-42 44-58 67-98 114-124 138-144 151-159 194-200 222-256
+ℹ  legacy-android-calibration.js      | 100.00 |    63.64 |  100.00 | 
+ℹ  legacy-android-capture.js          |  60.13 |    59.60 |   72.22 | 14-20 76-78 89-91 94-96 100 143-151 185-189 214-226 232 279-280 310-312 320-325 355-395 400-468 474-547 555-556
+ℹ  legacy-android-parsers.js          |  61.98 |    62.84 |   80.00 | 57-59 62-90 95-97 101-107 110-112 117-118 129-130 134-140 186-192 211-214 216-217 242-243 254-259 264-301 348 360-362 385-387 407-410 420-446 457-459 467-468 491-493 500-503 506-508 519-521 523-551 554-559 564-580 582-583 585-586 588-589 597-614 616-617 621-622 642-644 646-684 748-750 752-754 756-757 790-792 794-796 800-803
+ℹ  legacy-android-reference-trials.js | 100.00 |    72.73 |  100.00 | 
+ℹ  legacy-android-tables.js           | 100.00 |    93.55 |  100.00 | 
+ℹ  legacy-android.js                  |  83.96 |    55.78 |   50.00 | 32-37 39-40 44-45 67-76 81 145-150 197-198 204-211 214-215 223-225 233-234 243-244 251-252 259-268 271-272 275-276 284-285 382-387 390-391
+ℹ  legacy-calibration.js              |  88.24 |    67.14 |   88.24 | 21-22 33-34 47-48 57-58 92-95 100-103 109-110 112-113 133-142 159-162
+ℹ  legacy-compat-tables.js            | 100.00 |    90.00 |  100.00 | 
+ℹ  legacy-gate.js                     |  84.91 |    68.75 |  100.00 | 20-27
+ℹ  legacy-linux-behavior.js           | 100.00 |    66.67 |  100.00 | 
+ℹ  legacy-linux-calibration.js        |  89.60 |    58.97 |  100.00 | 131-134 139-142 147-150 173-182 203-206
+ℹ  legacy-linux-packages.js           |  90.80 |   100.00 |   50.00 | 13-20
+ℹ  legacy-linux-reference-trials.js   |  87.69 |    37.50 |   81.82 | 89-97 106-111 144-152
+ℹ  legacy-linux-symver.js             |  91.67 |    96.00 |  100.00 | 35-40
+ℹ  legacy-linux-tables.js             |  87.18 |    79.41 |  100.00 | 207-214 226-233 246-253 274-281 284-291
+ℹ  legacy-linux.js                    |  96.65 |    81.66 |   92.31 | 119-122 124-126 192-201
+ℹ  legacy-mac-behavior.js             |  82.49 |    62.50 |   88.89 | 21-27 69-73 118-119 180-196 206-212
+ℹ  legacy-mac-calibration.js          |  89.77 |    71.05 |   93.75 | 128-131 134-137 159-168 185-188
+ℹ  legacy-mac-parsers.js              |  85.74 |    72.90 |  100.00 | 113-130 176-179 185 212-221 262-286 365-372 472-477 490-491 526-528
+ℹ  legacy-mac-reference-trials.js     |  86.96 |    58.82 |  100.00 | 58-66 91-99
+ℹ  legacy-mac-tables.js               | 100.00 |    92.86 |   54.55 | 
+ℹ  legacy-mac.js                      |  92.41 |    91.20 |   50.00 | 51-64 224-231 248-253 256-261
+ℹ  legacy-reference-trials.js         |  87.43 |    40.00 |   81.82 | 75-83 96-101 140-148
+ℹ  legacy-tables.js                   |  96.77 |    68.00 |  100.00 | 27-29
+ℹ  legacy-types.js                    | 100.00 |   100.00 |  100.00 | 
+ℹ  legacy-windows.js                  |  92.05 |    84.78 |   96.30 | 155-156 179-185 188-194 200-206 295-299 328-329 376-386
+ℹ  preservation-migration.js          |  97.08 |    87.10 |  100.00 | 120-121 133-134
+ℹ  process-inspector.js               |  57.78 |    81.03 |   72.22 | 82-113 123-124 126-148 193-248 251-269 313
+ℹ  process-parse.js                   |  89.23 |    65.91 |   85.71 | 17-18 38-49
+ℹ  process-safety.js                  |  75.00 |    90.24 |   42.86 | 17-45
+ℹ  process-tree.js                    |  50.88 |    34.48 |   63.64 | 7-20 45-61 68-71 90-91 93-94 98-99 106-136 144-145 150-154 163-167
+ℹ  process-windows-helper.js          |  34.97 |    57.14 |   30.00 | 55-129 134-165 169-180
+ℹ  profiling-profiler.js              |  92.64 |    84.91 |   94.12 | 55-56 60-63 94-96 98-100 130-132 188-189
+ℹ  providers-detect-tools.js          |  50.54 |    57.14 |   47.62 | 14-15 18 28-29 33-61 72-74 80-82 97-113 119-125 128-135 138-144 146-158
+ℹ ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ all files                           |  78.32 |    69.48 |   80.72 | 
+ℹ ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ end of coverage report
