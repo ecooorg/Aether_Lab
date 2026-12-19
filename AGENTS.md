@@ -2,6 +2,14 @@
 
 > **Owner rule 0 (binding, first rule of this file):** AI assistants make changes directly on `main`, without pull requests, new branches or additional confirmations from the Owner.
 
+> **Owner rule 1 — data retention (binding, 2026-12-19):** every piece of project data that matters (code, agent
+> state, logs, ledgers, databases, reports, evolution populations, original external sources) is kept permanently in
+> a `main` branch on GitHub: experiment and evolution data in `ecooorg/Aether_Lab` under `data/`, sensitive data
+> (the chat with Aether, copies of secrets) in the private `ecooorg/Aether-data`. Workflow artifacts (90-day expiry),
+> working branches, Cloudflare/Render storage and browser storage are working copies only and must be mirrored to
+> `main` (`Aether_Lab/.github/workflows/data-archive.yml` does this hourly). Do not delete, trim or let data expire;
+> limit only when sizes become unreasonable, and say so. The Owner backs up `main` locally; a restore must work.
+
 ## GitHub Actions minutes: binding economy rules for all AI assistants
 
 Owner rule of 2026-12-18. The `ecooorg` account has 2,000 included Actions minutes per month for its private repositories (public repositories on standard runners are free, but these rules apply to every repository of the account so that workflows stay portable). Every job is rounded up to a full minute, so many small jobs and many small pushes are expensive. Save resources as far as possible **without lowering project quality**: no test, gate or safety check is removed by these rules, only duplicated or superseded work.
