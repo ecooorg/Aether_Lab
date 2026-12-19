@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.3 — Size budget: artifacts were 2.4 GB
+
+- `data/artifacts/objects` held 2.4 GB on 2026-12-19 (ZIP of main 260 MB, budget 100 MB): every ACE experiment artifact carries the whole ACE state (`world_model.json`, 13 MB, which `data/ace-ledger` already holds; 2.2 GB of copies) and every Stage A matrix run ~200 per-seed files (200 MB). `slices.dropped()` now skips these copies, cumulative Genesis state and any single file over 1 MB (hash and size stay in the manifest; long lists of skipped files are folded into one line); `compact_legacy.py` applied it to the existing store.
+- `prune.py` thins run artifacts by age (all runs of the last 3 days, then the newest run of a family per kept day, weekly to 38 days, monthly beyond; manifests stay) and now also prunes the compact log files (`.summary.gz`, `.header.gz`, whose names it did not match). It reports the packed size of `data/` and warns above 80 MB.
+- Result: `data/` 2.6 GB → 106 MB on disk, 44 MB packed; ZIP of main 52 MB. The squash of the `data/` history follows.
+
 ## 0.13.2 — Fix: cognitive copy of the health check
 
 - `cognitive/scripts/health_check.py` is again byte-identical to `scripts/health_check.py` (the 0.13.1 change had not been mirrored, Lab CI was red).

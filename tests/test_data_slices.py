@@ -64,3 +64,55 @@ def test_prune_logs_keeps_index_and_recent(tmp_path):
     assert result["log_files_removed"] == 2
     assert (new / "5-a1-failure.log.gz").exists() and not old.exists()
     assert (index / "2026-11-01.tsv").exists()
+
+
+def test_copies_and_cumulative_state_are_not_stored():
+    assert slices.dropped("ace-experiment", "world_model.json", 13_000_000)  # 2.2 GB of copies on 2026-12-19
+    assert slices.dropped("ace-experiment", "skills/g1.json", 1_000)
+    assert slices.dropped("ace-experiment", "report.json", 10_000) is None
+    assert slices.dropped("stage-a-development-matrix", "mixed/seed-0/evidence.sqlite3", 28_000)
+    assert slices.dropped("stage-a-development-matrix", "matrix-summary.json", 55_000) is None
+    assert slices.dropped("genesis-population", "archive/t.json", 100)
+    assert slices.dropped("shadow-inputs", "big.bin", 2_000_000)  # over the object cap
+    assert slices.dropped("shadow-inputs", "inputs.json", 40_000) is None
+
+
+def test_collapse_folds_many_unstored_files():
+    files = {f"seed-{i}/e.sqlite3": {"size": 10, "stored": False, "note": "x"} for i in range(30)}
+    files["summary.json"] = {"size": 5, "stored": True, "sha256": "a"}
+    out = slices.collapse(files)
+    assert set(out) == {"summary.json", "_not_stored/30-files"}
+    assert out["_not_stored/30-files"]["files"] == 30 and out["_not_stored/30-files"]["bytes"] == 300
+
+
+def test_prune_objects_thins_old_runs_and_keeps_manifests(tmp_path):
+    import json
+
+    base = tmp_path / "data" / "artifacts"
+
+    def run(run_id, created, sha):
+        obj = base / "objects" / sha[:2] / sha
+        obj.parent.mkdir(parents=True, exist_ok=True)
+        obj.write_text(sha)
+        path = base / "Aether_Genesis" / "wf" / str(run_id) / "shadow-inputs.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        meta = {"repository": "ecooorg/Aether_Genesis", "name": f"shadow-inputs-{run_id}", "created_at": created,
+                "files": {"in.json": {"sha256": sha, "size": 2, "stored": True}}}
+        path.write_text(json.dumps(meta))
+        return path
+
+    recent = run(1, "2026-12-18T10:00:00Z", "aa11")
+    old_first = run(2, "2026-12-01T09:00:00Z", "bb22")
+    old_newest = run(3, "2026-12-01T20:00:00Z", "cc33")
+    result = prune.prune_objects(tmp_path, TODAY)
+    assert result["objects_removed"] == 1
+    assert (base / "objects" / "aa" / "aa11").exists() and (base / "objects" / "cc" / "cc33").exists()
+    assert not (base / "objects" / "bb" / "bb22").exists()
+    assert json.loads(old_first.read_text())["files"]["in.json"]["stored"] is False  # manifest stays
+    assert json.loads(recent.read_text())["files"]["in.json"]["stored"] is True
+    assert json.loads(old_newest.read_text())["files"]["in.json"]["stored"] is True
+
+
+def test_compact_log_names_are_pruned():
+    for name in ("12-a1-success.summary.gz", "12-a1-cancelled.header.gz", "12-a1-failure.log.gz"):
+        assert prune.LOG_NAME.match(name)

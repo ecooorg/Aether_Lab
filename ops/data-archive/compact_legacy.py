@@ -11,7 +11,16 @@ import json
 import shutil
 from pathlib import Path
 
-from slices import SKIP_ARTIFACTS, SLICE_ARTIFACTS, SLICE_FILES, artifact_family, slice_dir, write_slice
+from slices import (
+    SKIP_ARTIFACTS,
+    SLICE_ARTIFACTS,
+    SLICE_FILES,
+    artifact_family,
+    collapse,
+    dropped,
+    slice_dir,
+    write_slice,
+)
 
 DUPLICATE_BRANCH_DIRS = ("workflow-logs", "ace-ledger", "lab-ledger", "archive")
 
@@ -54,8 +63,11 @@ def main(argv=None) -> int:
                 if newest[(repo, family, filename, day)][1] == path:
                     entry["slice"] = slice_dir(root, repo, family, filename).relative_to(root).as_posix() + f"/{day}.xz"
                 entry["stored"] = False
+            elif entry.get("stored") and (reason := dropped(family, filename, entry.get("size", 0))):
+                entry.update(stored=False, note=reason)
             elif entry.get("stored"):
                 kept.add(entry["sha256"])
+        meta["files"] = collapse(meta["files"])
         path.write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n")
     removed = 0
     for obj in list(objects.glob("*/*")):

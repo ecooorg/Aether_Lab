@@ -30,7 +30,16 @@ import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 
-from slices import SKIP_ARTIFACTS, SLICE_ARTIFACTS, SLICE_FILES, artifact_family, slice_dir, write_slice
+from slices import (
+    SKIP_ARTIFACTS,
+    SLICE_ARTIFACTS,
+    SLICE_FILES,
+    artifact_family,
+    collapse,
+    dropped,
+    slice_dir,
+    write_slice,
+)
 
 REPOS = ("Aether_Reverse", "Aether_Genesis", "Aether_Lab")
 OWNER = "ecooorg"
@@ -139,6 +148,8 @@ def archive_artifacts(root: Path, token: str, limit: int) -> dict:
                         if sliced and member.filename in SLICE_FILES:
                             path = write_slice(slice_dir(root, repo, family, member.filename), day, data)
                             entry.update(stored=False, slice=path.relative_to(root).as_posix())
+                        elif reason := dropped(family, member.filename, len(data)):
+                            entry.update(stored=False, note=reason)
                         else:
                             entry["sha256"] = store(objects, data)
                             entry["stored"] = len(data) <= MAX_FILE_BYTES
@@ -158,7 +169,7 @@ def archive_artifacts(root: Path, token: str, limit: int) -> dict:
                         "created_at": artifact["created_at"],
                         "size_in_bytes": artifact["size_in_bytes"],
                         "workflow_run": run,
-                        "files": files,
+                        "files": collapse(files),
                     },
                     indent=2,
                     sort_keys=True,

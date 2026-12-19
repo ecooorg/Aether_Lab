@@ -21,6 +21,26 @@ SLICE_ARTIFACTS = ("aether-test-evolution", "aether-accelerated-g3-g4")
 SLICE_FILES = ("memory/memory.db", "aether-accelerated-memory.db", "state/test_evolution_trial.json")
 # Log artifacts: the same logs are archived under data/logs, so these zips are not kept.
 SKIP_ARTIFACTS = ("Capabilities", "Supply chain", "Structure", "ci-parts-logs")
+# Files of other artifacts that are not stored (their hash and size stay in the manifest). ACE experiments carry the
+# whole ACE state (world_model.json, 13 MB, and skills/), which data/ace-ledger already holds: 2.2 GB of copies on
+# 2026-12-19. The Genesis Stage A matrix carries ~200 per-seed files per run; its summary and manifest are kept.
+OBJECT_CAP_BYTES = 1_000_000  # larger single files are cumulative state kept elsewhere; budget 100 MB in total
+
+
+def dropped(family: str, filename: str, size: int) -> str | None:
+    """Why a file of an artifact is not stored, or None when it is stored."""
+    if family == "ace-experiment" and (filename == "world_model.json" or filename.startswith("skills/")):
+        return "ACE state: kept in data/ace-ledger"
+    if family in ("genesis-population", "lab-submissions-history"):
+        return "cumulative Genesis state: the newest copy is in data/evolution/genesis or the next artifact"
+    if family == "stage-a-development-matrix" and filename not in (
+        "matrix-summary.json",
+        "stage-a-evidence-manifest.json",
+    ):
+        return "per-seed matrix file: the run summary and evidence manifest are kept"
+    if size > OBJECT_CAP_BYTES:
+        return f"over the {OBJECT_CAP_BYTES} byte object cap (size budget)"
+    return None
 
 
 def artifact_family(name: str) -> str:
@@ -94,3 +114,24 @@ def prune_slices(root: Path, today: date, budget_bytes: int) -> dict:
         path.unlink()
         removed += 1
     return {"slices_removed": removed, "slice_bytes": total}
+
+
+def collapse(files: dict) -> dict:
+    """Manifest entries of files that were not stored for the same reason, folded into one line per reason when
+    there are more than 20 of them (the Stage A matrix lists ~200 per run)."""
+    by_note: dict = {}
+    for name, entry in files.items():
+        if entry.get("note") and not entry.get("stored") and "slice" not in entry:
+            by_note.setdefault(entry["note"], []).append(name)
+    out = dict(files)
+    for note, names in by_note.items():
+        if len(names) > 20:
+            out[f"_not_stored/{len(names)}-files"] = {
+                "files": len(names),
+                "bytes": sum(files[n].get("size", 0) for n in names),
+                "note": note,
+                "stored": False,
+            }
+            for name in names:
+                del out[name]
+    return out
