@@ -7,8 +7,7 @@ inside a running job burned up to 50 minutes per hour.
 - Source: `worker.js` (this folder). Deployed through the Cloudflare API as script `ecooorg-scheduler`, one cron
   trigger `*/5 * * * *`; `PLAN` decides by UTC minute and hour.
 - Secret `GITHUB_TOKEN` (owner-provided): fine-grained token with Actions read/write on Aether_Genesis,
-  Aether_Reverse, Aether_Lab, JobSprache and Mosaic (Mosaic added 2026-12-19; until the token covers it, GitHub answers
-  404 for the Mosaic lines and the worker logs them as errors, nothing else breaks).
+  Aether_Reverse, Aether_Lab, JobSprache and Mosaic (Mosaic added 2026-12-19; the existing token already covers it, verified with 204 responses).
 - Chains (`lab-session.yml`, `ace_watchdog.yml`, Genesis `lab-submission.yml`, Reverse `aether_lab_submit.yml`)
   receive `trigger=external`; while such runs exist they neither self-chain nor wait for a slot. Without the worker
   the old self-chains take over again.
