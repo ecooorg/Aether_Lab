@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.2 — Retire copied branches
+
+- `retire-branches.yml` (manual, AETHER_DATA_TOKEN): deletes former data branches after their copy to main, only when each still points at the commit that was copied; a moved branch is kept and reported.
+
 ## 0.12.1 — Genesis population in data/evolution/genesis
 
 - `ops/data-archive/population.py` (step of `data-archive.yml`) unpacks the newest `genesis-population` artifact of Aether_Genesis into `data/evolution/genesis/`; seeded from the former branch `genesis-evolution` (head `3a043948`). Genesis falls back to this copy when no artifact is left.

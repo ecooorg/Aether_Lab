@@ -122,7 +122,7 @@ are updated, CI is green and the report is written.
 
 ### Mission
 
-Last reviewed against lab version **0.12.1**.
+Last reviewed against lab version **0.12.2**.
 
 Aether Lab is the single neutral proving ground for two competing self-improving architectures, `ecooorg/Aether_Reverse` and `ecooorg/Aether_Genesis`. The lab owns tasks, the evaluator, candidate isolation and the evidence ledger. Both projects are tested here on the same tasks by the same judge so that the owner can choose the better architecture or merge them on evidence. Long-term goal of the ecosystem: a system with motivation, initiative and pseudo-consciousness; the lab supplies the evidence for that work, not the claims.
 
@@ -170,6 +170,6 @@ Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`, frozen and arc
 - `polygon/metamorphic.py` — per-task properties (permutation, duplication, reversal) checked on transformed hidden inputs; declared only where the reference satisfies them (tested), outside task digests.
 - `polygon/checkpoint.py`, `.github/workflows/lab-checkpoint.yml` — daily signed checkpoint of the evidence-chain head in `data/lab-ledger/checkpoints/`; each checks that earlier checkpoints' heads are still in place.
 - ACE loop (`ace_conductor.yml`, `ace_experiment.yml`, `ace_finalize_ledger.yml`, `ace_watchdog.yml`) runs from the root with `cognitive/` as working directory and the store `data/ace-ledger`; running since 2026-12-15 (ledger seeded from Cognitive_Lab's `ace-ledger`).
-- `ops/data-archive/`, `.github/workflows/data-archive.yml`, `data/` — hourly permanent copy of the run artifacts of the three repositories (`data/README.md`); chat export to `ecooorg/Aether-data`; `ops/store.py` data stores.
+- `ops/data-archive/`, `.github/workflows/data-archive.yml`, `data/` — hourly permanent copy of the run artifacts of the three repositories (`data/README.md`); chat export to `ecooorg/Aether-data`; `ops/store.py` data stores; `retire-branches.yml` (manual) deletes a copied former branch only if it still points at the copied commit.
 - `examples/` — lab-owned reference submissions used as pipeline smoke tests.
 - `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/RESEARCH_PROTOCOL.md` (how results are judged; audit `archive/Aether_Lab_Audit.md`).
