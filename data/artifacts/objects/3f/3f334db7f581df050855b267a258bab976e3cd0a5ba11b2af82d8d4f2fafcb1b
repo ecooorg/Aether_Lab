@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "c0ee240b3f723ae79430170316606ca6865d73ff",
+  "task": "drops_by_l0",
+  "source": "def drops_by_l0(values):\n    \"\"\"Number of index pairs i < j with values[i] - values[j] >= 1.\"\"\"\n    count = 0\n    s = sorted(values)\n    for i, x in enumerate(values):\n        for y in values[i + 1:]:\n            if x > y:\n                count = count + 1\n    return count\n",
+  "prediction": {
+    "p_accept": 0.5556
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50552082824",
+    "cost": {
+      "requests": 3,
+      "tokens": 1507,
+      "seconds": 1.34
+    },
+    "strategy": {
+      "id": "s-b232fa23b0",
+      "genome": {
+        "style": "refine_parent",
+        "parent": "best",
+        "inspirations": 1
+      }
+    }
+  }
+}

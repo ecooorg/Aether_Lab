@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "024bba20143cd72250800bb0cfa33046ad3100ce",
+  "task": "distinct_windows_l2",
+  "source": "def distinct_windows_l2(values):\n    \"\"\"Number of runs of 4 consecutive values that are all different; 0 if the list has fewer than 4 values.\"\"\"\n    c = 0\n    l = len(values)\n    for i in range(l - 3):\n        a = values[i]\n        b = values[i+1]\n        if a == b:\n            continue\n        d = values[i+2]\n        if a == d or b == d:\n            continue\n        e = values[i+3]\n        if a == e or b == e or d == e:\n            continue\n        c += 1\n    return c\n",
+  "prediction": {
+    "p_accept": 0.6667
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50435981675",
+    "cost": {
+      "requests": 9,
+      "tokens": 1394,
+      "seconds": 1.98
+    },
+    "strategy": {
+      "id": "s-d707dd8829",
+      "genome": {
+        "inspirations": 0,
+        "parent": "random",
+        "style": "crossover"
+      }
+    }
+  }
+}

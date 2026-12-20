@@ -1,0 +1,23 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_genesis",
+  "project_sha": "fd7023d5a80f66ceb90978606887c56d4084dcb1",
+  "task": "lis_length",
+  "source": "def lis_length(values):\n    if len(values) == 0:\n        return 0\n    best = [1] * len(values)\n    for i in range(len(values)):\n        for j in range(i):\n            if values[j] < values[i] and best[j] + 1 > best[i]:\n                best[i] = best[j] + 1\n    return max(best)\n",
+  "prediction": {
+    "p_accept": 0.1
+  },
+  "generator": {
+    "kind": "search",
+    "name": "genesis-program-schema-search",
+    "max_depth": 3,
+    "allocation": {
+      "call-chain-search": 4,
+      "skill-acquisition": 1,
+      "program-schema-search": 1
+    },
+    "cost": {
+      "seconds": 0.3693
+    }
+  }
+}

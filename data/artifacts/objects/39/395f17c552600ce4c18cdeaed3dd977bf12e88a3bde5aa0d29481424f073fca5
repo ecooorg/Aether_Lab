@@ -1,0 +1,15 @@
+def subarrays_to_l3(values):
+    """Number of non-empty contiguous subarrays whose sum equals 10."""
+    count = 0
+    d = {}
+    d[0] = 1
+    s = 0
+    for v in values:
+        s = s + v
+        if (s - 10) in d:
+            count = count + d[s - 10]
+        if s in d:
+            d[s] = d[s] + 1
+        else:
+            d[s] = 1
+    return count

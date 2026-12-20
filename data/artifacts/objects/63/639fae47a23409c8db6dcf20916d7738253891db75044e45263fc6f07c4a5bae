@@ -1,0 +1,10 @@
+def duplicates_sorted(values):
+    seen = []
+    result = []
+    for value in values:
+        if value not in seen:
+            seen = seen + [value]
+        else:
+            if value not in result:
+                result = result + [value]
+    return sorted(result)

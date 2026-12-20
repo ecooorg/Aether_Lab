@@ -1,0 +1,22 @@
+# Independent AI Security Audit
+
+- Commit: 7bd49aa4aa0a88848b8a1c1e7811fbce91a42dce
+- Decision: NO-GO
+- Auditor model(s): gemini-3.1-flash-lite, gemini-3.5-flash-lite
+- Findings: 1
+- Verified Critical/High: 1
+- Unverified Critical/High: 0
+- Second-model critic: gemini-3.1-flash-lite
+- Second-model decision: CONDITIONAL GO
+- Second-model critique completed: yes
+- Stage B authorized: no
+
+## Findings
+
+### HIGH: Over-scoped GITHUB_TOKEN with write permissions allowing direct pushes to main
+- File: .github/workflows/version-cycle.yml:43-44
+- Evidence verified: True
+- Confidence: 0.9
+- Attack path: An attacker capable of modifying files or triggering the version cycle workflow can leverage the contents: write permission granted to the GITHUB_TOKEN to commit malicious changes and push annotated tags directly to the main branch, bypassing pull request reviews.
+- Impact: Arbitrary code execution and integrity compromise of the main branch via automated push privileges.
+- Recommendation: Restrict release operations to use a fine-grained personal access token or GitHub App with minimal required scopes, or require pull request workflows for all modifications.

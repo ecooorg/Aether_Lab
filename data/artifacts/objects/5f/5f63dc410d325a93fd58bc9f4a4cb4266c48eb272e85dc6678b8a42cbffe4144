@@ -1,0 +1,12 @@
+def drops_by_l2(values):
+    ordered = sorted(values)
+    count = 0
+    left = 0
+    right = 0
+    limit = len(ordered)
+    while left < limit:
+        while right < limit and ordered[right] < ordered[left] + 6:
+            right = right + 1
+        count = count + (limit - right)
+        left = left + 1
+    return count

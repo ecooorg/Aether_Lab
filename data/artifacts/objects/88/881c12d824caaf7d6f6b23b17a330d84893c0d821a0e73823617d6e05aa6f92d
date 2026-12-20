@@ -1,0 +1,26 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "06784d6e0bfb020f424135ada30f6877b982b0ec",
+  "task": "drops_by_l3",
+  "source": "def drops_by_l3(values):\n    count = 0\n    sorted_seen = []\n    for x in values:\n        target = x + 10\n        low = 0\n        high = len(sorted_seen)\n        while low < high:\n            mid = (low + high) // 2\n            if sorted_seen[mid] < target:\n                low = mid + 1\n            else:\n                high = mid\n        count = count + (len(sorted_seen) - low)\n        sorted_seen.append(x)\n        sorted_seen.sort()\n    return count\n",
+  "prediction": {
+    "p_accept": 0.4712
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 4,
+      "tokens": 1331,
+      "seconds": 1.43
+    },
+    "critic_revised": false,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  }
+}

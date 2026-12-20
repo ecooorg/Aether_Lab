@@ -1,0 +1,27 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "d8d59145146074209be10cddc93ac64e772e55e2",
+  "task": "singles_sorted",
+  "source": "def singles_sorted(values):\n    counts = {}\n    for value in values:\n        if value not in counts:\n            counts[value] = 0\n        counts[value] = counts[value] + 1\n    result = []\n    for value in values:\n        if counts[value] == 1:\n            if value not in result:\n                result.append(value)\n    result.sort()\n    return result\n",
+  "prediction": {
+    "p_accept": 0.4126
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1330,
+      "seconds": 1.49
+    },
+    "critic_revised": true,
+    "feedback_records": 4
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "93560cacbad867cf0f7360b6c5ed2f37e5839a0fbaf4b5e1b4406bfc0181ed6b"
+  }
+}

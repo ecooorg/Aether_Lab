@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "024bba20143cd72250800bb0cfa33046ad3100ce",
+  "task": "drops_by_l3",
+  "source": "def drops_by_l3(values):\n    \"\"\"Number of index pairs i < j with values[i] - values[j] >= 10.\"\"\"\n    sorted_vals = sorted(values)\n    count = 0\n    j = 0\n    n = len(values)\n    for i in range(n):\n        while j < n and sorted_vals[i] - sorted_vals[j] >= 10:\n            j += 1\n        count += j\n    return count\n",
+  "prediction": {
+    "p_accept": 0.5
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50423380631",
+    "cost": {
+      "requests": 1,
+      "tokens": 523,
+      "seconds": 0.75
+    },
+    "strategy": {
+      "id": "s-863e485f43",
+      "genome": {
+        "style": "crossover",
+        "parent": "random",
+        "inspirations": 2
+      }
+    }
+  }
+}

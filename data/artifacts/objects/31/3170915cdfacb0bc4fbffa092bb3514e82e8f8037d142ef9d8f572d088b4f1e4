@@ -1,0 +1,26 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "ca5ddbaa1ecba055031786037cb35044e1fe2c46",
+  "task": "distinct_windows_l3",
+  "source": "def distinct_windows_l3(values):\n    \"\"\"Number of runs of 6 consecutive values that are all different; 0 if the list has fewer than 6 values.\"\"\"\n    if len(values) < 6:\n        return 0\n    count = 0\n    for i in range(len(values) - 5):\n        s = set()\n        for j in range(6):\n            s.add(values[i + j])\n        if len(s) == 6:\n            count = count + 1\n    return count\n",
+  "prediction": {
+    "p_accept": 0.3804
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 4,
+      "tokens": 1536,
+      "seconds": 1.41
+    },
+    "critic_revised": false,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.766624
+    },
+    "feedback_records": 1
+  }
+}

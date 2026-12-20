@@ -1,0 +1,17 @@
+def mod_run_l3(values):
+    """Length of the longest contiguous run whose values have the same remainder modulo 7 (Python %); 0 for an empty list."""
+    if not values:
+        return 0
+    max_len = 1
+    curr_len = 1
+    prev_rem = values[0] % 7
+    for v in values[1:]:
+        rem = v % 7
+        if rem == prev_rem:
+            curr_len += 1
+        else:
+            prev_rem = rem
+            curr_len = 1
+        if curr_len > max_len:
+            max_len = curr_len
+    return max_len

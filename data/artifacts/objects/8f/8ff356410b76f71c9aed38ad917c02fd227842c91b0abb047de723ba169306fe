@@ -1,0 +1,24 @@
+def drops_by_l3(values):
+    count = 0
+    sorted_values = []
+    for x in reversed(values):
+        low = 0
+        high = len(sorted_values)
+        target = x - 10
+        while low < high:
+            mid = (low + high) // 2
+            if sorted_values[mid] <= target:
+                high = mid
+            else:
+                low = mid + 1
+        count += low
+        low = 0
+        high = len(sorted_values)
+        while low < high:
+            mid = (low + high) // 2
+            if sorted_values[mid] < x:
+                low = mid + 1
+            else:
+                high = mid
+        sorted_values.insert(low, x)
+    return count

@@ -1,0 +1,19 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "b79a95e64d75a63ab19c4fc5db91b72e5b153bc0",
+  "task": "mod_run_l2",
+  "source": "def mod_run_l2(values):\n    if len(values) == 0:\n        return 0\n    best = [1] * len(values)\n    for i in range(len(values)):\n        for j in range(i):\n            if values[j] + values[i] == -5 and best[j] + 1 > best[i]:\n                best[i] = best[j] + 1\n    return max(best)\n",
+  "prediction": {
+    "p_accept": 0.6
+  },
+  "generator": {
+    "kind": "search",
+    "name": "lab-schema-search",
+    "program_schema": "subsequence",
+    "origin": "Aether_Genesis scripts/lab_programs.py",
+    "cost": {
+      "seconds": 0.5144
+    }
+  }
+}

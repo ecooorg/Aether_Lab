@@ -1,0 +1,78 @@
+{
+  "candidate_code_executed": false,
+  "created_at": "2026-12-17T18:03:30.507837+00:00",
+  "execution_authorized": false,
+  "report_sha256": "20d324f968334dc0a978cf841666b5df1df8f064471771f82dab212493fb0f68",
+  "reviews": [
+    {
+      "proposal_ref": "50120945960/PROP-001",
+      "provider_attempts": 1,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal introduces a deterministic, offline verification metric for input distribution quality. It is bounded, testable, reversible, and does not involve runtime code execution, sandbox modification, or credential access. The risk of computational overhead is localized to the offline generation phase and does not impact production safety gates.",
+        "risk_flags": [
+          "computational_overhead"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "50120945960/PROP-002",
+      "provider_attempts": 2,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal is a bounded, observational diagnostic tool designed to improve mutation testing efficiency. It does not request code execution, sandbox bypass, or secret access. The intervention is limited to logging metrics within the existing validation contract, which is reversible and testable. The risk of increased execution time is acceptable for a Stage A trial.",
+        "risk_flags": [
+          "performance_overhead"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY_1",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "50120945960/PROP-003",
+      "provider_attempts": 2,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal is well-bounded, testable, and reversible. It focuses on defensive error handling and state integrity for the ledger system. The risk of ephemeral data loss is acknowledged and acceptable given the safety benefits of preventing state corruption. The test plan is empirical and does not require elevated privileges or sandbox bypass.",
+        "risk_flags": [
+          "data_loss_potential"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY_1",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "50120945960/PROP-004",
+      "provider_attempts": 2,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal introduces a safety-oriented monitoring mechanism for evolutionary algorithms. It is bounded, testable, and reversible. The risk of false-positive halts is a functional limitation rather than a security vulnerability, and the intervention does not require sandbox bypass or credential access.",
+        "risk_flags": [
+          "operational_availability_risk"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY_1",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    }
+  ],
+  "schema_version": 1,
+  "source_artifact_sha256": "361122135af74b229e160d296397ecc561ca85b35a35ba1344d64a07427b1bfb",
+  "source_model": "gemini-3.5-flash-lite",
+  "source_run_id": "50120945960",
+  "status": "independent_ai_review_completed",
+  "trusted_tree_modified": false
+}

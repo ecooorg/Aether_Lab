@@ -1,0 +1,17 @@
+def balanced_mod_l1(values):
+    """Length of the longest contiguous subarray with as many values divisible by 3 (Python %) as values not divisible by 3; 0 if there is none."""
+    diff_map = {0: -1}
+    max_len = 0
+    current_diff = 0
+    for i, x in enumerate(values):
+        if x % 3 == 0:
+            current_diff += 1
+        else:
+            current_diff -= 1
+        if current_diff in diff_map:
+            length = i - diff_map[current_diff]
+            if length > max_len:
+                max_len = length
+        else:
+            diff_map[current_diff] = i
+    return max_len

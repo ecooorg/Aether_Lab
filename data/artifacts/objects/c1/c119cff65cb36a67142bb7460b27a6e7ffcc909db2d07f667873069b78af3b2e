@@ -1,0 +1,17 @@
+def subarrays_to_l1(values):
+    """Number of non-empty contiguous subarrays whose sum equals 5."""
+    count = 0
+    running_sum = 0
+    freq = {0: 1}
+    i = 0
+    while i < len(values):
+        running_sum = running_sum + values[i]
+        target = running_sum - 5
+        if target in freq:
+            count = count + freq[target]
+        if running_sum in freq:
+            freq[running_sum] = freq[running_sum] + 1
+        else:
+            freq[running_sum] = 1
+        i = i + 1
+    return count

@@ -1,0 +1,27 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "d71ea3db004bf9523343835d7d9c689a2aa35077",
+  "task": "longest_increasing_run",
+  "source": "def longest_increasing_run(values):\n    \"\"\"Length of the longest strictly increasing contiguous run; 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    max_len = 1\n    curr_len = 1\n    idx = 1\n    while idx < len(values):\n        if values[idx] > values[idx - 1]:\n            curr_len += 1\n        else:\n            if curr_len > max_len:\n                max_len = curr_len\n            curr_len = 1\n        idx += 1\n    if curr_len > max_len:\n        max_len = curr_len\n    return max_len\n",
+  "prediction": {
+    "p_accept": 0.8201
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1593,
+      "seconds": 7.47
+    },
+    "critic_revised": false,
+    "feedback_records": 4
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "3c98958a84bd9bcb70034b19c5171e4e0cce755b7ed197f1d3963edce983c2b1"
+  }
+}

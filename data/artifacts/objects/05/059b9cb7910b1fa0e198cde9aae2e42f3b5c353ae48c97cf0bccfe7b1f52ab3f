@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "50560e6f0ac5a8e312fc872194ced3c962324529",
+  "task": "lis_gap_l3",
+  "source": "def lis_gap_l3(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values each rise by at least 8; 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    dp = [1] * len(values)\n    max_len = 1\n    for i in range(len(values)):\n        for j in range(i):\n            if values[i] - values[j] >= 8:\n                if dp[j] + 1 > dp[i]:\n                    dp[i] = dp[j] + 1\n        if dp[i] > max_len:\n            max_len = dp[i]\n    return max_len\n",
+  "prediction": {
+    "p_accept": 0.5
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50273314700",
+    "cost": {
+      "requests": 2,
+      "tokens": 592,
+      "seconds": 4.89
+    },
+    "strategy": {
+      "id": "s-863e485f43",
+      "genome": {
+        "style": "crossover",
+        "parent": "random",
+        "inspirations": 2
+      }
+    }
+  }
+}

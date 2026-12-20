@@ -1,0 +1,10 @@
+def drops_by_l2(values):
+    ordered = sorted(values)
+    count = 0
+    j = 0
+    n = len(values)
+    for i in range(n):
+        while j < n and ordered[i] - ordered[j] >= 6:
+            j = j + 1
+        count = count + j
+    return count

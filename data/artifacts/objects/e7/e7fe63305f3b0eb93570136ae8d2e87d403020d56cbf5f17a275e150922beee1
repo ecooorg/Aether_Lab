@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "a2d72fbb8555c625968896275acba7b484db9a8c",
+  "task": "mod_run_l2",
+  "source": "def mod_run_l2(values):\n    \"\"\"Length of the longest contiguous run whose values have the same remainder modulo 4 (Python %); 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    reminders = [v % 4 for v in values]\n    runs = [1] + [int(reminders[i] == reminders[i-1]) for i in range(1, len(reminders))]\n    max_len = 0\n    curr_len = 0\n    for r in runs:\n        if r:\n            curr_len += 1\n        else:\n            curr_len = 1\n        if curr_len > max_len:\n            max_len = curr_len\n    return max_len\n",
+  "prediction": {
+    "p_accept": 0.8
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "49985798474",
+    "cost": {
+      "requests": 2,
+      "tokens": 1600,
+      "seconds": 1.76
+    },
+    "strategy": {
+      "id": "s-b232fa23b0",
+      "genome": {
+        "style": "refine_parent",
+        "parent": "best",
+        "inspirations": 1
+      }
+    }
+  }
+}

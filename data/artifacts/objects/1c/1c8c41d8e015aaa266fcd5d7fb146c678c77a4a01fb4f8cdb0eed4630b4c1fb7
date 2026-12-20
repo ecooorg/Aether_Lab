@@ -1,0 +1,9 @@
+def count_repeated(values):
+    seen = set()
+    result = set()
+    for value in values:
+        if value in seen:
+            result.add(value)
+        else:
+            seen.add(value)
+    return len(result)

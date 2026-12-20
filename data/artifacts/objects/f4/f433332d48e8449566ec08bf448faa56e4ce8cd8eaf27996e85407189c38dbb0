@@ -1,0 +1,25 @@
+def zigzag_l2(values):
+    if not values:
+        return 0
+    up = 0
+    down = 0
+    max_len = 0
+    for i in range(len(values)):
+        cur = values[i]
+        new_up = 1
+        new_down = 1
+        for j in range(i):
+            prev = values[j]
+            diff = cur - prev
+            if diff >= 3:
+                if down + 1 > new_up:
+                    new_up = down + 1
+            elif diff <= -3:
+                if up + 1 > new_down:
+                    new_down = up + 1
+        up = new_up
+        down = new_down
+        best = up if up > down else down
+        if best > max_len:
+            max_len = best
+    return max_len

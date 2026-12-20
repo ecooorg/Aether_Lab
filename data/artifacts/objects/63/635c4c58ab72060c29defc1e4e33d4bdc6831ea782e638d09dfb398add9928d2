@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "a2d72fbb8555c625968896275acba7b484db9a8c",
+  "task": "pairs_summing_l2",
+  "source": "def pairs_summing_l2(values):\n    \"\"\"Number of index pairs i < j with values[i] + values[j] == -3.\"\"\"\n    counts = []\n    seen = []\n    total = 0\n    for x in values:\n        target = -3 - x\n        idx = 0\n        found = 0\n        while idx < len(seen):\n            if seen[idx] == target:\n                found = counts[idx]\n                idx = len(seen)\n            else:\n                idx += 1\n        total += found\n        \n        match_idx = 0\n        added = 0\n        while match_idx < len(seen):\n            if seen[match_idx] == x:\n                counts[match_idx] += 1\n                added = 1\n                match_idx = len(seen)\n            else:\n                match_idx += 1\n        if added == 0:\n            seen.append(x)\n            counts.append(1)\n    return total\n",
+  "prediction": {
+    "p_accept": 0.25
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "49961463558",
+    "cost": {
+      "requests": 2,
+      "tokens": 1357,
+      "seconds": 1.55
+    },
+    "strategy": {
+      "id": "s-f4b3a5e1a2",
+      "genome": {
+        "style": "plain",
+        "parent": "none",
+        "inspirations": 0
+      }
+    }
+  }
+}

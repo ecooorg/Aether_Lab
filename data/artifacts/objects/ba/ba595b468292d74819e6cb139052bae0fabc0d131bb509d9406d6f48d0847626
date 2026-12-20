@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "a2d72fbb8555c625968896275acba7b484db9a8c",
+  "task": "first_repeat",
+  "source": "def first_repeat(values: list[int]) -> int:\n    seen = set()\n    for value in values:\n        if value in seen:\n            return value\n        seen.add(value)\n    return 0\n",
+  "prediction": {
+    "p_accept": 0.2
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50234334608",
+    "cost": {
+      "requests": 3,
+      "tokens": 879,
+      "seconds": 4.27
+    },
+    "strategy": {
+      "id": "s-863e485f43",
+      "genome": {
+        "style": "crossover",
+        "parent": "random",
+        "inspirations": 2
+      }
+    }
+  }
+}

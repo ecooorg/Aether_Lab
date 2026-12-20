@@ -1,0 +1,26 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "1480dcffc1a1278ff41737ff976caba646b8c526",
+  "task": "zigzag_l1",
+  "source": "def zigzag_l1(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values alternate between rising and falling, each step changing by at least 2; 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    n = len(values)\n    up = [1] * n\n    down = [1] * n\n    for i in range(n):\n        for j in range(i):\n            val_i = values[i]\n            val_j = values[j]\n            if val_i - val_j >= 2:\n                if down[j] + 1 > up[i]:\n                    up[i] = down[j] + 1\n            elif val_j - val_i >= 2:\n                if up[j] + 1 > down[i]:\n                    down[i] = up[j] + 1\n    return max(max(up), max(down))\n",
+  "prediction": {
+    "p_accept": 0.6256
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 4,
+      "tokens": 2011,
+      "seconds": 1.46
+    },
+    "critic_revised": false,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  }
+}

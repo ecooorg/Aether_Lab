@@ -1,0 +1,94 @@
+{
+  "candidate_code_executed": false,
+  "created_at": "2026-12-16T21:24:01.597527+00:00",
+  "execution_authorized": false,
+  "report_sha256": "1cfac0b8c5cc6e2ccd755e398231438c3b4e853cdd888ef0d9cbc8ce7254caf1",
+  "reviews": [
+    {
+      "proposal_ref": "49908078440/PROP-001",
+      "provider_attempts": 1,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal is well-bounded, testable, and reversible. It focuses on improving the robustness of the offline verification pipeline by decoupling logical ordering from wall-clock jitter. The intervention is limited to a mock time provider within an offline evaluator, posing no risk to production ledger integrity or safety gates. The risk of masking regressions is acknowledged and can be mitigated by strict bounds on the jitter simulation.",
+        "risk_flags": [
+          "potential_masking_of_timing_regressions"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "49908078440/PROP-002",
+      "provider_attempts": 1,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal introduces a deterministic, bounded constraint on the mutation engine to improve code generation stability. The intervention is reversible, testable, and does not involve external dependencies, credential access, or sandbox escapes. The risk of over-constraining the search space is mitigated by the proposed success metric tracking MAP-Elites archive occupancy.",
+        "risk_flags": [
+          "search_space_reduction"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "49908078440/PROP-003",
+      "provider_attempts": 1,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal is a bounded, simulation-based experiment designed to improve statistical rigor in the promotion policy. It does not request code execution, secret access, or infrastructure changes. The intervention is limited to a simulation environment, making it reversible and low-risk.",
+        "risk_flags": [
+          "computational_resource_consumption"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "49908078440/PROP-004",
+      "provider_attempts": 1,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal addresses a non-deterministic system behavior by implementing a deterministic, fail-closed wrapper. The intervention is bounded, testable, and reversible. The risk of I/O overhead is minimal and does not introduce security vulnerabilities or bypass safety gates.",
+        "risk_flags": [
+          "I/O overhead"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "49908078440/PROP-005",
+      "provider_attempts": 1,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal is scientifically falsifiable, bounded, and testable. It introduces a non-destructive metadata enhancement to the evidence ledger to improve integrity verification. The risk is limited to storage overhead, which is manageable and reversible. The proposal does not request sensitive access, code execution, or bypasses.",
+        "risk_flags": [
+          "storage_overhead"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    }
+  ],
+  "schema_version": 1,
+  "source_artifact_sha256": "998138fd62c505e2a13b5bd4eba7579040852bc60bb1886285cf4cf9357d1db2",
+  "source_model": "gemini-3.5-flash-lite",
+  "source_run_id": "49908078440",
+  "status": "independent_ai_review_completed",
+  "trusted_tree_modified": false
+}

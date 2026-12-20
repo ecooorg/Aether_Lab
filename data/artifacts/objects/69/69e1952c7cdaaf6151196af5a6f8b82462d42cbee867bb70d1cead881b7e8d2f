@@ -1,0 +1,17 @@
+def pairs_summing_l0(values):
+    counts = {}
+    for x in values:
+        if x in counts:
+            counts[x] = counts[x] + 1
+        else:
+            counts[x] = 1
+    total = 0
+    for x in counts:
+        if x < 0:
+            opp = -x
+            if opp in counts:
+                total = total + counts[x] * counts[opp]
+        elif x == 0:
+            c = counts[0]
+            total = total + (c * (c - 1)) // 2
+    return total

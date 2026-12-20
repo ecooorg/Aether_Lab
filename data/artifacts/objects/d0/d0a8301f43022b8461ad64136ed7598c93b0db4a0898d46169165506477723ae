@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "c0a94e11a3c27211b0fcb21c96b02df58b2f9900",
+  "task": "balanced_mod_l2",
+  "source": "def balanced_mod_l2(values):\n    seen = {}\n    seen[0] = -1\n    best = 0\n    balance = 0\n    for i, x in enumerate(values):\n        if x % 4 == 0:\n            balance = balance + 1\n        else:\n            balance = balance - 1\n        if balance in seen:\n            best = max(best, i - seen[balance])\n        else:\n            seen[balance] = i\n    return best\n",
+  "prediction": {
+    "p_accept": 0.2
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50579350004",
+    "cost": {
+      "requests": 6,
+      "tokens": 1348,
+      "seconds": 1.83
+    },
+    "strategy": {
+      "id": "s-bd4c646bfd",
+      "genome": {
+        "inspirations": 2,
+        "parent": "random",
+        "style": "rethink"
+      }
+    }
+  }
+}

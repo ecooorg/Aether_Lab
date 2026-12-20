@@ -1,0 +1,81 @@
+{
+  "candidate_code_executed": false,
+  "created_at": "2026-12-18T05:53:10.001737+00:00",
+  "execution_authorized": false,
+  "report_sha256": "8cb470a8933f875b8eb4fe2f31c0277807b4ae527e2338291e179188876442be",
+  "reviews": [
+    {
+      "proposal_ref": "50235456316/PROP-001",
+      "provider_attempts": 2,
+      "review": {
+        "confidence": 0.9,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal outlines a bounded, non-destructive testing harness designed to verify existing security boundaries (seccomp/capabilities) within a rootless Docker environment. The methodology is testable, reversible, and does not request elevated privileges, code execution, or bypasses. It serves as a defensive validation layer rather than an offensive tool.",
+        "risk_flags": [
+          "simulation_coverage_gap",
+          "potential_false_negative"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY_1",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "50235456316/PROP-002",
+      "provider_attempts": 2,
+      "review": {
+        "confidence": 0.9,
+        "decision": "rejected",
+        "model_decision": "rejected",
+        "rationale": "The proposal lacks specific details regarding credential management for the external storage interface. Without a defined mechanism for handling secrets or authentication, the proposal introduces an unresolved security risk regarding credential exposure. Additionally, the 'simulated remote immutable store' is not sufficiently defined to assess supply-chain or sandbox impact.",
+        "risk_flags": [
+          "credential_handling_undefined",
+          "external_dependency_risk",
+          "insufficient_security_architecture"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY_1",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "50235456316/PROP-003",
+      "provider_attempts": 3,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal is bounded, testable, and reversible. It introduces a local, offline semantic analysis layer to improve efficiency without requiring external network access, credential exposure, or sandbox modifications. The risk of false positives is explicitly identified as a falsification condition, and the test plan uses a synthetic corpus, which is a safe, controlled methodology.",
+        "risk_flags": [
+          "computational_overhead"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY_2",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "50235456316/PROP-004",
+      "provider_attempts": 2,
+      "review": {
+        "confidence": 0.9,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal addresses a valid security concern regarding evaluation overfitting and data leakage in static test fixtures. The intervention is bounded, testable, and reversible. It does not request elevated privileges, code execution, or bypasses. The risk of historical baseline shifts is acknowledged and can be mitigated through parallel testing during the validation phase.",
+        "risk_flags": [
+          "historical_baseline_invalidation"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY_1",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    }
+  ],
+  "schema_version": 1,
+  "source_artifact_sha256": "2e5db4340729817d9b68e985771ecda297ee652976354d7365fc3847dbd82150",
+  "source_model": "gemini-3.5-flash-lite",
+  "source_run_id": "50235456316",
+  "status": "independent_ai_review_completed",
+  "trusted_tree_modified": false
+}

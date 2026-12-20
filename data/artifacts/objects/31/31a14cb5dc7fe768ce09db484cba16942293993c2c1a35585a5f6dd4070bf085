@@ -1,0 +1,27 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "1b3658efb5eeca9f40b5cd32061ece2faaeae480",
+  "task": "repeated_in_order",
+  "source": "def repeated_in_order(values):\n    seen = set()\n    done = set()\n    result = []\n    for value in values:\n        if value not in seen:\n            if value not in done:\n                done.add(value)\n            else:\n                seen.add(value)\n                result.append(value)\n        else:\n            pass\n    return result\n",
+  "prediction": {
+    "p_accept": 0.3851
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 992,
+      "seconds": 4.86
+    },
+    "critic_revised": false,
+    "feedback_records": 4
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "c4ad09e8cf0bb179222ca65e309fa79470429d07ecbdec6c18f91be4b964b4cf"
+  }
+}

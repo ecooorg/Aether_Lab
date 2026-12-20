@@ -1,0 +1,27 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "bc5b1394f64c34bdda8df65d5f2aaa1542861943",
+  "task": "subarrays_to_l0",
+  "source": "def subarrays_to_l0(values):\n    \"\"\"Number of non-empty contiguous subarrays whose sum equals 0.\"\"\"\n    counts = {}\n    counts[0] = 1\n    current = 0\n    total = 0\n    for v in values:\n        current = current + v\n        if current in counts:\n            total = total + counts[current]\n            counts[current] = counts[current] + 1\n        else:\n            counts[current] = 1\n    return total\n",
+  "prediction": {
+    "p_accept": 0.6973
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 878,
+      "seconds": 5.39
+    },
+    "critic_revised": true,
+    "feedback_records": 0
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "f3a205900e45029a2fd475d4f74d2e3deeb6e0f12af166a69959a204293d2fc5"
+  }
+}

@@ -1,0 +1,15 @@
+def distinct_windows_l0(values):
+    """Number of runs of 2 consecutive values that are all different; 0 if the list has fewer than 2 values."""
+    if not values or len(values) < 2:
+        return 0
+    it = iter(values)
+    prev = next(it)
+    c = 0
+    while True:
+        curr = next(it, None)
+        if curr is None:
+            break
+        if prev != curr:
+            c += 1
+        prev = curr
+    return c

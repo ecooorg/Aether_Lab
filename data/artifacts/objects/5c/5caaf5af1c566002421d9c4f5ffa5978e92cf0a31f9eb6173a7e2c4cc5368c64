@@ -1,0 +1,64 @@
+{
+  "artifacts": [
+    {
+      "attestation_verified": true,
+      "path": "artifacts/security-audit/ci/report.json",
+      "role": "ci_policy_report",
+      "sha256": "67b89ea4fe86160ff203ec8e8b49f6126802902423d15258ad0002190f592538",
+      "signer_workflow": "ecooorg/Aether_Genesis/.github/workflows/ci.yml"
+    },
+    {
+      "attestation_verified": true,
+      "path": "artifacts/security-audit/runtime/Aether_Genesis/Aether_Genesis/artifacts/rootless/evidence-manifest.json",
+      "role": "rootless_runtime_manifest",
+      "sha256": "9f86e236b50c987e1d6ce36ad04fb90d60120602e07ed8e06c651ac8dc6ac680",
+      "signer_workflow": "ecooorg/Aether_Genesis/.github/workflows/rootless-docker-integration.yml"
+    },
+    {
+      "attestation_verified": true,
+      "path": "artifacts/security-audit/output/report.json",
+      "role": "independent_ai_audit_report",
+      "sha256": "d9134b245a689e54ef0e918c898f6fc80189a35565ac1d17c0378737da6e8c79",
+      "signer_workflow": "ecooorg/Aether_Genesis/.github/workflows/independent-ai-security-audit.yml"
+    },
+    {
+      "attestation_verified": true,
+      "path": "artifacts/security-audit/output/evidence.json",
+      "role": "independent_ai_audit_evidence",
+      "sha256": "2ee12f5199a533e21ff9b6364852d12c4c83fd85098f78b7bd0f80b0ae4170a0",
+      "signer_workflow": "ecooorg/Aether_Genesis/.github/workflows/independent-ai-security-audit.yml"
+    },
+    {
+      "attestation_verified": true,
+      "path": "artifacts/security-audit/prereq/ADVERSARIAL_REPORT/adversarial-report.json",
+      "role": "adversarial_report",
+      "sha256": "0692ba1d7fd8edbd09194bf28ddd3247cec8f1529697accd57672dd1aff7deab",
+      "signer_workflow": "ecooorg/Aether_Genesis/.github/workflows/adversarial.yml"
+    },
+    {
+      "attestation_verified": true,
+      "path": "artifacts/security-audit/prereq/RECOVERY_REPORT/recovery-report.json",
+      "role": "recovery_report",
+      "sha256": "76fa17e32c934020d74a2a215e97f9093744b75b14d42333f3b976edda22dd3f",
+      "signer_workflow": "ecooorg/Aether_Genesis/.github/workflows/recovery.yml"
+    },
+    {
+      "attestation_verified": true,
+      "path": "artifacts/security-audit/prereq/HOLDOUT_MANIFEST/holdout-manifest.json",
+      "role": "holdout_manifest",
+      "sha256": "9596714ca7c75aa1bdff9643e864f1c7efe6973e69211cf44f53068137c14526",
+      "signer_workflow": "ecooorg/Aether_Genesis/.github/workflows/holdout.yml"
+    },
+    {
+      "attestation_verified": true,
+      "path": "artifacts/security-audit/prereq/EVALUATOR_REPORT/evaluator-isolation-report.json",
+      "role": "evaluator_isolation_report",
+      "sha256": "ce10fc2b808830b3db5a374d2f893e14fcafe5ce68b59df48bc61d60bb22b517",
+      "signer_workflow": "ecooorg/Aether_Genesis/.github/workflows/evaluator.yml"
+    }
+  ],
+  "schema_version": 1,
+  "source_commit": "eda076dad8ac7be6507e5644d8bc59086ee7b3a4",
+  "verification_status": "verified",
+  "verified_at": "2026-12-19T05:37:21.651653+00:00"
+}

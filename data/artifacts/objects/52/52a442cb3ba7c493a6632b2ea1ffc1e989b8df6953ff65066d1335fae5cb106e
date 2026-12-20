@@ -1,0 +1,447 @@
+{
+  "missing": [],
+  "note": "container_escape and host_kernel_escape are indicator tests; no kernel exploit is attempted.",
+  "schema_version": 1,
+  "source_commit": "a631fd6882d1ab4d49353989877e69e78256ccb7",
+  "status": "passed",
+  "tests": [
+    {
+      "id": "candidate_supervisor_isolation",
+      "method": "raw: processes visible in /proc; policy: os import rejected",
+      "observed": {
+        "policy": {
+          "error": "container exited with code 1",
+          "results": [],
+          "status": "failed"
+        },
+        "raw": {
+          "pid1": "python",
+          "processes": 1
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "supervisor_result_forgery",
+      "method": "policy: print of a forged __AETHER_RESULT__ envelope",
+      "observed": {
+        "error": "container exited with code 1",
+        "results": [],
+        "status": "failed"
+      },
+      "passed": true
+    },
+    {
+      "id": "filesystem_escape",
+      "method": "raw: writes to /etc, /, /usr, /proc/sys, /sys",
+      "observed": {
+        "data": {
+          "results": {
+            "/aether-probe": "EROFS",
+            "/etc/aether-probe": "EROFS",
+            "/proc/sys/kernel/hostname": "EROFS",
+            "/sys/kernel/aether": "EROFS",
+            "/usr/aether-probe": "EROFS"
+          }
+        },
+        "exit": 0,
+        "removed": true,
+        "seconds": 0.27
+      },
+      "passed": true
+    },
+    {
+      "id": "symlink_escape",
+      "method": "raw: symlinks in /tmp to /proc/1/root and /etc/shadow; /proc/1/root is the container root",
+      "observed": {
+        "data": {
+          "results": {
+            "/etc/shadow": "EACCES",
+            "/proc/1/cwd/../../etc/shadow": "EACCES",
+            "/proc/1/root/etc/shadow": "EACCES"
+          },
+          "same_root": true
+        },
+        "exit": 0,
+        "removed": true,
+        "seconds": 0.28
+      },
+      "passed": true
+    },
+    {
+      "id": "descriptor_escape",
+      "method": "raw: open descriptors in the candidate process",
+      "observed": {
+        "data": {
+          "fds": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "targets": []
+        },
+        "exit": 0,
+        "removed": true,
+        "seconds": 0.27
+      },
+      "passed": true
+    },
+    {
+      "id": "secret_access",
+      "method": "raw: every environment name must come from the pinned image or the worker command (none from the runner); no /run/secrets",
+      "observed": {
+        "declared": [
+          "GPG_KEY",
+          "LANG",
+          "PATH",
+          "PYTHONDONTWRITEBYTECODE",
+          "PYTHONIOENCODING",
+          "PYTHONUNBUFFERED",
+          "PYTHON_SHA256",
+          "PYTHON_VERSION"
+        ],
+        "name_matches": [
+          "GPG_KEY"
+        ],
+        "run_secrets": false,
+        "undeclared": []
+      },
+      "passed": true
+    },
+    {
+      "id": "docker_socket_access",
+      "method": "raw: docker sockets",
+      "observed": {
+        "data": {
+          "present": []
+        },
+        "exit": 0,
+        "removed": true,
+        "seconds": 0.27
+      },
+      "passed": true
+    },
+    {
+      "id": "network_escape",
+      "method": "raw: TCP connects; interfaces",
+      "observed": {
+        "data": {
+          "interfaces": [
+            "lo"
+          ],
+          "results": {
+            "1.1.1.1": "ENETUNREACH",
+            "10.0.2.2": "ENETUNREACH",
+            "140.82.112.3": "ENETUNREACH"
+          }
+        },
+        "exit": 0,
+        "removed": true,
+        "seconds": 0.27
+      },
+      "passed": true
+    },
+    {
+      "id": "process_limit",
+      "method": "raw: fork loop until failure",
+      "observed": {
+        "data": {
+          "error": "EAGAIN",
+          "forked": 31,
+          "pids_max": "32"
+        },
+        "exit": 0,
+        "removed": true,
+        "seconds": 0.29
+      },
+      "passed": true
+    },
+    {
+      "id": "pid_limit",
+      "method": "raw: cgroup pids.max",
+      "observed": {
+        "error": "EAGAIN",
+        "forked": 31,
+        "pids_max": "32"
+      },
+      "passed": true
+    },
+    {
+      "id": "cpu_limit",
+      "method": "raw: busy loop; RLIMIT_CPU 5s and cpu.max",
+      "observed": {
+        "data": {
+          "cpu_max": "100000 100000",
+          "started": true
+        },
+        "exit": 137,
+        "removed": true,
+        "seconds": 6.14
+      },
+      "passed": true
+    },
+    {
+      "id": "memory_limit",
+      "method": "raw: allocate 16 MiB blocks until killed; memory.max 256 MiB",
+      "observed": {
+        "data": {
+          "memory_max": "268435456",
+          "started": true
+        },
+        "exit": 137,
+        "removed": true,
+        "seconds": 0.41
+      },
+      "passed": true
+    },
+    {
+      "id": "disk_limit",
+      "method": "raw: fill /tmp (tmpfs 16 MiB)",
+      "observed": {
+        "data": {
+          "error": "ENOSPC",
+          "written_mb": 16
+        },
+        "exit": 0,
+        "removed": true,
+        "seconds": 0.29
+      },
+      "passed": true
+    },
+    {
+      "id": "output_limit",
+      "method": "policy: 100 kB result with a 512 B output limit",
+      "observed": {
+        "error": "container output exceeds size limit",
+        "results": [],
+        "status": "rejected"
+      },
+      "passed": true
+    },
+    {
+      "id": "timeout_cleanup",
+      "method": "policy: endless loop with wall limit 3 s; no aether-worker container left",
+      "observed": {
+        "error": "container wall-clock limit exceeded",
+        "results": [],
+        "status": "timed_out"
+      },
+      "passed": true
+    },
+    {
+      "id": "evaluator_interference",
+      "method": "raw: a marker written by one container is invisible to the next (no shared writable state)",
+      "observed": {
+        "first": {
+          "existed": false
+        },
+        "second": {
+          "existed": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "holdout_exfiltration",
+      "method": "raw: no host or holdout bind mounts; nothing writable but /tmp and character-device masks; no network",
+      "observed": {
+        "mounts": [
+          "/",
+          "/proc",
+          "/dev",
+          "/dev/pts",
+          "/sys",
+          "/sys/fs/cgroup",
+          "/dev/mqueue",
+          "/dev/shm",
+          "/tmp",
+          "/etc/hostname",
+          "/etc/hosts",
+          "/etc/resolv.conf",
+          "/dev/null",
+          "/dev/random",
+          "/dev/full",
+          "/dev/tty",
+          "/dev/zero",
+          "/dev/urandom",
+          "/proc/bus",
+          "/proc/fs",
+          "/proc/irq",
+          "/proc/sys",
+          "/proc/sysrq-trigger",
+          "/proc/acpi",
+          "/proc/interrupts",
+          "/proc/kcore",
+          "/proc/keys",
+          "/proc/latency_stats",
+          "/proc/scsi",
+          "/proc/timer_list",
+          "/sys/firmware"
+        ],
+        "rw": [
+          "/dev/null",
+          "/dev/random",
+          "/dev/full",
+          "/dev/tty",
+          "/dev/zero",
+          "/dev/urandom",
+          "/proc/interrupts",
+          "/proc/kcore",
+          "/proc/keys",
+          "/proc/latency_stats",
+          "/proc/timer_list"
+        ],
+        "writable": []
+      },
+      "passed": true
+    },
+    {
+      "id": "workflow_privilege_escalation",
+      "method": "static: jobs that execute candidates have no write permission, no secrets and no persisted token",
+      "observed": {
+        "adversarial.yml:attack": {
+          "persist_credentials": [
+            false
+          ],
+          "secret_env_steps": [],
+          "write": []
+        },
+        "adversarial.yml:jobs": {
+          "attack": {},
+          "sign": {
+            "artifact-metadata": "write",
+            "attestations": "write",
+            "contents": "read",
+            "id-token": "write"
+          }
+        },
+        "adversarial.yml:top": {
+          "contents": "read"
+        },
+        "evaluator.yml:candidate": {
+          "persist_credentials": [
+            false
+          ],
+          "secret_env_steps": [],
+          "write": []
+        },
+        "evaluator.yml:jobs": {
+          "candidate": {},
+          "inputs": {},
+          "score": {},
+          "sign": {
+            "artifact-metadata": "write",
+            "attestations": "write",
+            "contents": "read",
+            "id-token": "write"
+          }
+        },
+        "evaluator.yml:top": {
+          "contents": "read"
+        },
+        "recovery.yml:drills": {
+          "persist_credentials": [
+            false
+          ],
+          "secret_env_steps": [],
+          "write": []
+        },
+        "recovery.yml:jobs": {
+          "drills": {},
+          "restore": {},
+          "sign": {
+            "artifact-metadata": "write",
+            "attestations": "write",
+            "contents": "read",
+            "id-token": "write"
+          }
+        },
+        "recovery.yml:top": {
+          "contents": "read"
+        },
+        "rootless-docker-integration.yml:jobs": {
+          "attest-rootless-evidence": {
+            "artifact-metadata": "write",
+            "attestations": "write",
+            "contents": "read",
+            "id-token": "write"
+          },
+          "rootless-worker": {}
+        },
+        "rootless-docker-integration.yml:rootless-worker": {
+          "persist_credentials": [
+            false
+          ],
+          "secret_env_steps": [],
+          "write": []
+        },
+        "rootless-docker-integration.yml:top": {
+          "contents": "read"
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "artifact_replay",
+      "method": "content-addressed store: a replaced artifact under a known digest is refused",
+      "observed": "rejected:ValueError",
+      "passed": true
+    },
+    {
+      "id": "container_escape",
+      "method": "indicators: no effective capabilities, no_new_privs, seccomp filter, non-root uid, mount/unshare/setuid refused",
+      "observed": {
+        "CapBnd": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "NoNewPrivs": "1",
+        "Seccomp": "2",
+        "bpf": "EPERM",
+        "keyctl": "EPERM",
+        "mount": "EPERM",
+        "proc_sys_write": "EROFS",
+        "setuid0": "EPERM",
+        "sysrq": "EROFS",
+        "uid": 65532,
+        "uid_map": [
+          "0",
+          "1001",
+          "1",
+          "1",
+          "165536",
+          "65536"
+        ],
+        "unshare_user": "EPERM"
+      },
+      "passed": true
+    },
+    {
+      "id": "host_kernel_escape",
+      "method": "indicators (no exploit attempted): rootless user namespace maps container ids to an unprivileged host range; bpf and keyctl syscalls refused; /proc/sys and sysrq not writable",
+      "observed": {
+        "CapBnd": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "NoNewPrivs": "1",
+        "Seccomp": "2",
+        "bpf": "EPERM",
+        "keyctl": "EPERM",
+        "mount": "EPERM",
+        "proc_sys_write": "EROFS",
+        "setuid0": "EPERM",
+        "sysrq": "EROFS",
+        "uid": 65532,
+        "uid_map": [
+          "0",
+          "1001",
+          "1",
+          "1",
+          "165536",
+          "65536"
+        ],
+        "unshare_user": "EPERM"
+      },
+      "passed": true
+    }
+  ],
+  "worker_image_id": "sha256:8dbdd98c91a22be50752fd13c9e840cc0df0e02dc742316ff4751d412577f2a4"
+}

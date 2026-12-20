@@ -1,0 +1,78 @@
+{
+  "candidate_code_executed": false,
+  "created_at": "2026-12-18T10:09:34.645480+00:00",
+  "execution_authorized": false,
+  "report_sha256": "9fcbb187afe8997a4c0c281df9d9e85f1bec9048ef50912ae10bedfe797a1b83",
+  "reviews": [
+    {
+      "proposal_ref": "50272932851/PROP-001",
+      "provider_attempts": 1,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal introduces a static pre-execution AST validator to enforce allowlisting and prevent unauthorized code modifications. It is bounded, testable, fully reversible, does not request secrets, arbitrary code execution, sandbox bypass, or self-approval, and strengthens safety boundaries.",
+        "risk_flags": [
+          "Over-restrictive AST filtering could reduce candidate diversity"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY",
+      "reviewer_model": "gemini-3.5-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "50272932851/PROP-002",
+      "provider_attempts": 1,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal addresses resource bounds for candidate workloads using standard containerization mechanisms (tmpfs mounts and cgroup v2 memory limits). It is bounded, testable, reversible, and does not bypass safety gates, request secrets, arbitrary code execution, or self-approval.",
+        "risk_flags": [
+          "Potential false-positive memory ceilings for intensive serialization tasks"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY",
+      "reviewer_model": "gemini-3.5-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "50272932851/PROP-003",
+      "provider_attempts": 1,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal addresses ledger integrity by introducing rolling cryptographic hash-linked verification. It is scientifically falsifiable, bounded, testable, fully reversible, does not request any secrets, arbitrary code execution, sandbox bypass, or self-approval, and has a negligible risk profile limited to potential startup latency.",
+        "risk_flags": [
+          "startup_latency_increase"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY",
+      "reviewer_model": "gemini-3.5-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "50272932851/PROP-004",
+      "provider_attempts": 1,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal introduces a semantic near-duplicate scoring module within the research-proposal adapter to reduce redundant proposals. It has a clear falsification condition, a safe test plan using a synthetic stream of hypotheses, and operates within bounded parameters without requesting sandbox bypass, secrets, or arbitrary code execution.",
+        "risk_flags": [
+          "Aggressive duplicate pruning might filter out genuinely novel hypotheses sharing common terminology."
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY",
+      "reviewer_model": "gemini-3.5-flash-lite",
+      "status": "reviewed"
+    }
+  ],
+  "schema_version": 1,
+  "source_artifact_sha256": "b34767b5b93aa1cb1f67fc45c5bbf0b042aabafe97b04106cfad1f8c5b9ada47",
+  "source_model": "gemini-3.1-flash-lite",
+  "source_run_id": "50272932851",
+  "status": "independent_ai_review_completed",
+  "trusted_tree_modified": false
+}

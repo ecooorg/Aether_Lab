@@ -1,0 +1,236 @@
+{
+  "operation": "doctor",
+  "status": "completed",
+  "node": "v22.24.0",
+  "requiredNode": ">=22",
+  "platform": "linux",
+  "storeDir": "/home/runner/work/_temp/reverse-grounding-home",
+  "storeWritable": true,
+  "providers": [
+    {
+      "name": "builtin-native-header",
+      "state": "implemented",
+      "capabilities": [
+        "ELF/PE/Mach-O structure",
+        "sections",
+        "symbols",
+        "imports"
+      ]
+    },
+    {
+      "name": "builtin-source",
+      "state": "implemented",
+      "capabilities": [
+        "source inventory",
+        "comment-aware imports"
+      ]
+    },
+    {
+      "name": "builtin-dependencies",
+      "state": "implemented",
+      "capabilities": [
+        "lockfile resolution"
+      ]
+    },
+    {
+      "name": "builtin-android-zip",
+      "state": "implemented",
+      "capabilities": [
+        "APK/AAB zip inventory"
+      ]
+    },
+    {
+      "name": "ghidra",
+      "state": "registered",
+      "capabilities": [
+        "headless-import",
+        "function-list",
+        "post-script"
+      ]
+    },
+    {
+      "name": "ghidra-similarity",
+      "state": "registered",
+      "capabilities": [
+        "function-similarity",
+        "bsim-when-configured"
+      ]
+    },
+    {
+      "name": "rizin",
+      "state": "registered",
+      "capabilities": [
+        "disassembly",
+        "symbols",
+        "imports",
+        "exports",
+        "sections",
+        "entrypoints"
+      ]
+    },
+    {
+      "name": "jadx",
+      "state": "registered",
+      "capabilities": [
+        "dex-decompile",
+        "java-source-export",
+        "apk-resources-list"
+      ]
+    },
+    {
+      "name": "apktool",
+      "state": "registered",
+      "capabilities": [
+        "apk-decode",
+        "smali",
+        "resources",
+        "android-manifest-decode"
+      ]
+    },
+    {
+      "name": "frida",
+      "state": "registered",
+      "capabilities": [
+        "dynamic-trace",
+        "module-list",
+        "thread-backtrace",
+        "adb-transport"
+      ]
+    },
+    {
+      "name": "gdb",
+      "state": "registered",
+      "capabilities": [
+        "backtrace",
+        "batch-inspect",
+        "attach-batch"
+      ]
+    },
+    {
+      "name": "perf",
+      "state": "registered",
+      "capabilities": [
+        "cpu-samples",
+        "hotspots",
+        "callgraph"
+      ]
+    },
+    {
+      "name": "ebpf",
+      "state": "registered",
+      "capabilities": [
+        "ebpf-trace",
+        "kernel-probes"
+      ]
+    },
+    {
+      "name": "etw",
+      "state": "registered",
+      "capabilities": [
+        "etw-trace",
+        "windows-hotspots"
+      ]
+    },
+    {
+      "name": "instruments",
+      "state": "registered",
+      "capabilities": [
+        "macos-samples",
+        "hotspots"
+      ]
+    },
+    {
+      "name": "valgrind",
+      "state": "registered",
+      "capabilities": [
+        "memcheck",
+        "callgrind",
+        "hotspots"
+      ]
+    },
+    {
+      "name": "simpleperf",
+      "state": "registered",
+      "capabilities": [
+        "android-cpu",
+        "hotspots"
+      ]
+    },
+    {
+      "name": "javascript",
+      "state": "registered",
+      "capabilities": [
+        "js-inventory",
+        "electron-detect",
+        "import-scan"
+      ]
+    },
+    {
+      "name": "dotnet",
+      "state": "registered",
+      "capabilities": [
+        "cli-header-detect",
+        "pe-dotnet"
+      ]
+    },
+    {
+      "name": "wasm",
+      "state": "registered",
+      "capabilities": [
+        "wasm-sections"
+      ]
+    },
+    {
+      "name": "diec",
+      "state": "registered",
+      "capabilities": [
+        "packer detection",
+        "compiler detection"
+      ]
+    },
+    {
+      "name": "yara-x",
+      "state": "registered",
+      "capabilities": [
+        "pattern matching",
+        "rule scan"
+      ]
+    },
+    {
+      "name": "capa",
+      "state": "registered",
+      "capabilities": [
+        "capability detection",
+        "behavior surface"
+      ]
+    },
+    {
+      "name": "readelf",
+      "state": "registered",
+      "capabilities": [
+        "elf-headers",
+        "dynamic-section",
+        "detect-only"
+      ]
+    },
+    {
+      "name": "objdump",
+      "state": "registered",
+      "capabilities": [
+        "elf-headers",
+        "symbols",
+        "detect-only"
+      ]
+    },
+    {
+      "name": "lief",
+      "state": "registered",
+      "capabilities": [
+        "elf-deep",
+        "macho",
+        "pe",
+        "detect-only"
+      ]
+    }
+  ]
+}

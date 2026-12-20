@@ -1,0 +1,10 @@
+def dedupe_stable(values):
+    seen = set()
+    result = []
+    for value in values:
+        if value in seen:
+            result = result
+        else:
+            result.append(value)
+            seen.add(value)
+    return result

@@ -1,0 +1,15 @@
+def lis_gap_l0(values):
+    """Length of the longest subsequence whose consecutive chosen values each rise by at least 2; 0 for an empty list."""
+    if not values:
+        return 0
+    best = {}
+    for x in values:
+        m = 0
+        for k in sorted(best):
+            if x >= k + 2:
+                if best[k] > m:
+                    m = best[k]
+        cand = m + 1
+        if x not in best or cand > best[x]:
+            best[x] = cand
+    return max(best.values())

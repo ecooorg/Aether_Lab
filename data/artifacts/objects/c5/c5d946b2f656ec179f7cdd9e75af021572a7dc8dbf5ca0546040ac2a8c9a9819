@@ -1,0 +1,10 @@
+def drops_by_l1(values):
+    """Number of index pairs i < j with values[i] - values[j] >= 3."""
+    count = 0
+    bucket = sorted(values)
+    left = 0
+    for right in range(len(bucket)):
+        while bucket[right] - bucket[left] >= 3:
+            left += 1
+        count += left
+    return count

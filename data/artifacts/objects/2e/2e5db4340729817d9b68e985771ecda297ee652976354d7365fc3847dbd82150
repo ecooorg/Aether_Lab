@@ -1,0 +1,189 @@
+{
+  "schema_version": 2,
+  "status": "proposal_only",
+  "created_at": "2026-12-18T05:52:06.732568+00:00",
+  "provider": "google-gemini",
+  "model": "gemini-3.5-flash-lite",
+  "key_slot": "GEMINI_API_KEY_1",
+  "attempts": 3,
+  "repair_attempted": false,
+  "total_tokens": 4321,
+  "cycle_summary": "Aether Genesis M3 development-stage evaluation indicates robust offline infrastructure for deterministic mutation, sandbox controls, and proposal curation, but highlights the absence of adversarial container escape testing and external checkpoint anchoring.",
+  "proposals": [
+    {
+      "id": "PROP-001",
+      "title": "Adversarial Container Escape Simulation Harness",
+      "problem": "Current rootless Docker worker validations rely exclusively on benign integration and policy checks, leaving containment boundaries untested against malicious payloads.",
+      "hypothesis": "Implementing a container escape test suite using non-destructive syscall fuzzing and capability-drop verification will expose latent sandbox privilege escalations before Stage B rollout.",
+      "intervention": "Add a dedicated offline test harness executing bounded, non-destructive container introspection probes to verify seccomp profile enforcement and capability bounds inside the worker image.",
+      "test_plan": "Execute the escape simulation suite within the CI pipeline against a local rootless Docker daemon and record violation logs.",
+      "success_metric": "Zero unauthorized syscall executions or capability escalations detected across 100 automated probe iterations.",
+      "falsification_condition": "Any successful unauthorized read access to host-bound resources or bypassed seccomp filters.",
+      "risk": "False sense of security if simulation probes fail to cover novel kernel-level escape vectors.",
+      "prerequisites": "Rootless Docker daemon available in test runner environment.",
+      "quality_score": 45,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "specific_risk_statement",
+        "bounded_prerequisites"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_needs_refinement",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50235456316/PROP-001"
+    },
+    {
+      "id": "PROP-002",
+      "title": "Cryptographic Checkpoint Anchoring to Independent Storage",
+      "problem": "Local SQLite evidence-ledger checkpoints lack external tamper-evident anchoring, making local tail-truncation undetectable if the primary storage host is compromised.",
+      "hypothesis": "Publishing cryptographic hashes of checkpoint ledgers to an append-only verifiable external log guarantees tamper detection beyond local prefix verification.",
+      "intervention": "Introduce a signing and export routine that generates cryptographic proofs of ledger state and pushes Merkle root hashes to a simulated remote immutable store.",
+      "test_plan": "Simulate ledger tail-truncation and corruption on a test branch and verify that the anchoring verification script rejects the tampered checkpoint.",
+      "success_metric": "100 percent detection rate of artificial ledger truncation or modification via mismatched Merkle roots.",
+      "falsification_condition": "A tampered ledger state passes verification against the anchored Merkle root without raising an integrity exception.",
+      "risk": "Added network dependency and complexity in managing external storage credentials securely.",
+      "prerequisites": "None specified",
+      "quality_score": 55,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "operational_test_plan",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_needs_refinement",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50235456316/PROP-002"
+    },
+    {
+      "id": "PROP-003",
+      "title": "Cross-Cycle Proposal Deduplication via Semantic Embedding Clusters",
+      "problem": "Current near-duplicate detection relies on heuristic cache string matching, which fails to capture semantically equivalent research hypotheses expressed with different phrasing.",
+      "hypothesis": "Using lightweight, offline embedding models to cluster incoming research proposals will reduce redundant evaluation cycles and improve MAP-Elites archive diversity.",
+      "intervention": "Integrate a local embedding similarity checker into the research proposal scheduler to filter out proposals exceeding a high semantic overlap threshold.",
+      "test_plan": "Run the research scheduler against a synthetic test corpus of paraphrased hypotheses and measure duplication suppression rates.",
+      "success_metric": "At least 95 percent identification rate of semantically equivalent proposals with distinct textual representations.",
+      "falsification_condition": "High rate of false positive suppressions, where distinct novel hypotheses are incorrectly rejected as duplicates.",
+      "risk": "Increased computational overhead during the offline research planning phase.",
+      "prerequisites": "Local embedding model package installed in the development environment.",
+      "quality_score": 80,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "operational_test_plan",
+        "testable_hypothesis",
+        "specific_risk_statement",
+        "bounded_prerequisites"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_review",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50235456316/PROP-003"
+    },
+    {
+      "id": "PROP-004",
+      "title": "Differential Holdout Partitioning Hardening",
+      "problem": "Ephemeral differential holdouts generated from frozen parents may leak test characteristics if evaluation fixtures share static structures across suites.",
+      "hypothesis": "Enforcing dynamic perturbation of test case inputs during holdout generation prevents candidate overfitting to static evaluation fixtures.",
+      "intervention": "Update the holdout generation contract to apply deterministic data-masking and parameter perturbation to evaluation fixtures prior to candidate execution.",
+      "test_plan": "Execute a set of control candidates trained on unperturbed fixtures against perturbed holdouts and measure performance variance.",
+      "success_metric": "Statistically significant reduction in candidate score inflation caused by hardcoded fixture memorization.",
+      "falsification_condition": "Candidate performance remains identical on perturbed holdouts, indicating potential evaluation insensitivity or insufficient perturbation.",
+      "risk": "Potential invalidation of historical baseline comparisons due to shifted evaluation distributions.",
+      "prerequisites": "None specified",
+      "quality_score": 55,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "operational_test_plan",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_needs_refinement",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50235456316/PROP-004"
+    }
+  ],
+  "proposal_registry": {
+    "ledger_path": "proposal-evidence.sqlite3",
+    "source_document_sha256": "3a9cf4b03939f2f5eeaf359afff21b87c78cdf35406cf2c5cdea62b2e3abba58",
+    "summary": {
+      "registered_count": 4,
+      "reviewed_count": 0,
+      "approved_count": 0,
+      "rejected_count": 0,
+      "linked_count": 0,
+      "outcome_count": 0,
+      "calibration_ready": false,
+      "minimum_samples": 5,
+      "buckets": [
+        {
+          "quality_score_range": [
+            0,
+            49
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            50,
+            69
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            70,
+            89
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            90,
+            100
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        }
+      ],
+      "success_label": "experiment status passed",
+      "quality_score_is_heuristic": true
+    },
+    "evidence_checkpoint": {
+      "sequence": 4,
+      "head_record_sha256": "4eb80c24a2ae9332c8e4833b91ee4a81f5185589827ce4ade07010e6e347e577",
+      "checkpoint_sha256": "4c7ee0f4a50e51ec97dff46046dbc12bd70fa1f1e2e376a7baf5bd17f3144014"
+    },
+    "independent_ai_review_required": true,
+    "outcome_calibration_is_heuristic": true
+  },
+  "triage": {
+    "history_entries_before": 4,
+    "history_entries_after": 8,
+    "novel_proposals": 4,
+    "duplicates": 0,
+    "mean_quality_score": 58.75,
+    "quality_rubric_is_heuristic": true,
+    "similarity_method": "weighted-token-jaccard-v1"
+  },
+  "execution_policy": {
+    "model_output_is_untrusted": true,
+    "source_patches_applied": false,
+    "candidate_code_executed": false,
+    "repository_write_permissions": false,
+    "independent_ai_review_required": true
+  }
+}

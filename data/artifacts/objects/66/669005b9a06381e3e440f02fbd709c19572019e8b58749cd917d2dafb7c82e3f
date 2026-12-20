@@ -1,0 +1,36 @@
+{
+  "artifacts": [
+    {
+      "attestation_verified": true,
+      "path": "artifacts/security-audit/ci/report.json",
+      "role": "ci_policy_report",
+      "sha256": "f37124325fa4f7e79a66a60cd203f871d4c53d547ef2872e4c98375e5676338f",
+      "signer_workflow": "ecooorg/Aether_Genesis/.github/workflows/ci.yml"
+    },
+    {
+      "attestation_verified": true,
+      "path": "artifacts/security-audit/runtime/Aether_Genesis/Aether_Genesis/artifacts/rootless/evidence-manifest.json",
+      "role": "rootless_runtime_manifest",
+      "sha256": "a2479ec915eb350760b08bf7711afed8fb858020fde4571b52db56e7caa9ae19",
+      "signer_workflow": "ecooorg/Aether_Genesis/.github/workflows/rootless-docker-integration.yml"
+    },
+    {
+      "attestation_verified": true,
+      "path": "artifacts/security-audit/output/report.json",
+      "role": "independent_ai_audit_report",
+      "sha256": "b4767cdc0d0e2efae9c8790742508d43f2a25988c58e00d0bcfa9768bebba580",
+      "signer_workflow": "ecooorg/Aether_Genesis/.github/workflows/independent-ai-security-audit.yml"
+    },
+    {
+      "attestation_verified": true,
+      "path": "artifacts/security-audit/output/evidence.json",
+      "role": "independent_ai_audit_evidence",
+      "sha256": "cf17ad45875f74ef01ecd1fc6c61fcc3829f7b18b5b45fba2751762755e1d04d",
+      "signer_workflow": "ecooorg/Aether_Genesis/.github/workflows/independent-ai-security-audit.yml"
+    }
+  ],
+  "schema_version": 1,
+  "source_commit": "c848a5cb34a9e8f9f4dd8fdbcbb8fe26b3a57bde",
+  "verification_status": "verified",
+  "verified_at": "2026-12-14T19:55:42.412687+00:00"
+}

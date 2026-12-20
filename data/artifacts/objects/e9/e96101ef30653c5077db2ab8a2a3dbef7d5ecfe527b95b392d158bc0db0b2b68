@@ -1,0 +1,27 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "ce1b6b261c8a748940049991535fe3f68087dc6b",
+  "task": "run_length_encode",
+  "source": "def run_length_encode(values):\n    \"\"\"Run-length encoding as a flat list [value, count, value, count, ...].\"\"\"\n    if not values:\n        return []\n    out = []\n    p = values[0]\n    k = 0\n    for x in values:\n        if x == p:\n            k += 1\n        else:\n            out.append(p)\n            out.append(k)\n            p = x\n            k = 1\n    out.append(p)\n    out.append(k)\n    return out\n",
+  "prediction": {
+    "p_accept": 0.8828
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 2235,
+      "seconds": 1.19
+    },
+    "critic_revised": false,
+    "feedback_records": 4
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "efdc659f110238ee27373c6a834bc31e175d4205766ef0b552376328b1667d3d"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "47342a674265a6cb87091137e10809c464baf0ab",
+  "task": "distinct_windows_l0",
+  "source": "def distinct_windows_l0(values):\n    \"\"\"Number of runs of 2 consecutive values that are all different; 0 if the list has fewer than 2 values.\"\"\"\n    if not values or len(values) < 2:\n        return 0\n    it = iter(values)\n    prev = next(it)\n    c = 0\n    while True:\n        curr = next(it, None)\n        if curr is None:\n            break\n        if prev != curr:\n            c += 1\n        prev = curr\n    return c\n",
+  "prediction": {
+    "p_accept": 0.625
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50469163746",
+    "cost": {
+      "requests": 2,
+      "tokens": 1466,
+      "seconds": 1.27
+    },
+    "strategy": {
+      "id": "s-b232fa23b0",
+      "genome": {
+        "style": "refine_parent",
+        "parent": "best",
+        "inspirations": 1
+      }
+    }
+  }
+}

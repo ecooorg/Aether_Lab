@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "6d37f73beee305d12815d68b4252cd5c27b8f847",
+  "task": "balanced_brackets",
+  "source": "def balanced_brackets(values):\n    \"\"\"Codes 1='(' 2=')' 3='[' 4=']': return 1 if the sequence is balanced and properly nested, else 0; any other code makes it unbalanced.\"\"\"\n    stack = []\n    for code in values:\n        if code == 1:\n            stack.append(2)\n        elif code == 3:\n            stack.append(4)\n        elif code == 2 or code == 4:\n            if not stack:\n                return 0\n            if stack.pop() != code:\n                return 0\n        else:\n            return 0\n    return 0 if stack else 1\n",
+  "prediction": {
+    "p_accept": 0.9544
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1468,
+      "seconds": 79.3
+    },
+    "critic_revised": false,
+    "feedback_records": 4
+  }
+}

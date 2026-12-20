@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "d71ea3db004bf9523343835d7d9c689a2aa35077",
+  "task": "window_max_sum_l3",
+  "source": "def window_max_sum_l3(values):\n    if len(values) < 8:\n        return 0\n    windows = [sum(values[i:i+8]) for i in range(len(values) - 7)]\n    maximum = windows[0]\n    for value in windows:\n        if value > maximum:\n            maximum = value\n    return maximum\n",
+  "prediction": {
+    "p_accept": 0.9617
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 2124,
+      "seconds": 9.33
+    },
+    "critic_revised": true,
+    "feedback_records": 4
+  }
+}

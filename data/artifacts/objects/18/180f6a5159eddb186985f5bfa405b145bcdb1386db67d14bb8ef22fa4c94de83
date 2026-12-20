@@ -1,0 +1,9 @@
+def subarrays_to_l3(values):
+    counts = {0: 1}
+    current_sum = 0
+    ans = 0
+    for v in values:
+        current_sum = current_sum + v
+        ans = ans + counts.get(current_sum - 10, 0)
+        counts[current_sum] = counts.get(current_sum, 0) + 1
+    return ans

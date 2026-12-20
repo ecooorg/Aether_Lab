@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "564849043c67d24fbc56d90b96464d90128c459d",
+  "task": "singles_sorted",
+  "source": "def singles_sorted(values):\n    seen = set()\n    repeated = set()\n    for value in values:\n        if value not in seen:\n            seen.add(value)\n        else:\n            repeated.add(value)\n    result = list(seen - repeated)\n    result.sort()\n    return result\n",
+  "prediction": {
+    "p_accept": 0.3253
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1184,
+      "seconds": 1.16
+    },
+    "critic_revised": false,
+    "feedback_records": 4
+  }
+}

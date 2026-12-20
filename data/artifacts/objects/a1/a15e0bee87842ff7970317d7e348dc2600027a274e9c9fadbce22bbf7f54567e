@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "1.0",
+  "id": "f3070cfe-fb87-41fe-9625-ca6d12804479",
+  "target": "benchmark-pair",
+  "operation": "benchmark_comparison",
+  "status": "completed",
+  "generatedAt": "2026-12-18T09:42:18.838Z",
+  "host": {
+    "hostname": "runnervmee2he",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "findings": [
+    {
+      "beforeMeanMs": 31.12968633333333,
+      "afterMeanMs": 30.864762666666667,
+      "deltaMs": -0.264923666666661,
+      "changePercent": -0.8510322392262065,
+      "metrics": {
+        "cpuTimeMedianMs": {
+          "before": 10,
+          "after": 20,
+          "delta": 10,
+          "changePercent": 100
+        },
+        "cpuTimeVerdict": "insufficient_evidence",
+        "peakRssMedianBytes": {
+          "before": 46792704,
+          "after": 46796800,
+          "delta": 4096,
+          "changePercent": 0.008753501400560224
+        },
+        "peakRssVerdict": "insufficient_evidence",
+        "binarySizeBytes": {
+          "before": 124721368,
+          "after": 124721368,
+          "delta": 0,
+          "changePercent": 0
+        }
+      },
+      "improved": false,
+      "verdict": "insufficient_evidence",
+      "reason": "At least 5 successful runs per side are required (got 3 and 3).",
+      "environmentComparable": true,
+      "environmentDifferences": [],
+      "warnings": [],
+      "interpretation": "Not enough repeated runs to claim any difference; the mean change is descriptive only."
+    }
+  ],
+  "evidence": [],
+  "limitations": [
+    "A timing difference alone does not establish causality or functional equivalence.",
+    "Compare repeated runs under equivalent hardware, load, inputs and configuration.",
+    "Verdict: two-sided Mann-Whitney test (alpha 0.05) plus a bootstrap interval of the median shift that must exclude zero; at least 5 successful runs per side. The headline verdict is about wall-clock time; CPU time and peak RAM have their own verdicts under `metrics`, null when a side has no samples. Binary size is a plain difference."
+  ],
+  "errors": [],
+  "coverage": {
+    "examined": true,
+    "complete": true,
+    "notes": []
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_genesis",
+  "project_sha": "fd7023d5a80f66ceb90978606887c56d4084dcb1",
+  "task": "min_coins",
+  "source": "def min_coins(values):\n    if len(values) == 0:\n        return -1\n    target = values[0]\n    if target == 0:\n        return 0\n    if target < 0:\n        return -1\n    items = [v for v in values[1:] if v > 0]\n    big = target + 1\n    best = [0] + [big] * target\n    for amount in range(1, target + 1):\n        for item in items:\n            if item <= amount and best[amount - item] + 1 < best[amount]:\n                best[amount] = best[amount - item] + 1\n    if best[target] < big:\n        return best[target]\n    return -1\n",
+  "prediction": {
+    "p_accept": 0.5
+  },
+  "generator": {
+    "kind": "search",
+    "name": "genesis-program-schema-search",
+    "max_depth": 3,
+    "allocation": {
+      "call-chain-search": 4,
+      "skill-acquisition": 1,
+      "program-schema-search": 1
+    },
+    "cost": {
+      "seconds": 0.4444
+    }
+  }
+}

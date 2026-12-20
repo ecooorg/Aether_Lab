@@ -1,0 +1,23 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_genesis",
+  "project_sha": "a24f17e6bd23eab53c73b91e2ed1e24e35248b3a",
+  "task": "distinct_windows_l2",
+  "source": "def distinct_windows_l2(values):\n    count = 0\n    for i in range(len(values) - 4 + 1):\n        if len(set(values[i:i + 4])) == 4:\n            count = count + 1\n    return count\n",
+  "prediction": {
+    "p_accept": 0.5
+  },
+  "generator": {
+    "kind": "search",
+    "name": "genesis-program-schema-search",
+    "max_depth": 4,
+    "allocation": {
+      "call-chain-search": 4,
+      "skill-acquisition": 1,
+      "program-schema-search": 1
+    },
+    "cost": {
+      "seconds": 0.7498
+    }
+  }
+}

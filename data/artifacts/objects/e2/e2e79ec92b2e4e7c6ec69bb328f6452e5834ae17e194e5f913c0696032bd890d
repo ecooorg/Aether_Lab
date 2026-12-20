@@ -1,0 +1,21 @@
+def balanced_mod_l1(values):
+    """Length of the longest contiguous subarray with as many values divisible by 3 (Python %) as values not divisible by 3; 0 if there is none."""
+    prefix_sums = [0]
+    current = 0
+    for x in values:
+        if x % 3 == 0:
+            current += 1
+        else:
+            current -= 1
+        prefix_sums.append(current)
+    
+    seen = {}
+    max_len = 0
+    for i, val in enumerate(prefix_sums):
+        if val in seen:
+            length = i - seen[val]
+            if length > max_len:
+                max_len = length
+        else:
+            seen[val] = i
+    return max_len

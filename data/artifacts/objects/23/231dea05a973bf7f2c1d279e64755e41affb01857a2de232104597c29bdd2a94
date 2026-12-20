@@ -1,0 +1,12 @@
+def pairs_summing_l2(values):
+    counts = {}
+    total = 0
+    for x in values:
+        target = -3 - x
+        if target in counts:
+            total = total + counts[target]
+        if x in counts:
+            counts[x] = counts[x] + 1
+        else:
+            counts[x] = 1
+    return total

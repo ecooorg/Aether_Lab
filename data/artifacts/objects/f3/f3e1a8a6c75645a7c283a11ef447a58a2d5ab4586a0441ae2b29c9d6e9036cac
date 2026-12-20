@@ -1,0 +1,79 @@
+{
+  "candidate_code_executed": false,
+  "created_at": "2026-12-19T17:17:16.378838+00:00",
+  "execution_authorized": false,
+  "report_sha256": "938bf9aeea58a2680b1cb4c115c9b257fb78802aa333ba643cc7f2ea48c36c93",
+  "reviews": [
+    {
+      "proposal_ref": "50516057126/PROP-001",
+      "provider_attempts": 2,
+      "review": {
+        "confidence": 0.9,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal introduces static analysis constraints (AST depth limits and node-type blacklisting) to improve the security posture of candidate validation. The intervention is bounded, testable, and reversible. It does not request execution privileges or secret access, and it focuses on hardening the existing validation pipeline against obfuscation.",
+        "risk_flags": [
+          "potential_false_positives_in_validation",
+          "regression_risk_for_complex_benign_patches"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY_1",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "50516057126/PROP-002",
+      "provider_attempts": 2,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal is a bounded, testable, and reversible integration test focused on verifying existing safety mechanisms (fail-closed behavior) in the ledger system. It does not request elevated privileges, sandbox bypass, or code execution outside of the testing suite. The risks identified are limited to local filesystem locking, which is contained within the test environment.",
+        "risk_flags": [
+          "filesystem_locking_contention"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY_1",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "50516057126/PROP-003",
+      "provider_attempts": 2,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal is well-defined, testable, and reversible. It focuses on telemetry and monitoring of the MAP-Elites archive without modifying core evolutionary logic or requesting sensitive access. The risk of disrupting lineages is mitigated by the proposed synthetic testing phase.",
+        "risk_flags": [
+          "unintended_lineage_disruption"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY_1",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "50516057126/PROP-004",
+      "provider_attempts": 2,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal is a bounded, testable, and reversible diagnostic experiment designed to verify system determinism. It introduces a verification wrapper to detect non-deterministic behavior without requiring sandbox bypasses, arbitrary code execution, or access to sensitive credentials. The risk is limited to CI resource consumption, which is acceptable for a validation experiment.",
+        "risk_flags": [
+          "resource_consumption"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY_1",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    }
+  ],
+  "schema_version": 1,
+  "source_artifact_sha256": "745f6ca20addf3748bc710e8930fabaae576fba1ad7e6ed6ded295c3497b67c0",
+  "source_model": "gemini-3.5-flash-lite",
+  "source_run_id": "50516057126",
+  "status": "independent_ai_review_completed",
+  "trusted_tree_modified": false
+}

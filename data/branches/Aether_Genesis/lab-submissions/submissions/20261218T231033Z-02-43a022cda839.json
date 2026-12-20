@@ -1,0 +1,23 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_genesis",
+  "project_sha": "a631fd6882d1ab4d49353989877e69e78256ccb7",
+  "task": "drops_by_l1",
+  "source": "def drops_by_l1(values):\n    count = 0\n    for i in range(len(values)):\n        for j in range(i + 1, len(values)):\n            if values[i] - values[j] >= 3:\n                count = count + 1\n    return count\n",
+  "prediction": {
+    "p_accept": 0.5
+  },
+  "generator": {
+    "kind": "search",
+    "name": "genesis-program-schema-search",
+    "max_depth": 3,
+    "allocation": {
+      "call-chain-search": 4,
+      "skill-acquisition": 1,
+      "program-schema-search": 1
+    },
+    "cost": {
+      "seconds": 0.4479
+    }
+  }
+}

@@ -1,0 +1,14 @@
+def zigzag_l0(values):
+    if not values:
+        return 0
+    res = 1
+    state = 0
+    for v in values:
+        if state == 0:
+            cur = v
+            state = 1
+        else:
+            if v != cur and abs(v - cur) >= 0:
+                res += 1
+                cur = v
+    return res

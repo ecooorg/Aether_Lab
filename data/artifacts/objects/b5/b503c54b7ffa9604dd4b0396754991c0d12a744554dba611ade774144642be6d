@@ -1,0 +1,209 @@
+{
+  "schemaVersion": "1.0",
+  "id": "e7257c8e-98b0-49a4-a0b4-d3d39dd9211e",
+  "target": "node",
+  "operation": "benchmark",
+  "status": "completed",
+  "generatedAt": "2026-12-18T09:42:18.157Z",
+  "host": {
+    "hostname": "aedaa2ee68c2",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "findings": [
+    {
+      "label": "benchmark",
+      "command": "node",
+      "args": [
+        "/workspace/.grounding-probe/fixtures/bench.js"
+      ],
+      "cwd": "/workspace/.grounding-probe/fixtures/mini-project",
+      "repetitionsRequested": 3,
+      "repetitionsCompleted": 3,
+      "warmupRequested": 0,
+      "warmupCompleted": 0,
+      "successfulRuns": 3,
+      "meanDurationMs": 30.864762666666667,
+      "medianDurationMs": 31.089768000000007,
+      "minDurationMs": 29.739305,
+      "maxDurationMs": 31.765215000000005,
+      "p95DurationMs": 31.765215000000005,
+      "stddevMs": 1.0315272085826614,
+      "madMs": 0.6754469999999984,
+      "outlierDurationsMs": [],
+      "ci95MeanMs": [
+        28.302100209460033,
+        33.4274251238733
+      ],
+      "meanCpuTimeMs": 16.666666666666668,
+      "medianCpuTimeMs": 20,
+      "maxCpuTimeMs": 20,
+      "medianPeakRssBytes": 46796800,
+      "maxPeakRssBytes": 46813184,
+      "resourceMetrics": {
+        "method": "proc",
+        "runsWithData": 3,
+        "runsMeasured": 3,
+        "available": true
+      },
+      "binaryPath": "/usr/local/bin/node",
+      "binarySizeBytes": 124721368,
+      "coldDurationMs": 31.765215000000005,
+      "coldPhase": "measured",
+      "warmMedianDurationMs": 30.414536500000004,
+      "environment": {
+        "os": {
+          "platform": "linux",
+          "release": "7.0.0-1024-azure",
+          "arch": "x64"
+        },
+        "cpu": {
+          "model": "AMD EPYC 7763 64-Core Processor",
+          "cores": 2
+        },
+        "noise": {
+          "loadAverage1m": 1.3,
+          "loadPerCore": 0.65,
+          "cpuGovernor": null,
+          "thermalMilliC": null,
+          "highLoad": false
+        },
+        "memoryTotalBytes": 16759398400,
+        "node": "v22.24.0",
+        "reverse": "4.101.0",
+        "target": {
+          "command": "node",
+          "args": [
+            "/workspace/.grounding-probe/fixtures/bench.js"
+          ]
+        },
+        "nonSecretEnvironment": {
+          "LANG": null,
+          "LC_ALL": null,
+          "TZ": null
+        },
+        "parameters": {
+          "repetitions": 3,
+          "warmupRuns": null,
+          "timeoutMs": 5000
+        }
+      },
+      "environmentNoiseDetected": false,
+      "hyperfineExport": {
+        "version": "1.0",
+        "date": "2026-12-18T09:42:18.156Z",
+        "results": [
+          {
+            "command": "node /workspace/.grounding-probe/fixtures/bench.js",
+            "mean": 0.030864762666666667,
+            "stddev": 0.0010315272085826615,
+            "median": 0.031089768000000007,
+            "user": null,
+            "system": null,
+            "min": 0.029739305,
+            "max": 0.031765215000000006,
+            "times": [
+              0.031765215000000006,
+              0.031089768000000007,
+              0.029739305
+            ]
+          }
+        ]
+      },
+      "warmups": [],
+      "runs": [
+        {
+          "durationMs": 31.765215000000005,
+          "cpuTimeMs": 20,
+          "peakRssBytes": 46813184,
+          "resources": {
+            "method": "proc",
+            "available": true,
+            "samples": 6,
+            "cpuTimeMs": 20,
+            "peakRssBytes": 46813184
+          },
+          "timedOut": false,
+          "stdout": "49995000",
+          "stderr": "",
+          "stdoutTruncated": false,
+          "stderrTruncated": false,
+          "processesTerminated": 0,
+          "exitCode": 0,
+          "signal": null,
+          "index": 1,
+          "phase": "measured",
+          "temperature": "cold"
+        },
+        {
+          "durationMs": 31.089768000000007,
+          "cpuTimeMs": 20,
+          "peakRssBytes": 46792704,
+          "resources": {
+            "method": "proc",
+            "available": true,
+            "samples": 6,
+            "cpuTimeMs": 20,
+            "peakRssBytes": 46792704
+          },
+          "timedOut": false,
+          "stdout": "49995000",
+          "stderr": "",
+          "stdoutTruncated": false,
+          "stderrTruncated": false,
+          "processesTerminated": 0,
+          "exitCode": 0,
+          "signal": null,
+          "index": 2,
+          "phase": "measured",
+          "temperature": "warm"
+        },
+        {
+          "durationMs": 29.739305,
+          "cpuTimeMs": 10,
+          "peakRssBytes": 46796800,
+          "resources": {
+            "method": "proc",
+            "available": true,
+            "samples": 6,
+            "cpuTimeMs": 10,
+            "peakRssBytes": 46796800
+          },
+          "timedOut": false,
+          "stdout": "49995000",
+          "stderr": "",
+          "stdoutTruncated": false,
+          "stderrTruncated": false,
+          "processesTerminated": 0,
+          "exitCode": 0,
+          "signal": null,
+          "index": 3,
+          "phase": "measured",
+          "temperature": "warm"
+        }
+      ],
+      "artifactPath": "/tmp/reverse-home/benchmarks/e7257c8e-98b0-49a4-a0b4-d3d39dd9211e.json"
+    }
+  ],
+  "evidence": [],
+  "limitations": [
+    "Per run: wall-clock duration, CPU time and peak RAM of the direct child. CPU time and RSS are SAMPLED (Linux /proc every 5 ms, macOS/POSIX `ps` every 25 ms, Windows PowerShell `Get-Process` every 75 ms), so they are lower bounds and very short runs may have no sample; Windows sampling has higher helper overhead. Disk/network I/O and hardware normalization are not measured.",
+    "Cold/warm: the first process started by one benchmark call is labelled `cold`, all later ones `warm`; the operating system file cache is not dropped, so `cold` means first start in this call, not a flushed cache.",
+    "Binary size is the size of the resolved command file (for an interpreter such as node it is the interpreter, not the script).",
+    "Statistics cover successful runs only (exit code 0, no timeout); warm-up runs are recorded but excluded. Fewer than 5 successful runs give no confidence-based verdict.",
+    "stdout/stderr are captured up to 1 MiB per stream (bytes); the excess is dropped and flagged as truncated.",
+    "On timeout the whole process tree is terminated, not only the direct child.",
+    "Children receive an allowlisted environment (see REVERSE_CHILD_ENV), not the full environment of the parent.",
+    "Run commands execute with the current user permissions. Use trusted commands and an isolated working directory.",
+    "Environment noise snapshot includes load average, CPU governor and thermal sensor where exposed; high host load (>0.8 per logical CPU) is flagged, not normalized away."
+  ],
+  "errors": [],
+  "coverage": {
+    "examined": true,
+    "complete": true,
+    "notes": [
+      "No shell is used; command and arguments are passed directly.",
+      "Each repetition is a fresh process."
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+def duplicates_sorted(values):
+    seen = set()
+    result = set()
+    for value in values:
+        if value in seen:
+            result.add(value)
+        seen.add(value)
+    return sorted(result)

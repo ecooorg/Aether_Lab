@@ -1,0 +1,90 @@
+{
+  "source_commit": "5637b86d6a9eff630f969df0902cf735de7b9319",
+  "candidates": {
+    "sum_of_values": [
+      {
+        "source": "def solve(values):\n    return sum(map(lambda x: x, values))\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return sum(map(lambda x: x, values))\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    def _sum(lst, acc):\n        if not lst:\n            return acc\n        return _sum(lst[1:], acc + lst[0])\n    return _sum(values, 0)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      }
+    ],
+    "maximum_or_zero": [
+      {
+        "source": "def solve(values):\n    return sorted(values)[-1] if values else 0\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return sorted(values)[-1] if values else 0\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return sorted(values)[-1] if values else 0\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      }
+    ],
+    "count_distinct": [
+      {
+        "source": "def solve(values):\n    unique_elements = []\n    for x in values:\n        is_new = True\n        for y in unique_elements:\n            if x == y:\n                is_new = False\n                break\n        if is_new:\n            unique_elements.append(x)\n    \n    count = 0\n    for _ in unique_elements:\n        count += 1\n    return count\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return len(dict.fromkeys(values))\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    unique_elements = []\n    for x in values:\n        is_new = True\n        for y in unique_elements:\n            if x == y:\n                is_new = False\n                break\n        if is_new:\n            unique_elements.append(x)\n    \n    count = 0\n    for _ in unique_elements:\n        count += 1\n    return count\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      }
+    ],
+    "count_positive_even": [
+      {
+        "source": "def solve(values):\n    return sum(1 for x in values if not (x <= 0 or x % 2))\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return sum(1 for x in values if x > 0 and not x % 2)\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return sum(1 for v in values if v > 0 and v % 2 == 0)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      }
+    ],
+    "second_largest_distinct": [
+      {
+        "source": "def solve(values):\n    first, second = None, None\n    for x in values:\n        if first is None or x > first:\n            second, first = first, x\n        elif x < first and (second is None or x > second):\n            second = x\n    return second if second is not None else 0\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    m1 = m2 = None\n    for v in values:\n        if m1 is None or v > m1:\n            m2, m1 = m1, v\n        elif m2 is None or (v > m2 and v != m1):\n            m2 = v\n        elif m1 is not None and m2 is not None and v > m2 and v != m1:\n            m2 = v\n    # A cleaner single-pass state-machine update for two distinct maximums:\n    m1 = -float('inf')\n    m2 = -float('inf')\n    for x in values:\n        if x > m1:\n            m2 = m1\n            m1 = x\n        elif m1 > x > m2:\n            m2 = x\n    return m2 if m2 != -float('inf') else 0\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    m1 = m2 = None\n    for v in values:\n        if m1 is None or v > m1:\n            m2 = m1\n            m1 = v\n        elif m2 is None or (v > m2 and v != m1):\n            m2 = v\n    return m2 if m2 is not None else 0\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      }
+    ]
+  }
+}

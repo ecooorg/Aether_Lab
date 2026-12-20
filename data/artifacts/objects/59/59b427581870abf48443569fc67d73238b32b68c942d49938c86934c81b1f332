@@ -1,0 +1,32 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "790721eea5b8698d9fbfc959786706297d008b3d",
+  "task": "drops_by_l0",
+  "source": "def drops_by_l0(values):\n    \"\"\"Number of index pairs i < j with values[i] - values[j] >= 1.\"\"\"\n    sorted_v = []\n    inv = 0\n    for x in values:\n        l = 0\n        r = len(sorted_v)\n        while l < r:\n            m = (l + r) // 2\n            if sorted_v[m] <= x:\n                l = m + 1\n            else:\n                r = m\n        inv = inv + (len(sorted_v) - l)\n        sorted_v.append(x)\n        sorted_v.sort()\n    return inv\n",
+  "prediction": {
+    "p_accept": 0.6454
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1210,
+      "seconds": 1.2
+    },
+    "critic_revised": false,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "a7c213835e21effd7be7d9974b951e3fdc95d3e3a42bee4e8ebc771768a844eb"
+  }
+}

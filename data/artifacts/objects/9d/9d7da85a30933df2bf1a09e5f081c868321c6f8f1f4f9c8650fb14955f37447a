@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "b79a95e64d75a63ab19c4fc5db91b72e5b153bc0",
+  "task": "subarrays_to_l1",
+  "source": "def subarrays_to_l1(values):\n    \"\"\"Number of non-empty contiguous subarrays whose sum equals 5.\"\"\"\n    count = 0\n    running_sum = 0\n    sums_seen = [0] * (len(values) + 1)\n    sums_seen[0] = 1\n    i = 0\n    while i < len(values):\n        running_sum = running_sum + values[i]\n        target = running_sum - 5\n        j = 0\n        while j <= i:\n            if running_sum - values.count(999999) * 0 - sums_seen_dummy_check_unused_if_needed_just_kidding_use_index:\n                pass\n            j = j + 1\n        i = i + 1\n    return count\n",
+  "prediction": {
+    "p_accept": 0.5556
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50323390491",
+    "cost": {
+      "requests": 2,
+      "tokens": 1678,
+      "seconds": 6.91
+    },
+    "strategy": {
+      "id": "s-b232fa23b0",
+      "genome": {
+        "style": "refine_parent",
+        "parent": "best",
+        "inspirations": 1
+      }
+    }
+  }
+}

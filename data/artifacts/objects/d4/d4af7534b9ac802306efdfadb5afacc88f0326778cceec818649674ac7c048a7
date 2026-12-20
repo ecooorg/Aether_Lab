@@ -1,0 +1,72 @@
+{
+  "source_commit": "1c3156885f983eee69b696450df49bb9f2e8acec",
+  "candidates": {
+    "sum_of_values": [],
+    "maximum_or_zero": [],
+    "count_distinct": [],
+    "count_positive_even": [],
+    "second_largest_distinct": [
+      {
+        "source": "def solve(values):\n    unique_vals = set(values)\n    if len(unique_vals) < 2:\n        return 0\n    max_val = max(unique_vals)\n    unique_vals.remove(max_val)\n    return max(unique_vals)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    unique_elements = set(values)\n    if len(unique_elements) < 2:\n        return 0\n    \n    largest = None\n    second = None\n    \n    for x in unique_elements:\n        if largest is None:\n            largest = x\n        elif x > largest:\n            second = largest\n            largest = x\n        elif second is None or x > second:\n            second = x\n            \n    if second is None:\n        return 0\n    return second\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": "c36f855c486f0a94c83d8e5557f81051e666772f38daabd61ce41fb63dd874e4"
+      },
+      {
+        "source": "def solve(values):\n    largest = None\n    second = None\n    for x in values:\n        if largest is None:\n            largest = x\n        elif x > largest:\n            second = largest\n            largest = x\n        elif x < largest:\n            if second is None:\n                second = x\n            elif x > second:\n                second = x\n        else:\n            pass\n    if second is None:\n        return 0\n    return second\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "c36f855c486f0a94c83d8e5557f81051e666772f38daabd61ce41fb63dd874e4"
+      }
+    ],
+    "rising_subsequence_gap2": [
+      {
+        "source": "def solve(values):\n    if not values:\n        return 0\n    dp = {}\n    best = 0\n    for v in values:\n        target = v - 2\n        prev_len = dp[target] if target in dp else 0\n        curr_len = prev_len + 1\n        v_len = dp[v] if v in dp else 0\n        if curr_len > v_len:\n            dp[v] = curr_len\n        if curr_len > best:\n            best = curr_len\n    return best\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    if len(values) == 0:\n        return 0\n    n = len(values)\n    dp = [1] * n\n    res = 1\n    for i in range(n):\n        for j in range(i):\n            if values[i] - values[j] >= 2:\n                if dp[j] + 1 > dp[i]:\n                    dp[i] = dp[j] + 1\n        if dp[i] > res:\n            res = dp[i]\n    return res\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "213441b2727658fb650c05fbe7324d739f4f0aaf26890b78afa2fafca002a864"
+      },
+      {
+        "source": "def solve(values):\n    if len(values) == 0:\n        return 0\n    n = len(values)\n    dp = [1] * n\n    res = 1\n    for i in range(n):\n        for j in range(i):\n            if values[i] - values[j] >= 2:\n                if dp[j] + 1 > dp[i]:\n                    dp[i] = dp[j] + 1\n        if dp[i] > res:\n            res = dp[i]\n    return res\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "213441b2727658fb650c05fbe7324d739f4f0aaf26890b78afa2fafca002a864"
+      }
+    ],
+    "subarrays_summing_to_3": [
+      {
+        "source": "def solve(values):\n    count = 0\n    current_sum = 0\n    prefix_sums = {0: 1}\n    for x in values:\n        current_sum = current_sum + x\n        target = current_sum - 3\n        if target in prefix_sums:\n            count = count + prefix_sums[target]\n        if current_sum in prefix_sums:\n            prefix_sums[current_sum] = prefix_sums[current_sum] + 1\n        else:\n            prefix_sums[current_sum] = 1\n    return count\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    count = 0\n    current_sum = 0\n    prefix_sums = {0: 1}\n    for x in values:\n        current_sum = current_sum + x\n        target = current_sum - 3\n        if target in prefix_sums:\n            count = count + prefix_sums[target]\n        if current_sum in prefix_sums:\n            prefix_sums[current_sum] = prefix_sums[current_sum] + 1\n        else:\n            prefix_sums[current_sum] = 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "6678bc3fd63a6e99ef3e804987a9a3d34c0508cb5f5ff0b4919594f920cc7b84"
+      },
+      {
+        "source": "def solve(values):\n    count = 0\n    current_sum = 0\n    prefix_sums = {0: 1}\n    for x in values:\n        current_sum = current_sum + x\n        target = current_sum - 3\n        if target in prefix_sums:\n            count = count + prefix_sums[target]\n        if current_sum in prefix_sums:\n            prefix_sums[current_sum] = prefix_sums[current_sum] + 1\n        else:\n            prefix_sums[current_sum] = 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "6678bc3fd63a6e99ef3e804987a9a3d34c0508cb5f5ff0b4919594f920cc7b84"
+      }
+    ],
+    "zigzag_subsequence": [],
+    "balanced_mod3_run": [],
+    "max_product_pair": []
+  }
+}

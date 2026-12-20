@@ -1,0 +1,26 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "8f80d44d855072069b446a7d69b65aa4cec71efe",
+  "task": "distinct_windows_l0",
+  "source": "def distinct_windows_l0(values):\n    \"\"\"Number of runs of 2 consecutive values that are all different; 0 if the list has fewer than 2 values.\"\"\"\n    count = 0\n    for i in range(len(values) - 1):\n        if not (values[i] == values[i + 1]):\n            count = count + 1\n    return count\n",
+  "prediction": {
+    "p_accept": 0.6697
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 7,
+      "tokens": 1113,
+      "seconds": 1.54
+    },
+    "critic_revised": false,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  }
+}

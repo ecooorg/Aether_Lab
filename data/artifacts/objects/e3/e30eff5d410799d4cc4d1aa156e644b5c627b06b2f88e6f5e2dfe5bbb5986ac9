@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "401a8e7c6f093d1e253f795d668b08d5175810ac",
+  "task": "zigzag_l0",
+  "source": "def zigzag_l0(values):\n    if not values:\n        return 0\n    t = (1, 1)\n    for i in range(1, len(values)):\n        if values[i] > values[i - 1]:\n            t = (t[1] + 1, t[1])\n        elif values[i] < values[i - 1]:\n            t = (t[0], t[0] + 1)\n    return max(t)\n",
+  "prediction": {
+    "p_accept": 0.8571
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50574155524",
+    "cost": {
+      "requests": 2,
+      "tokens": 1898,
+      "seconds": 1.65
+    },
+    "strategy": {
+      "id": "s-bd4c646bfd",
+      "genome": {
+        "inspirations": 2,
+        "parent": "random",
+        "style": "rethink"
+      }
+    }
+  }
+}

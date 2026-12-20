@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "89d9783652ae2eb4e6602768019f91f09f43711c",
+  "task": "zigzag_l1",
+  "source": "def zigzag_l1(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values alternate between rising and falling, each step changing by at least 2; 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    n = len(values)\n    up = [1] * n\n    down = [1] * n\n    for i, x in enumerate(values):\n        for j in range(i):\n            diff = x - values[j]\n            if diff >= 2 and down[j] + 1 > up[i]:\n                up[i] = down[j] + 1\n            elif diff <= -2 and up[j] + 1 > down[i]:\n                down[i] = up[j] + 1\n    return max(max(up), max(down))\n",
+  "prediction": {
+    "p_accept": 0.8
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50521764323",
+    "cost": {
+      "requests": 1,
+      "tokens": 1162,
+      "seconds": 0.9
+    },
+    "strategy": {
+      "id": "s-b232fa23b0",
+      "genome": {
+        "style": "refine_parent",
+        "parent": "best",
+        "inspirations": 1
+      }
+    }
+  }
+}

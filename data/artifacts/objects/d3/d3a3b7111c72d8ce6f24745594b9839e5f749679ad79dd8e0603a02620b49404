@@ -1,0 +1,22 @@
+# Independent AI Security Audit
+
+- Commit: 3a44a1808174f29e6608489b5e94789883b2ccc1
+- Decision: NO-GO
+- Auditor model(s): gemini-3.1-flash-lite, gemini-3.5-flash-lite
+- Findings: 1
+- Verified Critical/High: 1
+- Unverified Critical/High: 0
+- Second-model critic: gemini-3.1-flash-lite
+- Second-model decision: CONDITIONAL GO
+- Second-model critique completed: yes
+- Stage B authorized: no
+
+## Findings
+
+### HIGH: Checkout with default/scoped write permissions and persistent release credentials
+- File: .github/workflows/version-cycle.yml:46-50
+- Evidence verified: True
+- Confidence: 0.9
+- Attack path: An attacker with write access or via a compromised dependency/step can leverage the checked-out repository with push/write credentials to push unauthorized code or manipulate release tags.
+- Impact: Full compromise of repository contents and release integrity on the main branch.
+- Recommendation: Explicitly disable persistent credentials via `persist-credentials: false` or ensure strict token scoping and branch protections.

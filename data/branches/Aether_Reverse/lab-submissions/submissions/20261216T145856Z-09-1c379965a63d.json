@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "6d37f73beee305d12815d68b4252cd5c27b8f847",
+  "task": "first_repeat",
+  "source": "def first_repeat(values: list[int]) -> int:\n    seen = []\n    for value in values:\n        if value not in seen:\n            seen = seen + [value]\n        else:\n            return value\n    return 0\n",
+  "prediction": {
+    "p_accept": 0.1464
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 3,
+      "tokens": 731,
+      "seconds": 97.98
+    },
+    "critic_revised": true,
+    "feedback_records": 2
+  }
+}

@@ -1,0 +1,22 @@
+# Independent AI Security Audit
+
+- Commit: 92479bc84e73dcf6cb21d6f20b193ba5971e5d45
+- Decision: NO-GO
+- Auditor model(s): gemini-3.1-flash-lite, gemini-3.5-flash-lite
+- Findings: 1
+- Verified Critical/High: 1
+- Unverified Critical/High: 0
+- Second-model critic: gemini-3.1-flash-lite
+- Second-model decision: CONDITIONAL GO
+- Second-model critique completed: yes
+- Stage B authorized: no
+
+## Findings
+
+### HIGH: Scoped release credentials persist credentials on checkout in a write-enabled job
+- File: .github/workflows/version-cycle.yml:46-50
+- Evidence verified: True
+- Confidence: 0.95
+- Attack path: An attacker capable of modifying files or triggering code execution during the verify job or prior steps could leverage persistent credentials checked out without explicit `persist-credentials: false` to push unauthorized commits or tags back to the main branch.
+- Impact: Arbitrary code injection into the main branch, compromise of release tags, and supply-chain integrity violation.
+- Recommendation: Add `persist-credentials: false` to the checkout action or handle publishing via a restricted GitHub App token rather than retaining default workflow write permissions.

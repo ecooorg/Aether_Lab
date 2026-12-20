@@ -1,0 +1,27 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "dc99606d06558f285d9d13b80f26ff5f1c0bbf81",
+  "task": "min_coins",
+  "source": "def min_coins(values):\n    \"\"\"values[0] is a target amount, the rest are coin values with unlimited supply (ignore values <= 0): the minimum number of coins summing to the target, 0 for target 0, -1 if impossible or the list is empty.\"\"\"\n    if not values:\n        return -1\n    target = values[0]\n    if target == 0:\n        return 0\n    if target < 0:\n        return -1\n    coins = []\n    seen = set()\n    for c in values[1:]:\n        if c > 0 and c not in seen:\n            coins.append(c)\n            seen.add(c)\n    if not coins:\n        return -1\n    limit = target + 1\n    dp = [0] + [limit] * target\n    for i in range(1, target + 1):\n        for c in coins:\n            if c <= i:\n                if dp[i - c] + 1 < dp[i]:\n                    dp[i] = dp[i - c] + 1\n    return dp[target] if dp[target] < limit else -1\n",
+  "prediction": {
+    "p_accept": 0.8829
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 4,
+      "tokens": 2113,
+      "seconds": 1.64
+    },
+    "critic_revised": false,
+    "feedback_records": 4
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "9a0b66a0a95fce40ac1f5e0129aee0811818edf19a2fca30acbed97a30a2cab8"
+  }
+}

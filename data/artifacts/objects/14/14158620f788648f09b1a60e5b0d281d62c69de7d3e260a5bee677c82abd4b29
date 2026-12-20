@@ -1,0 +1,72 @@
+{
+  "source_commit": "f5b18968435424963cbb57b6c3dda6152e9ee2b9",
+  "candidates": {
+    "sum_of_values": [],
+    "maximum_or_zero": [],
+    "count_distinct": [
+      {
+        "source": "def solve(values):\n    unique_set = set()\n    for v in values:\n        if v not in unique_set:\n            unique_set.add = unique_set.add  # placeholder to maintain allowed syntax structure if needed, but we use assignment/mutation? Wait, .add is a method call, which is NOT allowed.\n    return len(unique_set)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    return len(set(values))\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "dc1f5785ca884beb64505d5ec129c2a4f1e5ead23014f4aa76cff90c4ebdc556"
+      },
+      {
+        "source": "def solve(values):\n    return len(set(values))\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "dc1f5785ca884beb64505d5ec129c2a4f1e5ead23014f4aa76cff90c4ebdc556"
+      }
+    ],
+    "count_positive_even": [
+      {
+        "source": "def solve(values):\n    count = 0\n    for x in values:\n        if x > 0:\n            if x % 2 == 0:\n                count = count + 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    count = 0\n    for x in values:\n        if x > 0:\n            if x % 2 == 0:\n                count = count + 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "fe2e9ea6eced4bfea50160f5dc6473239c483018ee2e610d869cab745c8a0e39"
+      },
+      {
+        "source": "def solve(values):\n    count = 0\n    for x in values:\n        if x > 0:\n            if x % 2 == 0:\n                count = count + 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "fe2e9ea6eced4bfea50160f5dc6473239c483018ee2e610d869cab745c8a0e39"
+      }
+    ],
+    "second_largest_distinct": [
+      {
+        "source": "def solve(values):\n    unique_vals = set(values)\n    if len(unique_vals) < 2:\n        return 0\n    max_val = max(unique_vals)\n    unique_vals.remove(max_val)\n    return max(unique_vals)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    largest = None\n    second = None\n    for x in values:\n        if largest is None:\n            largest = x\n        elif x > largest:\n            second = largest\n            largest = x\n        elif x < largest:\n            if second is None:\n                second = x\n            elif x > second:\n                second = x\n        # Note: if x == largest, we do nothing, which correctly ignores duplicates of the largest value.\n        # However, if x == second, we also do nothing, which correctly ignores duplicates of the second value.\n    if second is None:\n        return 0\n    return second\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "c36f855c486f0a94c83d8e5557f81051e666772f38daabd61ce41fb63dd874e4"
+      },
+      {
+        "source": "def solve(values):\n    largest = None\n    second = None\n    for x in values:\n        if largest is None:\n            largest = x\n        elif x > largest:\n            second = largest\n            largest = x\n        elif x < largest:\n            if second is None:\n                second = x\n            elif x > second:\n                second = x\n        # x == largest is ignored, which handles duplicates correctly\n    if second is None:\n        return 0\n    return second\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "c36f855c486f0a94c83d8e5557f81051e666772f38daabd61ce41fb63dd874e4"
+      }
+    ],
+    "rising_subsequence_gap2": [],
+    "subarrays_summing_to_3": [],
+    "zigzag_subsequence": [],
+    "balanced_mod3_run": [],
+    "max_product_pair": []
+  }
+}

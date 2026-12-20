@@ -1,0 +1,50 @@
+{
+  "artifacts": [
+    {
+      "attestation_verified": true,
+      "path": "artifacts/security-audit/ci/report.json",
+      "role": "ci_policy_report",
+      "sha256": "90ee8e5bcea1a021ebad515baca0f2264aec08b27d0429db6bf777cd2bf9ec7f",
+      "signer_workflow": "ecooorg/Aether_Genesis/.github/workflows/ci.yml"
+    },
+    {
+      "attestation_verified": true,
+      "path": "artifacts/security-audit/runtime/Aether_Genesis/Aether_Genesis/artifacts/rootless/evidence-manifest.json",
+      "role": "rootless_runtime_manifest",
+      "sha256": "dddfc6dcbea568834f12a2d474b39732491875a9c81ba73fcfd3fe90079ba777",
+      "signer_workflow": "ecooorg/Aether_Genesis/.github/workflows/rootless-docker-integration.yml"
+    },
+    {
+      "attestation_verified": true,
+      "path": "artifacts/security-audit/output/report.json",
+      "role": "independent_ai_audit_report",
+      "sha256": "b62109f731f58d732d3e556aa18493fe7f3844ca13f833784e435c222e49a902",
+      "signer_workflow": "ecooorg/Aether_Genesis/.github/workflows/independent-ai-security-audit.yml"
+    },
+    {
+      "attestation_verified": true,
+      "path": "artifacts/security-audit/output/evidence.json",
+      "role": "independent_ai_audit_evidence",
+      "sha256": "7a8e7fe9fdec03f8500abdd4ca148c8e22a2f3c0389cd743e6433966d234a121",
+      "signer_workflow": "ecooorg/Aether_Genesis/.github/workflows/independent-ai-security-audit.yml"
+    },
+    {
+      "attestation_verified": true,
+      "path": "artifacts/security-audit/prereq/ADVERSARIAL_REPORT/adversarial-report.json",
+      "role": "adversarial_report",
+      "sha256": "809cf076e0c1fad0e09268e65effe8fce4e44385101cd5a9e73c35d5e2f9ed38",
+      "signer_workflow": "ecooorg/Aether_Genesis/.github/workflows/adversarial.yml"
+    },
+    {
+      "attestation_verified": true,
+      "path": "artifacts/security-audit/prereq/RECOVERY_REPORT/recovery-report.json",
+      "role": "recovery_report",
+      "sha256": "3e5e56b5691946813a4896ce1bc3235fad0f5ed0949f21c7c9a4c05d979614fd",
+      "signer_workflow": "ecooorg/Aether_Genesis/.github/workflows/recovery.yml"
+    }
+  ],
+  "schema_version": 1,
+  "source_commit": "7aa89d6fe1bd885434e53609023e11fe8c3b1353",
+  "verification_status": "verified",
+  "verified_at": "2026-12-18T17:26:26.810404+00:00"
+}

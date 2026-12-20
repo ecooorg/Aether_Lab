@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "a2d72fbb8555c625968896275acba7b484db9a8c",
+  "task": "mod_run_l0",
+  "source": "def mod_run_l0(values):\n    \"\"\"Length of the longest contiguous run whose values have the same remainder modulo 2 (Python %); 0 for an empty list.\"\"\"\n    m = 0\n    c = 0\n    p = -1\n    for x in values:\n        r = x % 2\n        if r == p:\n            c += 1\n        else:\n            c = 1\n            p = r\n        if c > m:\n            m = c\n    return m\n",
+  "prediction": {
+    "p_accept": 0.8462
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "49994284562",
+    "cost": {
+      "requests": 1,
+      "tokens": 750,
+      "seconds": 3.94
+    },
+    "strategy": {
+      "id": "s-52b7c926e3",
+      "genome": {
+        "inspirations": 1,
+        "parent": "none",
+        "style": "refine_parent"
+      }
+    }
+  }
+}

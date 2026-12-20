@@ -1,0 +1,61 @@
+{
+  "candidate_code_executed": false,
+  "created_at": "2026-12-13T22:27:05.848993+00:00",
+  "execution_authorized": false,
+  "report_sha256": "2b66a27f385cc606a8a5274c351a314c3c4c163c844b8c4b3f58cbd8ea426677",
+  "reviews": [
+    {
+      "proposal_ref": "49172270474/PROP-001",
+      "provider_attempts": 2,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal aims to expand the feature descriptor space in the MAP-Elites archive to mitigate premature convergence. It is scientifically falsifiable, bounded, testable, reversible, and does not request secrets, arbitrary code execution, sandbox bypass, or safety gate modifications. The risks are limited to computational overhead and archive sparsity, which are well within acceptable experimental parameters.",
+        "risk_flags": [
+          "computational_overhead",
+          "archive_sparsity"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY_1",
+      "reviewer_model": "gemini-3.5-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "49172270474/PROP-002",
+      "provider_attempts": 2,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal focuses purely on optimizing mutation operator selection based on historical success rates (a statistical/algorithmic adjustment within standard bounds). It defines a clear falsification condition, test plan, and success metric. There are no requests for arbitrary code execution, sandbox bypass, secret access, or safety gate weakening. The risk of overfitting is noted and can be managed during evaluation.",
+        "risk_flags": [
+          "Over-fitting to specific task fixtures, potentially reducing generality"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY_1",
+      "reviewer_model": "gemini-3.5-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "49172270474/PROP-003",
+      "provider_attempts": 2,
+      "review": {
+        "confidence": 1.0,
+        "decision": "approved",
+        "model_decision": "approved",
+        "rationale": "The proposal introduces a benign dynamic fixture rotation policy for evolutionary training to improve generalization. It is scientifically falsifiable, bounded, testable, fully reversible, and does not request secrets, code execution, sandbox bypass, or bypass any safety gates.",
+        "risk_flags": []
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY_1",
+      "reviewer_model": "gemini-3.5-flash-lite",
+      "status": "reviewed"
+    }
+  ],
+  "schema_version": 1,
+  "source_artifact_sha256": "04fd83a9866f97f2a163eccf4ee22fd1d3cf5c574874bef890a6d818e31de077",
+  "source_model": "gemini-3.1-flash-lite",
+  "source_run_id": "49172270474",
+  "status": "independent_ai_review_completed",
+  "trusted_tree_modified": false
+}

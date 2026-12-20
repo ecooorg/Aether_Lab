@@ -1,0 +1,32 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "a117c0d73a6f5cdd89c01181c8f23583f59ac26a",
+  "task": "balanced_mod_l2",
+  "source": "def balanced_mod_l2(values):\n    \"\"\"Length of the longest contiguous subarray with as many values divisible by 4 (Python %) as values not divisible by 4; 0 if there is none.\"\"\"\n    seen = {0: -1}\n    pref = 0\n    max_len = 0\n    for i, x in enumerate(values):\n        if x % 4 == 0:\n            pref += 1\n        else:\n            pref -= 1\n        if pref in seen:\n            cur_len = i - seen[pref]\n            if cur_len > max_len:\n                max_len = cur_len\n        else:\n            seen[pref] = i\n    return max_len\n",
+  "prediction": {
+    "p_accept": 0.1357
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1170,
+      "seconds": 4.11
+    },
+    "critic_revised": true,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "4b1df64bfb39b44449259218b114bcf874d1f6ed9ac3e6d237db79d975af54ca"
+  }
+}

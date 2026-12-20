@@ -1,0 +1,14 @@
+def subarrays_to_l0(values):
+    """Number of non-empty contiguous subarrays whose sum equals 0."""
+    seen = {}
+    seen[0] = 1
+    current = 0
+    total = 0
+    for x in values:
+        current += x
+        if current in seen:
+            total += seen[current]
+            seen[current] += 1
+        else:
+            seen[current] = 1
+    return total

@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "c8c5326abc911cc1285e46e61f79959aa7f6f73f",
+  "task": "drops_by_l0",
+  "source": "def drops_by_l0(values):\n    \"\"\"Number of index pairs i < j with values[i] - values[j] >= 1.\"\"\"\n    ordered = sorted(values)\n    n = len(values)\n    count = 0\n    i = 0\n    while i < n:\n        j = i + 1\n        while j < n:\n            if ordered[i] == ordered[j]:\n                j = j + 1\n            else:\n                count = count + (j - i) * (n - j)\n                i = j\n                j = n\n        if j == n and i < n and ordered[i] == ordered[-1]:\n            i = n\n    bad = 0\n    for i in range(n):\n        for j in range(i + 1, n):\n            if values[i] == values[j]:\n                bad = bad + 1\n    total_inversion = 0\n    left = 0\n    while left < n:\n        right = left + 1\n        while right < n and ordered[left] == ordered[right]:\n            right = right + 1\n        count_val = right - left\n        greater_count = n - right\n        total_inversion = total_inversion + count_val * greater_count\n        left = right\n    return total_inversion\n",
+  "prediction": {
+    "p_accept": 0.5714
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50515519388",
+    "cost": {
+      "requests": 1,
+      "tokens": 962,
+      "seconds": 1.56
+    },
+    "strategy": {
+      "id": "s-158d3d677b",
+      "genome": {
+        "style": "rethink",
+        "parent": "none",
+        "inspirations": 2
+      }
+    }
+  }
+}

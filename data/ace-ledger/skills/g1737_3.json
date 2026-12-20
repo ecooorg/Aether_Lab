@@ -1,0 +1,78 @@
+{
+  "cost": {
+    "max_steps": 60
+  },
+  "counterexamples": [],
+  "depends_on": [
+    "count_distinct_odds"
+  ],
+  "evidence": {
+    "candidates": 4426,
+    "code_sha": "bc1416ee9391acf271feafe047afadc3b0baf23c",
+    "config_digest": "3e9a6c670d679ff8e3cf3d8652957769442ca8e3666abb575c6154684b6953eb",
+    "iterations": 1,
+    "learn_status": "converged",
+    "learner_version": "0.34.1",
+    "oracle_queries": 257,
+    "seed": 1736
+  },
+  "holdout": {
+    "accuracy": 1.0,
+    "seed": 1736,
+    "size": 100
+  },
+  "input_types": [
+    "list"
+  ],
+  "limitations": [
+    "Verified only on lists of at most 12 integers in [-9, 9].",
+    "Verified by holdout and counterexample search, not by proof."
+  ],
+  "output_type": "int",
+  "postconditions": [],
+  "preconditions": {
+    "input_type": "list",
+    "max_length": 12,
+    "value_range": [
+      -9,
+      9
+    ]
+  },
+  "program": "(mul_k:2 (@count_distinct_odds x))",
+  "skill_id": "g1737_3",
+  "status": "verified",
+  "task_family": "gen_d4",
+  "task_name": "g1737_3",
+  "training_examples": [
+    {
+      "input": [
+        -7,
+        1,
+        4,
+        9,
+        9,
+        -7,
+        9,
+        3,
+        -5,
+        3,
+        7
+      ],
+      "output": 12
+    },
+    {
+      "input": [],
+      "output": 0
+    },
+    {
+      "input": [
+        -9,
+        -9,
+        -9,
+        -5
+      ],
+      "output": 4
+    }
+  ],
+  "version": 1
+}

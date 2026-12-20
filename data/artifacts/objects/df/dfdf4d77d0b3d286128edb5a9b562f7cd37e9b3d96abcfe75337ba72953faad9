@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "b79a95e64d75a63ab19c4fc5db91b72e5b153bc0",
+  "task": "subarrays_to_l2",
+  "source": "def subarrays_to_l2(values):\n    count = 0\n    prefix_sums = [0] * (len(values) + 1)\n    for i in range(len(values)):\n        prefix_sums[i + 1] = prefix_sums[i] + values[i]\n    for i in range(len(prefix_sums)):\n        for j in range(i + 1, len(prefix_sums)):\n            if prefix_sums[j] - prefix_sums[i] == -4:\n                count = count + 1\n    return count\n",
+  "prediction": {
+    "p_accept": 0.4
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50334828285",
+    "cost": {
+      "requests": 3,
+      "tokens": 1159,
+      "seconds": 21.14
+    },
+    "strategy": {
+      "id": "s-b232fa23b0",
+      "genome": {
+        "style": "refine_parent",
+        "parent": "best",
+        "inspirations": 1
+      }
+    }
+  }
+}

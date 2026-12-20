@@ -1,0 +1,72 @@
+{
+  "source_commit": "ae557f12f61314faa838a8a92205f592ac0df3f4",
+  "candidates": {
+    "sum_of_values": [],
+    "maximum_or_zero": [],
+    "count_distinct": [
+      {
+        "source": "def solve(values):\n    unique_set = set(values)\n    return len(unique_set)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    return len(set(values))\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "dc1f5785ca884beb64505d5ec129c2a4f1e5ead23014f4aa76cff90c4ebdc556"
+      },
+      {
+        "source": "def solve(values):\n    return len(set(values))\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "dc1f5785ca884beb64505d5ec129c2a4f1e5ead23014f4aa76cff90c4ebdc556"
+      }
+    ],
+    "count_positive_even": [
+      {
+        "source": "def solve(values):\n    count = 0\n    for v in values:\n        if v > 0:\n            if v % 2 == 0:\n                count = count + 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    count = 0\n    for x in values:\n        if x > 0:\n            if x % 2 == 0:\n                count = count + 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "fe2e9ea6eced4bfea50160f5dc6473239c483018ee2e610d869cab745c8a0e39"
+      },
+      {
+        "source": "def solve(values):\n    count = 0\n    for x in values:\n        if x > 0:\n            if x % 2 == 0:\n                count = count + 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "fe2e9ea6eced4bfea50160f5dc6473239c483018ee2e610d869cab745c8a0e39"
+      }
+    ],
+    "second_largest_distinct": [
+      {
+        "source": "def solve(values):\n    unique_values = set(values)\n    if len(unique_values) < 2:\n        return 0\n    max_val = max(unique_values)\n    unique_values.remove(max_val)\n    return max(unique_values)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    largest = None\n    second = None\n    for x in values:\n        if largest is None:\n            largest = x\n        elif x > largest:\n            second = largest\n            largest = x\n        elif x < largest:\n            if second is None:\n                second = x\n            elif x > second:\n                second = x\n        # Note: if x == largest, we do nothing, which correctly handles duplicates.\n    if second is None:\n        return 0\n    return second\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "c36f855c486f0a94c83d8e5557f81051e666772f38daabd61ce41fb63dd874e4"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      }
+    ],
+    "rising_subsequence_gap2": [],
+    "subarrays_summing_to_3": [],
+    "zigzag_subsequence": [],
+    "balanced_mod3_run": [],
+    "max_product_pair": []
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "evidence_checkpoint": {
+    "checkpoint_sha256": "7761781115ea7f2b1531dad1b1ef979860896941dc88642241f4591d3c8d8b52",
+    "head_record_sha256": "22f8b3dbfcad9c5fab68a7ea9cba316da7f6ee8aa6f7d525684e086c786cd982",
+    "sequence": 24
+  },
+  "genesis_partition": "train",
+  "manifest_sha256": "f76c09ea33b7b55ef41b7b689e6d4d1e764ba15cae3875f8621cdb2e7c4da00c",
+  "schema_version": 1,
+  "source_code_executed": false,
+  "source_commit_sha": "3054c3f06f6e8c12279bfe0967e0002baf537d61",
+  "source_repository": "ecooorg/Cognitive_Lab",
+  "suites": [
+    {
+      "case_count": 4,
+      "source_path": "state/examples/ledger/skills/count_above_2.json",
+      "suite_id": "ace.train.count_above_2",
+      "suite_sha256": "49ec004608c0c774d2e976fcde52ab5495beb238f6d0d5510bd6e3d27a34a03a"
+    },
+    {
+      "case_count": 3,
+      "source_path": "state/examples/ledger/skills/sorted_unique.json",
+      "suite_id": "ace.train.sorted_unique",
+      "suite_sha256": "c6aaed9531278ebba12acf9ac11a2be4003c219d23b76b8eccc3adb397b577fe"
+    },
+    {
+      "case_count": 3,
+      "source_path": "state/examples/ledger/skills/sum_even.json",
+      "suite_id": "ace.train.sum_even",
+      "suite_sha256": "1be2776751037cfb173f8a0b4d946eb281a1348d802e0c975767e57aef3b8e97"
+    },
+    {
+      "case_count": 5,
+      "source_path": "state/examples/ledger/skills/sum_top3_unique.json",
+      "suite_id": "ace.train.sum_top3_unique",
+      "suite_sha256": "b8bf4358ebff52913b35adc4eb2a8fcc95c4c136ce0b0a86fde7d7ff2aa7d11e"
+    },
+    {
+      "case_count": 3,
+      "source_path": "state/examples/ledger/skills/top3_desc.json",
+      "suite_id": "ace.train.top3_desc",
+      "suite_sha256": "b7fc8d18b9b6e83ef29ac472f27283e24d7b0d3da10cb4ac3dac1741c0fff061"
+    },
+    {
+      "case_count": 3,
+      "source_path": "state/examples/ledger/skills/value_span.json",
+      "suite_id": "ace.train.value_span",
+      "suite_sha256": "147727d9022e91c65ae5cd9755b4ebeb0b25c02afcd38f9b6bdc4492261c324c"
+    }
+  ],
+  "transfer_benchmarks": [
+    {
+      "candidate_code_executed": false,
+      "generated_holdout_artifact": "transfer.count_above_2.json",
+      "generated_holdout_cases": 100,
+      "generated_holdout_suite_id": "ace-transfer.count_above_2.seed-7",
+      "generated_holdout_suite_sha256": "ffe3a153d7632427290a2fa020d6d001acd9f3e91dd169002d891c6b492b5e2b",
+      "holdout_kind": "genesis_generated_public_not_ace_hidden_holdout",
+      "reference_implementation": "genesis.ace-reference.v1",
+      "retention_accuracy": 1.0,
+      "seed": 7,
+      "skill_sha256": "98f1239d211b47226dedf1d2f3626e545c03a2ee3cf4e8a2c5ddfd945d13e212",
+      "task_name": "count_above_2",
+      "training_accuracy": 1.0,
+      "training_suite_sha256": "49ec004608c0c774d2e976fcde52ab5495beb238f6d0d5510bd6e3d27a34a03a",
+      "transfer_accuracy": 1.0,
+      "transfer_gap": 0.0
+    },
+    {
+      "candidate_code_executed": false,
+      "generated_holdout_artifact": "transfer.sorted_unique.json",
+      "generated_holdout_cases": 100,
+      "generated_holdout_suite_id": "ace-transfer.sorted_unique.seed-7",
+      "generated_holdout_suite_sha256": "875146f159e3379338a1d6181301784601246a4297e94e756f8726b2eda9f3a9",
+      "holdout_kind": "genesis_generated_public_not_ace_hidden_holdout",
+      "reference_implementation": "genesis.ace-reference.v1",
+      "retention_accuracy": 1.0,
+      "seed": 7,
+      "skill_sha256": "746a5fc8df75be3e8af73bf95d63a04e5eb76c1145f6c716a1ee826629950cb8",
+      "task_name": "sorted_unique",
+      "training_accuracy": 1.0,
+      "training_suite_sha256": "c6aaed9531278ebba12acf9ac11a2be4003c219d23b76b8eccc3adb397b577fe",
+      "transfer_accuracy": 1.0,
+      "transfer_gap": 0.0
+    },
+    {
+      "candidate_code_executed": false,
+      "generated_holdout_artifact": "transfer.sum_even.json",
+      "generated_holdout_cases": 100,
+      "generated_holdout_suite_id": "ace-transfer.sum_even.seed-7",
+      "generated_holdout_suite_sha256": "220cdba4395005ea13403606ecb426bdf23945e41ce9d52a7d32452f9d8456f3",
+      "holdout_kind": "genesis_generated_public_not_ace_hidden_holdout",
+      "reference_implementation": "genesis.ace-reference.v1",
+      "retention_accuracy": 1.0,
+      "seed": 7,
+      "skill_sha256": "b552586d69404d3d81d16882388a9077beddcae85ab951e9f88c3d33840f0128",
+      "task_name": "sum_even",
+      "training_accuracy": 1.0,
+      "training_suite_sha256": "1be2776751037cfb173f8a0b4d946eb281a1348d802e0c975767e57aef3b8e97",
+      "transfer_accuracy": 1.0,
+      "transfer_gap": 0.0
+    },
+    {
+      "candidate_code_executed": false,
+      "generated_holdout_artifact": "transfer.sum_top3_unique.json",
+      "generated_holdout_cases": 100,
+      "generated_holdout_suite_id": "ace-transfer.sum_top3_unique.seed-7",
+      "generated_holdout_suite_sha256": "b6f4281ebbbaf1328a0b13d650c09782ebccfe232eaeff1d56164c1305a7613a",
+      "holdout_kind": "genesis_generated_public_not_ace_hidden_holdout",
+      "reference_implementation": "genesis.ace-reference.v1",
+      "retention_accuracy": 1.0,
+      "seed": 7,
+      "skill_sha256": "445892d2c1b9671321db82d51f02aeb0ec2bcc23c22b951913eb31a8633154f7",
+      "task_name": "sum_top3_unique",
+      "training_accuracy": 1.0,
+      "training_suite_sha256": "b8bf4358ebff52913b35adc4eb2a8fcc95c4c136ce0b0a86fde7d7ff2aa7d11e",
+      "transfer_accuracy": 1.0,
+      "transfer_gap": 0.0
+    },
+    {
+      "candidate_code_executed": false,
+      "generated_holdout_artifact": "transfer.top3_desc.json",
+      "generated_holdout_cases": 100,
+      "generated_holdout_suite_id": "ace-transfer.top3_desc.seed-7",
+      "generated_holdout_suite_sha256": "8fa4ed70968182c9a3a45e9291f6b8f2818dd2b44533fbbf75730eb2fcf21a79",
+      "holdout_kind": "genesis_generated_public_not_ace_hidden_holdout",
+      "reference_implementation": "genesis.ace-reference.v1",
+      "retention_accuracy": 1.0,
+      "seed": 7,
+      "skill_sha256": "b059fde93dd63f13dc6d0e9053b6c5a53fb690be48d833ef0822038750d526bc",
+      "task_name": "top3_desc",
+      "training_accuracy": 1.0,
+      "training_suite_sha256": "b7fc8d18b9b6e83ef29ac472f27283e24d7b0d3da10cb4ac3dac1741c0fff061",
+      "transfer_accuracy": 1.0,
+      "transfer_gap": 0.0
+    },
+    {
+      "candidate_code_executed": false,
+      "generated_holdout_artifact": "transfer.value_span.json",
+      "generated_holdout_cases": 100,
+      "generated_holdout_suite_id": "ace-transfer.value_span.seed-7",
+      "generated_holdout_suite_sha256": "f0022ea615f24882ab0ba91df88bc53431372c6546b84b36485cef2af38ee89b",
+      "holdout_kind": "genesis_generated_public_not_ace_hidden_holdout",
+      "reference_implementation": "genesis.ace-reference.v1",
+      "retention_accuracy": 1.0,
+      "seed": 7,
+      "skill_sha256": "c71a3c8bfe3baf2dd4cdb3754fefb948f2f44a47d8e97b5c73fffbc302e54b77",
+      "task_name": "value_span",
+      "training_accuracy": 1.0,
+      "training_suite_sha256": "147727d9022e91c65ae5cd9755b4ebeb0b25c02afcd38f9b6bdc4492261c324c",
+      "transfer_accuracy": 1.0,
+      "transfer_gap": 0.0
+    }
+  ],
+  "trusted_tree_modified": false
+}

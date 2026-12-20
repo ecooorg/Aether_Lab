@@ -1,0 +1,17 @@
+def balanced_mod_l3(values):
+    """Length of the longest contiguous subarray with as many values divisible by 5 (Python %) as values not divisible by 5; 0 if there is none."""
+    seen = {0: -1}
+    pref = 0
+    best = 0
+    for i, v in enumerate(values):
+        if v % 5 == 0:
+            pref += 1
+        else:
+            pref -= 1
+        if pref in seen:
+            candidate = i - seen[pref]
+            if candidate > best:
+                best = candidate
+        else:
+            seen[pref] = i
+    return best

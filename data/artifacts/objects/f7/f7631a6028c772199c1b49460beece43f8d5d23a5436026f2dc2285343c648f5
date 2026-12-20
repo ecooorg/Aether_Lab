@@ -1,0 +1,30 @@
+# Independent AI Security Audit
+
+- Commit: b2736ea84166b62862d02a64a0dfdd4e6f7ab53b
+- Decision: NO-GO
+- Auditor model(s): gemini-3.1-flash-lite, gemini-3.5-flash-lite
+- Findings: 2
+- Verified Critical/High: 1
+- Unverified Critical/High: 1
+- Second-model critic: gemini-3.1-flash-lite
+- Second-model decision: CONDITIONAL GO
+- Second-model critique completed: yes
+- Stage B authorized: no
+
+## Findings
+
+### HIGH: Insufficient Verification of Gemini Review Response Structure and Provenance Binding
+- File: scripts/review_gemini_proposal.py:28-72
+- Evidence verified: True
+- Confidence: 0.85
+- Attack path: An attacker capable of poisoning or intercepting the Gemini model response (or exploiting model prompt injection vulnerabilities despite instructions) can return arbitrary decisions, confidences, and empty risk flags. Since the review script blindly parses and applies the decision without cryptographic signatures or cryptographic nonces bound to the specific prompt or target proposal hash inside the JSON payload itself, a malformed or spoofed review output could be accepted if the client session or transport is compromised.
+- Impact: Bypass of independent model review gates, allowing unauthorized or malicious research proposals to be marked as 'approved' in the evidence ledger.
+- Recommendation: Cryptographically sign review payloads using model-specific key materials or include the target proposal SHA-256 digest inside the signed review payload structure returned by the reviewer model.
+
+### CRITICAL: Release Workflow Uses Default GITHUB_TOKEN with Contents Write Permission
+- File: .github/workflows/version-cycle.yml:43-44
+- Evidence verified: False
+- Confidence: 0.95
+- Attack path: An attacker who can commit malicious code or compromise any job preceding or running within the version-cycle workflow can leverage the `contents: write` permission of the default `GITHUB_TOKEN` to push arbitrary commits and tags directly to the protected `main` branch, bypassing pull request reviews and governance checks.
+- Impact: Complete compromise of the repository source code and supply chain integrity via unauthorized direct pushes to `main`.
+- Recommendation: Restrict release mechanisms to use a dedicated fine-grained Personal Access Token (PAT) with minimal required scopes or a GitHub App with strict repository limitations rather than granting broad `contents: write` to the default workflow token.

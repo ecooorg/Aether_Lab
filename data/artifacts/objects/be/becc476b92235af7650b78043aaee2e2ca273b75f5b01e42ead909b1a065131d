@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "ebb5290a49edba3999dcd1f6bf3af7a938fd8cb6",
+  "task": "zigzag_l2",
+  "source": "def zigzag_l2(values):\n    if not values:\n        return 0\n    up = 0\n    down = 0\n    max_len = 0\n    for i in range(len(values)):\n        cur = values[i]\n        new_up = 1\n        new_down = 1\n        for j in range(i):\n            prev = values[j]\n            diff = cur - prev\n            if diff >= 3:\n                if down + 1 > new_up:\n                    new_up = down + 1\n            elif diff <= -3:\n                if up + 1 > new_down:\n                    new_down = up + 1\n        up = new_up\n        down = new_down\n        best = up if up > down else down\n        if best > max_len:\n            max_len = best\n    return max_len\n",
+  "prediction": {
+    "p_accept": 0.8889
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50491394270",
+    "cost": {
+      "requests": 1,
+      "tokens": 689,
+      "seconds": 0.95
+    },
+    "strategy": {
+      "id": "s-f4b3a5e1a2",
+      "genome": {
+        "style": "plain",
+        "parent": "none",
+        "inspirations": 0
+      }
+    }
+  }
+}

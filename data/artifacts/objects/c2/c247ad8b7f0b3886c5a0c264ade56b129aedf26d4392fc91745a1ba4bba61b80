@@ -1,0 +1,72 @@
+{
+  "source_commit": "d070126ed9863c8966a8fd6e80a847709fe1d779",
+  "candidates": {
+    "sum_of_values": [],
+    "maximum_or_zero": [],
+    "count_distinct": [],
+    "count_positive_even": [],
+    "second_largest_distinct": [],
+    "rising_subsequence_gap2": [],
+    "subarrays_summing_to_3": [
+      {
+        "source": "def solve(values):\n    prefix_sums = {}\n    prefix_sums[0] = 1\n    current_sum = 0\n    count = 0\n    for x in values:\n        current_sum = current_sum + x\n        target = current_sum - 3\n        if target in prefix_sums:\n            count = count + prefix_sums[target]\n        if current_sum in prefix_sums:\n            prefix_sums[current_sum] = prefix_sums[current_sum] + 1\n        else:\n            prefix_sums[current_sum] = 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    count = 0\n    current_sum = 0\n    prefix_sums = {0: 1}\n    for x in values:\n        current_sum = current_sum + x\n        target = current_sum - 3\n        if target in prefix_sums:\n            count = count + prefix_sums[target]\n        if current_sum in prefix_sums:\n            prefix_sums[current_sum] = prefix_sums[current_sum] + 1\n        else:\n            prefix_sums[current_sum] = 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "6678bc3fd63a6e99ef3e804987a9a3d34c0508cb5f5ff0b4919594f920cc7b84"
+      },
+      {
+        "source": "def solve(values):\n    count = 0\n    current_sum = 0\n    prefix_sums = {0: 1}\n    for x in values:\n        current_sum = current_sum + x\n        target = current_sum - 3\n        if target in prefix_sums:\n            count = count + prefix_sums[target]\n        if current_sum in prefix_sums:\n            prefix_sums[current_sum] = prefix_sums[current_sum] + 1\n        else:\n            prefix_sums[current_sum] = 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "6678bc3fd63a6e99ef3e804987a9a3d34c0508cb5f5ff0b4919594f920cc7b84"
+      }
+    ],
+    "zigzag_subsequence": [
+      {
+        "source": "def solve(values):\n    if not values:\n        return 0\n    n = len(values)\n    if n == 1:\n        return 1\n\n    up = 1\n    down = 1\n\n    for i in range(1, n):\n        diff = values[i] - values[i - 1]\n        if diff > 0:\n            up = down + 1\n        elif diff < 0:\n            down = up + 1\n        else:\n            pass\n\n    return max(up, down)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    if len(values) == 0:\n        return 0\n    up = 1\n    down = 1\n    for i in range(1, len(values)):\n        if values[i] > values[i - 1]:\n            up = down + 1\n        elif values[i] < values[i - 1]:\n            down = up + 1\n    return max(up, down)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "8afd8f18676a13825d1cac1d3095e1c9771f864e8dfc6d9ed4b9f9fd0fae13f8"
+      },
+      {
+        "source": "def solve(values):\n    if len(values) == 0:\n        return 0\n    up = 1\n    down = 1\n    for i in range(1, len(values)):\n        if values[i] > values[i - 1]:\n            up = down + 1\n        elif values[i] < values[i - 1]:\n            down = up + 1\n    return max(up, down)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "8afd8f18676a13825d1cac1d3095e1c9771f864e8dfc6d9ed4b9f9fd0fae13f8"
+      }
+    ],
+    "balanced_mod3_run": [
+      {
+        "source": "def solve(values):\n    counts = {0: -1}\n    diff = 0\n    max_len = 0\n    i = 0\n    while i < len(values):\n        val = values[i]\n        if val % 3 == 0:\n            diff = diff + 1\n        else:\n            diff = diff - 1\n        if diff in counts:\n            length = i - counts[diff]\n            if length > max_len:\n                max_len = length\n        else:\n            counts[diff] = i\n        i = i + 1\n    return max_len\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    # Map values divisible by 3 to 1, others to -1\n    # We look for the longest subarray with sum 0\n    # Using a dictionary to store the first occurrence of each prefix sum\n    prefix_sums = {0: -1}\n    current_sum = 0\n    max_len = 0\n    for i in range(len(values)):\n        if values[i] % 3 == 0:\n            current_sum = current_sum + 1\n        else:\n            current_sum = current_sum - 1\n        \n        if current_sum in prefix_sums:\n            length = i - prefix_sums[current_sum]\n            if length > max_len:\n                max_len = length\n        \n        if current_sum not in prefix_sums:\n            prefix_sums[current_sum] = i\n            \n    return max_len\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "897d1952ed31795431b45bc3ece450cc2e2e3b23a38c66d350fa91f52b0d1898"
+      },
+      {
+        "source": "def solve(values):\n    # Map values divisible by 3 to 1, others to -1\n    # We look for the longest subarray with sum 0\n    # Using a dictionary to store the first occurrence of each prefix sum\n    prefix_sums = {0: -1}\n    current_sum = 0\n    max_len = 0\n    for i in range(len(values)):\n        if values[i] % 3 == 0:\n            current_sum = current_sum + 1\n        else:\n            current_sum = current_sum - 1\n        \n        if current_sum in prefix_sums:\n            length = i - prefix_sums[current_sum]\n            if length > max_len:\n                max_len = length\n        else:\n            prefix_sums[current_sum] = i\n            \n    return max_len\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "897d1952ed31795431b45bc3ece450cc2e2e3b23a38c66d350fa91f52b0d1898"
+      }
+    ],
+    "max_product_pair": []
+  }
+}

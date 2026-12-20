@@ -1,0 +1,190 @@
+{
+  "schema_version": 2,
+  "status": "proposal_only",
+  "created_at": "2026-12-17T18:02:14.862758+00:00",
+  "provider": "google-gemini",
+  "model": "gemini-3.5-flash-lite",
+  "key_slot": "GEMINI_API_KEY_1",
+  "attempts": 3,
+  "repair_attempted": false,
+  "total_tokens": 4341,
+  "cycle_summary": "Aether Genesis M3 development-loop assessment confirms robust offline research planning, rootless Docker sandboxing, and deterministic integer-literal mutation baselines. Independent proposal review and inert code generation workflows are functional, while Stage B execution gates remain strictly closed pending adversarial escape testing and separate evaluator services.",
+  "proposals": [
+    {
+      "id": "PROP-001",
+      "title": "Offline Differential Holdout Entropy Verification",
+      "problem": "Ephemeral differential holdouts generated from frozen parents lack a formalized metric for input space coverage and collision resistance across concurrent trial batches.",
+      "hypothesis": "Adding an automated Shannon entropy calculation over holdout input parameters will ensure sufficient distribution variance and prevent regression to clustered test cases.",
+      "intervention": "Implement a deterministic entropy calculator within the holdout generation contract to measure input feature dispersion before batch dispatch.",
+      "test_plan": "Generate 1,000 synthetic holdout batches across varied fixture seeds and assert that normalized entropy scores consistently exceed 0.85.",
+      "success_metric": "Zero occurrences of low-entropy holdout clusters in 1,000 consecutive test runs.",
+      "falsification_condition": "Observed entropy scores falling below 0.85 on standard fixture sets during offline evaluation.",
+      "risk": "Increased computational overhead during offline holdout generation phases.",
+      "prerequisites": "None specified",
+      "quality_score": 75,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "explicit_falsification_condition",
+        "operational_test_plan",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_review",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50120945960/PROP-001"
+    },
+    {
+      "id": "PROP-002",
+      "title": "Deterministic Mutation Operator Coverage Analysis",
+      "problem": "Current integer-literal and AST mutation operators do not systematically track structural branch coverage of the mutated pure functions.",
+      "hypothesis": "Integrating a deterministic branch-coverage profiler into the mutation evaluation pipeline will identify dead mutation paths and improve search efficiency.",
+      "intervention": "Extend the mutation validation contract to record and log statement-level coverage metrics for every candidate variant against public fixtures.",
+      "test_plan": "Execute a full Stage A trial run using the multi-suite development evolution runner and verify that all generated candidate mutations exercise unique execution paths.",
+      "success_metric": "100% of accepted candidate mutations demonstrate non-zero incremental branch coverage over the baseline parent.",
+      "falsification_condition": "Detection of surviving candidate mutations that yield identical execution coverage profiles to their unmodified parents.",
+      "risk": "Slight increase in test execution duration per candidate trial.",
+      "prerequisites": "None specified",
+      "quality_score": 70,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "operational_test_plan",
+        "testable_hypothesis",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_review",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50120945960/PROP-002"
+    },
+    {
+      "id": "PROP-003",
+      "title": "Ledger-Tail Truncation Recovery Resilience",
+      "problem": "While local checkpoint prefix verification detects ledger-tail truncation, automatic recovery mechanisms for safely restoring last-known-good states require empirical validation under simulated corruption.",
+      "hypothesis": "Implementing a strict fallback restoration protocol to the nearest cryptographically verified checkpoint will prevent unhandled state corruption during abrupt coordinator termination.",
+      "intervention": "Add automated ledger rollback logic that validates SHA-256 hash-linked chains up to the last verified prefix and halts on unresolvable anomalies.",
+      "test_plan": "Inject artificial truncation into the SQLite evidence ledger across 50 test iterations and measure recovery success rates and state integrity.",
+      "success_metric": "100% deterministic detection and safe refusal or restoration to the last verified SHA-256 block without ledger corruption.",
+      "falsification_condition": "Failure of the coordinator to detect ledger tampering or attempting to load unverified truncated chains.",
+      "risk": "Potential loss of uncommitted ephemeral event data during rollback events.",
+      "prerequisites": "None specified",
+      "quality_score": 75,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "explicit_falsification_condition",
+        "operational_test_plan",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_review",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50120945960/PROP-003"
+    },
+    {
+      "id": "PROP-004",
+      "title": "MAP-Elites Archive Diversity Preservation Check",
+      "problem": "MAP-Elites occupancy reporting tracks behavioral bin distribution, but lacks an automated threshold alert for population collapse into a single behavioral niche.",
+      "hypothesis": "Enforcing a minimum active bin occupancy threshold within the archive management policy will preserve open-ended exploration and prevent premature convergence.",
+      "intervention": "Add an automated occupancy checker that halts candidate evolution lineages if active MAP-Elites bin count drops below 20% of total capacity.",
+      "test_plan": "Simulate 100 evolution cycles with highly constrained objective functions and verify that the archive policy successfully flags and halts on niche collapse.",
+      "success_metric": "Immediate flagging and safe halting of evolution runs when bin occupancy falls below the 20% threshold.",
+      "falsification_condition": "Evolution runs proceeding past severe niche collapse without triggering an active occupancy alert.",
+      "risk": "False-positive halts on highly specialized, narrow capability improvement tasks.",
+      "prerequisites": "None specified",
+      "quality_score": 55,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "operational_test_plan",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_needs_refinement",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50120945960/PROP-004"
+    }
+  ],
+  "proposal_registry": {
+    "ledger_path": "proposal-evidence.sqlite3",
+    "source_document_sha256": "5546ef17363da085688ea9a88d951aaf62e0732ffed91de762c0ef4e9ad341ba",
+    "summary": {
+      "registered_count": 4,
+      "reviewed_count": 0,
+      "approved_count": 0,
+      "rejected_count": 0,
+      "linked_count": 0,
+      "outcome_count": 0,
+      "calibration_ready": false,
+      "minimum_samples": 5,
+      "buckets": [
+        {
+          "quality_score_range": [
+            0,
+            49
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            50,
+            69
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            70,
+            89
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            90,
+            100
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        }
+      ],
+      "success_label": "experiment status passed",
+      "quality_score_is_heuristic": true
+    },
+    "evidence_checkpoint": {
+      "sequence": 4,
+      "head_record_sha256": "e052b4b54cb90e83f417fa6e3c99b38ab6f73a135991108d0859360630a7d337",
+      "checkpoint_sha256": "ec320b15f8735b740229e558369a97149b5d847fe04b50a4ef47a1d85a38f542"
+    },
+    "independent_ai_review_required": true,
+    "outcome_calibration_is_heuristic": true
+  },
+  "triage": {
+    "history_entries_before": 4,
+    "history_entries_after": 8,
+    "novel_proposals": 4,
+    "duplicates": 0,
+    "mean_quality_score": 68.75,
+    "quality_rubric_is_heuristic": true,
+    "similarity_method": "weighted-token-jaccard-v1"
+  },
+  "execution_policy": {
+    "model_output_is_untrusted": true,
+    "source_patches_applied": false,
+    "candidate_code_executed": false,
+    "repository_write_permissions": false,
+    "independent_ai_review_required": true
+  }
+}

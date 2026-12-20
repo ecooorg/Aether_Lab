@@ -1,0 +1,22 @@
+# Independent AI Security Audit
+
+- Commit: f2a1fc70dd4fd01bc5f17e0f76375063c8cc63d6
+- Decision: NO-GO
+- Auditor model(s): gemini-3.1-flash-lite, gemini-3.5-flash-lite
+- Findings: 1
+- Verified Critical/High: 1
+- Unverified Critical/High: 0
+- Second-model critic: gemini-3.1-flash-lite
+- Second-model decision: CONDITIONAL GO
+- Second-model critique completed: yes
+- Stage B authorized: no
+
+## Findings
+
+### HIGH: Over-privileged Release Job Grants Contents Write and Direct Push Access
+- File: .github/workflows/version-cycle.yml:43-45
+- Evidence verified: True
+- Confidence: 0.95
+- Attack path: An attacker able to introduce a modified `VERSION_CYCLE` file via a push to main triggers the automated version workflow. The `version` job checks out the repository with full release/write credentials and executes `scripts/release_version.py`, subsequently committing and pushing directly back to `main` via `git push origin HEAD:main --follow-tags` using the workflow token.
+- Impact: Unrestricted write access to repository contents and release tagging within the main branch from an automated workflow triggered by file updates.
+- Recommendation: Restrict version bumping and publishing to manual workflow dispatch triggers or protected environments with required reviewers, avoiding automatic push-to-main on file changes.

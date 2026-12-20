@@ -1,0 +1,18 @@
+def balanced_mod_l2(values):
+    prefix_sums = [0]
+    current = 0
+    for v in values:
+        if v % 4 == 0:
+            current = current + 1
+        else:
+            current = current - 1
+        prefix_sums.append(current)
+    
+    seen = {}
+    best = 0
+    for idx, val in enumerate(prefix_sums):
+        if val in seen:
+            best = max(best, idx - seen[val])
+        else:
+            seen[val] = idx
+    return best

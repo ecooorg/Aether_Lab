@@ -1,0 +1,12 @@
+def drops_by_l2(values):
+    """Number of index pairs i < j with values[i] - values[j] >= 6."""
+    s = sorted(values)
+    count = 0
+    left = 0
+    for right in range(len(s)):
+        while s[right] - s[left] >= 6:
+            left = left + 1
+        # Each element at `left` and beyond forms a pair with the current `right`
+        # wait, the condition is values[i] - values[j] >= 6 with i < j.
+        # Sorting changes original indices. We need a different approach for a new niche.
+    return 0

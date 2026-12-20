@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "b79a95e64d75a63ab19c4fc5db91b72e5b153bc0",
+  "task": "subarrays_to_l2",
+  "source": "def subarrays_to_l2(values):\n    counts = {0: 1}\n    current = 0\n    total = 0\n    for v in values:\n        current = current + v\n        target = current - (-4)\n        if target in counts:\n            total = total + counts[target]\n        if current in counts:\n            counts[current] = counts[current] + 1\n        else:\n            counts[current] = 1\n    return total\n",
+  "prediction": {
+    "p_accept": 0.375
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50357459516",
+    "cost": {
+      "requests": 2,
+      "tokens": 1182,
+      "seconds": 8.25
+    },
+    "strategy": {
+      "id": "s-4dfefb6f91",
+      "genome": {
+        "inspirations": 2,
+        "parent": "random",
+        "style": "plain"
+      }
+    }
+  }
+}

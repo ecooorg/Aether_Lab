@@ -1,0 +1,26 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "1480dcffc1a1278ff41737ff976caba646b8c526",
+  "task": "drops_by_l3",
+  "source": "def drops_by_l3(values):\n    count = 0\n    n = len(values)\n    for i in range(n):\n        for j in range(i + 1, n):\n            if values[i] - values[j] >= 10:\n                count += 1\n    return count\n",
+  "prediction": {
+    "p_accept": 0.4712
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 4,
+      "tokens": 1197,
+      "seconds": 1.53
+    },
+    "critic_revised": false,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  }
+}

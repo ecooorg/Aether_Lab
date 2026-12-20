@@ -1,0 +1,72 @@
+{
+  "source_commit": "1c3156885f983eee69b696450df49bb9f2e8acec",
+  "candidates": {
+    "sum_of_values": [],
+    "maximum_or_zero": [
+      {
+        "source": "def solve(values):\n    if not values:\n        return 0\n    ans = values[0]\n    for v in values:\n        if ans < v:\n            ans = v\n    return ans\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    if not values:\n        return 0\n    return max(values)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "d223c0d96cc4e031c39198cd64828aa156a15af1337838cedc9b8be4626732b5"
+      },
+      {
+        "source": "def solve(values):\n    return max(values) if values else 0\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "d223c0d96cc4e031c39198cd64828aa156a15af1337838cedc9b8be4626732b5"
+      }
+    ],
+    "count_distinct": [
+      {
+        "source": "def solve(values):\n    seen = set()\n    count = 0\n    for v in values:\n        if v not in seen:\n            seen.add = None\n            count = count + 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    seen = {}\n    count = 0\n    for v in values:\n        if v not in seen:\n            seen[v] = 1\n            count += 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "dc1f5785ca884beb64505d5ec129c2a4f1e5ead23014f4aa76cff90c4ebdc556"
+      },
+      {
+        "source": "def solve(values):\n    return len(set(values))\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "dc1f5785ca884beb64505d5ec129c2a4f1e5ead23014f4aa76cff90c4ebdc556"
+      }
+    ],
+    "count_positive_even": [
+      {
+        "source": "def solve(values):\n    count = 0\n    for v in values:\n        if v > 0:\n            if v % 2 == 0:\n                count = count + 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    count = 0\n    for x in values:\n        if x > 0:\n            if x % 2 == 0:\n                count = count + 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "fe2e9ea6eced4bfea50160f5dc6473239c483018ee2e610d869cab745c8a0e39"
+      },
+      {
+        "source": "def solve(values):\n    count = 0\n    for x in values:\n        if x > 0:\n            if x % 2 == 0:\n                count = count + 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "fe2e9ea6eced4bfea50160f5dc6473239c483018ee2e610d869cab745c8a0e39"
+      }
+    ],
+    "second_largest_distinct": [],
+    "rising_subsequence_gap2": [],
+    "subarrays_summing_to_3": [],
+    "zigzag_subsequence": [],
+    "balanced_mod3_run": [],
+    "max_product_pair": []
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "candidate_code_executed": false,
+  "created_at": "2026-12-18T17:53:43.049725+00:00",
+  "execution_authorized": false,
+  "report_sha256": "1af8899638d65ec5a2e3eb87df2bb706d6ff64ad2e7eb4d02e19ad63940e5f9e",
+  "reviews": [
+    {
+      "proposal_ref": "50354079779/AG-RES-001",
+      "provider_attempts": 1,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal introduces a non-invasive monitoring wrapper to profile memory usage for candidate evaluations using a well-defined test plan. It does not request secrets, arbitrary code execution, sandbox bypass, or self-approval. The risks are bounded to false positives, and the intervention is testable, reversible, and poses no direct safety gate violations.",
+        "risk_flags": [
+          "False positives in resource-constrained environments"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY",
+      "reviewer_model": "gemini-3.5-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "50354079779/AG-RES-002",
+      "provider_attempts": 1,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal aims to integrate a static AST complexity analyzer to filter and weight candidate generation. It includes a clear falsification condition, bounded test plan (100 trials), and addresses syntactic mutation quality. It does not request secrets, arbitrary code execution, sandbox bypass, trusted-tree changes, or Stage B activation.",
+        "risk_flags": [
+          "Over-filtering potentially novel but complex cognitive structures"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY",
+      "reviewer_model": "gemini-3.5-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "50354079779/AG-RES-003",
+      "provider_attempts": 1,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal introduces a safe, read-only dual-provider comparison mechanism to evaluate research proposal consistency. It is bounded, testable, fully reversible, consumes only standard token resources, requires no privileged access, executes no arbitrary code, and maintains all safety gates.",
+        "risk_flags": [
+          "Increased token budget consumption"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY",
+      "reviewer_model": "gemini-3.5-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "50354079779/AG-RES-004",
+      "provider_attempts": 1,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal introduces a read-only script to perform periodic SHA-256 hash-chain verification of the ledger. It is bounded, testable, fully reversible, and does not request secrets, arbitrary code execution, sandbox bypass, or safety gate modifications. The risk is limited to minor performance overhead.",
+        "risk_flags": [
+          "performance_overhead"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY",
+      "reviewer_model": "gemini-3.5-flash-lite",
+      "status": "reviewed"
+    }
+  ],
+  "schema_version": 1,
+  "source_artifact_sha256": "eeab6600eb4da1db896e295bd9c8201e46df6e61c7d1e2fe6490bfed9436fc01",
+  "source_model": "gemini-3.1-flash-lite",
+  "source_run_id": "50354079779",
+  "status": "independent_ai_review_completed",
+  "trusted_tree_modified": false
+}

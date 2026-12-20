@@ -1,0 +1,26 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "e0de6f68eccc02da1a779afb833152c21083948e",
+  "task": "distinct_windows_l1",
+  "source": "def distinct_windows_l1(values):\n    \"\"\"Number of runs of 3 consecutive values that are all different; 0 if the list has fewer than 3 values.\"\"\"\n    if len(values) < 3:\n        return 0\n    return sum(1 for i in range(len(values) - 2) if values[i] != values[i+1] and values[i+1] != values[i+2] and values[i] != values[i+2])\n",
+  "prediction": {
+    "p_accept": 0.7715
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1306,
+      "seconds": 1.19
+    },
+    "critic_revised": false,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  }
+}

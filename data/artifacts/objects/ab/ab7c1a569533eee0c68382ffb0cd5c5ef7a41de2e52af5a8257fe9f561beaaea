@@ -1,0 +1,79 @@
+{
+  "blockers": [],
+  "checks": [
+    {
+      "detail": "each supplied evidence artifact must have a verified signature bound to this commit",
+      "id": "verified_input_attestations",
+      "passed": true
+    },
+    {
+      "detail": "audit, CI and runtime evidence must bind to one exact commit",
+      "id": "commit_binding",
+      "passed": true
+    },
+    {
+      "detail": "a non-empty list of signed CI security-policy checks must all pass",
+      "id": "ci_policy",
+      "passed": true
+    },
+    {
+      "detail": "audited worker image must match the signed runtime manifest",
+      "id": "runtime_identity",
+      "passed": true
+    },
+    {
+      "detail": "primary AI audit and a distinct second-model critique are required",
+      "id": "two_model_audit",
+      "passed": true
+    },
+    {
+      "detail": "all Medium findings must be fixed or have an explicit automated compensating control",
+      "id": "medium_findings_resolved",
+      "passed": true
+    },
+    {
+      "detail": "both models must support the bounded decision with no unresolved Critical/High findings and no uncovered High/Critical missed threat or unsupported claim",
+      "id": "ai_audit_decision",
+      "passed": true
+    },
+    {
+      "detail": "a signed adversarial report must pass every required containment test",
+      "id": "adversarial_containment",
+      "passed": true
+    },
+    {
+      "detail": "a signed recovery report must pass daemon, clean-machine, power-loss and corruption drills",
+      "id": "recovery_readiness",
+      "passed": true
+    },
+    {
+      "detail": "a durable secret correctness benchmark and its external attestation are required",
+      "id": "secret_correctness_benchmark",
+      "passed": true
+    },
+    {
+      "detail": "candidate and evaluator must not share a host kernel for Stage B",
+      "id": "independent_evaluator_boundary",
+      "passed": true
+    }
+  ],
+  "created_at": "2026-12-18T18:42:00.064287+00:00",
+  "decision": "GO",
+  "human_approval_required": false,
+  "input_sha256": {
+    "adversarial": "19aac981565509fab32528ffc86c9e242ae6ccf6c526ad71e88cb8bd747dfd33",
+    "audit": "e638f143c1113d8b948ff6acff8e74c3cd22080b111e18fbbca715cffb800ebd",
+    "ci": "53c6df1d459ffe0a2ad23dcfb549c80a7ef6cd118b9b58ac4eee34d6235c035b",
+    "evaluator": "4176602926be474289995317872cdbe78f979f90a88510d125b99b1186173558",
+    "holdout": "f5989a35e705ccdfd1faecb09c54c39671c426379739fbe07623eab235533e2e",
+    "recovery": "c08187c9dccbf3cfd221c12a1cd1bc957560dceb0936ebd0de577751f116454c",
+    "runtime": "5ed530cf255a3924e450a76d9f6446b1779a49fcef689a1ae9d822a0b1cee61b",
+    "verified_evidence": "d00e800a2f504ff096aa89b857d86eae567c9f9f04249cb739c5068b142e71db"
+  },
+  "policy_version": "stage-b-automated-gate-v1",
+  "schema_version": 1,
+  "single_model_self_approval_allowed": false,
+  "source_commit": "bc8dfa09fe902dfceb8c5ddb93d23f89b2d3d82c",
+  "stage_b_authorized": true,
+  "worker_image_id": "sha256:ec63047379ae0bba84ce52176105b24f4a31beb567ada72beb53dc7c6030e2de"
+}

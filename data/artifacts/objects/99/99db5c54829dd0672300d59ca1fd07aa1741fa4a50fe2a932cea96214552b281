@@ -1,0 +1,10 @@
+def drops_by_l2(values):
+    """Number of index pairs i < j with values[i] - values[j] >= 6."""
+    ordered = sorted(values)
+    count = 0
+    left = 0
+    for right in range(len(ordered)):
+        while ordered[left] < ordered[right] - 5:
+            left = left + 1
+        count = count + left
+    return count

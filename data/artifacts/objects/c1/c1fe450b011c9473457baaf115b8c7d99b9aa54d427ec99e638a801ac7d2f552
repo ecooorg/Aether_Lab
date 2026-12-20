@@ -1,0 +1,27 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "dc99606d06558f285d9d13b80f26ff5f1c0bbf81",
+  "task": "count_distinct",
+  "source": "def count_distinct(values: list[int]) -> int:\n    result: list[int] = []\n    for v in values:\n        if v not in result:\n            result = result + [v]\n    return len(result)\n",
+  "prediction": {
+    "p_accept": 0.0767
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 706,
+      "seconds": 7.3
+    },
+    "critic_revised": true,
+    "feedback_records": 4
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "1eeaeb06d70d4d3335bfbfafba3ee67ab732e6c2fec4f9846107162516b0055b"
+  }
+}

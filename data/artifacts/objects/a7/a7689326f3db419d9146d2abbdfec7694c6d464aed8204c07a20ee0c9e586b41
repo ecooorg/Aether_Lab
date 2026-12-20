@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "cce0dba1d57c9d738e6b3ae1e6360573fc795f45",
+  "task": "zigzag_l3",
+  "source": "def zigzag_l3(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values alternate between rising and falling, each step changing by at least 5; 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    u = 1\n    d = 1\n    u_vals = [values[0]]\n    d_vals = [values[0]]\n    for x in values[1:]:\n        next_u = u\n        next_d = d\n        next_u_vals = list(u_vals)\n        next_d_vals = list(d_vals)\n        \n        for v in d_vals:\n            if x - v >= 5:\n                if d + 1 > next_u:\n                    next_u = d + 1\n                    next_u_vals = d_vals + [x]\n                break\n        for v in u_vals:\n            if v - x >= 5:\n                if u + 1 > next_d:\n                    next_d = u + 1\n                    next_d_vals = u_vals + [x]\n                break\n        \n        u = next_u\n        d = next_d\n        u_vals = next_u_vals\n        d_vals = next_d_vals\n        \n        for v in d_vals:\n            if x - v >= 0:\n                pass\n        \n    return max(u, d)\n",
+  "prediction": {
+    "p_accept": 0.8571
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50480159851",
+    "cost": {
+      "requests": 1,
+      "tokens": 1043,
+      "seconds": 0.98
+    },
+    "strategy": {
+      "id": "s-863e485f43",
+      "genome": {
+        "style": "crossover",
+        "parent": "random",
+        "inspirations": 2
+      }
+    }
+  }
+}

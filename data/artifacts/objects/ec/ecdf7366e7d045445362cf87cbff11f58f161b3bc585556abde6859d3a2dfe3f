@@ -1,0 +1,72 @@
+{
+  "source_commit": "ae557f12f61314faa838a8a92205f592ac0df3f4",
+  "candidates": {
+    "sum_of_values": [],
+    "maximum_or_zero": [],
+    "count_distinct": [
+      {
+        "source": "def solve(values):\n    unique_elements = set(values)\n    return len(unique_elements)\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    seen = {}\n    count = 0\n    for v in values:\n        if v in seen:\n            pass\n        else:\n            seen[v] = 1\n            count += 1\n    return count\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": "dc1f5785ca884beb64505d5ec129c2a4f1e5ead23014f4aa76cff90c4ebdc556"
+      },
+      {
+        "source": "def solve(values):\n    seen = {}\n    count = 0\n    for v in values:\n        if v in seen:\n            pass\n        else:\n            seen[v] = 1\n            count += 1\n    return count\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": "dc1f5785ca884beb64505d5ec129c2a4f1e5ead23014f4aa76cff90c4ebdc556"
+      }
+    ],
+    "count_positive_even": [
+      {
+        "source": "def solve(values):\n    count = 0\n    for x in values:\n        if x > 0:\n            if x % 2 == 0:\n                count = count + 1\n    return count\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      }
+    ],
+    "second_largest_distinct": [
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      }
+    ],
+    "rising_subsequence_gap2": [],
+    "subarrays_summing_to_3": [],
+    "zigzag_subsequence": [],
+    "balanced_mod3_run": [],
+    "max_product_pair": []
+  }
+}

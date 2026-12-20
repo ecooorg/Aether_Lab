@@ -1,0 +1,5 @@
+def zigzag_l1(values):
+    """Length of the longest subsequence whose consecutive chosen values alternate between rising and falling, each step changing by at least 2; 0 for an empty list."""
+    if not values:
+        return 0
+    dp_up = [1] * len(

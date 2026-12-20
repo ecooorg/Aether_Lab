@@ -1,0 +1,165 @@
+{
+  "schema_version": 2,
+  "status": "proposal_only",
+  "created_at": "2026-12-13T22:25:44.531174+00:00",
+  "provider": "google-gemini",
+  "model": "gemini-3.1-flash-lite",
+  "key_slot": "GEMINI_API_KEY",
+  "attempts": 2,
+  "repair_attempted": false,
+  "total_tokens": 4093,
+  "cycle_summary": "The current research cycle focuses on hardening the candidate evolution pipeline by introducing rigorous, falsifiable experiments to validate the robustness of the MAP-Elites archive and the efficacy of the current mutation operators. We are transitioning from basic deterministic mutations to evaluating the impact of structural diversity on cognitive capability growth, while maintaining strict adherence to Stage A isolation boundaries.",
+  "proposals": [
+    {
+      "id": "PROP-001",
+      "title": "MAP-Elites Archive Diversity Saturation Analysis",
+      "problem": "The current MAP-Elites archive may suffer from premature convergence, where candidate diversity plateaus despite available computational budget.",
+      "hypothesis": "Increasing the dimensionality of the feature descriptor space in the MAP-Elites archive will lead to a higher discovery rate of non-regressive, high-performance cognitive variants.",
+      "intervention": "Expand the feature descriptor vector to include both execution latency and memory footprint metrics alongside existing capability scores.",
+      "test_plan": "Run 500 candidate trials using the expanded descriptor vector and compare the final archive occupancy and performance distribution against the baseline 2D descriptor set.",
+      "success_metric": "A statistically significant increase (p < 0.05) in the number of unique, non-regressive candidate lineages retained in the archive.",
+      "falsification_condition": "The expanded descriptor set results in no change or a decrease in the number of unique, high-performing candidates compared to the baseline.",
+      "risk": "Increased computational overhead for archive management and potential sparsity in the higher-dimensional grid.",
+      "prerequisites": "None specified",
+      "quality_score": 75,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "explicit_falsification_condition",
+        "operational_test_plan",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_review",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "49172270474/PROP-001"
+    },
+    {
+      "id": "PROP-002",
+      "title": "Mutation Operator Efficacy Benchmarking",
+      "problem": "Current mutation operators are applied with uniform probability, potentially wasting cycles on low-impact code regions.",
+      "hypothesis": "Prioritizing mutation operators that target high-entropy AST nodes (e.g., conditional branches, loop bounds) will increase the rate of successful candidate generation.",
+      "intervention": "Implement a weighted selection mechanism for mutation operators based on historical success rates of specific AST node types.",
+      "test_plan": "Execute two parallel batches of 200 trials: one using uniform random mutation selection and one using the weighted selection mechanism.",
+      "success_metric": "Higher ratio of 'passed' candidates to 'rejected' candidates in the weighted group compared to the uniform group.",
+      "falsification_condition": "The weighted selection mechanism shows no improvement or a decrease in the ratio of passed candidates.",
+      "risk": "Over-fitting to specific task fixtures, potentially reducing the generality of the evolved cognitive capabilities.",
+      "prerequisites": "None specified",
+      "quality_score": 45,
+      "quality_checks_passed": [
+        "explicit_falsification_condition",
+        "testable_hypothesis",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_needs_refinement",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "49172270474/PROP-002"
+    },
+    {
+      "id": "PROP-003",
+      "title": "Cross-Fixture Generalization Stress Test",
+      "problem": "Candidates may over-optimize for specific task fixtures, failing to generalize to unseen cognitive challenges.",
+      "hypothesis": "Candidates evolved against a rotating subset of fixtures will demonstrate higher performance on held-out validation fixtures than those evolved against a static set.",
+      "intervention": "Introduce a dynamic fixture rotation policy where the training set for each evolution batch is sampled from a larger pool of diverse task fixtures.",
+      "test_plan": "Compare the performance of candidates evolved via static fixture sets versus rotating fixture sets on a common, unseen validation suite.",
+      "success_metric": "Higher mean performance score on the held-out validation suite for the rotating-fixture lineage.",
+      "falsification_condition": "Candidates from the rotating-fixture lineage perform worse or equal to the static-fixture lineage on the validation suite.",
+      "risk": "Increased variance in candidate performance, potentially slowing down the convergence of the evolution process.",
+      "prerequisites": "None specified",
+      "quality_score": 55,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "operational_test_plan",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_needs_refinement",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "49172270474/PROP-003"
+    }
+  ],
+  "proposal_registry": {
+    "ledger_path": "proposal-evidence.sqlite3",
+    "source_document_sha256": "f47a743769a7f53c174d5f4b13324a8716885c3a81d4ea5d17d0619cd026d056",
+    "summary": {
+      "registered_count": 3,
+      "reviewed_count": 0,
+      "approved_count": 0,
+      "rejected_count": 0,
+      "linked_count": 0,
+      "outcome_count": 0,
+      "calibration_ready": false,
+      "minimum_samples": 5,
+      "buckets": [
+        {
+          "quality_score_range": [
+            0,
+            49
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            50,
+            69
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            70,
+            89
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            90,
+            100
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        }
+      ],
+      "success_label": "experiment status passed",
+      "quality_score_is_heuristic": true
+    },
+    "evidence_checkpoint": {
+      "sequence": 3,
+      "head_record_sha256": "2c68187ad882bb054eb438bdb1c64dea141f308c4accab41282d4c6840477434",
+      "checkpoint_sha256": "4f8d10366d1f71a88d46544b388b43cdd877e25145a58fe098e7f313bbf76b6f"
+    },
+    "independent_ai_review_required": true,
+    "outcome_calibration_is_heuristic": true
+  },
+  "triage": {
+    "history_entries_before": 0,
+    "history_entries_after": 3,
+    "novel_proposals": 3,
+    "duplicates": 0,
+    "mean_quality_score": 58.33,
+    "quality_rubric_is_heuristic": true,
+    "similarity_method": "weighted-token-jaccard-v1"
+  },
+  "execution_policy": {
+    "model_output_is_untrusted": true,
+    "source_patches_applied": false,
+    "candidate_code_executed": false,
+    "repository_write_permissions": false,
+    "independent_ai_review_required": true
+  }
+}

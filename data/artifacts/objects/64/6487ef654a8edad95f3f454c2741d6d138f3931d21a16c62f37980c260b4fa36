@@ -1,0 +1,72 @@
+{
+  "source_commit": "1c3156885f983eee69b696450df49bb9f2e8acec",
+  "candidates": {
+    "sum_of_values": [],
+    "maximum_or_zero": [],
+    "count_distinct": [],
+    "count_positive_even": [],
+    "second_largest_distinct": [],
+    "rising_subsequence_gap2": [],
+    "subarrays_summing_to_3": [],
+    "zigzag_subsequence": [
+      {
+        "source": "def solve(values):\n    if not values:\n        return 0\n    n = len(values)\n    if n <= 1:\n        return n\n    \n    # Using a state machine / DP approach instead of standard recursion/memoization\n    # state 0: looking for next value to be greater than current (rising step)\n    # state 1: looking for next value to be less than current (falling step)\n    # Actually, let's track the length of the longest alternating subsequence ending at i.\n    # Variant approach: compress adjacent equal elements or just process sequentially,\n    # keeping track of the max length ending with a rise vs ending with a fall.\n    \n    up = 1\n    down = 1\n    \n    i = 1\n    while i < n:\n        diff = values[i] - values[i - 1]\n        if diff > 0:\n            up = down + 1\n        elif diff < 0:\n            down = up + 1\n        i = i + 1\n        \n    if up > down:\n        return up\n    return down\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    if len(values) == 0:\n        return 0\n    up = 1\n    down = 1\n    for i in range(1, len(values)):\n        if values[i] > values[i - 1]:\n            up = down + 1\n        elif values[i] < values[i - 1]:\n            down = up + 1\n    return max(up, down)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "8afd8f18676a13825d1cac1d3095e1c9771f864e8dfc6d9ed4b9f9fd0fae13f8"
+      },
+      {
+        "source": "def solve(values):\n    if len(values) == 0:\n        return 0\n    up = 1\n    down = 1\n    for i in range(1, len(values)):\n        if values[i] > values[i - 1]:\n            up = down + 1\n        elif values[i] < values[i - 1]:\n            down = up + 1\n    return max(up, down)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "8afd8f18676a13825d1cac1d3095e1c9771f864e8dfc6d9ed4b9f9fd0fae13f8"
+      }
+    ],
+    "balanced_mod3_run": [
+      {
+        "source": "def solve(values):\n    counts = {0: -1}\n    diff = 0\n    max_len = 0\n    idx = 0\n    while idx < len(values):\n        v = values[idx]\n        if v % 3 == 0:\n            diff = diff + 1\n        else:\n            diff = diff - 1\n        if diff in counts:\n            length = idx - counts[diff]\n            if length > max_len:\n                max_len = length\n        else:\n            counts[diff] = idx\n        idx = idx + 1\n    return max_len\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    # Map values divisible by 3 to 1, others to -1\n    # We look for the longest subarray with sum 0\n    # Using a dictionary to store the first occurrence of each prefix sum\n    prefix_sums = {0: -1}\n    current_sum = 0\n    max_len = 0\n    for i in range(len(values)):\n        if values[i] % 3 == 0:\n            current_sum = current_sum + 1\n        else:\n            current_sum = current_sum - 1\n        \n        if current_sum in prefix_sums:\n            length = i - prefix_sums[current_sum]\n            if length > max_len:\n                max_len = length\n        \n        if current_sum not in prefix_sums:\n            prefix_sums[current_sum] = i\n            \n    return max_len\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "897d1952ed31795431b45bc3ece450cc2e2e3b23a38c66d350fa91f52b0d1898"
+      },
+      {
+        "source": "def solve(values):\n    # Map values divisible by 3 to 1, others to -1\n    # We look for the longest subarray with sum 0\n    # Using a dictionary to store the first occurrence of each prefix sum\n    prefix_sums = {0: -1}\n    current_sum = 0\n    max_len = 0\n    for i in range(len(values)):\n        if values[i] % 3 == 0:\n            current_sum = current_sum + 1\n        else:\n            current_sum = current_sum - 1\n        \n        if current_sum in prefix_sums:\n            length = i - prefix_sums[current_sum]\n            if length > max_len:\n                max_len = length\n        \n        if current_sum not in prefix_sums:\n            prefix_sums[current_sum] = i\n            \n    return max_len\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "897d1952ed31795431b45bc3ece450cc2e2e3b23a38c66d350fa91f52b0d1898"
+      }
+    ],
+    "max_product_pair": [
+      {
+        "source": "def solve(values):\n    if len(values) < 2:\n        return 0\n    max1 = values[0]\n    max2 = -1000000000000000000000\n    min1 = values[0]\n    min2 = 1000000000000000000000\n    has_max2 = False\n    has_min2 = False\n    i = 1\n    while i < len(values):\n        x = values[i]\n        if x > max1:\n            max2 = max1\n            has_max2 = True\n            max1 = x\n        elif not has_max2:\n            max2 = x\n            has_max2 = True\n        elif x > max2:\n            max2 = x\n            \n        if x < min1:\n            min2 = min1\n            has_min2 = True\n            min1 = x\n        elif not has_min2:\n            min2 = x\n            has_min2 = True\n        elif x < min2:\n            min2 = x\n            \n        i = i + 1\n        \n    prod1 = max1 * max2\n    prod2 = min1 * min2\n    if prod1 > prod2:\n        return prod1\n    return prod2\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    if len(values) < 2:\n        return 0\n\n    max1 = max2 = values[0]\n    min1 = min2 = values[0]\n    first = 1\n\n    for v in values:\n        if first:\n            max1 = max2 = v\n            min1 = min2 = v\n            first = 0\n            continue\n\n        if v > max1:\n            max2 = max1\n            max1 = v\n        elif v > max2:\n            max2 = v\n\n        if v < min1:\n            min2 = min1\n            min1 = v\n        elif v < min2:\n            min2 = v\n\n    return max(max1 * max2, min1 * min2)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "a85266e6c9070bc5fd834f02ec8b016b353593244e2305d7d51dae89e018b4b4"
+      },
+      {
+        "source": "def solve(values):\n    if len(values) < 2:\n        return 0\n\n    max1 = max2 = values[0]\n    min1 = min2 = values[0]\n    first = 1\n\n    for v in values:\n        if first:\n            max1 = v\n            max2 = v\n            min1 = v\n            min2 = v\n            first = 0\n        else:\n            if v > max1:\n                max2 = max1\n                max1 = v\n            elif v > max2:\n                max2 = v\n\n            if v < min1:\n                min2 = min1\n                min1 = v\n            elif v < min2:\n                min2 = v\n\n    return max(max1 * max2, min1 * min2)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "a85266e6c9070bc5fd834f02ec8b016b353593244e2305d7d51dae89e018b4b4"
+      }
+    ]
+  }
+}

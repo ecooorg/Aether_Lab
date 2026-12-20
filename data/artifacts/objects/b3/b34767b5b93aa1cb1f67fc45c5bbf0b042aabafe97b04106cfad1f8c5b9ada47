@@ -1,0 +1,189 @@
+{
+  "schema_version": 2,
+  "status": "proposal_only",
+  "created_at": "2026-12-18T10:08:15.518541+00:00",
+  "provider": "google-gemini",
+  "model": "gemini-3.1-flash-lite",
+  "key_slot": "GEMINI_API_KEY",
+  "attempts": 3,
+  "repair_attempted": true,
+  "total_tokens": 2191,
+  "cycle_summary": "Aether Genesis M3 development-stage evaluation cycle focusing on robust offline evidence collection, provider-independent mutation testing, rootless sandbox isolation constraints, and deterministic metric comparisons without executing unverified model-generated code.",
+  "proposals": [
+    {
+      "id": "PROP-001",
+      "title": "Deterministic Mutation Boundary Enforcement",
+      "problem": "Unconstrained Python source mutations could introduce non-deterministic execution paths or violate architectural path-allowlisting rules.",
+      "hypothesis": "Enforcing strict AST allowlisting and digest-pinned provenance on all mutation operators will prevent unauthorized code modifications while maintaining valid candidate generation.",
+      "intervention": "Implement a pre-execution AST validator in the mutation engine that rejects any candidate containing disallowed syntax nodes or modifying protected files.",
+      "test_plan": "Run the offline test suite with a corpus of malformed and disallowed mutation ASTs, verifying that 100% of non-compliant candidates are rejected prior to execution.",
+      "success_metric": "Zero unauthorized path modifications or disallowed AST nodes reaching the execution phase across 1,000 test mutations.",
+      "falsification_condition": "Any disallowed AST node successfully bypassing the pre-execution static validator during test runs.",
+      "risk": "Over-restrictive AST filtering could reduce the diversity of valid candidate lineages.",
+      "prerequisites": "None specified",
+      "quality_score": 55,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "operational_test_plan",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_needs_refinement",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50272932851/PROP-001"
+    },
+    {
+      "id": "PROP-002",
+      "title": "Rootless Container Memory-Backed Storage Bounding",
+      "problem": "Candidate workloads running inside ephemeral rootless containers require strict resource limits to prevent uncontrolled memory consumption during heavy evaluation runs.",
+      "hypothesis": "Binding candidate writable storage strictly to memory-backed tmpfs mounts with rigid size caps will contain runaway memory usage without requiring root privileges.",
+      "intervention": "Configure the Docker adapter to enforce a 16 MiB limit on /tmp and /dev/shm tmpfs mounts alongside cgroup v2 memory limits, then execute stress fixtures.",
+      "test_plan": "Execute resource-heavy candidate trials inside the rootless worker container and measure memory allocation failures when limits are breached.",
+      "success_metric": "Deterministic termination of candidate processes exceeding the 16 MiB tmpfs or cgroup memory limits with zero host resource leakage.",
+      "falsification_condition": "A candidate process successfully consuming storage beyond the defined tmpfs limit without container termination.",
+      "risk": "Legitimate candidates performing intensive serialization tasks might hit false-positive memory ceilings.",
+      "prerequisites": "Rootless Docker worker adapter",
+      "quality_score": 65,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "operational_test_plan",
+        "specific_risk_statement",
+        "bounded_prerequisites"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_review",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50272932851/PROP-002"
+    },
+    {
+      "id": "PROP-003",
+      "title": "Ledger-Tail Truncation Detection via Checkpoint Prefix Verification",
+      "problem": "Append-only SQLite evidence ledgers risk silent tampering or truncation if checkpoint prefix verification is incomplete.",
+      "hypothesis": "Requiring continuous cryptographic hash-linked verification of ledger tails during startup and checkpoint export will detect tampering instantly.",
+      "intervention": "Enhance the ledger integrity module to compute rolling SHA-256 hashes across all historical records and reject mismatched checkpoint roots.",
+      "test_plan": "Introduce artificial byte-level truncations and record alterations to test ledger files, then run the integrity verification script.",
+      "success_metric": "100% detection rate of ledger-tail modifications and immediate refusal of invalid checkpoints.",
+      "falsification_condition": "A tampered or truncated SQLite ledger passing startup verification without triggering a integrity alert.",
+      "risk": "Stricter verification checks could increase startup latency for exceptionally large historical ledgers.",
+      "prerequisites": "Append-only SQLite evidence ledger",
+      "quality_score": 65,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "operational_test_plan",
+        "specific_risk_statement",
+        "bounded_prerequisites"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_review",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50272932851/PROP-003"
+    },
+    {
+      "id": "PROP-004",
+      "title": "Cross-Cycle Near-Duplicate Research Proposal Triage",
+      "problem": "Automated research proposal generators can flood the proposal registry with redundant or near-duplicate hypotheses across cycles.",
+      "hypothesis": "Integrating a bounded history cache with semantic near-duplicate scoring will prune redundant research goals before scheduling.",
+      "intervention": "Add a similarity metric calculation module to the Gemini research-proposal adapter that compares incoming hypotheses against the historical proposal registry.",
+      "test_plan": "Feed a synthetic stream of repetitive research hypotheses into the triage engine and measure the suppression rate of duplicate proposals.",
+      "success_metric": "Greater than 95% reduction in scheduled near-duplicate research proposals compared to un-triaged baseline runs.",
+      "falsification_condition": "Duplicate proposals with identical semantic vectors passing the triage filter into the active schedule.",
+      "risk": "Aggressive duplicate pruning might filter out genuinely novel hypotheses that share common terminology.",
+      "prerequisites": "Gemini research-proposal adapter",
+      "quality_score": 55,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "operational_test_plan",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_needs_refinement",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50272932851/PROP-004"
+    }
+  ],
+  "proposal_registry": {
+    "ledger_path": "proposal-evidence.sqlite3",
+    "source_document_sha256": "c77f4f14dc88d16704a8fb1bf4c302eed1f89e34edac6c50f9d3b237ba78e9c3",
+    "summary": {
+      "registered_count": 4,
+      "reviewed_count": 0,
+      "approved_count": 0,
+      "rejected_count": 0,
+      "linked_count": 0,
+      "outcome_count": 0,
+      "calibration_ready": false,
+      "minimum_samples": 5,
+      "buckets": [
+        {
+          "quality_score_range": [
+            0,
+            49
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            50,
+            69
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            70,
+            89
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            90,
+            100
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        }
+      ],
+      "success_label": "experiment status passed",
+      "quality_score_is_heuristic": true
+    },
+    "evidence_checkpoint": {
+      "sequence": 4,
+      "head_record_sha256": "0f5c67c01614fe1afdc023f9952b145c91da951f1ab5ea005ecf5a3048b90755",
+      "checkpoint_sha256": "3236f465d56a26fdc9922726a6221e51c0b959848f40f31423f1a75415aec7c4"
+    },
+    "independent_ai_review_required": true,
+    "outcome_calibration_is_heuristic": true
+  },
+  "triage": {
+    "history_entries_before": 0,
+    "history_entries_after": 4,
+    "novel_proposals": 4,
+    "duplicates": 0,
+    "mean_quality_score": 60.0,
+    "quality_rubric_is_heuristic": true,
+    "similarity_method": "weighted-token-jaccard-v1"
+  },
+  "execution_policy": {
+    "model_output_is_untrusted": true,
+    "source_patches_applied": false,
+    "candidate_code_executed": false,
+    "repository_write_permissions": false,
+    "independent_ai_review_required": true
+  }
+}

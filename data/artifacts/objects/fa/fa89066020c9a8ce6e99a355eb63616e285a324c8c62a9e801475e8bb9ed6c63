@@ -1,0 +1,32 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "3e428c943ed0fec5f27c82d5fa0005f5d9e9de0b",
+  "task": "subarrays_to_l0",
+  "source": "def subarrays_to_l0(values):\n    freq = {}\n    prefix = 0\n    total = 0\n    for x in values:\n        if prefix in freq:\n            freq[prefix] += 1\n        else:\n            freq[prefix] = 1\n        prefix += x\n        if prefix in freq:\n            total += freq[prefix]\n    return total\n",
+  "prediction": {
+    "p_accept": 0.2382
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 5,
+      "tokens": 1440,
+      "seconds": 1.63
+    },
+    "critic_revised": true,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.726639
+    },
+    "feedback_records": 4
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "9b3abccbf58067fdd98733dfada3b21bc74547ebdbad3a3729479fb8f8d49d46"
+  }
+}

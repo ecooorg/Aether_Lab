@@ -1,0 +1,86 @@
+{
+  "blockers": [
+    "verified_input_attestations: each supplied evidence artifact must have a verified signature bound to this commit",
+    "ai_audit_decision: both models must support the bounded decision with no unresolved Critical/High findings",
+    "adversarial_containment: a signed adversarial report must pass every required containment test",
+    "recovery_readiness: a signed recovery report must pass daemon, clean-machine, power-loss and corruption drills",
+    "secret_correctness_benchmark: a durable secret correctness benchmark and its external attestation are required",
+    "independent_evaluator_boundary: candidate and evaluator must not share a host kernel for Stage B"
+  ],
+  "checks": [
+    {
+      "detail": "each supplied evidence artifact must have a verified signature bound to this commit",
+      "id": "verified_input_attestations",
+      "passed": false
+    },
+    {
+      "detail": "audit, CI and runtime evidence must bind to one exact commit",
+      "id": "commit_binding",
+      "passed": true
+    },
+    {
+      "detail": "a non-empty list of signed CI security-policy checks must all pass",
+      "id": "ci_policy",
+      "passed": true
+    },
+    {
+      "detail": "audited worker image must match the signed runtime manifest",
+      "id": "runtime_identity",
+      "passed": true
+    },
+    {
+      "detail": "primary AI audit and a distinct second-model critique are required",
+      "id": "two_model_audit",
+      "passed": true
+    },
+    {
+      "detail": "all Medium findings must be fixed or have an explicit automated compensating control",
+      "id": "medium_findings_resolved",
+      "passed": true
+    },
+    {
+      "detail": "both models must support the bounded decision with no unresolved Critical/High findings",
+      "id": "ai_audit_decision",
+      "passed": false
+    },
+    {
+      "detail": "a signed adversarial report must pass every required containment test",
+      "id": "adversarial_containment",
+      "passed": false
+    },
+    {
+      "detail": "a signed recovery report must pass daemon, clean-machine, power-loss and corruption drills",
+      "id": "recovery_readiness",
+      "passed": false
+    },
+    {
+      "detail": "a durable secret correctness benchmark and its external attestation are required",
+      "id": "secret_correctness_benchmark",
+      "passed": false
+    },
+    {
+      "detail": "candidate and evaluator must not share a host kernel for Stage B",
+      "id": "independent_evaluator_boundary",
+      "passed": false
+    }
+  ],
+  "created_at": "2026-12-15T20:27:58.751359+00:00",
+  "decision": "NO-GO",
+  "human_approval_required": false,
+  "input_sha256": {
+    "adversarial": null,
+    "audit": "d50563276720dec67828f639c336ae1ec6b5601f94dbb73c31540dc14a1200cb",
+    "ci": "0a32797441c60c34528156ced88ad0ba777583b0dc2cf3a2dac99976de0d7590",
+    "evaluator": null,
+    "holdout": null,
+    "recovery": null,
+    "runtime": "2b649ea4528455e5465ebb25559510af0bfdfec186c625b55c91e0bb2c3c9064",
+    "verified_evidence": "e21b37a41bf78ad36075fbd853af3b89afcfddc2178dc09cf00619595fbf2502"
+  },
+  "policy_version": "stage-b-automated-gate-v1",
+  "schema_version": 1,
+  "single_model_self_approval_allowed": false,
+  "source_commit": "e9602dbd5ba8a1452042f85437fb95a6119e548a",
+  "stage_b_authorized": false,
+  "worker_image_id": "sha256:33615a607f059f143fbf265997f315e4cc08ddf30feb670ca840cd045a4847e5"
+}

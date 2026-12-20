@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "e42a29d5710eb247982163e53a3d0c7929d1c930",
+  "task": "duplicates_sorted",
+  "source": "def duplicates_sorted(values):\n    counts = {}\n    for value in values:\n        if value not in counts:\n            counts[value] = 1\n        else:\n            counts[value] = counts[value] + 1\n    result = []\n    for value in values:\n        if value in counts:\n            if counts[value] > 1:\n                result = result + [value]\n                counts[value] = 0\n    return sorted(result)\n",
+  "prediction": {
+    "p_accept": 0.3687
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1059,
+      "seconds": 9.4
+    },
+    "critic_revised": true,
+    "feedback_records": 4
+  }
+}

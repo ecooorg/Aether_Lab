@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "b45cb3a9e8505889935c81e16603ee021ea1cbe8",
+  "task": "zigzag_l1",
+  "source": "def zigzag_l1(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values alternate between rising and falling, each step changing by at least 2; 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    max_len = 0\n    stack = []\n    for x in values:\n        stack.append((x, 0))\n    i = 0\n    while i < len(values):\n        val = values[i]\n        curr_up = 1\n        curr_down = 1\n        j = 0\n        while j < i:\n            prev_val, prev_up, prev_down = stack[j]\n            diff = val - prev_val\n            if diff >= 2:\n                if prev_down + 1 > curr_up:\n                    curr_up = prev_down + 1\n            elif diff <= -2:\n                if prev_up + 1 > curr_down:\n                    curr_down = prev_up + 1\n            j += 1\n        stack[i] = (val, curr_up, curr_down)\n        if curr_up > max_len:\n            max_len = curr_up\n        if curr_down > max_len:\n            max_len = curr_down\n        i += 1\n    return max_len\n",
+  "prediction": {
+    "p_accept": 0.8182
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50528031475",
+    "cost": {
+      "requests": 2,
+      "tokens": 2669,
+      "seconds": 1.91
+    },
+    "strategy": {
+      "id": "s-158d3d677b",
+      "genome": {
+        "style": "rethink",
+        "parent": "none",
+        "inspirations": 2
+      }
+    }
+  }
+}

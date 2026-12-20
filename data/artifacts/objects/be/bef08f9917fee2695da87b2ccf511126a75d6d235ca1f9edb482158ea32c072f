@@ -1,0 +1,23 @@
+def drops_by_l1(values):
+    sorted_seen = []
+    count = 0
+    for x in values:
+        lo = 0
+        hi = len(sorted_seen)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if sorted_seen[mid] >= x + 3:
+                lo = mid + 1
+            else:
+                hi = mid
+        count += len(sorted_seen) - lo
+        lo = 0
+        hi = len(sorted_seen)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if sorted_seen[mid] < x:
+                lo = mid + 1
+            else:
+                hi = mid
+        sorted_seen[lo:lo] = [x]
+    return count

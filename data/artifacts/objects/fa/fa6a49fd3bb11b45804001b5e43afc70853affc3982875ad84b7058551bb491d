@@ -1,0 +1,22 @@
+# Independent AI Security Audit
+
+- Commit: c53b978ca7480f1fbd9a6095894497dbf1df7654
+- Decision: NO-GO
+- Auditor model(s): gemini-3.1-flash-lite, gemini-3.5-flash-lite
+- Findings: 1
+- Verified Critical/High: 1
+- Unverified Critical/High: 0
+- Second-model critic: gemini-3.1-flash-lite
+- Second-model decision: CONDITIONAL GO
+- Second-model critique completed: yes
+- Stage B authorized: no
+
+## Findings
+
+### HIGH: Privileged Release Job Uses Scoped Release Credentials After Installing Untrusted Code
+- File: .github/workflows/version-cycle.yml:46-57
+- Evidence verified: True
+- Confidence: 0.95
+- Attack path: An attacker with repository write access or via a compromised dependency/setup script can execute arbitrary code during `pip install -e ".[dev]"` in the preceding `verify` job or via `scripts/release_version.py` in the `version` job, which has `contents: write` permissions and checks out code.
+- Impact: Full compromise of repository code on the main branch, unauthorized tag creation, and supply-chain tampering.
+- Recommendation: Separate verification from publication, avoid checking out with write credentials on pull requests or untrusted triggers, and ensure release scripts execute in strict isolation without executing arbitrary project setup hooks.

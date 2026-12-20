@@ -1,0 +1,15 @@
+def subarrays_to_l2(values):
+    count = 0
+    current = 0
+    seen = {}
+    seen[0] = 1
+    for v in values:
+        current = current + v
+        target = current - (-4)
+        if target in seen:
+            count = count + seen[target]
+        if current in seen:
+            seen[current] = seen[current] + 1
+        else:
+            seen[current] = 1
+    return count

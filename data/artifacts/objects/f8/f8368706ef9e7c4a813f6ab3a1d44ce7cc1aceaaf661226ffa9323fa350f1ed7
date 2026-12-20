@@ -1,0 +1,161 @@
+{
+  "candidate_code_executed": false,
+  "checks": [
+    {
+      "check_id": "ci-least-privilege",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "rootless-checkout-no-token",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "signed-ci-security-report",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "signed-stage-a-ledger-evidence",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "signed-rootless-runtime-evidence",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "rootless-runtime-policy",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "no-privileged-or-host-access",
+      "detail": "forbidden controls absent",
+      "passed": true
+    },
+    {
+      "check_id": "cleanup-fail-closed",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "isolated-evaluator-container",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "ephemeral-differential-holdout",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "durable-crash-recovery",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "protected-feedback-redaction",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "execution-default-off",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "no-model-secrets-in-worker-adapter",
+      "detail": "forbidden controls absent",
+      "passed": true
+    },
+    {
+      "check_id": "model-proposals-not-executed",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "no-privileged-pull-request-workflow",
+      "detail": "forbidden controls absent",
+      "passed": true
+    },
+    {
+      "check_id": "stage-b-input-attestation",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "human-free-stage-b-authorization-gate",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "candidate-child-process-isolation",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "candidate-static-ast-allowlist",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "signed-evidence-checkpoint-support",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "proposal-evidence-external-attestation",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "independent-ai-proposal-review",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "independent-ai-security-audit",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "immutable-worker-image-and-docker-key",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "boundary-aware-differential-holdout",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "observed-runtime-attestation",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "release-publication-after-verification",
+      "detail": "required controls present",
+      "passed": true
+    },
+    {
+      "check_id": "immutable-github-action-references",
+      "detail": "all remote actions use immutable commit SHAs",
+      "passed": true
+    },
+    {
+      "check_id": "explicit-stage-b-boundary",
+      "detail": "required controls present",
+      "passed": true
+    }
+  ],
+  "commit": "c53b978ca7480f1fbd9a6095894497dbf1df7654",
+  "failed": 0,
+  "is_independent_ai_model_review": false,
+  "passed": 30,
+  "review_type": "automated_repository_security_policy",
+  "schema_version": 1
+}

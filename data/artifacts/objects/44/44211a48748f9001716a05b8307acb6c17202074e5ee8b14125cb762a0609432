@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "47342a674265a6cb87091137e10809c464baf0ab",
+  "task": "drops_by_l0",
+  "source": "def drops_by_l0(values):\n    \"\"\"Number of index pairs i < j with values[i] - values[j] >= 1.\"\"\"\n    s = sorted(values)\n    count = 0\n    n = len(values)\n    for i in range(n):\n        v = values[i]\n        low = 0\n        high = n\n        while low < high:\n            mid = (low + high) // 2\n            if s[mid] < v:\n                low = mid + 1\n            else:\n                high = mid\n        count = count + (n - low)\n    total = n * (n - 1) // 2\n    eq_count = 0\n    seen = {}\n    for x in values:\n        if x in seen:\n            eq_count = eq_count + seen[x]\n            seen[x] = seen[x] + 1\n        else:\n            seen[x] = 1\n    greater_count = 0\n    for i in range(n):\n        v = values[i]\n        low = 0\n        high = n\n        while low < high:\n            mid = (low + high) // 2\n            if s[mid] <= v:\n                low = mid + 1\n            else:\n                high = mid\n        greater_count = greater_count + (n - low)\n    return greater_count\n",
+  "prediction": {
+    "p_accept": 0.5
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50469163746",
+    "cost": {
+      "requests": 2,
+      "tokens": 1591,
+      "seconds": 1.62
+    },
+    "strategy": {
+      "id": "s-863e485f43",
+      "genome": {
+        "style": "crossover",
+        "parent": "random",
+        "inspirations": 2
+      }
+    }
+  }
+}

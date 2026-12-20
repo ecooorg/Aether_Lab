@@ -1,0 +1,31 @@
+def lis_gap_l2(values):
+    """Length of the longest subsequence whose consecutive chosen values each rise by at least 5; 0 for an empty list."""
+    if not values:
+        return 0
+    dp = []
+    for x in values:
+        best = 0
+        for y in dp:
+            if x >= y[0] + 5 and y[1] > best:
+                best = y[1]
+        length = best + 1
+        found = False
+        new_dp = []
+        for y in dp:
+            if y[0] <= x:
+                if y[1] <= length:
+                    found = True
+                new_dp.append(y)
+            else:
+                if y[1] > length:
+                    new_dp.append(y)
+        if not found:
+            new_dp.append((x, length))
+        dp = []
+        for y in new_dp:
+            dp.append(y)
+    max_len = 0
+    for y in dp:
+        if y[1] > max_len:
+            max_len = y[1]
+    return max_len

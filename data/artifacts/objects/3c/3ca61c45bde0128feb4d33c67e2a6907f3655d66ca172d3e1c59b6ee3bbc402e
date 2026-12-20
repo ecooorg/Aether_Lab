@@ -1,0 +1,23 @@
+def pairs_summing_l0(values):
+    """Number of index pairs i < j with values[i] + values[j] == 0."""
+    freq = {}
+    for x in values:
+        if x in freq:
+            freq[x] = freq[x] + 1
+        else:
+            freq[x] = 1
+
+    total = 0
+    counted = set()
+    for x in freq:
+        if x not in counted:
+            neg = -x
+            if neg in freq:
+                if x == 0:
+                    c = freq[0]
+                    total = total + c * (c - 1) // 2
+                elif neg > x:
+                    total = total + freq[x] * freq[neg]
+                counted.add(x)
+                counted.add(neg)
+    return total

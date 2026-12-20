@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "9248a9540417ef9ac655703d8260d648395ab8cb",
+  "task": "longest_increasing_run",
+  "source": "def longest_increasing_run(values):\n    \"\"\"Length of the longest strictly increasing contiguous run; 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    ans = 1\n    cur = 1\n    for a, b in zip(values, values[1:]):\n        if b > a:\n            cur += 1\n            if cur > ans:\n                ans = cur\n        else:\n            cur = 1\n    return ans\n",
+  "prediction": {
+    "p_accept": 0.7772
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1492,
+      "seconds": 2.18
+    },
+    "critic_revised": false,
+    "feedback_records": 1
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "e42a29d5710eb247982163e53a3d0c7929d1c930",
+  "task": "unique_sorted",
+  "source": "def unique_sorted(values):\n    result = []\n    for v in values:\n        if v not in result:\n            result = result + [v]\n    for i in range(len(result)):\n        for j in range(i + 1, len(result)):\n            if result[i] > result[j]:\n                temp = result[i]\n                result[i] = result[j]\n                result[j] = temp\n    return result\n",
+  "prediction": {
+    "p_accept": 0.1505
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 780,
+      "seconds": 3.78
+    },
+    "critic_revised": true,
+    "feedback_records": 2
+  }
+}

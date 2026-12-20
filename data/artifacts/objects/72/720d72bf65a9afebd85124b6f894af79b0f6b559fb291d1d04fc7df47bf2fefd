@@ -1,0 +1,32 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "ad3459272058f1fec11ce826c494dce2c6c2de8d",
+  "task": "distinct_windows_l2",
+  "source": "def distinct_windows_l2(values):\n    \"\"\"Number of runs of 4 consecutive values that are all different; 0 if the list has fewer than 4 values.\"\"\"\n    s = 0\n    for i in range(len(values) - 3):\n        if len(set([values[i], values[i+1], values[i+2], values[i+3]])) == 4:\n            s += 1\n    return s\n",
+  "prediction": {
+    "p_accept": 0.8235
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1509,
+      "seconds": 1.1
+    },
+    "critic_revised": false,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "ba982ca390719f905a2a9e7b3e45e5eac00cfc0f6993c6262b38fcd3de332ccf"
+  }
+}

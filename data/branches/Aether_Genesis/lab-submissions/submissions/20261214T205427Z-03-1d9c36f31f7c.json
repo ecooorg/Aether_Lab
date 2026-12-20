@@ -1,0 +1,22 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_genesis",
+  "project_sha": "db09713e0615a8963cbb46133ab58c0cb64ea21e",
+  "task": "dedupe_stable",
+  "source": "def dedupe_stable(values):\n    return list(set(values))\n",
+  "prediction": {
+    "p_accept": 0.3333
+  },
+  "generator": {
+    "kind": "search",
+    "name": "genesis-call-chain-search",
+    "max_depth": 3,
+    "allocation": {
+      "call-chain-search": 3,
+      "skill-acquisition": 1
+    },
+    "cost": {
+      "seconds": 0.0003
+    }
+  }
+}

@@ -1,0 +1,23 @@
+def pairs_summing_l0(values):
+    """Number of index pairs i < j with values[i] + values[j] == 0."""
+    seen = []
+    counts = []
+    total = 0
+    for v in values:
+        found = False
+        for k in range(len(seen)):
+            if seen[k] == -v:
+                total = total + counts[k]
+                counts[k] = counts[k] + 1
+                found = True
+                break
+        if not found:
+            for k in range(len(seen)):
+                if seen[k] == v:
+                    counts[k] = counts[k] + 1
+                    found = True
+                    break
+            if not found:
+                seen.append(v)
+                counts.append(1)
+    return total

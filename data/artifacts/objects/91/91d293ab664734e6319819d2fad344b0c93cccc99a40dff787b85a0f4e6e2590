@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "cce0dba1d57c9d738e6b3ae1e6360573fc795f45",
+  "task": "distinct_windows_l3",
+  "source": "def distinct_windows_l3(values):\n    \"\"\"Number of runs of 6 consecutive values that are all different; 0 if the list has fewer than 6 values.\"\"\"\n    if len(values) < 6:\n        return 0\n    ans = 0\n    i = 0\n    while i <= len(values) - 6:\n        w = values[i:i+6]\n        s = set(w)\n        if len(s) == 6:\n            ans += 1\n        i += 1\n    return ans\n",
+  "prediction": {
+    "p_accept": 0.8571
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50480159851",
+    "cost": {
+      "requests": 1,
+      "tokens": 848,
+      "seconds": 0.88
+    },
+    "strategy": {
+      "id": "s-b232fa23b0",
+      "genome": {
+        "style": "refine_parent",
+        "parent": "best",
+        "inspirations": 1
+      }
+    }
+  }
+}

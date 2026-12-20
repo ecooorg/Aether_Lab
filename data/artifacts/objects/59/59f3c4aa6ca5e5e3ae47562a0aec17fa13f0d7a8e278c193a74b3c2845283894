@@ -1,0 +1,10 @@
+def repeated_in_order(values):
+    seen = []
+    result = []
+    for v in values:
+        if v not in seen:
+            seen.append(v)
+        else:
+            if v not in result:
+                result.append(v)
+    return result

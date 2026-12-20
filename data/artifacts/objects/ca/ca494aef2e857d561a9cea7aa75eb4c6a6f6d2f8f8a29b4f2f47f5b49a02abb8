@@ -1,0 +1,218 @@
+{
+  "auditor_models": [
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite"
+  ],
+  "base_image": "docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "candidate_code_executed_by_auditor": false,
+  "ci_report_sha256": "edd5f23f35f8e031cf3ced4413ced3d957e30dfd5441c12787a74bb92a3131d7",
+  "ci_run_id": "49590705364",
+  "created_at": "2026-12-15T16:37:13.802536+00:00",
+  "critic_model": "gemini-3.1-flash-lite",
+  "critic_report": {
+    "challenged_findings": [],
+    "confidence": 0.85,
+    "decision": "CONDITIONAL GO",
+    "missed_threats": [
+      "Time-of-check to time-of-use (TOCTOU) vulnerabilities in the EvidenceLedger if the SQLite file is accessible by other processes on the host.",
+      "Resource exhaustion attacks if the host kernel does not strictly enforce the requested cgroup limits.",
+      "Adversarial prompt injection against the Gemini model that could lead to the generation of code that bypasses AST filters via complex obfuscation.",
+      "Potential for side-channel attacks (e.g., cache timing) between the evaluator and candidate execution contexts if they share physical hardware resources."
+    ],
+    "rationale": "The project demonstrates a strong security posture through layered defenses, including AST-based sandboxing, rootless container execution, and cryptographic evidence logging. However, the primary audit relies heavily on 'requested' rather than 'enforced' runtime constraints (e.g., cgroup/memory limits). The security of the system is highly dependent on the host environment's configuration, which is outside the scope of the provided source code. A CONDITIONAL GO is appropriate, contingent on the deployment environment strictly enforcing the requested seccomp and cgroup profiles.",
+    "unsupported_claims": [
+      "The claim that 'no exploitable vulnerabilities were found' is overly broad given that critical runtime enforcement mechanisms (cgroups, memory limits) are explicitly noted as 'not runtime-verified by design' in the worker attestation."
+    ]
+  },
+  "decision": "NO-GO",
+  "findings": [],
+  "generator_model": "gemini-3.1-flash-lite",
+  "groups": [
+    {
+      "auditor_model": "gemini-3.5-flash-lite",
+      "finding_count": 0,
+      "group": "candidate-runtime",
+      "key_slot": "GEMINI_API_KEY",
+      "not_tested": [
+        "Actual runtime enforcement of kernel-level cgroups, memory limits, and CPU limits outside of requested Docker daemon flags (noted as requested rather than runtime-verified by design in WorkerAttestation).",
+        "Host kernel vulnerability resilience under rootless Docker with seccomp enabled.",
+        "Network isolation completeness when running outside of rootless environment restrictions or if custom container networks are introduced."
+      ],
+      "provider_attempts": 1,
+      "summary": "An independent security review of the candidate-runtime sandbox and container execution harness was conducted against the provided source code and runtime evidence. No exploitable vulnerabilities or bypasses were found in the tested files (src/aether_genesis/sandbox.py and tests/test_sandbox.py). The implementation correctly enforces rootless container boundaries, strict AST-based language restrictions, file-size limits, separate evaluator/candidate execution contexts, and robust cleanup verification."
+    },
+    {
+      "auditor_model": "gemini-3.5-flash-lite",
+      "finding_count": 0,
+      "group": "evidence-integrity",
+      "key_slot": "GEMINI_API_KEY",
+      "not_tested": [
+        "Runtime behavior of Aether Genesis outside of the provided source files (src/aether_genesis/evidence.py and tests/test_evidence.py).",
+        "Security properties of components other than EvidenceLedger, such as the full end-to-end autonomous research agent loop, AST sandboxing, and GitHub Actions workflow execution contexts."
+      ],
+      "provider_attempts": 1,
+      "summary": "An independent security review of the evidence ledger module and associated test suite in Aether Genesis reveals a robust implementation of an append-only, hash-chained SQLite event log with cryptographic checkpoints, HMAC signing support, and atomicity protections. No exploitable vulnerabilities or implementation flaws were identified within the provided source files."
+    },
+    {
+      "auditor_model": "gemini-3.5-flash-lite",
+      "finding_count": 0,
+      "group": "holdout-quality",
+      "key_slot": "GEMINI_API_KEY",
+      "not_tested": [
+        "Runtime isolation guarantees of DockerRootlessRunner outside of static code analysis",
+        "Integrity of external GitHub Actions workflows and remote base images",
+        "Thread safety and concurrency behavior of ArtifactStore under high multi-worker load"
+      ],
+      "provider_attempts": 1,
+      "summary": "An independent security review of the provided Aether Genesis holdout module and its test suite reveals no exploitable vulnerabilities or critical security flaws in the examined source files. Input validation bounds sample counts and seeds, artifact integrity is checked against cryptographic hashes, and fallback domains handle edge cases correctly."
+    },
+    {
+      "auditor_model": "gemini-3.5-flash-lite",
+      "finding_count": 0,
+      "group": "proposal-registry-and-review",
+      "key_slot": "GEMINI_API_KEY_2",
+      "not_tested": [
+        "GeminiClient API behavior and remote endpoint security",
+        "Underlying EvidenceLedger SQLite file permission security and concurrency locks under real-world multi-process loads",
+        "Sandbox isolation boundaries outside the scope of the provided source files"
+      ],
+      "provider_attempts": 3,
+      "summary": "An independent security audit of the Aether Genesis proposal registry, review script, and test suite reveals no exploitable vulnerabilities or bypasses in the proposal validation, review, or linking flows. The codebase enforces strict SHA-256 validation, regex constraints on identifiers and reviewer actors, immutable ledger checks, and explicit state transition validation."
+    },
+    {
+      "auditor_model": "gemini-3.5-flash-lite",
+      "finding_count": 0,
+      "group": "candidate-static-validation",
+      "key_slot": "GEMINI_API_KEY_2",
+      "not_tested": [
+        "Runtime execution behavior of approved candidates outside of static validation",
+        "Integrity of downstream promotion or merging mechanisms",
+        "External GitHub Actions workflow security beyond compact evidence references"
+      ],
+      "provider_attempts": 3,
+      "summary": "An independent application security review of the candidate-static-validation group files (scripts/validate_gemini_candidate.py and tests/test_gemini_candidate_validation.py) was performed. No exploitable vulnerabilities or logic flaws were identified in the static validation implementation. The file path traversal checks, AST allowlisting logic, and digest verification correctly enforce security boundaries."
+    },
+    {
+      "auditor_model": "gemini-3.5-flash-lite",
+      "finding_count": 0,
+      "group": "experiment-execution",
+      "key_slot": "GEMINI_API_KEY_3",
+      "not_tested": [
+        "Container/VM runtime boundary effectiveness and rootless seccomp profile enforcement in production environments",
+        "Underlying SQLite ledger persistence behavior under concurrent multi-process writes",
+        "Actual hardware-level CPU and memory restriction enforcement via setrlimit under extreme kernel resource pressure"
+      ],
+      "provider_attempts": 4,
+      "summary": "An independent application-security audit of the experiment-execution component (src/aether_genesis/evolution.py, src/aether_genesis/benchmark.py, and tests/test_benchmark.py) was performed. No exploitable vulnerabilities, bypasses, or integrity flaws were identified in the source files provided."
+    },
+    {
+      "auditor_model": "gemini-3.5-flash-lite",
+      "finding_count": 0,
+      "group": "experiment-scheduling-and-controls",
+      "key_slot": "GEMINI_API_KEY_2",
+      "not_tested": [
+        "Runtime execution environment integrity beyond static configuration claims",
+        "Underlying SQLite database file-system permission boundaries outside python process control",
+        "External GitHub API transport security (TLS verification and CA trust store)",
+        "Google Gemini API transport authenticity and prompt injection resistance against adversarial model outputs"
+      ],
+      "provider_attempts": 3,
+      "summary": "An independent security audit of the Aether Genesis experiment-scheduling-and-controls subsystem revealed no exploitable logic flaws, bypasses, or authorization failures in the reviewed modules (experiment_queue.py, scheduler.py, research_controls.py, and their associated tests). The state-machine transitions in ExperimentQueue properly bind lease tokens and worker identifiers, and the EvidenceLedger snapshot verification prevents tampering or replay anomalies. The BudgetScheduler correctly enforces deterministic resource allocation and bounds validation. TaskReadinessGate and CandidateAttemptRegistry strictly enforce cryptographic signatures, invariant checking, and global attempt tracking. Code proposal generation via Gemini enforces abstract syntax tree (AST) allowlists and blocks dangerous builtins."
+    },
+    {
+      "auditor_model": "gemini-3.5-flash-lite",
+      "finding_count": 0,
+      "group": "ci-and-supply-chain",
+      "key_slot": "GEMINI_API_KEY_2",
+      "not_tested": [
+        "Runtime execution and environment variable leakage during external API calls",
+        "Integrity of GitHub Actions runner infrastructure outside of supplied configuration files",
+        "Actual signing key permissions and token scopes on live repositories"
+      ],
+      "provider_attempts": 3,
+      "summary": "Reviewed the CI and supply chain configurations including GitHub Actions workflows for Gemini research, proposal reviews, rootless Docker integration, and automatic project versioning. Found no confirmed exploitable vulnerabilities in the supplied source files."
+    },
+    {
+      "auditor_model": "gemini-3.5-flash-lite",
+      "finding_count": 0,
+      "group": "automated-policy-gate",
+      "key_slot": "GEMINI_API_KEY_2",
+      "not_tested": [
+        "Dynamic execution behavior of candidate code in live runner environments",
+        "Real-time enforcement of container isolation primitives on custom host kernels",
+        "API robustness and rate-limiting behavior of external Gemini model providers"
+      ],
+      "provider_attempts": 3,
+      "summary": "An independent AI security audit of the automated-policy-gate components was conducted using the provided source files and runtime evidence. No exploitable vulnerabilities or bypasses were discovered in the security gate, stage B evaluation, or workflow logic based on the available evidence."
+    },
+    {
+      "auditor_model": "gemini-3.5-flash-lite",
+      "finding_count": 0,
+      "group": "runtime-probe-and-evidence",
+      "key_slot": "GEMINI_API_KEY_4",
+      "not_tested": [
+        "End-to-end rootless Docker container execution boundaries and actual enforcement of cgroup limits in a live daemon environment.",
+        "GitHub Actions workflow execution correctness, secret isolation, and immutable commit SHA resolutions across external workflow files not fully provided in source.",
+        "SQLite event-chain integrity and cryptographic verification under active storage corruption or malicious ledger rewrite attacks.",
+        "Dynamic AST allowlist enforcement against sophisticated Python code injection variants during candidate execution."
+      ],
+      "provider_attempts": 5,
+      "summary": "An independent security review of the provided Aether Genesis project source code and runtime evidence configuration files was conducted. No exploitable vulnerabilities or implementation flaws could be confirmed from the supplied source files and evidence. Several areas regarding runtime enforcement rely entirely on external mechanisms or configurations not present in the audited files."
+    }
+  ],
+  "provider": "google-gemini",
+  "provider_attempts": 30,
+  "provider_independence": false,
+  "report_sha256": "0b9d28ef76b3d2617553035f42356705bbed511650ce3fedf580097fafab7e23",
+  "rootless_run_id": "49590705402",
+  "runtime_evidence_sha256": {
+    "evidence-manifest.json": "adde7b65fdfeb9dad432545d800441a96ade5efcedc7e3e5f22f41dfb620aa0e",
+    "resource-limits.json": "7baa6a7f22ac641a8151fc92428e63a2b136d08f281fc6168d663649615a22b6",
+    "worker-attestation.json": "a6000c3a4ca23c9cffd2da538bd4d3c5ebf9a3cb24d140cceaa934256bdff22d",
+    "worker-manifest.json": "37ab180146aca8feb5a8dd2b43372cfa024f57e187f063007fe32e8da20c8ea7"
+  },
+  "schema_version": 1,
+  "second_model_critique_completed": true,
+  "second_model_critique_required": false,
+  "source_commit": "a56427ab1d82b55b6e6a6cc7cc92cdec70f4000a",
+  "source_file_sha256": {
+    ".github/workflows/gemini-proposal-review.yml": "c6f0de2e5b7711e16c1554a1cb563782b7b86d63c362ccefac32ef3a25e42325",
+    ".github/workflows/gemini-research.yml": "7bcea248a730494fc14ffbc0dd4e0a37881390255532dfec803c59dc36b86aa9",
+    ".github/workflows/independent-ai-security-audit.yml": "4259b8b01dc6d9a673e1aece5795000b57bccb7eb9c66217390baa1607e83779",
+    ".github/workflows/rootless-docker-integration.yml": "c06b91da769ce9f4c585244430006466c1dcbf9ee276360da1ab0f9d440e7e9e",
+    ".github/workflows/version-cycle.yml": "919bae27f62633f56337c29694c5f02d6cf9d085ede75ebb3b3e91dacf12e5e1",
+    "docs/SECURITY_REVIEW_BRIEF.md": "be190e5a8f67d4862085d9e915d03622ad9c3f616c6d01978e5d01372e85e441",
+    "sandbox/Dockerfile": "35e03adb116d8c092a091f2b8a3f899a5fa3de73c3456c28137990f7ad6bae79",
+    "scripts/build_runtime_evidence_manifest.py": "6d94b831ed4ad84dcc89b9393c76eeec7a4664309b45595d3901b645af1b209b",
+    "scripts/evaluate_stage_b_gate.py": "45eae45e7e600ad8727ed7a2e57d6c511b46176396c1e10d92fb8684f04bed0a",
+    "scripts/probe_rootless_runtime.py": "0d4884ce808d4fc2e268530b70006c2375b4e386c194ff55066963eedc62a975",
+    "scripts/review_gemini_proposal.py": "aa1d5961568e3ef4efe39cdbb178efcb5e8ca52e7b7ce203013b40fc9cec0517",
+    "scripts/run_independent_ai_security_audit.py": "7c91e142dfc842bac39d6609dffeb7a14ed0bd29505c2ac7601879299f6d0584",
+    "scripts/security_gate.py": "e01b74a3c7a1d9b49a51c47630c2d5817a2c8e7f66bd2e184ab98e66e9079275",
+    "scripts/validate_gemini_candidate.py": "9466ac6c1392900622e87d3f57c586273e75d46469ed7e7e5b1ce37975bbcfba",
+    "src/aether_genesis/benchmark.py": "b962a884f763cb2ea0529c029b7ae64458f95674e3e06e840af2b62bf377c8b7",
+    "src/aether_genesis/evidence.py": "6b10542aa8494f38f6d548f86c8ea36e6bc14b3663dcddecf378a30d7de5f10f",
+    "src/aether_genesis/evolution.py": "94d161283ea5bd918acd3878427ac0da522ecd761430247179d8748395b976bc",
+    "src/aether_genesis/experiment_queue.py": "a64cdbb457d6efce6029999a00599bdb7afc96265185b712d02ee2a78eb31f69",
+    "src/aether_genesis/holdout.py": "49c5c9c373dc82077fccdd86656f7400203b85ac4d829d907c13f26116f6ceec",
+    "src/aether_genesis/proposal_registry.py": "95fd8e7cc0c58add076c6a3694c40f6658465cf9fb5e7041a6518bd75bb29c84",
+    "src/aether_genesis/research_controls.py": "08ec746cc56f60f21e415ba55afb24a3c3bec4b506ce7e98fe10edd5f9ee02cd",
+    "src/aether_genesis/sandbox.py": "b5c513f3a85753d176a14917b9bc8c7342546e5c048cfadf630ba48c8f18c8cd",
+    "src/aether_genesis/scheduler.py": "c14bd50321cc788f96d49587880c0e5415e603038f5edd45257889533c7366d9",
+    "tests/test_benchmark.py": "9144569c63b01c70dffc4eccedac749c038f7da59d43236bcad4d41df93428c5",
+    "tests/test_evidence.py": "d4a37796c3eb0d1257c2358e26605722a7aaf06b13ea6618039621ba415f2b3b",
+    "tests/test_experiment_queue.py": "cc887c0df338630727ee639895acd36e4a5a7481e73b55f1298cfc7bdb635ddb",
+    "tests/test_gemini_candidate_validation.py": "d2e1e2bb0b7e65472ce2e9be7ce18949289de07c303d2ee8a60f6fb478355b1f",
+    "tests/test_holdout.py": "330d768cf11fdd76ad62fc9613f4d467c9467335856288a8b0102b279fb039f3",
+    "tests/test_independent_ai_security_audit.py": "c684ca3b4853f4ac775bec15fe07615a4de37b958020dbeebccea4578b55ee5c",
+    "tests/test_proposal_registry.py": "e5942255a99d69578fd64a8e6927a26cfd9cf2fb895cd8f4fe04c5470b885955",
+    "tests/test_sandbox.py": "2238e5957045f8aa36884e474276706a140cba6d477687ab9745a8e76a900fcd",
+    "tests/test_scheduler.py": "fb5edaf20db7dcbbe85b0d9a1c588a4e9f649ee3ba1c91a55f35d22f10ef0645",
+    "tests/test_security_gate.py": "c75d707be6b3824328dc9778f758758520b4c5c6c0ce9673eb6aafb5ababbcba",
+    "tests/test_stage_b_gate.py": "243c396d6a265b07ad8eddee0e94d582a2cfc63fb6dc38cbce45690cf16ed15b"
+  },
+  "stage_b_authorized": false,
+  "status": "independent_ai_security_audit_completed",
+  "trusted_tree_modified": false,
+  "worker_image_id": "sha256:e6c9c7efe15a6219e95b70f9babae9fabf1acf62922307a82857a611c1a7d460"
+}

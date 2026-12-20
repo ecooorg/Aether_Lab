@@ -1,0 +1,19 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "b79a95e64d75a63ab19c4fc5db91b72e5b153bc0",
+  "task": "balanced_brackets",
+  "source": "def balanced_brackets(values):\n    count = 0\n    for i in range(len(values)):\n        for j in range(i + 1, len(values)):\n            if values[i] - values[j] >= 5:\n                count = count + 1\n    return count\n",
+  "prediction": {
+    "p_accept": 0.6
+  },
+  "generator": {
+    "kind": "search",
+    "name": "lab-schema-search",
+    "program_schema": "pairs",
+    "origin": "Aether_Genesis scripts/lab_programs.py",
+    "cost": {
+      "seconds": 0.4489
+    }
+  }
+}

@@ -1,0 +1,13 @@
+def singles_sorted(values):
+    seen = set()
+    repeated = set()
+    result = []
+    for value in values:
+        if value in seen:
+            repeated.add(value)
+        else:
+            seen.add(value)
+    for value in seen:
+        if value not in repeated:
+            result.append(value)
+    return sorted(result)

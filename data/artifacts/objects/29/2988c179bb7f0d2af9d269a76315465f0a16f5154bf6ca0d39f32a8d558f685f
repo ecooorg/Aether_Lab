@@ -1,0 +1,186 @@
+{
+  "schema_version": 2,
+  "status": "proposal_only",
+  "created_at": "2026-12-17T06:33:02.899793+00:00",
+  "provider": "google-gemini",
+  "model": "gemini-3.5-flash-lite",
+  "key_slot": "GEMINI_API_KEY",
+  "attempts": 1,
+  "repair_attempted": false,
+  "total_tokens": 4411,
+  "cycle_summary": "Aether Genesis M3 development-stage evolution runner operates on Stage A multi-suite deterministic fixtures, employing AST-allowlisted candidate generators, pinned deterministic mutations, and rootless sandboxed worker execution. This cycle focuses on improving offline measurement quality, candidate lineage isolation, and robust anomaly detection without altering foundational trust boundaries or enabling Stage B controls.",
+  "proposals": [
+    {
+      "id": "PROP-001",
+      "title": "Differential Entropy-Based Anomaly Detection for MAP-Elites Cell Transitions",
+      "problem": "Current MAP-Elites occupancy reporting tracks cell additions but lacks granular statistical sensitivity to behavioral regression within saturated archive cells.",
+      "hypothesis": "Computing localized Shannon entropy on behavioral descriptor distributions across parent-child lineage transitions will expose hidden capability degradation before hard-floor failures trigger.",
+      "intervention": "Implement an offline entropy calculator in src/aether_genesis/evolution.py that measures descriptor variance shifts across candidate generations.",
+      "test_plan": "Run a deterministic 50-seed Stage A trial using synthetic degraded fixtures and assert that the entropy metric flags regression prior to capability-floor rejection.",
+      "success_metric": "Detection of simulated capability regressions with zero false positives across baseline deterministic fixtures.",
+      "falsification_condition": "If the entropy metric exhibits higher variance on stable parent-child lineages than on known regressions, the hypothesis is falsified.",
+      "risk": "Increased computational overhead during archive occupancy aggregation.",
+      "prerequisites": "None specified",
+      "quality_score": 20,
+      "quality_checks_passed": [
+        "operational_test_plan"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_needs_refinement",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "49992911595/PROP-001"
+    },
+    {
+      "id": "PROP-002",
+      "title": "Static AST Dependency Graph Invariant Verification for Multi-File Patches",
+      "problem": "Path-allowlisted multi-file candidate patch validation relies on boundary checks but does not verify structural import invariants across module boundaries.",
+      "hypothesis": "Enforcing a strict directed acyclic graph (DAG) invariant on internal imports within candidate patches will prevent circular dependency introductions prior to container execution.",
+      "intervention": "Add a static AST dependency validator to src/aether_genesis/patches.py that rejects candidate patches introducing cyclic module imports.",
+      "test_plan": "Execute unit tests in tests/test_patches.py against a suite of crafted circular-import patch fixtures and verify immediate rejection.",
+      "success_metric": "100% rejection rate of circular-import patches during static validation without invoking sandbox execution.",
+      "falsification_condition": "If valid candidate patches are incorrectly rejected due to false-positive cycle detection in shared utility modules, the hypothesis is falsified.",
+      "risk": "Overly restrictive static rules blocking benign internal refactoring patterns.",
+      "prerequisites": "None specified",
+      "quality_score": 55,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "operational_test_plan",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_needs_refinement",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "49992911595/PROP-002"
+    },
+    {
+      "id": "PROP-003",
+      "title": "Ledger-Tail Tamper-Evident Hashing Extension via Merkle Tree Batches",
+      "problem": "Append-only SQLite evidence ledgers use sequential SHA-256 hash-linking, which requires linear verification time during deep checkpoint-prefix audits.",
+      "hypothesis": "Structuring evidence ledgers into epoch-based Merkle tree batches will improve verification performance while preserving tamper-evident guarantees.",
+      "intervention": "Introduce a Merkle root commitment layer into the evidence ledger serialization logic in src/aether_genesis/evolution.py.",
+      "test_plan": "Benchmark ledger verification time across simulated histories of 100,000 events and verify cryptographic equivalence against linear hash-linking.",
+      "success_metric": "At least 50% reduction in verification latency for historical ledgers with zero hash-collision or tampering-detection failures.",
+      "falsification_condition": "If ledger-tail truncation detection fails to identify missing leaf nodes in the Merkle verification structure, the hypothesis is falsified.",
+      "risk": "Increased migration complexity for existing append-only ledger schemas.",
+      "prerequisites": "None specified",
+      "quality_score": 90,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "explicit_falsification_condition",
+        "operational_test_plan",
+        "testable_hypothesis",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_review",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "49992911595/PROP-003"
+    },
+    {
+      "id": "PROP-004",
+      "title": "Deterministic Seed Isolation for Ephemeral Holdout Generation",
+      "problem": "Per-run ephemeral differential holdouts are generated using pseudo-random sampling streams that risk seed collision under high-concurrency Stage A batch execution.",
+      "hypothesis": "Deriving holdout fixture seeds via a cryptographic HKDF expansion keyed strictly to the parent artifact hash and suite ID will guarantee collision-resistant isolation.",
+      "intervention": "Update holdout generation functions in src/aether_genesis/manifests.py to incorporate parent artifact hashes into the seed derivation path.",
+      "test_plan": "Simulate 1,000 concurrent candidate evaluation runs and verify that generated ephemeral holdouts maintain zero seed overlap across distinct lineages.",
+      "success_metric": "Zero seed collisions observed across 1,000 parallelized candidate evaluation trials.",
+      "falsification_condition": "If derived seeds produce duplicate evaluation fixtures for distinct parent lineages, the hypothesis is falsified.",
+      "risk": "Minor increase in seed derivation computation time.",
+      "prerequisites": "None specified",
+      "quality_score": 45,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "operational_test_plan"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_needs_refinement",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "49992911595/PROP-004"
+    }
+  ],
+  "proposal_registry": {
+    "ledger_path": "proposal-evidence.sqlite3",
+    "source_document_sha256": "ae642841f5c6d836a86bf540568bc62e8b4b03c3ad5bd6b6281dd91b9cea4a5c",
+    "summary": {
+      "registered_count": 4,
+      "reviewed_count": 0,
+      "approved_count": 0,
+      "rejected_count": 0,
+      "linked_count": 0,
+      "outcome_count": 0,
+      "calibration_ready": false,
+      "minimum_samples": 5,
+      "buckets": [
+        {
+          "quality_score_range": [
+            0,
+            49
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            50,
+            69
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            70,
+            89
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            90,
+            100
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        }
+      ],
+      "success_label": "experiment status passed",
+      "quality_score_is_heuristic": true
+    },
+    "evidence_checkpoint": {
+      "sequence": 4,
+      "head_record_sha256": "20ecd3d729ca38727f6e21c0d566c4b2965ab1c9b38cf4b5732852f1380c0d37",
+      "checkpoint_sha256": "fbcb35041e829ed63ec2cf5cdef27cace92e5258af21db00e4672c8b5a7a640a"
+    },
+    "independent_ai_review_required": true,
+    "outcome_calibration_is_heuristic": true
+  },
+  "triage": {
+    "history_entries_before": 4,
+    "history_entries_after": 8,
+    "novel_proposals": 4,
+    "duplicates": 0,
+    "mean_quality_score": 52.5,
+    "quality_rubric_is_heuristic": true,
+    "similarity_method": "weighted-token-jaccard-v1"
+  },
+  "execution_policy": {
+    "model_output_is_untrusted": true,
+    "source_patches_applied": false,
+    "candidate_code_executed": false,
+    "repository_write_permissions": false,
+    "independent_ai_review_required": true
+  }
+}

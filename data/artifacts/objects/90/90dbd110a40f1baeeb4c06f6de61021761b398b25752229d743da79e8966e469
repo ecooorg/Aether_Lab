@@ -1,0 +1,90 @@
+{
+  "source_commit": "ebaa82d8df2eb054baf7f169940a1a6d457e433a",
+  "candidates": {
+    "sum_of_values": [
+      {
+        "source": "def solve(values):\n    return 0 if not values else values[0] + solve(values[1:])\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    def _sum(lst, acc):\n        return acc if not lst else _sum(lst[1:], acc + lst[0])\n    return _sum(values, 0)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return (lambda f: f(f, values))(lambda self, lst: 0 if not lst else lst[0] + self(self, lst[1:]))\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      }
+    ],
+    "maximum_or_zero": [
+      {
+        "source": "def solve(values):\n    return sorted(values)[-1] if values else 0\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return sorted(values)[-1] if values else 0\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    if not values:\n        return 0\n    m = values[0]\n    for v in values[1:]:\n        if v > m:\n            m = v\n    return m\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      }
+    ],
+    "count_distinct": [
+      {
+        "source": "def solve(values):\n    unique_elements = []\n    for x in values:\n        is_new = True\n        for y in unique_elements:\n            if x == y:\n                is_new = False\n                break\n        if is_new:\n            unique_elements.append(x)\n    \n    count = 0\n    for _ in unique_elements:\n        count += 1\n    return count\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return len({*values})\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    unique_elements = []\n    for x in values:\n        is_new = True\n        for y in unique_elements:\n            if x == y:\n                is_new = False\n                break\n        if is_new:\n            unique_elements.append(x)\n    \n    count = 0\n    for _ in unique_elements:\n        count += 1\n    return count\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      }
+    ],
+    "count_positive_even": [
+      {
+        "source": "def solve(values):\n    return sum(1 for v in values if v > 0 and v % 2 == 0)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return sum(1 for x in values if x > 0 and not x % 2)\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return sum(1 for x in values if not (x <= 0 or x % 2 != 0))\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      }
+    ],
+    "second_largest_distinct": [
+      {
+        "source": "def solve(values):\n    m1 = m2 = None\n    for v in values:\n        if m1 is None or v > m1:\n            m2 = m1\n            m1 = v\n        elif m2 is None or (v > m2 and v != m1):\n            m2 = v\n    return m2 if m2 is not None else 0\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    m1 = m2 = None\n    for v in values:\n        if m1 is None or v > m1:\n            m2 = m1\n            m1 = v\n        elif m2 is None or (v > m2 and v != m1):\n            m2 = v\n    return m2 if m2 is not None else 0\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    m1 = m2 = None\n    for v in values:\n        if m1 is None or v > m1:\n            m2 = m1\n            m1 = v\n        elif m2 is None or (v > m2 and v != m1):\n            m2 = v\n    return m2 if m2 is not None else 0\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      }
+    ]
+  }
+}

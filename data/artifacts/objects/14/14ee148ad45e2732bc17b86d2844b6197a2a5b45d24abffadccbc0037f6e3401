@@ -1,0 +1,12 @@
+def duplicates_sorted(values):
+    counts = {}
+    for x in values:
+        if x in counts:
+            counts[x] = counts[x] + 1
+        else:
+            counts[x] = 1
+    result = []
+    for x in counts:
+        if counts[x] > 1:
+            result = result + [x]
+    return sorted(result)

@@ -1,0 +1,13 @@
+def pairs_summing_l3(values):
+    """Number of index pairs i < j with values[i] + values[j] == 11."""
+    seen = {}
+    total = 0
+    for x in values:
+        y = 11 - x
+        if y in seen:
+            total += seen[y]
+        if x in seen:
+            seen[x] += 1
+        else:
+            seen[x] = 1
+    return total

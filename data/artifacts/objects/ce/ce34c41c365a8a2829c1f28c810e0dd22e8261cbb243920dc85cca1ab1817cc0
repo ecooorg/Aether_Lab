@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "c0c45614ec979c78d9f2da16c73c896528e4de5c",
+  "task": "zigzag_l0",
+  "source": "def zigzag_l0(values):\n    if not values:\n        return 0\n    u = 1\n    d = 1\n    for i in range(1, len(values)):\n        diff = values[i] - values[i - 1]\n        if diff >= 1:\n            u = d + 1\n        elif diff <= -1:\n            d = u + 1\n    return u if u > d else d\n",
+  "prediction": {
+    "p_accept": 0.8333
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50546124990",
+    "cost": {
+      "requests": 5,
+      "tokens": 1965,
+      "seconds": 1.79
+    },
+    "strategy": {
+      "id": "s-863e485f43",
+      "genome": {
+        "style": "crossover",
+        "parent": "random",
+        "inspirations": 2
+      }
+    }
+  }
+}

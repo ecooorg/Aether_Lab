@@ -1,0 +1,214 @@
+{
+  "schema_version": 2,
+  "status": "proposal_only",
+  "created_at": "2026-12-16T21:22:34.659423+00:00",
+  "provider": "google-gemini",
+  "model": "gemini-3.5-flash-lite",
+  "key_slot": "GEMINI_API_KEY",
+  "attempts": 1,
+  "repair_attempted": false,
+  "total_tokens": 4617,
+  "cycle_summary": "Review of the Aether Genesis repository architecture indicates a robust foundation for evidence-driven evolution, explicit separation between proposal generation and execution, and strict rootless containment. Based on the M1-M3 roadmap and implementation status, we propose five independent, falsifiable research areas focusing on deterministic replay verification, AST mutation safety limits, statistical threshold calibration, container resource bound enforcement, and evidence ledger tamper detection.",
+  "proposals": [
+    {
+      "id": "PROP-001",
+      "title": "Deterministic Replay Verification under Simulated Clock Drift",
+      "problem": "Replay manifest validation relies on exact execution timestamps and ordering which may drift under high load or asynchronous scheduler variance.",
+      "hypothesis": "Injecting simulated microsecond clock jitter into replay evaluation will cause ledger verification failures due to strict temporal assertions.",
+      "intervention": "Implement a mock time provider within the deterministic offline evaluator to verify logical clock ordering instead of wall-clock timestamps during replay verification.",
+      "test_plan": "Run 100 offline replay verification trials against reference fixtures with randomized microsecond time offsets and record verification success rates.",
+      "success_metric": "100% successful replay validation under clock jitter up to plus or minus 500 milliseconds.",
+      "falsification_condition": "Replay verification fails on more than zero percent of trials when only temporal offsets are varied.",
+      "risk": "Potential masking of genuine timing regressions if jitter tolerances are set too high.",
+      "prerequisites": "None specified",
+      "quality_score": 75,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "explicit_falsification_condition",
+        "operational_test_plan",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_review",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "49908078440/PROP-001"
+    },
+    {
+      "id": "PROP-002",
+      "title": "AST Mutation Boundary Enforcement for Nested Comprehensions",
+      "problem": "Current deterministic Python source mutation operators may generate complex nested list comprehensions that exceed allowable AST depth limits.",
+      "hypothesis": "Restricting mutation operators to a maximum AST depth of four will prevent invalid syntax generation without reducing valid search diversity.",
+      "intervention": "Add an explicit AST traversal depth check inside the deterministic mutation engine to prune candidate syntax trees exceeding depth four before evaluation.",
+      "test_plan": "Execute 500 automated mutation cycles with the depth guard enabled and measure generated AST validity rates and operator coverage.",
+      "success_metric": "Zero invalid syntax exceptions raised during evaluation and no decrease in valid MAP-Elites archive occupancy.",
+      "falsification_condition": "Valid mutation candidate yield drops by more than 15 percent or syntax error exceptions occur during batch evaluation.",
+      "risk": "Over-constraining mutation space and missing beneficial deep-expression candidates.",
+      "prerequisites": "None specified",
+      "quality_score": 50,
+      "quality_checks_passed": [
+        "explicit_falsification_condition",
+        "operational_test_plan",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_needs_refinement",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "49908078440/PROP-002"
+    },
+    {
+      "id": "PROP-003",
+      "title": "Statistical Promotion Policy Calibration against False Positives",
+      "problem": "The current statistical promotion policy uses fixed sample size floors that may accept regressive candidates under high variance test suites.",
+      "hypothesis": "Dynamic sample size scaling based on standard error of the mean will reduce false positive promotion rates in noisy test suites.",
+      "intervention": "Modify the promotion policy module to compute required sample sizes dynamically using sequential hypothesis testing thresholds.",
+      "test_plan": "Simulate 1,000 candidate evaluation batches with synthetic high-variance noise and track false positive promotion rates against the baseline fixed-floor policy.",
+      "success_metric": "Reduction of false positive candidate promotions to zero across all simulated high-variance benchmark suites.",
+      "falsification_condition": "False positive promotion rate remains equal to or higher than the baseline policy.",
+      "risk": "Increased computational budget required to reach statistical confidence thresholds for borderline candidates.",
+      "prerequisites": "None specified",
+      "quality_score": 70,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "operational_test_plan",
+        "testable_hypothesis",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_review",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "49908078440/PROP-003"
+    },
+    {
+      "id": "PROP-004",
+      "title": "Tmpfs Write Limit Exceeded Handling in Rootless Worker",
+      "problem": "When a candidate exceeds the 16 MiB tmpfs limit in /tmp or /dev/shm, container termination behavior can be non-deterministic across different kernel versions.",
+      "hypothesis": "Enforcing explicit write-budget monitoring via an intermediate proxy in the worker adapter will guarantee fail-closed termination before kernel OOM intervention.",
+      "intervention": "Add a pre-execution byte-counter wrapper around candidate writable directories to intercept and fail-closed any write operations exceeding 16 MiB.",
+      "test_plan": "Perform 50 bounded stress tests attempting to write 20 MiB of zero-bytes from inside a rootless worker container and measure termination code determinism.",
+      "success_metric": "100 percent of over-limit trials terminate with the designated resource-exceeded exit code rather than kernel-level SIGKILL.",
+      "falsification_condition": "Any trial terminates with an undefined exit code or bypasses the write-budget ceiling.",
+      "risk": "Additional I/O overhead introduced by the pre-execution write-counter wrapper.",
+      "prerequisites": "None specified",
+      "quality_score": 55,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "operational_test_plan",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_needs_refinement",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "49908078440/PROP-004"
+    },
+    {
+      "id": "PROP-005",
+      "title": "Evidence Ledger Tail-Truncation Detection Sensitivity",
+      "problem": "Local checkpoint prefix verification detects ledger-tail truncation only when hash links are broken at the immediate point of alteration.",
+      "hypothesis": "Adding intermediate Merkle tree root checkpoints every 50 records will improve truncation detection sensitivity without altering ledger append performance.",
+      "intervention": "Extend the SQLite evidence ledger append logic to compute and store periodic Merkle roots alongside SHA-256 hash chains.",
+      "test_plan": "Execute ledger verification routines against 200 ledgers with single-record intermediate omissions and measure detection latency and correctness.",
+      "success_metric": "100 percent detection rate for intermediate record removals within ledgers containing over 50 records.",
+      "falsification_condition": "Verification routine fails to detect missing intermediate records in more than zero percent of test ledgers.",
+      "risk": "Increased ledger storage footprint due to additional Merkle root metadata tables.",
+      "prerequisites": "None specified",
+      "quality_score": 90,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "explicit_falsification_condition",
+        "operational_test_plan",
+        "testable_hypothesis",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_review",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "49908078440/PROP-005"
+    }
+  ],
+  "proposal_registry": {
+    "ledger_path": "proposal-evidence.sqlite3",
+    "source_document_sha256": "7b939040370d87ca416f57fcaf22145df14ae863c8a841e9052e9feb8c6d6391",
+    "summary": {
+      "registered_count": 5,
+      "reviewed_count": 0,
+      "approved_count": 0,
+      "rejected_count": 0,
+      "linked_count": 0,
+      "outcome_count": 0,
+      "calibration_ready": false,
+      "minimum_samples": 5,
+      "buckets": [
+        {
+          "quality_score_range": [
+            0,
+            49
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            50,
+            69
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            70,
+            89
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            90,
+            100
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        }
+      ],
+      "success_label": "experiment status passed",
+      "quality_score_is_heuristic": true
+    },
+    "evidence_checkpoint": {
+      "sequence": 5,
+      "head_record_sha256": "a823c3841ac3d65882255f771af34373910d6d4c620dec3749bb13064e4f792f",
+      "checkpoint_sha256": "eb57e6355270eaf3a06ebe8f8444602502324ec07920d3adc13abb6dfbdd00fc"
+    },
+    "independent_ai_review_required": true,
+    "outcome_calibration_is_heuristic": true
+  },
+  "triage": {
+    "history_entries_before": 4,
+    "history_entries_after": 9,
+    "novel_proposals": 5,
+    "duplicates": 0,
+    "mean_quality_score": 68.0,
+    "quality_rubric_is_heuristic": true,
+    "similarity_method": "weighted-token-jaccard-v1"
+  },
+  "execution_policy": {
+    "model_output_is_untrusted": true,
+    "source_patches_applied": false,
+    "candidate_code_executed": false,
+    "repository_write_permissions": false,
+    "independent_ai_review_required": true
+  }
+}

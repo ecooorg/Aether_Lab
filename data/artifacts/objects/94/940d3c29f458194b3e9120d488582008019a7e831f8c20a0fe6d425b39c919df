@@ -1,0 +1,27 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "564849043c67d24fbc56d90b96464d90128c459d",
+  "task": "lis_length",
+  "source": "def lis_length(values):\n    \"\"\"Length of the longest strictly increasing subsequence (not necessarily contiguous).\"\"\"\n    tails = []\n    for x in values:\n        low = 0\n        high = len(tails) - 1\n        idx = len(tails)\n        while low <= high:\n            mid = (low + high) // 2\n            if tails[mid] >= x:\n                idx = mid\n                high = mid - 1\n            else:\n                low = mid + 1\n        if idx == len(tails):\n            tails.append(x)\n        else:\n            tails[idx] = x\n    return len(tails)\n",
+  "prediction": {
+    "p_accept": 0.9748
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1649,
+      "seconds": 4.01
+    },
+    "critic_revised": false,
+    "feedback_records": 4
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "1a7047c139ae952c317f9926161bce3a94b412316d8fa886ef57d82b5b4d30dd"
+  }
+}

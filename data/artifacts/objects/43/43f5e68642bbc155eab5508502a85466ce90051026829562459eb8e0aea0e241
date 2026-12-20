@@ -1,0 +1,18 @@
+def drops_by_l3(values):
+    sorted_vals = sorted(values)
+    count = 0
+    left = 0
+    for right in range(len(sorted_vals)):
+        while sorted_vals[right] - sorted_vals[left] >= 10:
+            left = left + 1
+        count = count + left
+    
+    total_pairs = len(values) * (len(values) - 1) // 2
+    less_than_10 = 0
+    left = 0
+    for right in range(len(sorted_vals)):
+        while sorted_vals[right] - sorted_vals[left] >= 10:
+            left = left + 1
+        less_than_10 = less_than_10 + left
+
+    return total_pairs - less_than_10

@@ -1,0 +1,69 @@
+{
+  "experiments": [
+    {
+      "how": "thompson",
+      "outcome": "duplicate_skipped",
+      "strategy": "s-04546981a4",
+      "task": "repeated_in_order"
+    },
+    {
+      "candidate_sha256": "6f58e0ebc036a4a87aa4adcf3c47a796344f02ca28ab39b1ea7f2b707b52a065",
+      "how": "thompson",
+      "outcome": "submitted",
+      "repaired": "syntax outside the safe subset: And, BoolOp, ListComp, Not, UnaryOp",
+      "strategy": "s-158d3d677b",
+      "task": "dedupe_stable"
+    },
+    {
+      "how": "thompson",
+      "outcome": "duplicate_skipped",
+      "strategy": "s-b232fa23b0",
+      "task": "dedupe_stable"
+    },
+    {
+      "how": "thompson",
+      "outcome": "duplicate_skipped",
+      "repaired": "syntax outside the safe subset: In",
+      "strategy": "s-158d3d677b",
+      "task": "dedupe_stable"
+    },
+    {
+      "how": "thompson",
+      "outcome": "duplicate_skipped",
+      "strategy": "s-863e485f43",
+      "task": "dedupe_stable"
+    },
+    {
+      "how": "thompson",
+      "outcome": "duplicate_skipped",
+      "strategy": "s-bd4c646bfd",
+      "task": "dedupe_stable"
+    }
+  ],
+  "idle": false,
+  "lab_version": "0.11.1",
+  "saturated_tasks": [
+    "balanced_brackets",
+    "count_distinct",
+    "kth_distinct_l1",
+    "max_subarray_sum",
+    "mod_run_l0",
+    "pairs_summing_l0",
+    "pairs_summing_l1",
+    "pairs_summing_l3",
+    "unique_sorted",
+    "window_max_sum_l3"
+  ],
+  "schema": "lab-session@1",
+  "session_id": "50091980442",
+  "started_at": "2026-12-17T16:40:09Z",
+  "usage": {
+    "fallback_model": 0,
+    "http_429": 1,
+    "keys_configured": 10,
+    "ok": 8,
+    "other_errors": 0,
+    "requests": 9,
+    "tokens": 3539
+  }
+}

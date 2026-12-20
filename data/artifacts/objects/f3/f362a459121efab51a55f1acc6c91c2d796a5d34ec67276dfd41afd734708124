@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "a2d72fbb8555c625968896275acba7b484db9a8c",
+  "task": "min_coins",
+  "source": "def min_coins(values):\n    \"\"\"values[0] is a target amount, the rest are coin values with unlimited supply (ignore values <= 0): the minimum number of coins summing to the target, 0 for target 0, -1 if impossible or the list is empty.\"\"\"\n    if not values:\n        return -1\n    t = values[0]\n    if t == 0:\n        return 0\n    if t < 0:\n        return -1\n    c = []\n    for x in values[1:]:\n        if x > 0 and x not in c:\n            c.append(x)\n    c.sort(reverse=True)\n    if not c:\n        return -1\n    b = t + 1\n    dp = [0] + [b] * t\n    for i in range(1, t + 1):\n        m = b\n        for x in c:\n            if x <= i:\n                p = dp[i - x] + 1\n                if p < m:\n                    m = p\n        dp[i] = m\n    ans = dp[t]\n    if ans < b:\n        return ans\n    return -1\n",
+  "prediction": {
+    "p_accept": 0.5
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50066863757",
+    "cost": {
+      "requests": 2,
+      "tokens": 2887,
+      "seconds": 7.24
+    },
+    "strategy": {
+      "id": "s-e4d82ac2e4",
+      "genome": {
+        "inspirations": 2,
+        "parent": "best",
+        "style": "crossover"
+      }
+    }
+  }
+}

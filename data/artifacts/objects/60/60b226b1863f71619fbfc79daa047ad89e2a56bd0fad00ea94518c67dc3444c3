@@ -1,0 +1,9 @@
+def pairs_summing_l0(values):
+    counts = {}
+    total = 0
+    for x in values:
+        target = -x
+        if target in counts:
+            total += counts[target]
+        counts[x] = counts.get(x, 0) + 1
+    return total

@@ -1,0 +1,22 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_genesis",
+  "project_sha": "10baf02114d1b8dfd9ce37c1fa5390f83e0ba01a",
+  "task": "kth_distinct_l0",
+  "source": "def kth_distinct_l0(values):\n    return min(list(values))\n",
+  "prediction": {
+    "p_accept": 0.0833
+  },
+  "generator": {
+    "kind": "search",
+    "name": "genesis-call-chain-search",
+    "max_depth": 3,
+    "allocation": {
+      "call-chain-search": 3,
+      "skill-acquisition": 1
+    },
+    "cost": {
+      "seconds": 0.0015
+    }
+  }
+}

@@ -1,0 +1,19 @@
+def lis_gap_l3(values):
+    """Length of the longest subsequence whose consecutive chosen values each rise by at least 8; 0 for an empty list."""
+    if not values:
+        return 0
+    res = [0] * len(values)
+    count = 0
+    for x in values:
+        low = 0
+        high = count
+        while low < high:
+            mid = (low + high) // 2
+            if res[mid] <= x - 8:
+                low = mid + 1
+            else:
+                high = mid
+        res[low] = x
+        if low == count:
+            count += 1
+    return count

@@ -1,0 +1,13 @@
+def subarrays_to_l0(values):
+    freq = {}
+    prefix = 0
+    total = 0
+    freq[0] = 1
+    for x in values:
+        prefix += x
+        if prefix in freq:
+            total += freq[prefix]
+            freq[prefix] += 1
+        else:
+            freq[prefix] = 1
+    return total

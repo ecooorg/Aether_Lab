@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "401a8e7c6f093d1e253f795d668b08d5175810ac",
+  "task": "drops_by_l0",
+  "source": "def drops_by_l0(values):\n    ordered = sorted(values)\n    total = 0\n    size = len(values)\n    for index, val in enumerate(values):\n        low = 0\n        high = size\n        while low < high:\n            mid = (low + high) // 2\n            if ordered[mid] < val:\n                low = mid + 1\n            else:\n                high = mid\n        total = total + (size - low)\n    excess = 0\n    for index, val in enumerate(values):\n        for other in values[index:]:\n            if val == other:\n                excess = excess + 1\n    return (size * (size - 1) // 2 - (total - size * (size + 1) // 2 + sum(range(size + 1))) + excess) // 2 if size == 0 else sum(1 for i in range(size) for j in range(i + 1, size) if values[i] > values[j])\n",
+  "prediction": {
+    "p_accept": 0.6
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50574155524",
+    "cost": {
+      "requests": 1,
+      "tokens": 905,
+      "seconds": 1.04
+    },
+    "strategy": {
+      "id": "s-158d3d677b",
+      "genome": {
+        "style": "rethink",
+        "parent": "none",
+        "inspirations": 2
+      }
+    }
+  }
+}

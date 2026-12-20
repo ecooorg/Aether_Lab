@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "c098f7d1a4a0313ce66eaf47a6731979877dbc28",
+  "task": "zigzag_l2",
+  "source": "def zigzag_l2(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values alternate between rising and falling, each step changing by at least 3; 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    up = 1\n    down = 1\n    for x in values:\n        u_next = 1\n        d_next = 1\n        # We can maintain the best lengths ending with current value x \n        # by checking all previous possible transitions. Since we don't have \n        # a history kept in a list easily without memory, let's store states \n        # or use a compact approach. Wait, standard DP needs past elements.\n        # Let's use two lists of size n, but optimized with generator or list comprehensions \n        # to fit a new niche (e.g. list comprehension / functional style).\n        pass\n    \n    n = len(values)\n    u = [1] * n\n    d = [1] * n\n    for i in range(n):\n        vi = values[i]\n        u[i] = max([1] + [d[j] + 1 for j in range(i) if vi - values[j] >= 3])\n        d[i] = max([1] + [u[j] + 1 for j in range(i) if values[j] - vi >= 3])\n    return max(u + d) if values else 0\n",
+  "prediction": {
+    "p_accept": 0.8
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50463701963",
+    "cost": {
+      "requests": 1,
+      "tokens": 1037,
+      "seconds": 1.32
+    },
+    "strategy": {
+      "id": "s-863e485f43",
+      "genome": {
+        "style": "crossover",
+        "parent": "random",
+        "inspirations": 2
+      }
+    }
+  }
+}

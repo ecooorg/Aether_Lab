@@ -1,0 +1,89 @@
+{
+  "checkpoint_sha256": "4ee0a76fc3da8eca8707dd27c6c4b80ec22a1c226218c371b4f73f956c960367",
+  "drills": [
+    {
+      "id": "power_loss",
+      "method": "SIGKILL of a process appending to the ledger, then integrity_check, hash-chain verify and resume",
+      "observed": {
+        "events_survived": 1261,
+        "exit": -9,
+        "integrity": "ok",
+        "problems": [],
+        "resumed": true
+      },
+      "passed": true
+    },
+    {
+      "id": "sqlite_corruption",
+      "method": "flip bytes in ledger pages, require detection, restore from an online SQLite backup and verify against the checkpoint",
+      "observed": {
+        "detected": true,
+        "integrity_after_damage": "*** in database main ***\nTree 2 page 2 cell 2: invalid page number 23047\nTree 2 page 2 cell 1: Rowid 86 out of order\nTree 3 page 3: free space corruption\nPage 7: never used",
+        "restored_ok": true,
+        "verify_error": null,
+        "verify_problems": [
+          "ledger cannot be read: database disk image is malformed"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "disk_full",
+      "method": "fill a 256 KiB tmpfs with artifacts and ledger events until the write fails",
+      "observed": {
+        "artifacts_intact": true,
+        "chain_problems": [],
+        "error": "database or disk is full",
+        "integrity": "ok",
+        "stored": 9,
+        "temp_leftovers": []
+      },
+      "passed": true
+    },
+    {
+      "id": "artifact_store_damage",
+      "method": "overwrite one stored artifact, require verify()/get() to refuse it, restore from a backup copy",
+      "observed": {
+        "all_verified_after_restore": true,
+        "detected": true,
+        "get_refused": true
+      },
+      "passed": true
+    },
+    {
+      "id": "daemon_restart",
+      "method": "worker run, rootless daemon restart, worker run again; no worker container left behind",
+      "observed": {
+        "after": "completed",
+        "after_value": [
+          {
+            "ok": true,
+            "value": 42
+          }
+        ],
+        "before": "completed",
+        "leftover_workers": [],
+        "ready": true,
+        "restart_exit": 0
+      },
+      "passed": true
+    },
+    {
+      "id": "clean_machine_restore",
+      "method": "fresh runner VM: verify the uploaded ledger against the signed checkpoint and every artifact digest, then resume",
+      "observed": {
+        "artifacts_ok": true,
+        "chain_problems": [],
+        "checkpoint_problems": [],
+        "events": 20,
+        "host": "runnervmdxvd2",
+        "resumed": true
+      },
+      "passed": true
+    }
+  ],
+  "missing": [],
+  "schema_version": 1,
+  "source_commit": "cf7431e52fd092918ee2aa7f2ffba171b58f4915",
+  "status": "passed"
+}

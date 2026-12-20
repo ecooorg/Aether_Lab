@@ -1,0 +1,19 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "024bba20143cd72250800bb0cfa33046ad3100ce",
+  "task": "drops_by_l0",
+  "source": "def drops_by_l0(values):\n    count = 0\n    for i in range(len(values)):\n        for j in range(i + 1, len(values)):\n            if values[i] - values[j] >= 1:\n                count = count + 1\n    return count\n",
+  "prediction": {
+    "p_accept": 0.6
+  },
+  "generator": {
+    "kind": "search",
+    "name": "lab-schema-search",
+    "program_schema": "pairs",
+    "origin": "Aether_Genesis scripts/lab_programs.py",
+    "cost": {
+      "seconds": 3.1394
+    }
+  }
+}

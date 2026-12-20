@@ -1,0 +1,19 @@
+def balanced_mod_l0(values):
+    """Length of the longest contiguous subarray with as many values divisible by 2 (Python %) as values not divisible by 2; 0 if there is none."""
+    prefix_sums = [0]
+    curr = 0
+    for v in values:
+        if v % 2 == 0:
+            curr += 1
+        else:
+            curr -= 1
+        prefix_sums.append(curr)
+    
+    max_len = 0
+    seen = {}
+    for i, s in enumerate(prefix_sums):
+        if s in seen:
+            max_len = max(max_len, i - seen[s])
+        else:
+            seen[s] = i
+    return max_len

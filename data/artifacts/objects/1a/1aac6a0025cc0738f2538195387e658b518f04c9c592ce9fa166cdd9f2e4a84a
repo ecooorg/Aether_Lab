@@ -1,0 +1,27 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "d71ea3db004bf9523343835d7d9c689a2aa35077",
+  "task": "max_subarray_sum",
+  "source": "def max_subarray_sum(values):\n    \"\"\"Largest sum of a non-empty contiguous slice; 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    res = values[0]\n    cur = values[0]\n    for x in values[1:]:\n        if cur < 0:\n            cur = x\n        else:\n            cur += x\n        if cur > res:\n            res = cur\n    return res\n",
+  "prediction": {
+    "p_accept": 0.6772
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1356,
+      "seconds": 6.84
+    },
+    "critic_revised": false,
+    "feedback_records": 4
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "acad42db9c44180451cec7d7557236fd3797a8eca1ceee344676e288dab58cf2"
+  }
+}

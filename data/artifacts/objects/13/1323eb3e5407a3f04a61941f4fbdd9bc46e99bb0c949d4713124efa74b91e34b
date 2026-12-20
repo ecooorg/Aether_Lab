@@ -1,0 +1,19 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "b79a95e64d75a63ab19c4fc5db91b72e5b153bc0",
+  "task": "kth_distinct_l0",
+  "source": "def kth_distinct_l0(values):\n    ordered = sorted(values)\n    if len(ordered) < 1:\n        return 0\n    return ordered[0]\n",
+  "prediction": {
+    "p_accept": 0.6
+  },
+  "generator": {
+    "kind": "search",
+    "name": "lab-schema-search",
+    "program_schema": "kth",
+    "origin": "Aether_Genesis scripts/lab_programs.py",
+    "cost": {
+      "seconds": 0.521
+    }
+  }
+}

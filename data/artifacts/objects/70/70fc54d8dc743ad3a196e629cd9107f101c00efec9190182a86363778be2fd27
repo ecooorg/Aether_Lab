@@ -1,0 +1,11 @@
+def drops_by_l3(values):
+    """Number of index pairs i < j with values[i] - values[j] >= 10."""
+    sorted_vals = sorted(values)
+    count = 0
+    j = 0
+    n = len(values)
+    for i in range(n):
+        while j < n and sorted_vals[i] - sorted_vals[j] >= 10:
+            j += 1
+        count += j
+    return count

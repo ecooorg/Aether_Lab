@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "ad92dd586c10cb3cc15a5377927c27ed02d0287d",
+  "task": "balanced_mod_l2",
+  "source": "def balanced_mod_l2(values):\n    \"\"\"Length of the longest contiguous subarray with as many values divisible by 4 (Python %) as values not divisible by 4; 0 if there is none.\"\"\"\n    transform = [1 if (v % 4 == 0) else -1 for v in values]\n    prefix = [0]\n    for x in transform:\n        prefix\n",
+  "prediction": {
+    "p_accept": 0.5
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50474663579",
+    "cost": {
+      "requests": 2,
+      "tokens": 1068,
+      "seconds": 2.01
+    },
+    "strategy": {
+      "id": "s-bd4c646bfd",
+      "genome": {
+        "inspirations": 2,
+        "parent": "random",
+        "style": "rethink"
+      }
+    }
+  }
+}

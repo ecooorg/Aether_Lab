@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "a2d72fbb8555c625968896275acba7b484db9a8c",
+  "task": "dedupe_stable",
+  "source": "def dedupe_stable(values):\n    seen = set()\n    result = []\n",
+  "prediction": {
+    "p_accept": 0.2857
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50104426245",
+    "cost": {
+      "requests": 1,
+      "tokens": 414,
+      "seconds": 7.64
+    },
+    "strategy": {
+      "id": "s-d707dd8829",
+      "genome": {
+        "inspirations": 0,
+        "parent": "random",
+        "style": "crossover"
+      }
+    }
+  }
+}

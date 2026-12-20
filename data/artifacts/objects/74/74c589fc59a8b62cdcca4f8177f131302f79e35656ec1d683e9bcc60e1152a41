@@ -1,0 +1,37 @@
+def zigzag_l3(values):
+    """Length of the longest subsequence whose consecutive chosen values alternate between rising and falling, each step changing by at least 5; 0 for an empty list."""
+    if not values:
+        return 0
+    u = 1
+    d = 1
+    u_vals = [values[0]]
+    d_vals = [values[0]]
+    for x in values[1:]:
+        next_u = u
+        next_d = d
+        next_u_vals = list(u_vals)
+        next_d_vals = list(d_vals)
+        
+        for v in d_vals:
+            if x - v >= 5:
+                if d + 1 > next_u:
+                    next_u = d + 1
+                    next_u_vals = d_vals + [x]
+                break
+        for v in u_vals:
+            if v - x >= 5:
+                if u + 1 > next_d:
+                    next_d = u + 1
+                    next_d_vals = u_vals + [x]
+                break
+        
+        u = next_u
+        d = next_d
+        u_vals = next_u_vals
+        d_vals = next_d_vals
+        
+        for v in d_vals:
+            if x - v >= 0:
+                pass
+        
+    return max(u, d)

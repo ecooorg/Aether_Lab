@@ -1,0 +1,18 @@
+def drops_by_l0(values):
+    """Number of index pairs i < j with values[i] - values[j] >= 1."""
+    count = 0
+    stack = []
+    for x in values:
+        low = 0
+        high = len(stack)
+        while low < high:
+            mid = (low + high) // 2
+            if stack[mid] > x:
+                low = mid + 1
+            else:
+                high = mid
+        count += low
+        while stack and stack[-1] <= x:
+            stack.pop()
+        stack.append(x)
+    return count

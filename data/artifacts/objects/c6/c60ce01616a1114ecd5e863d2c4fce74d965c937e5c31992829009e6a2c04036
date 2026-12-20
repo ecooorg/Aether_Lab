@@ -1,0 +1,30 @@
+def min_coins(values):
+    """values[0] is a target amount, the rest are coin values with unlimited supply (ignore values <= 0): the minimum number of coins summing to the target, 0 for target 0, -1 if impossible or the list is empty."""
+    if not values:
+        return -1
+    t = values[0]
+    if t == 0:
+        return 0
+    if t < 0:
+        return -1
+    c = []
+    for x in values[1:]:
+        if x > 0 and x not in c:
+            c.append(x)
+    c.sort(reverse=True)
+    if not c:
+        return -1
+    b = t + 1
+    dp = [0] + [b] * t
+    for i in range(1, t + 1):
+        m = b
+        for x in c:
+            if x <= i:
+                p = dp[i - x] + 1
+                if p < m:
+                    m = p
+        dp[i] = m
+    ans = dp[t]
+    if ans < b:
+        return ans
+    return -1

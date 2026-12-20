@@ -1,0 +1,15 @@
+def distinct_windows_l2(values):
+    """Number of runs of 4 consecutive values that are all different; 0 if the list has fewer than 4 values."""
+    c = 0
+    if len(values) >= 4:
+        s = set()
+        s.add(values[0])
+        s.add(values[1])
+        s.add(values[2])
+        s.add(values[3])
+        c += int(len(s) == 4)
+        for i in range(4, len(values)):
+            s.discard(values[i - 4])
+            s.add(values[i])
+            c += int(len(s) == 4)
+    return c

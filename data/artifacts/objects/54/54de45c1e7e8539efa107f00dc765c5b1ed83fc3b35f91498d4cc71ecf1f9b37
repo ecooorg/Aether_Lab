@@ -1,0 +1,24 @@
+def drops_by_l0(values):
+    """Number of index pairs i < j with values[i] - values[j] >= 1."""
+    sorted_v = []
+    c = 0
+    for x in values:
+        l = 0
+        r = len(sorted_v)
+        while l < r:
+            m = (l + r) // 2
+            if sorted_v[m] <= x:
+                l = m + 1
+            else:
+                r = m
+        c = c + (len(sorted_v) - l)
+        l = 0
+        r = len(sorted_v)
+        while l < r:
+            m = (l + r) // 2
+            if sorted_v[m] < x:
+                l = m + 1
+            else:
+                r = m
+        sorted_v.insert(l, x)
+    return c

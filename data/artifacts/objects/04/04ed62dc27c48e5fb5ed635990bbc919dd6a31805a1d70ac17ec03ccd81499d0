@@ -1,0 +1,10 @@
+def repeated_in_order(values):
+    seen = set()
+    result = []
+    for x in values:
+        if x in seen:
+            if x not in result:
+                result.append(x)
+        else:
+            seen.add(x)
+    return result

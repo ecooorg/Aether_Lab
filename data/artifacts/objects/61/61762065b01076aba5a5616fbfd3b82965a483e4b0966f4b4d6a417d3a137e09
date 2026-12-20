@@ -1,0 +1,29 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_genesis",
+  "project_sha": "a24f17e6bd23eab53c73b91e2ed1e24e35248b3a",
+  "task": "balanced_mod_l1",
+  "source": "def balanced_mod_l1(values):\n    best = 0\n    for i in range(len(values)):\n        balance = 0\n        for j in range(i, len(values)):\n            if values[j] % 3 == 0:\n                balance = balance + 1\n            else:\n                balance = balance - 1\n            if balance == 0:\n                best = max(best, j - i + 1)\n    return best\n",
+  "prediction": {
+    "p_accept": 0.5
+  },
+  "generator": {
+    "kind": "search",
+    "name": "genesis-program-schema-search",
+    "max_depth": 4,
+    "allocation": {
+      "call-chain-search": 4,
+      "skill-acquisition": 1,
+      "program-schema-search": 1
+    },
+    "cost": {
+      "seconds": 0.6034
+    }
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Genesis",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "9a521f376ca00a254cbd64c17987f124d6c8fe6aaf7eebdfcd1da9abd18030a4"
+  }
+}

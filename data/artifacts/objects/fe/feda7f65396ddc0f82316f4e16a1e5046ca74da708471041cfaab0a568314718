@@ -1,0 +1,32 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "a291ce71a5c4b35f80d50aec33d51b9db32b5e93",
+  "task": "drops_by_l1",
+  "source": "def drops_by_l1(values):\n    \"\"\"Number of index pairs i < j with values[i] - values[j] >= 3.\"\"\"\n    sorted_seen = []\n    count = 0\n    for x in values:\n        low = 0\n        high = len(sorted_seen)\n        target = x + 3\n        while low < high:\n            mid = (low + high) // 2\n            if sorted_seen[mid] >= target:\n                high = mid\n            else:\n                low = mid + 1\n        count += len(sorted_seen) - low\n        \n        ins_low = 0\n        ins_high = len(sorted_seen)\n        while ins_low < ins_high:\n            mid = (ins_low + ins_high) // 2\n            if sorted_seen[mid] >= x:\n                ins_high = mid\n            else:\n                ins_low = mid + 1\n        sorted_seen.insert(ins_low, x)\n    return count\n",
+  "prediction": {
+    "p_accept": 0.3259
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1302,
+      "seconds": 1.98
+    },
+    "critic_revised": false,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "a7ebdd00e0fb53e13edc6428198b628fc329c648d657f1a5f7eae34e733298c9"
+  }
+}

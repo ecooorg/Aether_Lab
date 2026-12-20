@@ -1,0 +1,26 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "2366ae4bb8ef079d095972df28b2e988c204939a",
+  "task": "drops_by_l3",
+  "source": "def drops_by_l3(values):\n    \"\"\"Number of index pairs i < j with values[i] - values[j] >= 10.\"\"\"\n    sorted_list = []\n    count = 0\n    for x in values:\n        target = x + 10\n        idx = 0\n        low = 0\n        high = len(sorted_list)\n        while low < high:\n            mid = (low + high) // 2\n            if sorted_list[mid] >= target:\n                high = mid\n            else:\n                low = mid + 1\n        count += len(sorted_list) - low\n        sorted_list.insert(low, x)\n    return count\n",
+  "prediction": {
+    "p_accept": 0.8619
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1498,
+      "seconds": 2.25
+    },
+    "critic_revised": false,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.717571
+    },
+    "feedback_records": 4
+  }
+}

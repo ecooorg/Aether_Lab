@@ -1,0 +1,15 @@
+def drops_by_l0(values):
+    ordered = []
+    total = 0
+    for v in values:
+        low = 0
+        high = len(ordered)
+        while low < high:
+            mid = (low + high) // 2
+            if ordered[mid] <= v:
+                low = mid + 1
+            else:
+                high = mid
+        total = total + (len(ordered) - low)
+        ordered.insert(low, v)
+    return total

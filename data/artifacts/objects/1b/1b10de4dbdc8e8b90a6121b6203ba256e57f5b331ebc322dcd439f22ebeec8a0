@@ -1,0 +1,14 @@
+def subarrays_to_l2(values):
+    count = 0
+    prefix_sum = 0
+    sums_seen = {0: 1}
+    for x in values:
+        prefix_sum += x
+        target = prefix_sum - (-4)
+        if target in sums_seen:
+            count += sums_seen[target]
+        if prefix_sum in sums_seen:
+            sums_seen[prefix_sum] = sums_seen[prefix_sum] + 1
+        else:
+            sums_seen[prefix_sum] = 1
+    return count

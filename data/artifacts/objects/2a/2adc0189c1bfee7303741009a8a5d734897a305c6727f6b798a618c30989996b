@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "26f966c3668d59397490a20bd9e9b0517ecd9081",
+  "task": "lis_gap_l1",
+  "source": "def lis_gap_l1(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values each rise by at least 3; 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    dp = []\n    for x in values:\n        low = 0\n        high = len(dp)\n        while low < high:\n            mid = (low + high) // 2\n            if dp[mid][1] <= x - 3:\n                low = mid + 1\n            else:\n                high = mid\n        idx = low\n        if idx > 0 and x - 3 < dp[idx - 1][1]:\n            continue\n        if idx < len(dp):\n            if x < dp[idx][1]:\n                dp[idx] = (idx, x)\n        else:\n            dp.append((idx, x))\n",
+  "prediction": {
+    "p_accept": 0.5
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50259215155",
+    "cost": {
+      "requests": 1,
+      "tokens": 568,
+      "seconds": 1.5
+    },
+    "strategy": {
+      "id": "s-863e485f43",
+      "genome": {
+        "style": "crossover",
+        "parent": "random",
+        "inspirations": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+def drops_by_l0(values):
+    """Number of index pairs i < j with values[i] - values[j] >= 1."""
+    enum_vals = sorted(enumerate(values), key=lambda x: x[1])
+    bit = [0] * (len(values) + 1)
+    total = 0
+    for idx, val in enum_vals:
+        pos = idx + 1
+        s = 0
+        curr = pos
+        while curr > 0:
+            s = s + bit[curr]
+            curr = curr & (curr - 1)
+        total = total + (idx - s)
+        curr = pos
+        while curr <= len(values):
+            bit[curr] = bit[curr] + 1
+            curr = curr + (curr & (-curr))
+    return total

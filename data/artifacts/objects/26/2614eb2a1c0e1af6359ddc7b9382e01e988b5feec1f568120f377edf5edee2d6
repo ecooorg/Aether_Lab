@@ -1,0 +1,27 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "ce1b6b261c8a748940049991535fe3f68087dc6b",
+  "task": "mod_run_l1",
+  "source": "def mod_run_l1(values):\n    if not values:\n        return 0\n    longest = 0\n    current_run = 0\n    last_remainder = -1\n    for value in values:\n        remainder = value % 3\n        if remainder == last_remainder:\n            current_run += 1\n        else:\n            if current_run > longest:\n                longest = current_run\n            current_run = 1\n            last_remainder = remainder\n    if current_run > longest:\n        longest = current_run\n    return longest\n",
+  "prediction": {
+    "p_accept": 0.9979
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 3,
+      "tokens": 1836,
+      "seconds": 5.34
+    },
+    "critic_revised": true,
+    "feedback_records": 4
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "269bbed0ab45c96e49ddd46a161edebc8479ad832fd444d7c5bb7ffdeb711f4e"
+  }
+}

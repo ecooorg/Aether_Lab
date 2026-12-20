@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "50560e6f0ac5a8e312fc872194ced3c962324529",
+  "task": "subarrays_to_l0",
+  "source": "def subarrays_to_l0(values):\n    \"\"\"Number of non-empty contiguous subarrays whose sum equals 0.\"\"\"\n    counts = []\n    prefix = 0\n    count = 0\n    for x in values:\n        counts.append(prefix)\n        prefix += x\n    counts.append(prefix)\n    counts.sort()\n    total = 0\n    i = 0\n    n = len(counts)\n    while i < n:\n        j = i\n        while j < n and counts[j] == counts[i]:\n            j += 1\n        k = j - i\n        total += k * (k - 1) // 2\n        i = j\n    return total\n",
+  "prediction": {
+    "p_accept": 0.25
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50273314700",
+    "cost": {
+      "requests": 2,
+      "tokens": 831,
+      "seconds": 1.75
+    },
+    "strategy": {
+      "id": "s-04546981a4",
+      "genome": {
+        "inspirations": 2,
+        "parent": "none",
+        "style": "crossover"
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+def mod_run_l3(values):
+    """Length of the longest contiguous run whose values have the same remainder modulo 7 (Python %); 0 for an empty list."""
+    if not values:
+        return 0
+    return max([len(list(g)) for r in [values[0] % 7] for g in [[v for v in values]]], default=0) if not values else max([sum(1 for _ in g) for g in [[values[0]]]] + [0])

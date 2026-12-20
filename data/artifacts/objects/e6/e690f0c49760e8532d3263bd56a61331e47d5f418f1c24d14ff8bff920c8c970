@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "c8c5326abc911cc1285e46e61f79959aa7f6f73f",
+  "task": "zigzag_l0",
+  "source": "def zigzag_l0(values):\n    if not values:\n        return 0\n    u = 1\n    d = 1\n    for x, y in [[values[i - 1], values[i]] for i in range(1, len(values))]:\n        if y > x:\n            u = d + 1\n        elif y < x:\n            d = u + 1\n    return max(u, d)\n",
+  "prediction": {
+    "p_accept": 0.875
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50515519388",
+    "cost": {
+      "requests": 3,
+      "tokens": 1638,
+      "seconds": 1.45
+    },
+    "strategy": {
+      "id": "s-158d3d677b",
+      "genome": {
+        "style": "rethink",
+        "parent": "none",
+        "inspirations": 2
+      }
+    }
+  }
+}

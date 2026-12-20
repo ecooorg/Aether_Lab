@@ -1,0 +1,120 @@
+{
+  "cost": {
+    "max_steps": 48
+  },
+  "counterexamples": [
+    {
+      "expected": 5,
+      "input": [
+        1,
+        -5,
+        -6
+      ],
+      "reason": "output differs from the checker"
+    },
+    {
+      "expected": 2,
+      "input": [
+        -9,
+        -2
+      ],
+      "reason": "output differs from the checker"
+    }
+  ],
+  "depends_on": [
+    "g1009_5"
+  ],
+  "evidence": {
+    "candidates": 18335,
+    "code_sha": "a2d72fbb8555c625968896275acba7b484db9a8c",
+    "config_digest": "4ed36185b26721107a42d3db4aeb962d766e13ff1fd6201efdab6955fe0895f6",
+    "iterations": 3,
+    "learn_status": "converged",
+    "learner_version": "0.34.1",
+    "oracle_queries": 298,
+    "seed": 1449
+  },
+  "holdout": {
+    "accuracy": 1.0,
+    "seed": 1449,
+    "size": 100
+  },
+  "input_types": [
+    "list"
+  ],
+  "limitations": [
+    "Verified only on lists of at most 12 integers in [-9, 9].",
+    "Verified by holdout and counterexample search, not by proof."
+  ],
+  "output_type": "int",
+  "postconditions": [],
+  "preconditions": {
+    "input_type": "list",
+    "max_length": 12,
+    "value_range": [
+      -9,
+      9
+    ]
+  },
+  "program": "(@g1009_5 (map_mul:-1 x))",
+  "skill_id": "g1450_5",
+  "status": "verified",
+  "task_family": "gen_d4",
+  "task_name": "g1450_5",
+  "training_examples": [
+    {
+      "input": [
+        0,
+        -2,
+        -2,
+        9,
+        1,
+        7
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        -5,
+        5,
+        -2,
+        -7,
+        -9,
+        2,
+        -6,
+        -1,
+        -7,
+        -9,
+        -3
+      ],
+      "output": 5
+    },
+    {
+      "input": [
+        4,
+        -8,
+        0,
+        9,
+        9,
+        -9
+      ],
+      "output": 8
+    },
+    {
+      "input": [
+        1,
+        -5,
+        -6
+      ],
+      "output": 5
+    },
+    {
+      "input": [
+        -9,
+        -2
+      ],
+      "output": 2
+    }
+  ],
+  "version": 1
+}

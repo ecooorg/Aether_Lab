@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "id": "116b195b-5df8-4613-9a00-0dea33b1cbaf",
+  "target": "/home/runner/work/Aether_Reverse/Aether_Reverse/.grounding-probe/fixtures/mini-project",
+  "operation": "dependency_analysis",
+  "status": "completed",
+  "generatedAt": "2026-12-18T09:42:12.539Z",
+  "host": {
+    "hostname": "runnervmee2he",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "findings": [
+    {
+      "name": "left-pad",
+      "declaredVersion": "1.3.0",
+      "resolvedVersion": null,
+      "source": "package.json",
+      "direct": true
+    }
+  ],
+  "evidence": [],
+  "limitations": [
+    "No package-lock.json or yarn.lock; only declared ranges from package.json.",
+    "No CVE/vulnerability database lookup.",
+    "Outdated detection is limited to declared-vs-resolved mismatch notes; no registry query.",
+    "Size/resource impact and replacement recommendations are not computed.",
+    "Transitive graph edges are recovered from lockfiles where present; not a full install-time resolution."
+  ],
+  "errors": [],
+  "coverage": {
+    "examined": true,
+    "complete": true,
+    "notes": [
+      "1 dependency record(s).",
+      "1 direct, 0 transitive/lock-only."
+    ]
+  }
+}

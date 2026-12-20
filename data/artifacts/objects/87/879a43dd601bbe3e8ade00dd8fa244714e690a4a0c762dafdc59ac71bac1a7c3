@@ -1,0 +1,72 @@
+{
+  "source_commit": "1c3156885f983eee69b696450df49bb9f2e8acec",
+  "candidates": {
+    "sum_of_values": [
+      {
+        "source": "def solve(values):\n    total = 0\n    for x in values:\n        total = total + x\n    return total\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    return sum(values)\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": "c751f774d33c07dc9c12fc1b03df72ddfe74717e2ed56771869efd79ef654f0a"
+      },
+      {
+        "source": "def solve(values):\n    return sum(values)\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": "c751f774d33c07dc9c12fc1b03df72ddfe74717e2ed56771869efd79ef654f0a"
+      }
+    ],
+    "maximum_or_zero": [
+      {
+        "source": "def solve(values):\n    if not values:\n        return 0\n    res = values[0]\n    for x in values:\n        if x > res:\n            res = x\n    return res\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    if not values:\n        return 0\n    return max(values)\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": "d223c0d96cc4e031c39198cd64828aa156a15af1337838cedc9b8be4626732b5"
+      },
+      {
+        "source": "def solve(values):\n    if not values:\n        return 0\n    return max(values)\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": "d223c0d96cc4e031c39198cd64828aa156a15af1337838cedc9b8be4626732b5"
+      }
+    ],
+    "count_distinct": [
+      {
+        "source": "def solve(values):\n    unique_elements = set(values)\n    return len(unique_elements)\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    return len(set(values))\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": "dc1f5785ca884beb64505d5ec129c2a4f1e5ead23014f4aa76cff90c4ebdc556"
+      },
+      {
+        "source": "def solve(values):\n    return len(set(values))\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": "dc1f5785ca884beb64505d5ec129c2a4f1e5ead23014f4aa76cff90c4ebdc556"
+      }
+    ],
+    "count_positive_even": [],
+    "second_largest_distinct": [],
+    "rising_subsequence_gap2": [],
+    "subarrays_summing_to_3": [],
+    "zigzag_subsequence": [],
+    "balanced_mod3_run": [],
+    "max_product_pair": []
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "20ae80cb52a6514e2f77f5c320c6ac8f2027c332",
+  "task": "dedupe_stable",
+  "source": "def dedupe_stable(values):\n    seen = []\n    result = []\n    for value in values:\n        if value not in seen:\n            seen.append(value)\n            result.append(value)\n        else:\n            seen.append(value)\n    return result\n",
+  "prediction": {
+    "p_accept": 0.1865
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 6,
+      "tokens": 899,
+      "seconds": 1.68
+    },
+    "critic_revised": true,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.754
+    },
+    "feedback_records": 0
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "41881b2e83b14b3637c8d49591cf10a803b853ff8a47cad607a874ba7454f1e3"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "ecacb38c744049be5e44441e538618e132956176",
+  "task": "mod_run_l0",
+  "source": "def mod_run_l0(values):\n    \"\"\"Length of the longest contiguous run whose values have the same remainder modulo 2 (Python %); 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    max_len = 0\n    curr_len = 0\n    last_mod = -1\n    for x in values:\n        current_mod = x % 2\n        if current_mod == last_mod:\n            curr_len += 1\n        else:\n            curr_len = 1\n            last_mod = current_mod\n        if curr_len > max_len:\n            max_len = curr_len\n    return max_len\n",
+  "prediction": {
+    "p_accept": 0.9958
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 3,
+      "tokens": 1688,
+      "seconds": 1.35
+    },
+    "critic_revised": false,
+    "feedback_records": 4
+  }
+}

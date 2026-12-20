@@ -1,0 +1,27 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "060ee9f67351d7a7b565bdf5b5a73c82b56334ad",
+  "task": "kth_distinct_l2",
+  "source": "def kth_distinct_l2(values):\n    \"\"\"The 3-th smallest distinct value; 0 if there are fewer than 3 distinct values.\"\"\"\n    unique_elements = set(values)\n    if len(unique_elements) < 3:\n        return 0\n    first = min(unique_elements)\n    unique_elements.discard(first)\n    second = min(unique_elements)\n    unique_elements.discard(second)\n    return min(unique_elements)\n",
+  "prediction": {
+    "p_accept": 0.9972
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1539,
+      "seconds": 9.53
+    },
+    "critic_revised": false,
+    "feedback_records": 4
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "f163f8c1e536d24864fd6b4395d7db1984e46033e1e9026a02eb22694bcb63f1"
+  }
+}

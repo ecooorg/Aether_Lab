@@ -1,0 +1,72 @@
+{
+  "source_commit": "ae557f12f61314faa838a8a92205f592ac0df3f4",
+  "candidates": {
+    "sum_of_values": [
+      {
+        "source": "def solve(values):\n    total = 0\n    for x in values:\n        total = total + x\n    return total\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    return sum(values)\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": "c751f774d33c07dc9c12fc1b03df72ddfe74717e2ed56771869efd79ef654f0a"
+      },
+      {
+        "source": "def solve(values):\n    return sum(values)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "c751f774d33c07dc9c12fc1b03df72ddfe74717e2ed56771869efd79ef654f0a"
+      }
+    ],
+    "maximum_or_zero": [
+      {
+        "source": "def solve(values):\n    if not values:\n        return 0\n    res = values[0]\n    for x in values:\n        if x > res:\n            res = x\n    return res\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      }
+    ],
+    "count_distinct": [
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      },
+      {
+        "source": null,
+        "model": null,
+        "valid": false,
+        "error": "GeminiRequestError"
+      }
+    ],
+    "count_positive_even": [],
+    "second_largest_distinct": [],
+    "rising_subsequence_gap2": [],
+    "subarrays_summing_to_3": [],
+    "zigzag_subsequence": [],
+    "balanced_mod3_run": [],
+    "max_product_pair": []
+  }
+}

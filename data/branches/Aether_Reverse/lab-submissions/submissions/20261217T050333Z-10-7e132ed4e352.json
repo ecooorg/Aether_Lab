@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "d821d4397834682cb7c9cb4ff59b3e7797392b55",
+  "task": "kth_distinct_l1",
+  "source": "def kth_distinct_l1(values):\n    \"\"\"The 2-th smallest distinct value; 0 if there are fewer than 2 distinct values.\"\"\"\n    unique = set(values)\n    if len(unique) < 2:\n        return 0\n    first = min(unique)\n    unique.discard(first)\n    return min(unique)\n",
+  "prediction": {
+    "p_accept": 0.9959
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 3,
+      "tokens": 1246,
+      "seconds": 2.45
+    },
+    "critic_revised": false,
+    "feedback_records": 4
+  }
+}

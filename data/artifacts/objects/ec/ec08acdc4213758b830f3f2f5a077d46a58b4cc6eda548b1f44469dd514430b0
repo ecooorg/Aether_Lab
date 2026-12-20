@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "ee9dda310384bddba85ee81674287bb28c2f5b2b",
+  "task": "drops_by_l2",
+  "source": "def drops_by_l2(values):\n    \"\"\"Number of index pairs i < j with values[i] - values[j] >= 6.\"\"\"\n    sorted_vals = sorted(values)\n    count = 0\n    left = 0\n    for right, val in enumerate(sorted_vals):\n        while val - sorted_vals[left] >= 6:\n            left += 1\n        count += left\n    return count\n",
+  "prediction": {
+    "p_accept": 0.5
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50503157757",
+    "cost": {
+      "requests": 1,
+      "tokens": 588,
+      "seconds": 0.69
+    },
+    "strategy": {
+      "id": "s-f4b3a5e1a2",
+      "genome": {
+        "style": "plain",
+        "parent": "none",
+        "inspirations": 0
+      }
+    }
+  }
+}

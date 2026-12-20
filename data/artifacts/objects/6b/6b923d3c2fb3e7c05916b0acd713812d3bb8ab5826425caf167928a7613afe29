@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "024bba20143cd72250800bb0cfa33046ad3100ce",
+  "task": "balanced_mod_l0",
+  "source": "def balanced_mod_l0(values):\n    \"\"\"Length of the longest contiguous subarray with as many values divisible by 2 (Python %) as values not divisible by 2; 0 if there is none.\"\"\"\n    n = len(values)\n    seen_indices = [-1] * (2 * n + 1)\n    offset = n\n    seen_indices[offset] = -1\n    curr = 0\n    max_len = 0\n    for i in range(n):\n        if values[i] % 2 == 0:\n            curr += 1\n        else:\n            curr -= 1\n        idx = curr + offset\n        if seen_indices[idx] >= -1:\n            if seen_indices[idx] == -1 and idx == offset:\n                length = i + 1\n                if length > max_len:\n                    max_len = length\n            elif seen_indices[idx] != -1:\n                length = i - seen_indices[idx]\n                if length > max_len:\n                    max_len = length\n            if seen_indices[idx] == -1 and idx != offset:\n                seen_indices[idx] = i\n        if seen_indices[idx] == -1 and idx != offset:\n            seen_indices[idx] = i\n    return max_len\n",
+  "prediction": {
+    "p_accept": 0.4
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50429908986",
+    "cost": {
+      "requests": 4,
+      "tokens": 1673,
+      "seconds": 2.26
+    },
+    "strategy": {
+      "id": "s-b232fa23b0",
+      "genome": {
+        "style": "refine_parent",
+        "parent": "best",
+        "inspirations": 1
+      }
+    }
+  }
+}

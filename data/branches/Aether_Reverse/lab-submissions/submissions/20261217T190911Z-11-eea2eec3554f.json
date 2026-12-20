@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "1b3658efb5eeca9f40b5cd32061ece2faaeae480",
+  "task": "min_coins",
+  "source": "def min_coins(values):\n    \"\"\"values[0] is a target amount, the rest are coin values with unlimited supply (ignore values <= 0): the minimum number of coins summing to the target, 0 for target 0, -1 if impossible or the list is empty.\"\"\"\n    if not values:\n        return -1\n    target = values[0]\n    if target == 0:\n        return 0\n    if target < 0:\n        return -1\n    coins = list({c for c in values[1:] if c > 0})\n    if not coins:\n        return -1\n    coins.sort()\n    infinity = target + 1\n    dp = [0] + [infinity] * target\n    for i in range(1, target + 1):\n        for c in coins:\n            if c > i:\n                break\n            candidate = dp[i - c] + 1\n            if candidate < dp[i]:\n                dp[i] = candidate\n    result = dp[target]\n    if result < infinity:\n        return result\n    return -1\n",
+  "prediction": {
+    "p_accept": 0.8828
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 2081,
+      "seconds": 5.9
+    },
+    "critic_revised": false,
+    "feedback_records": 4
+  }
+}

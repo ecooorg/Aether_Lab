@@ -1,0 +1,6 @@
+def count_distinct(values):
+    result: list[int] = []
+    for x in values:
+        if x not in result:
+            result = result + [x]
+    return len(result)

@@ -1,0 +1,22 @@
+# Independent AI Security Audit
+
+- Commit: aa1a135d30484d38ae376bb6e9d60543bdd2c486
+- Decision: NO-GO
+- Auditor model(s): gemini-3.1-flash-lite, gemini-3.5-flash-lite
+- Findings: 1
+- Verified Critical/High: 1
+- Unverified Critical/High: 0
+- Second-model critic: gemini-3.1-flash-lite
+- Second-model decision: CONDITIONAL GO
+- Second-model critique completed: yes
+- Stage B authorized: no
+
+## Findings
+
+### HIGH: Release Workflow Uses Persisted Write-Scoped Credentials on Checkout
+- File: .github/workflows/version-cycle.yml:46-50
+- Evidence verified: True
+- Confidence: 0.95
+- Attack path: An attacker who manages to introduce or exploit a code-execution vulnerability during the verification or release steps (or via arbitrary code execution in dependencies installed via pip) can leverage the persisted GitHub token (which has `contents: write` permissions as declared on line 44) to modify repository contents or push unauthorized commits/tags.
+- Impact: Full compromise of repository code integrity, ability to push arbitrary commits and tags to the main branch.
+- Recommendation: Explicitly set `persist-credentials: false` on the checkout action in the release job and use a restricted, fine-grained token or GitHub App only when pushing changes.

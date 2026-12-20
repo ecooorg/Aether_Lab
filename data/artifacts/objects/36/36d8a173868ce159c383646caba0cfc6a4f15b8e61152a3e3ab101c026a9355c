@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "69e040486f3e9fe584a40890d4d605c40d0a9f4f",
+  "task": "duplicates_sorted",
+  "source": "def duplicates_sorted(values):\n    seen = set()\n    result = set()\n    for value in values:\n        if value in seen:\n            result.add(value)\n        else:\n            seen.add(value)\n    return sorted(result)\n",
+  "prediction": {
+    "p_accept": 0.6667
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50584516044",
+    "cost": {
+      "requests": 2,
+      "tokens": 985,
+      "seconds": 1.28
+    },
+    "strategy": {
+      "id": "s-b232fa23b0",
+      "genome": {
+        "style": "refine_parent",
+        "parent": "best",
+        "inspirations": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+def balanced_mod_l0(values):
+    """Length of the longest contiguous subarray with as many values divisible by 2 (Python %) as values not divisible by 2; 0 if there is none."""
+    count_map = {}
+    count_map[0] = -1
+    balance = 0
+    max_len = 0
+    for i, v in enumerate(values):
+        if v % 2 == 0:
+            balance += 1
+        else:
+            balance -= 1
+        if balance in count_map:
+            length = i - count_map[balance]
+            if length > max_len:
+                max_len = length
+        else:
+            count_map[balance] = i
+    return max_len

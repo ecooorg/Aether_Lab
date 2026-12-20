@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "024bba20143cd72250800bb0cfa33046ad3100ce",
+  "task": "zigzag_l3",
+  "source": "def zigzag_l3(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values alternate between rising and falling, each step changing by at least 5; 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    u = [1] * len(values)\n    d = [1] * len(values)\n    for i in range(len(values)):\n        for j in range(i):\n            if values[i] - values[j] >= 5:\n                if d[j] + 1 > u[i]:\n                    u[i] = d[j] + 1\n            if values[j] - values[i] >= 5:\n                if u[j] + 1 > d[i]:\n                    d[i] = u[j] + 1\n    m = 0\n    for i in range(len(values)):\n        if u[i] > m:\n            m = u[i]\n        if d[i] > m:\n            m = d[i]\n    return m\n",
+  "prediction": {
+    "p_accept": 0.5
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50429908986",
+    "cost": {
+      "requests": 2,
+      "tokens": 4854,
+      "seconds": 12.77
+    },
+    "strategy": {
+      "id": "s-f4b3a5e1a2",
+      "genome": {
+        "style": "plain",
+        "parent": "none",
+        "inspirations": 0
+      }
+    }
+  }
+}

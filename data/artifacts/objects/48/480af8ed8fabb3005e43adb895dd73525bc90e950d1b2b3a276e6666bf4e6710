@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "a2d72fbb8555c625968896275acba7b484db9a8c",
+  "task": "run_length_encode",
+  "source": "def run_length_encode(values):\n    \"\"\"Run-length encoding as a flat list [value, count, value, count, ...].\"\"\"\n    result = []\n    i = 0\n    while i < len(values):\n        val = values[i]\n        count = 0\n        while i < len(values) and values[i] == val:\n            count += 1\n            i += 1\n        result.append(val)\n        result.append(count)\n    return result\n",
+  "prediction": {
+    "p_accept": 0.75
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50203351481",
+    "cost": {
+      "requests": 1,
+      "tokens": 1076,
+      "seconds": 0.74
+    },
+    "strategy": {
+      "id": "s-52b7c926e3",
+      "genome": {
+        "inspirations": 1,
+        "parent": "none",
+        "style": "refine_parent"
+      }
+    }
+  }
+}

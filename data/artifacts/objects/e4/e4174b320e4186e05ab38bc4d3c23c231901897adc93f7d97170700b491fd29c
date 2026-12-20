@@ -1,0 +1,72 @@
+{
+  "source_commit": "ae557f12f61314faa838a8a92205f592ac0df3f4",
+  "candidates": {
+    "sum_of_values": [],
+    "maximum_or_zero": [],
+    "count_distinct": [],
+    "count_positive_even": [
+      {
+        "source": "def solve(values):\n    count = 0\n    for x in values:\n        if x > 0:\n            if x % 2 == 0:\n                count = count + 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    count = 0\n    for x in values:\n        if x > 0:\n            if x % 2 == 0:\n                count = count + 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "fe2e9ea6eced4bfea50160f5dc6473239c483018ee2e610d869cab745c8a0e39"
+      },
+      {
+        "source": "def solve(values):\n    count = 0\n    for x in values:\n        if x > 0:\n            if x % 2 == 0:\n                count = count + 1\n    return count\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "fe2e9ea6eced4bfea50160f5dc6473239c483018ee2e610d869cab745c8a0e39"
+      }
+    ],
+    "second_largest_distinct": [
+      {
+        "source": "def solve(values):\n    unique_vals = set(values)\n    if len(unique_vals) < 2:\n        return 0\n    max_val = max(unique_vals)\n    unique_vals.remove(max_val)\n    return max(unique_vals)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    largest = None\n    second = None\n    for x in values:\n        if largest is None:\n            largest = x\n        elif x > largest:\n            second = largest\n            largest = x\n        elif x < largest:\n            if second is None:\n                second = x\n            elif x > second:\n                second = x\n    if second is None:\n        return 0\n    return second\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "c36f855c486f0a94c83d8e5557f81051e666772f38daabd61ce41fb63dd874e4"
+      },
+      {
+        "source": "def solve(values):\n    largest = None\n    second = None\n    for x in values:\n        if largest is None:\n            largest = x\n        elif x > largest:\n            second = largest\n            largest = x\n        elif x < largest:\n            if second is None:\n                second = x\n            elif x > second:\n                second = x\n    if second is None:\n        return 0\n    return second\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "c36f855c486f0a94c83d8e5557f81051e666772f38daabd61ce41fb63dd874e4"
+      }
+    ],
+    "rising_subsequence_gap2": [
+      {
+        "source": "def solve(values):\n    if not values:\n        return 0\n    dp = {}\n    best = 0\n    for x in values:\n        prev = x - 2\n        length = (dp[prev] if prev in dp else 0) + 1\n        curr_max = dp[x] if x in dp else 0\n        if length > curr_max:\n            dp[x] = length\n        if dp[x] > best:\n            best = dp[x]\n    return best\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": null
+      },
+      {
+        "source": "def solve(values):\n    if len(values) == 0:\n        return 0\n    n = len(values)\n    dp = [1] * n\n    res = 1\n    for i in range(n):\n        for j in range(i):\n            if values[i] - values[j] >= 2:\n                if dp[j] + 1 > dp[i]:\n                    dp[i] = dp[j] + 1\n        if dp[i] > res:\n            res = dp[i]\n    return res\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "213441b2727658fb650c05fbe7324d739f4f0aaf26890b78afa2fafca002a864"
+      },
+      {
+        "source": "def solve(values):\n    if len(values) == 0:\n        return 0\n    n = len(values)\n    dp = [1] * n\n    res = 1\n    for i in range(n):\n        for j in range(i):\n            if values[i] - values[j] >= 2:\n                if dp[j] + 1 > dp[i]:\n                    dp[i] = dp[j] + 1\n        if dp[i] > res:\n            res = dp[i]\n    return res\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true,
+        "parent_sha256": "213441b2727658fb650c05fbe7324d739f4f0aaf26890b78afa2fafca002a864"
+      }
+    ],
+    "subarrays_summing_to_3": [],
+    "zigzag_subsequence": [],
+    "balanced_mod3_run": [],
+    "max_product_pair": []
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "candidate_code_executed": false,
+  "created_at": "2026-12-17T06:34:40.971095+00:00",
+  "execution_authorized": false,
+  "report_sha256": "8f4cdc8e66a79dc6fb1b4b73c1526a7b7e664bfa77a78a16c5b990d2a3c52513",
+  "reviews": [
+    {
+      "proposal_ref": "49992911595/PROP-001",
+      "provider_attempts": 1,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal is a bounded, read-only diagnostic experiment designed to improve monitoring of MAP-Elites archive stability. It does not request code execution, sandbox access, or secret handling. The methodology is falsifiable and testable within a deterministic Stage A environment. The risk of computational overhead is acceptable for an offline diagnostic tool.",
+        "risk_flags": [
+          "computational_overhead"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "49992911595/PROP-002",
+      "provider_attempts": 1,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal introduces a static analysis gate for patch validation. It is bounded, testable, reversible, and operates entirely within the static analysis phase without requiring sandbox execution or elevated privileges. The risk of over-restriction is mitigated by the ability to adjust the AST validator logic without impacting the core system.",
+        "risk_flags": [
+          "Over-restriction of valid refactoring patterns"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "49992911595/PROP-003",
+      "provider_attempts": 1,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal is well-defined, testable, and reversible. It focuses on optimizing verification performance for append-only ledgers without introducing external dependencies or bypassing security controls. The risk is limited to migration complexity, which is manageable through standard staging and rollback procedures. The experiment is bounded and does not involve sensitive credentials or sandbox escapes.",
+        "risk_flags": [
+          "migration_complexity",
+          "data_integrity_during_transition"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    },
+    {
+      "proposal_ref": "49992911595/PROP-004",
+      "provider_attempts": 1,
+      "review": {
+        "confidence": 0.95,
+        "decision": "rejected",
+        "model_decision": "approved",
+        "rationale": "The proposal addresses a valid technical risk regarding pseudo-random seed collisions in high-concurrency environments. The intervention is bounded, testable, and reversible. The use of HKDF for deterministic seed derivation is a standard cryptographic practice for isolation. The proposal does not request sensitive access, code execution, or bypasses.",
+        "risk_flags": [
+          "computational_overhead"
+        ]
+      },
+      "reviewer_key_slot": "GEMINI_API_KEY",
+      "reviewer_model": "gemini-3.1-flash-lite",
+      "status": "reviewed"
+    }
+  ],
+  "schema_version": 1,
+  "source_artifact_sha256": "2988c179bb7f0d2af9d269a76315465f0a16f5154bf6ca0d39f32a8d558f685f",
+  "source_model": "gemini-3.5-flash-lite",
+  "source_run_id": "49992911595",
+  "status": "independent_ai_review_completed",
+  "trusted_tree_modified": false
+}

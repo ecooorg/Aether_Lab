@@ -1,0 +1,27 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "dbf71dbaae68fa3b1574ab1a54d2b00feb9f5f10",
+  "task": "lis_gap_l2",
+  "source": "def lis_gap_l2(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values each rise by at least 5; 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    dp = []\n    for x in values:\n        best = 0\n        for y in dp:\n            if x >= y[0] + 5 and y[1] > best:\n                best = y[1]\n        length = best + 1\n        found = False\n        new_dp = []\n        for y in dp:\n            if y[0] <= x:\n                if y[1] <= length:\n                    found = True\n                new_dp.append(y)\n            else:\n                if y[1] > length:\n                    new_dp.append(y)\n        if not found:\n            new_dp.append((x, length))\n        dp = []\n        for y in new_dp:\n            dp.append(y)\n    max_len = 0\n    for y in dp:\n        if y[1] > max_len:\n            max_len = y[1]\n    return max_len\n",
+  "prediction": {
+    "p_accept": 0.714
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 2290,
+      "seconds": 2.62
+    },
+    "critic_revised": true,
+    "feedback_records": 0
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "bcc31b431cad16a0562ea7588bacac01faa7b63db693118225963bf8f4faf064"
+  }
+}

@@ -1,0 +1,7 @@
+def longest_increasing_run(values):
+    """Length of the longest strictly increasing contiguous run; 0 for an empty list."""
+    if not values:
+        return 0
+    lengths = []
+    current = 1
+    i = 1

@@ -1,0 +1,15 @@
+def subarrays_to_l2(values):
+    """Number of non-empty contiguous subarrays whose sum equals -4."""
+    count = 0
+    current_sum = 0
+    sums = {0: 1}
+    for v in values:
+        current_sum = current_sum + v
+        target = current_sum - (-4)
+        if target in sums:
+            count = count + sums[target]
+        if current_sum in sums:
+            sums[current_sum] = sums[current_sum] + 1
+        else:
+            sums[current_sum] = 1
+    return count

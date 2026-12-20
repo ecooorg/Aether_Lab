@@ -1,0 +1,191 @@
+{
+  "schema_version": 2,
+  "status": "proposal_only",
+  "created_at": "2026-12-19T17:15:44.257341+00:00",
+  "provider": "google-gemini",
+  "model": "gemini-3.5-flash-lite",
+  "key_slot": "GEMINI_API_KEY_1",
+  "attempts": 3,
+  "repair_attempted": false,
+  "total_tokens": 4514,
+  "cycle_summary": "Review of the Aether Genesis repository context indicates a mature M1-M3 foundation with append-only ledger security, rootless container runtimes, deterministic mutation/evaluation cycles, and safely isolated model-proposal integrations. Research focus must now center on enhancing the robustness of offline validation, statistical rigor in MAP-Elites archiving, and strengthening provenance guarantees for inert candidate generation without widening runtime privileges.",
+  "proposals": [
+    {
+      "id": "PROP-001",
+      "title": "Adversarial Input Validation for AST Allowlisting",
+      "problem": "Current AST allowlisting for model-generated candidates relies on standard parsing structures that may under-account for deeply nested or obfuscated syntax constructs.",
+      "hypothesis": "Introducing a recursive complexity depth counter and prohibited node-type blacklist within the static validation contract will catch novel obfuscation vectors without impacting valid deterministic mutation outputs.",
+      "intervention": "Extend scripts/validate_gemini_candidate.py and src/aether_genesis/patches.py to enforce strict maximum AST depth limits and explicit blocklists for dynamic execution constructs (e.g., eval, exec, globals manipulation).",
+      "test_plan": "Construct a test suite of adversarial, syntactically valid but structurally complex Python snippets; run static validation against them and assert immediate rejection with the expected failure reason.",
+      "success_metric": "100% rejection rate of adversarial AST fixtures alongside zero regression on existing benign test fixtures.",
+      "falsification_condition": "If valid deterministic mutation candidates are incorrectly flagged and rejected by the enhanced AST filter, the hypothesis is falsified.",
+      "risk": "False positive rejections of complex but benign algorithmic candidate patches.",
+      "prerequisites": "None specified",
+      "quality_score": 55,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "operational_test_plan",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_needs_refinement",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50516057126/PROP-001"
+    },
+    {
+      "id": "PROP-002",
+      "title": "Ledger Tail-Truncation Recovery Boundary Testing",
+      "problem": "While local checkpoint prefix verification detects ledger-tail truncation, the system's automated recovery and fail-closed reaction under partial corruption require empirical validation.",
+      "hypothesis": "Simulating byte-level corruption on the final append-only SQLite ledger record will trigger immediate, deterministic halt behavior across all dependent evolution engines without corrupting preceding hash-linked blocks.",
+      "intervention": "Implement a targeted integration test in tests/test_ledger_integrity.py that injects single-byte corruptions at the tail of a valid ledger chain and asserts strict halt exceptions and preserved head integrity.",
+      "test_plan": "Create test ledgers of varying block lengths, apply deliberate tail mutations, invoke the checkpoint prefix verifier, and verify that processing halts immediately with a typed error.",
+      "success_metric": "100% detection rate of tail mutations with zero silent corruptions or unhandled stack traces.",
+      "falsification_condition": "If the verifier accepts a ledger with a modified tail hash or fails to raise the expected typed integrity exception, the hypothesis is falsified.",
+      "risk": "Test environment filesystem locking issues during concurrent SQLite write simulations.",
+      "prerequisites": "M1 evidence ledger foundation",
+      "quality_score": 85,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "explicit_falsification_condition",
+        "operational_test_plan",
+        "specific_risk_statement",
+        "bounded_prerequisites"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_review",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50516057126/PROP-002"
+    },
+    {
+      "id": "PROP-003",
+      "title": "MAP-Elites Archive Density and Novelty Distribution Monitoring",
+      "problem": "The MAP-Elites archive currently tracks occupancy reporting, but lacks automated statistical alerts for behavioral stagnation or over-clustering in narrow feature dimensions.",
+      "hypothesis": "Adding an automated entropy and nearest-neighbor distance metric to archive state reports will reliably detect population convergence and trigger randomized mutation injection to restore search diversity.",
+      "intervention": "Update the archive reporting logic in src/aether_genesis/evolution.py to calculate spatial occupancy entropy across defined behavior descriptor dimensions and emit telemetry events on convergence detection.",
+      "test_plan": "Feed the evolution engine synthetic homogeneous population states and verify that convergence metrics cross the configured threshold, triggering the diversity injection routine.",
+      "success_metric": "Measurable increase in population variance and archive cell redispersal following convergence trigger activation.",
+      "falsification_condition": "If the spatial entropy metric remains stagnant or fails to correlate with visual clustering in test populations, the hypothesis is falsified.",
+      "risk": "Unintended disruption of high-performing evolutionary lineages due to overly sensitive diversity injection thresholds.",
+      "prerequisites": "M3 candidate evolution engine",
+      "quality_score": 85,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "explicit_falsification_condition",
+        "operational_test_plan",
+        "specific_risk_statement",
+        "bounded_prerequisites"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_review",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50516057126/PROP-003"
+    },
+    {
+      "id": "PROP-004",
+      "title": "Determinism Verification for Multi-Suite Fixture Seeds",
+      "problem": "Stage A multi-suite evolution runs rely on deterministic fixture seeds across five task profiles, but cross-platform floating-point or environment variances could introduce subtle non-determinism.",
+      "hypothesis": "Enforcing strict bitwise output hashing across repeated execution runs of identical candidate-seed pairs will isolate and expose any platform-dependent non-determinism.",
+      "intervention": "Add a verification wrapper in scripts/run_development_evolution.py that executes evaluation suites twice in isolated memory spaces under identical seeds and compares resulting artifact hashes.",
+      "test_plan": "Execute automated regression scripts across multiple container configurations and assert that hash mismatches throw a non-determinism violation event.",
+      "success_metric": "Zero unexplained hash divergences across repeated execution runs on identical local fixtures.",
+      "falsification_condition": "If identical seeds produce differing output hashes without any environmental state change, the baseline determinism assumption is falsified.",
+      "risk": "Increased CI execution time due to duplicate run requirements.",
+      "prerequisites": "M3 Stage A multi-suite runner",
+      "quality_score": 40,
+      "quality_checks_passed": [
+        "operational_test_plan",
+        "specific_risk_statement",
+        "bounded_prerequisites"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_needs_refinement",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50516057126/PROP-004"
+    }
+  ],
+  "proposal_registry": {
+    "ledger_path": "proposal-evidence.sqlite3",
+    "source_document_sha256": "733631cf1785f7548f3adf85e1ad156a4e8b3b3bdef610a4758a78074e2f5f80",
+    "summary": {
+      "registered_count": 4,
+      "reviewed_count": 0,
+      "approved_count": 0,
+      "rejected_count": 0,
+      "linked_count": 0,
+      "outcome_count": 0,
+      "calibration_ready": false,
+      "minimum_samples": 5,
+      "buckets": [
+        {
+          "quality_score_range": [
+            0,
+            49
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            50,
+            69
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            70,
+            89
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            90,
+            100
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        }
+      ],
+      "success_label": "experiment status passed",
+      "quality_score_is_heuristic": true
+    },
+    "evidence_checkpoint": {
+      "sequence": 4,
+      "head_record_sha256": "1343920e584d0ff6bd9e8c8aa862613b1ab31d2b4f4fd12aaa781bc6e3ccbaba",
+      "checkpoint_sha256": "8df8fdc9812d19c93906e20d0593e367ec3dc137ae5d8b3299069b77ed55b798"
+    },
+    "independent_ai_review_required": true,
+    "outcome_calibration_is_heuristic": true
+  },
+  "triage": {
+    "history_entries_before": 0,
+    "history_entries_after": 4,
+    "novel_proposals": 4,
+    "duplicates": 0,
+    "mean_quality_score": 66.25,
+    "quality_rubric_is_heuristic": true,
+    "similarity_method": "weighted-token-jaccard-v1"
+  },
+  "execution_policy": {
+    "model_output_is_untrusted": true,
+    "source_patches_applied": false,
+    "candidate_code_executed": false,
+    "repository_write_permissions": false,
+    "independent_ai_review_required": true
+  }
+}

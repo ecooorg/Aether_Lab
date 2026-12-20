@@ -1,0 +1,14 @@
+def subarrays_to_l2(values):
+    counts = {0: 1}
+    current = 0
+    total = 0
+    for v in values:
+        current = current + v
+        target = current - (-4)
+        if target in counts:
+            total = total + counts[target]
+        if current in counts:
+            counts[current] = counts[current] + 1
+        else:
+            counts[current] = 1
+    return total

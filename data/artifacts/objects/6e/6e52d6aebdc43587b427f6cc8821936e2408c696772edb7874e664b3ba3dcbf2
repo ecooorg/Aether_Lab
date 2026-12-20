@@ -1,0 +1,14 @@
+def subarrays_to_10(values):
+    count = 0
+    current_sum = 0
+    tracker = {0: 1}
+    for v in values:
+        current_sum = current_sum + v
+        target = current_sum - 10
+        if target in tracker:
+            count = count + tracker[target]
+        if current_sum in tracker:
+            tracker[current_sum] = tracker[current_sum] + 1
+        else:
+            tracker[current_sum] = 1
+    return count

@@ -1,0 +1,6 @@
+def balanced_mod_l2(values):
+    """Length of the longest contiguous subarray with as many values divisible by 4 (Python %) as values not divisible by 4; 0 if there is none."""
+    transform = [1 if (v % 4 == 0) else -1 for v in values]
+    prefix = [0]
+    for x in transform:
+        prefix

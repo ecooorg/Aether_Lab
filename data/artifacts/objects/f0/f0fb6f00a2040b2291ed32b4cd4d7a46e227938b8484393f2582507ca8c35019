@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "a2d72fbb8555c625968896275acba7b484db9a8c",
+  "task": "singles_sorted",
+  "source": "def singles_sorted(values):\n    seen = set()\n    repeated = set()\n    for value in values:\n        if value not in seen:\n            seen.add(value)\n",
+  "prediction": {
+    "p_accept": 0.3529
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50055560164",
+    "cost": {
+      "requests": 1,
+      "tokens": 606,
+      "seconds": 7.79
+    },
+    "strategy": {
+      "id": "s-04546981a4",
+      "genome": {
+        "inspirations": 2,
+        "parent": "none",
+        "style": "crossover"
+      }
+    }
+  }
+}

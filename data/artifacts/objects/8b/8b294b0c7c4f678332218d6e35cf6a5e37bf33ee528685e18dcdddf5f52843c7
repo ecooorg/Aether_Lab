@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="Package — built output exists and the library exports the documented API" time="0.045394" classname="test"/>
+	<testcase name="Package — bin entry has a shebang and package.json targets exist" time="0.001561" classname="test"/>
+	<testcase name="Legacy Windows — MZ + NE executable is recognized as a 16-bit Windows NE image" time="0.018107" classname="test"/>
+	<testcase name="Legacy Windows — Delphi form/RTTI signatures are reported as bounded static structural evidence" time="0.001599" classname="test"/>
+	<testcase name="Legacy Windows — legacy analysis report preserves the declared authorization provenance" time="0.004936" classname="test"/>
+	<testcase name="Legacy Windows — shared gate refuses legacy analysis without authorization declaration" time="0.000834" classname="test"/>
+	<testcase name="Legacy Windows — sourced data table format validates good tables and rejects the failing fixture" time="0.000888" classname="test"/>
+	<testcase name="Legacy Windows — calibration harness reports precision/recall on crafted fixtures" time="0.005851" classname="test"/>
+	<testcase name="Legacy Windows — support matrix formats are recognized by analyze_legacy_windows" time="0.002077" classname="test"/>
+	<testcase name="Legacy Windows — builtin compatibility tables validate (G-01)" time="0.000892" classname="test"/>
+	<testcase name="Legacy Windows — detect-only providers register and report unsupported when absent" time="0.006939" classname="test"/>
+	<testcase name="Legacy Windows — reference trials run both scenarios with L0 limitations" time="0.004533" classname="test"/>
+	<testcase name="Legacy Linux — analyzeLegacyLinux ELF64 reports Linux profile and interpreter" time="0.004272" classname="test"/>
+	<testcase name="Legacy Linux — linux calibration fixtures evaluate without detector misses" time="0.007910" classname="test"/>
+	<testcase name="Legacy Linux — linux reference trials run both scenarios with L0 limits" time="0.006940" classname="test"/>
+	<testcase name="Legacy Linux — linux sourced tables validate" time="0.000396" classname="test"/>
+	<testcase name="Execution — sandbox refuses execution outside CONTROLLED_EXECUTION" time="0.000702" classname="test"/>
+	<testcase name="Execution — sandbox mechanism is reported honestly" time="0.006616" classname="test"/>
+	<testcase name="Execution — works/fails matrix marks absent engines unsupported" time="0.003001" classname="test"/>
+	<testcase name="Binary — ELF64 little-endian x86_64 header is parsed (arch, bitness, endian, entry point)" time="0.012187" classname="test"/>
+	<testcase name="Binary — ELF32 big-endian ARM header is parsed" time="0.002210" classname="test"/>
+	<testcase name="Binary — ELF AArch64 and RISC-V machine codes are mapped" time="0.003163" classname="test"/>
+	<testcase name="Binary — PE32+ (x86_64) and PE32 (x86) headers are parsed" time="0.008296" classname="test"/>
+	<testcase name="Binary — MZ file without a PE signature is reported as DOS/PE-like" time="0.001671" classname="test"/>
+	<testcase name="Binary — Mach-O 64-bit magics (both byte orders) are recognized" time="0.003417" classname="test"/>
+	<testcase name="Binary — Mach-O universal binary is recognized and reports no meaningless bitness" time="0.001776" classname="test"/>
+	<testcase name="Binary — Java .class files are told apart from Mach-O universal binaries (same 0xCAFEBABE magic)" time="0.003911" classname="test"/>
+	<testcase name="Binary — unrecognized content yields status partial, not a crash" time="0.001832" classname="test"/>
+	<testcase name="Binary — empty and tiny files (0-3 bytes) yield partial instead of throwing" time="0.004098" classname="test"/>
+	<testcase name="Binary — missing file rejects with an error" time="0.000584" classname="test"/>
+	<testcase name="Binary — the Node.js executable on this host is identified with the right format and architecture" time="0.125724" classname="test"/>
+	<testcase name="Binary — result carries a SHA-256 evidence record matching the file" time="0.005700" classname="test"/>
+	<testcase name="Binary — sections, imports or symbols are produced where the format allows" time="0.013354" classname="test"/>
+	<testcase name="Source — inventories files, counts extensions/lines, extracts bare imports, skips excluded dirs" time="0.010358" classname="test"/>
+	<testcase name="Source — commented-out imports are not counted" time="0.001057" classname="test"/>
+	<testcase name="Source — scan is capped at 5000 files and reports partial coverage" time="1.170951" classname="test"/>
+	<testcase name="Source — this repository itself can be inventoried" time="0.663472" classname="test"/>
+	<testcase name="Dependencies — reads dependencies, devDependencies and optionalDependencies" time="0.001921" classname="test"/>
+	<testcase name="Dependencies — missing or malformed package.json yields partial with a limitation" time="0.001708" classname="test"/>
+	<testcase name="Dependencies — lockfile resolution supplies resolved versions when package-lock.json is present" time="0.001568" classname="test"/>
+	<testcase name="Dependencies — without a lockfile resolved versions stay null and status may be partial" time="0.000863" classname="test"/>
+	<testcase name="Processes — lists visible processes with pid and name, honoring the limit" time="0.094926" classname="test"/>
+	<testcase name="Processes — limit is clamped to the 1..500 range" time="0.184888" classname="test"/>
+	<testcase name="Processes — inspectProcess validates PIDs" time="0.000648" classname="test"/>
+	<testcase name="Processes — unknown PID yields partial with an empty finding list" time="0.000583" classname="test"/>
+	<testcase name="Processes — any live process can be inspected, even beyond the 500-row display cap" time="0.208502" classname="test"/>
+	<testcase name="Processes — process enumeration respects helper timeout where a helper is used" time="0.170872" classname="test"/>
+	<testcase name="Processes — collects thread, memory, I/O and child-process metadata where supported" time="0.104457" classname="test"/>
+	<testcase name="Processes — macOS ps output is parsed (fixture): paths with spaces, etime, memory in KiB, no thread column" time="0.001095" classname="test"/>
+	<testcase name="Processes — Windows CIM JSON is parsed (fixture): ISO start time, null values, single object, BOM" time="0.000379" classname="test"/>
+	<testcase name="Processes — exposes stable process identity and verifies ownership where the OS provides it" time="0.002595" classname="test"/>
+	<testcase name="Safety — resource-control status is reported without claiming isolation" time="0.000923" classname="test"/>
+	<testcase name="Profiling — samples CPU/RSS of a live process and aggregates average/peak" time="0.909256" classname="test"/>
+	<testcase name="Profiling — duration and interval are clamped to safe bounds" time="0.607230" classname="test"/>
+	<testcase name="Profiling — rejects a mismatched expected process identity before sampling" time="0.001492" classname="test"/>
+	<testcase name="Profiling — caller cancellation stops sampling and returns a partial result" time="0.358091" classname="test"/>
+	<testcase name="Profiling — a cancellation that arrives before the first sample still returns that sample, and returns promptly" time="0.108304" classname="test"/>
+	<testcase name="Profiling — a vanished process yields partial with a recorded error" time="0.205458" classname="test"/>
+	<testcase name="Profiling — invalid PID is rejected" time="0.000545" classname="test"/>
+	<testcase name="Profiling — time-series includes memory, threads, child and disk I/O metrics" time="0.607587" classname="test"/>
+	<testcase name="Benchmark — repeats a command and reports mean/median/min/max with per-run output" time="0.109982" classname="test"/>
+	<testcase name="Benchmark — persists the result as a JSON artifact under REVERSE_HOME" time="0.026723" classname="test"/>
+	<testcase name="Benchmark — repetitions are clamped to 1..20" time="0.506398" classname="test"/>
+	<testcase name="Benchmark — a timeout kills the command, flags the run and stops further repetitions" time="0.424762" classname="test"/>
+	<testcase name="Benchmark — a missing executable is reported as an error, not thrown" time="0.007095" classname="test"/>
+	<testcase name="Benchmark — an empty command is rejected" time="0.000251" classname="test"/>
+	<testcase name="Benchmark — runs without a shell: metacharacters stay literal arguments" time="0.028333" classname="test"/>
+	<testcase name="Benchmark — stdin is closed (child sees EOF) and stdout/stderr are captured separately" time="0.031891" classname="test"/>
+	<testcase name="Benchmark — captured output never exceeds 1 MiB (bytes) per stream, whatever the chunk size, and is flagged" time="0.181388" classname="test"/>
+	<testcase name="Benchmark — honors cwd and records the non-zero exit code" time="0.029782" classname="test"/>
+	<testcase name="Benchmark — compareBenchmarks computes delta and percent change and validates input" time="0.000744" classname="test"/>
+	<testcase name="Benchmark — end to end: a measurably slower command is detected as slower" time="1.056713" classname="test"/>
+	<testcase name="Benchmark — a timeout terminates the whole process tree, grandchildren included" time="1.534988" classname="test"/>
+	<testcase name="Benchmark — a timeout returns promptly even when a grandchild holds the stdio pipes" time="0.536023" classname="test"/>
+	<testcase name="Benchmark — reports P95, std-dev, MAD, outliers, CI, environment, binary size and cold/warm labels" time="0.103121" classname="test"/>
+	<testcase name="Benchmark — per-run CPU time and peak RAM are sampled on Linux (/proc), macOS (ps) and Windows (PowerShell)" time="1.384462" classname="test"/>
+	<testcase name="Benchmark — compare_results reports CPU time, peak RAM and binary size changes per metric" time="0.016084" classname="test"/>
+	<testcase name="Validation — passes when exit code, stdout and stderr match exactly" time="0.057912" classname="test"/>
+	<testcase name="Validation — detects a stdout mismatch, a wrong exit code and an unexpected non-zero exit" time="0.079472" classname="test"/>
+	<testcase name="Validation — repeated runs must all match (non-deterministic output fails)" time="0.086611" classname="test"/>
+	<testcase name="Validation — normalization can collapse whitespace; semantic equivalence still not claimed" time="0.031481" classname="test"/>
+	<testcase name="Validation — without normalize, whitespace-only differences still fail" time="0.030206" classname="test"/>
+	<testcase name="Benchmark — median is the mean of the two middle values for even counts (AUDIT F-02)" time="0.000294" classname="test"/>
+	<testcase name="Validation — output cut at the capture cap never counts as a match (AUDIT F-05)" time="0.046933" classname="test"/>
+	<testcase name="MCP — a failing tool returns a result with isError:true and the message, not a protocol error (AUDIT F-06)" time="0.069456" classname="test"/>
+	<testcase name="Source — files above the size cap are counted but not read; the file cap is exact (AUDIT F-09)" time="1.138704" classname="test"/>
+	<testcase name="Docs — ARCHITECTURE.md does not list implemented MCP tools as planned (AUDIT F-15)" time="0.067856" classname="test"/>
+	<testcase name="Docs — every finding and recommendation ID of docs/AUDIT.md is tracked in docs/ROADMAP.md" time="0.002588" classname="test"/>
+	<testcase name="Evidence — evidence written by an analysis can be found again by ID" time="0.015486" classname="test"/>
+	<testcase name="Evidence — unknown ID returns undefined; record() and persist() round-trip" time="0.001395" classname="test"/>
+	<testcase name="Evidence — every result uses the documented Result envelope" time="0.028499" classname="test"/>
+	<testcase name="Evidence — research sessions hash-chain events, detect tampering and keep hypotheses separate from evidence" time="0.004146" classname="test"/>
+	<testcase name="Evidence — the session ledger is hash-chained and optionally signed (patch I)" time="0.001349" classname="test"/>
+	<testcase name="Evidence — a hypothesis is promoted only by evidence whose content supports it (promotion bypass closed)" time="0.005452" classname="test"/>
+	<testcase name="Evidence — real analyzer results become typed evidence (Binary, Process, Memory, CPU, I/O) with a Reverse source" time="0.014548" classname="test"/>
+	<testcase name="Profiling — anomaly rules fire on both sides of every threshold" time="0.000417" classname="test"/>
+	<testcase name="Profiling — Snapshot, Monitor, Diagnostic and Compare differ as documented" time="2.436137" classname="test"/>
+	<testcase name="Safety — OBSERVE is a distinct contract: no command execution, sampling only with verified ownership" time="0.009292" classname="test"/>
+	<testcase name="Safety — resource limits are enforced in a real cgroup (needs a delegated cgroup v2 hierarchy)" time="0.007430" classname="test"/>
+	<testcase name="Supply chain — GitHub Actions are pinned to full commit SHAs (R-03)" time="0.004810" classname="test"/>
+	<testcase name="Workflows — Windows-capable workflows default to bash and never append raw JSON to the step summary" time="0.003145" classname="test"/>
+	<testcase name="Workflows — npm run verify allows the whole capability file at least 240 s (Windows runners need about 92 s)" time="0.000267" classname="test"/>
+	<testcase name="Source — no source or test line exceeds 140 characters, and the gate can fail" time="0.121482" classname="test"/>
+	<testcase name="Tests — the capability harness is split across files (F-16)" time="0.001233" classname="test"/>
+	<testcase name="Docs — roadmap, audit and architecture agree with the delivered state of patches A-D" time="0.002265" classname="test"/>
+	<testcase name="Docs — the roadmap has one patch table A-Q and a status dashboard for the current version" time="0.000475" classname="test"/>
+	<testcase name="Patch Q — unified compatibility report builds from a minimal profile" time="0.000665" classname="test"/>
+	<testcase name="Patch Q — newer-generation inventory recognizes PE MZ header safely" time="0.000718" classname="test"/>
+	<testcase name="Patch Q — knowledge base returns android runtime permission fact" time="0.000203" classname="test"/>
+	<testcase name="Providers — built-ins implemented; Ghidra/Rizin/JADX/Apktool registered; others extension points" time="0.032492" classname="test"/>
+	<testcase name="Providers — a custom provider can be registered, listed and status-checked; duplicates are refused" time="0.402087" classname="test"/>
+	<testcase name="CLI — --help, no arguments and &amp;quot;help&amp;quot; print usage listing every command" time="0.205692" classname="test"/>
+	<testcase name="CLI — an unknown command fails with exit code 1 and a message on stderr" time="0.053349" classname="test"/>
+	<testcase name="CLI — binary / source / dependencies print JSON results" time="0.174542" classname="test"/>
+	<testcase name="CLI — a missing target gives a non-zero exit code" time="0.051846" classname="test"/>
+	<testcase name="CLI — processes --limit and process &lt;pid>" time="0.184732" classname="test"/>
+	<testcase name="CLI — profile &lt;pid> --duration --interval" time="0.813733" classname="test"/>
+	<testcase name="CLI — benchmark -> compare workflow through files" time="1.942730" classname="test"/>
+	<testcase name="CLI — validate --expected works for argument-less commands" time="0.082697" classname="test"/>
+	<testcase name="CLI — validate passes --arg to the command" time="0.082063" classname="test"/>
+	<testcase name="CLI — missing positional arguments give a usage message instead of a stack trace" time="0.254721" classname="test"/>
+	<testcase name="CLI — analyzers lists providers" time="0.050833" classname="test"/>
+	<testcase name="CLI — doctor creates the local store and reports readiness" time="0.052529" classname="test"/>
+	<testcase name="CLI — --json is accepted, documented as having no effect, and output is always JSON" time="0.163288" classname="test"/>
+	<testcase name="MCP — handshake: initialize, ping and tools/list" time="0.066723" classname="test"/>
+	<testcase name="MCP — every tool has a description and an object input schema with valid required fields" time="0.066595" classname="test"/>
+	<testcase name="MCP — protocol errors: unknown method, unknown tool (-32602), garbage input (-32700), notifications" time="0.269380" classname="test"/>
+	<testcase name="MCP — all documented tools are listed with stable names and schemas" time="0.067513" classname="test"/>
+	<testcase name="MCP — notifications/cancelled stops a running process profile request" time="0.318145" classname="test"/>
+	<testcase name="MCP — tool errors (missing file, bad PID) surface as isError results, not crashes" time="0.065806" classname="test"/>
+	<testcase name="MCP — &amp;quot;reverse mcp&amp;quot; starts the same stdio server" time="0.069560" classname="test"/>
+	<testcase name="Docs — docs/MCP.md says tools return structuredContent" time="0.136495" classname="test"/>
+	<testcase name="Security — tool results carry untrustedContent and cap oversized target strings" time="0.075139" classname="test"/>
+	<testcase name="MCP — initialize negotiates the protocol version and reports the product version" time="0.067719" classname="test"/>
+	<testcase name="Package — one version everywhere: package.json, VERSION, CLI banner, MCP serverInfo, server.json" time="0.054844" classname="test"/>
+	<testcase name="Docs — the tool table in docs/MCP.md matches tools/list" time="0.068911" classname="test"/>
+	<testcase name="Docs — extension points in docs/CAPABILITIES.md match listProviders()" time="0.000419" classname="test"/>
+	<testcase name="Platform — host summary: linux/x64, Node v22.24.0" time="0.078101" classname="test"/>
+	<testcase name="Benchmark — warm-up runs are recorded but excluded; failed runs are excluded from the statistics (AUDIT F-04)" time="0.193845" classname="test"/>
+	<testcase name="Benchmark — children receive an allowlisted environment: secrets of the parent are not inherited" time="0.027245" classname="test"/>
+	<testcase name="Benchmark — the environment fingerprint is recorded, holds no secrets, and differing fingerprints warn" time="0.028295" classname="test"/>
+	<testcase name="Benchmark — compareBenchmarks gives a significance verdict from repeated runs, never from means alone (AUDIT F-04)" time="0.013181" classname="test"/>
+	<testcase name="MCP — command-running tools are refused by default and gated by mode, allowlist and cwd root (AUDIT F-01)" time="0.496882" classname="test"/>
+	<testcase name="MCP — tools carry annotations: command-running tools are not read-only" time="0.071280" classname="test"/>
+	<testcase name="Optimization — decide accept only with improved + validation passed" time="0.000568" classname="test"/>
+	<testcase name="Optimization — workspace create refused without CONTROLLED_EXECUTION and confirm" time="0.000430" classname="test"/>
+	<testcase name="Optimization — workspace copies target and rollback restores workPath" time="0.007659" classname="test"/>
+	<testcase name="Optimization — git worktree and adb helpers refuse without confirm/mode" time="0.000630" classname="test"/>
+	<testcase name="Optimization — reference trial runs for small_source under CONTROLLED_EXECUTION" time="0.332079" classname="test"/>
+	<testcase name="Runtime — JS inventory and WASM/dotnet detectors return structured results" time="0.003541" classname="test"/>
+	<testcase name="Runtime — HTTP MCP refuses without token and flag" time="0.000384" classname="test"/>
+	<testcase name="MCP — prompts/list and prompts/get research_cycle" time="0.065107" classname="test"/>
+	<testcase name="MCP — resources/list returns an array" time="0.066025" classname="test"/>
+	<testcase name="Distribution — setup dry-run for cursor does not write without confirm" time="0.001349" classname="test"/>
+	<testcase name="Agent — prompt evaluation harness scores default H-09 lite cases" time="0.000781" classname="test"/>
+	<testcase name="Legacy governance — capture/replay requires and preserves declared authorization" time="0.075007" classname="test"/>
+	<testcase name="Legacy governance — preservation reports and migration advice retain authorization and enforce L0 without oracle" time="0.000824" classname="test"/>
+	<testcase name="Legacy governance — calibration corpus manifest rejects embedded data and unprovenanced operator samples" time="0.002043" classname="test"/>
+	<testcase name="Legacy Mac — analyzeLegacyMac recognizes Mach-O and fills Mac Target Profile fields" time="0.003031" classname="test"/>
+	<testcase name="Legacy Mac — Mac calibration fixtures score crafted detectors" time="0.008243" classname="test"/>
+	<testcase name="Legacy Mac — Mac sourced diagnosis tables validate and cite entries" time="0.000493" classname="test"/>
+	<testcase name="Legacy Mac — Mac behavior capture/replay reports emulator absence without inventing output" time="0.065188" classname="test"/>
+	<testcase name="Legacy Mac — Mac emulator environments are registered and never simulated" time="0.001799" classname="test"/>
+	<testcase name="Legacy Mac — analyze_legacy_mac is registered in the MCP tool contract" time="0.000112" classname="test"/>
+	<testcase name="Legacy Linux — Linux support matrix names the implemented a.out and ELF detectors" time="0.000323" classname="test"/>
+	<testcase name="Legacy Mac — HFS catalog first extent and PEF loader strings surface in detectors" time="0.002248" classname="test"/>
+	<testcase name="Legacy Mac — Toolbox A-line trap scan yields toolbox-traps detector" time="0.001199" classname="test"/>
+	<testcase name="Legacy Mac — Mac reference trials pass on crafted fixtures at L0" time="0.003779" classname="test"/>
+	<testcase name="Legacy Mac — HFS catalog btree detector fires on crafted extent data" time="0.001341" classname="test"/>
+	<testcase name="Legacy Mac — works/fails matrix reports unsupported without operator ROM" time="0.007062" classname="test"/>
+	<testcase name="Roadmap — README Project status matches ROADMAP finished/partial wording" time="0.000554" classname="test"/>
+	<testcase name="Roadmap — product version follows decimal 4.x release policy" time="0.000219" classname="test"/>
+	<testcase name="Roadmap — Patch O is recorded closed at 1.4.0" time="0.000296" classname="test"/>
+	<testcase name="Legacy Mac — diffDiskImageHashes reports tree drift" time="0.006476" classname="test"/>
+	<testcase name="Legacy Android — analyze_legacy_android is registered in the MCP tool contract" time="0.000150" classname="test"/>
+	<testcase name="Legacy Android — bounded device observations are exposed through the MCP tool contract" time="0.000055" classname="test"/>
+	<testcase name="Legacy Android — analyzeLegacyAndroid fills Android Target Profile on DEX" time="0.002877" classname="test"/>
+	<testcase name="Legacy Android — calibration fixtures pass on crafted DEX and AXML" time="0.012485" classname="test"/>
+	<testcase name="Legacy Android — Android diagnosis tables validate and emit findings" time="0.000467" classname="test"/>
+	<testcase name="Legacy Android — adb and emulator environments are registered" time="0.000165" classname="test"/>
+	<testcase name="Legacy Android — works/fails matrix unsupported without serial/AVD" time="0.003123" classname="test"/>
+	<testcase name="Legacy Android — controlled install plan refuses without confirm and serial" time="0.000190" classname="test"/>
+	<testcase name="Legacy Android — device observation is authorization-gated and never runs adb without a serial" time="0.000290" classname="test"/>
+	<testcase name="Legacy Android — device observations mark all adb output as untrusted and cap long strings" time="0.000276" classname="test"/>
+	<testcase name="Legacy Android — UI observation is authorization-gated and never runs adb without a serial" time="0.000373" classname="test"/>
+	<testcase name="Legacy Android — seeded input replay refuses without confirm" time="0.000334" classname="test"/>
+	<testcase name="Legacy Android — observation comparison reports pixel drift without failing UI equality" time="0.000324" classname="test"/>
+	<testcase name="Legacy Android — android preservation report is L0 without oracle" time="0.000190" classname="test"/>
+	<testcase name="Legacy Android — L0 reference trials pass on crafted fixtures" time="0.002825" classname="test"/>
+	<testcase name="Roadmap — M and N status, version and O entry criteria are internally consistent" time="0.000717" classname="test"/>
+	<testcase name="Legacy governance — legacy profiles never emit analogy labels without a deterministic basis" time="0.000992" classname="test"/>
+	<testcase name="Providers — Ghidra similarity does not fabricate a zero score without a local engine" time="0.000405" classname="test"/>
+	<!-- tests 192 -->
+	<!-- suites 0 -->
+	<!-- pass 192 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 23679.111678 -->
+</testsuites>

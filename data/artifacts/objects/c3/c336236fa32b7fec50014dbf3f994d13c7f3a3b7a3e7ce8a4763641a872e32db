@@ -1,0 +1,17 @@
+{
+  "attestation": "this manifest is signed by holdout.yml with actions/attest (public Sigstore transparency log)",
+  "case_count": 200,
+  "corpus_sha256": "7b7ba5b25e56dad1139c07047edb58c6d00a5a62524431f8df733a25410744c6",
+  "externally_attested": true,
+  "schema_version": 1,
+  "secret_benchmark_corpus": true,
+  "source_commit": "8a5fdf9d5f1629f9c1e45e46bd6bbcb0946ce524",
+  "storage": "derived from the repository secret AETHER_HOLDOUT_SEED; available only to evaluator jobs",
+  "tasks": [
+    "count_distinct",
+    "count_positive_even",
+    "maximum_or_zero",
+    "second_largest_distinct",
+    "sum_of_values"
+  ]
+}

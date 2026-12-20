@@ -1,0 +1,21 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "60e70741d1ca9ec0bf91b30da76187b2d0855f8e",
+  "task": "window_max_sum_l0",
+  "source": "def window_max_sum_l0(values):\n    \"\"\"Largest sum of 2 consecutive values; 0 if the list has fewer than 2 values.\"\"\"\n    if len(values) < 2:\n        return 0\n    best = values[0] + values[1]\n    for i in range(len(values) - 1):\n        current_sum = values[i] + values[i + 1]\n        if current_sum > best:\n            best = current_sum\n    return best\n",
+  "prediction": {
+    "p_accept": 0.9923
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 4,
+      "tokens": 1227,
+      "seconds": 2.13
+    },
+    "critic_revised": false,
+    "feedback_records": 4
+  }
+}

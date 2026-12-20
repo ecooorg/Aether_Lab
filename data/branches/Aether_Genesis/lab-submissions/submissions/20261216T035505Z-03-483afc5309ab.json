@@ -1,0 +1,23 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_genesis",
+  "project_sha": "fd7023d5a80f66ceb90978606887c56d4084dcb1",
+  "task": "repeated_in_order",
+  "source": "def repeated_in_order(values):\n    done = set()\n    seen = []\n    for value in values:\n        if value not in done:\n            done.add(value)\n        else:\n            if value not in seen:\n                seen.append(value)\n    return seen\n",
+  "prediction": {
+    "p_accept": 0.6667
+  },
+  "generator": {
+    "kind": "search",
+    "name": "genesis-program-schema-search",
+    "max_depth": 3,
+    "allocation": {
+      "call-chain-search": 4,
+      "skill-acquisition": 1,
+      "program-schema-search": 1
+    },
+    "cost": {
+      "seconds": 0.1877
+    }
+  }
+}

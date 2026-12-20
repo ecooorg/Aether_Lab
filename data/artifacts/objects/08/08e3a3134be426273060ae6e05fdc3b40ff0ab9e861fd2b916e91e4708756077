@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "35570d816433211d0d67c279dbf87dcd54239fdf",
+  "task": "pairs_summing_l3",
+  "source": "def pairs_summing_l3(values):\n    \"\"\"Number of index pairs i < j with values[i] + values[j] == 11.\"\"\"\n    seen = {}\n    total = 0\n    for x in values:\n        y = 11 - x\n        if y in seen:\n            total += seen[y]\n        if x in seen:\n            seen[x] += 1\n        else:\n            seen[x] = 1\n    return total\n",
+  "prediction": {
+    "p_accept": 0.7
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50557785810",
+    "cost": {
+      "requests": 3,
+      "tokens": 1805,
+      "seconds": 1.75
+    },
+    "strategy": {
+      "id": "s-b232fa23b0",
+      "genome": {
+        "style": "refine_parent",
+        "parent": "best",
+        "inspirations": 1
+      }
+    }
+  }
+}

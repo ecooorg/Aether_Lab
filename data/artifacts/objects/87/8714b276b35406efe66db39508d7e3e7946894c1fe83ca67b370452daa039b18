@@ -1,0 +1,15 @@
+def balanced_mod_l1(values):
+    seen = {}
+    seen[0] = -1
+    best = 0
+    curr = 0
+    for idx, val in enumerate(values):
+        if val % 3 == 0:
+            curr = curr + 1
+        else:
+            curr = curr - 1
+        if curr in seen:
+            best = max(best, idx - seen[curr])
+        else:
+            seen[curr] = idx
+    return best

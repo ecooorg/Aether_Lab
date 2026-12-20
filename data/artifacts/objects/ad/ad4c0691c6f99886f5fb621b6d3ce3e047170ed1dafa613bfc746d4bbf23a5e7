@@ -1,0 +1,191 @@
+{
+  "schema_version": 2,
+  "status": "proposal_only",
+  "created_at": "2026-12-19T05:41:57.834329+00:00",
+  "provider": "google-gemini",
+  "model": "gemini-3.1-flash-lite",
+  "key_slot": "GEMINI_API_KEY_4",
+  "attempts": 10,
+  "repair_attempted": false,
+  "total_tokens": 4264,
+  "cycle_summary": "The project has successfully established the M1-M3 foundations, including a robust evidence ledger, rootless containerized execution, and a deterministic research-planning loop. Current focus is on transitioning from inert proposal generation to verified candidate evolution while maintaining strict security boundaries and Stage B gates.",
+  "proposals": [
+    {
+      "id": "PROP-001",
+      "title": "Memory-Efficient State Compression for Long-Horizon Evolution",
+      "problem": "Current evidence ledger growth may impact long-term replay performance and storage efficiency.",
+      "hypothesis": "Implementing a rolling hash-based state summarization for non-critical lineage events will reduce storage overhead by 30% without losing replay fidelity.",
+      "intervention": "Develop a compression module that aggregates redundant event metadata into periodic snapshots while maintaining full hash-chain integrity.",
+      "test_plan": "Compare replay latency and storage size between the current ledger and a ledger processed with the new compression module using existing Stage A fixtures.",
+      "success_metric": "Reduction in storage size > 25% with zero difference in deterministic replay output.",
+      "falsification_condition": "Any deviation in the final state hash during replay or storage reduction < 10%.",
+      "risk": "Potential for increased complexity in ledger recovery logic.",
+      "prerequisites": "None specified",
+      "quality_score": 90,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "explicit_falsification_condition",
+        "operational_test_plan",
+        "testable_hypothesis",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_review",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50450230855/PROP-001"
+    },
+    {
+      "id": "PROP-002",
+      "title": "Heuristic Novelty Scoring Calibration",
+      "problem": "Current novelty scoring in MAP-Elites may over-index on superficial code changes rather than functional behavioral shifts.",
+      "hypothesis": "Incorporating behavioral execution traces (e.g., call graph depth, memory usage patterns) into the novelty score will improve the diversity of the candidate archive.",
+      "intervention": "Modify the evolution engine to include execution-trace metrics in the novelty calculation function.",
+      "test_plan": "Run 50 candidate trials and compare the distribution of behavioral metrics in the archive against the current code-only novelty metric.",
+      "success_metric": "Increase in archive occupancy variance across behavioral dimensions.",
+      "falsification_condition": "No statistically significant change in the distribution of behavioral metrics after 50 trials.",
+      "risk": "Increased computational overhead per evaluation cycle.",
+      "prerequisites": "M3 evolution engine",
+      "quality_score": 80,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "explicit_falsification_condition",
+        "operational_test_plan",
+        "testable_hypothesis"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_review",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50450230855/PROP-002"
+    },
+    {
+      "id": "PROP-003",
+      "title": "Automated Capability Floor Sensitivity Analysis",
+      "problem": "Static capability floors may be too rigid, potentially rejecting high-potential candidates that exhibit minor, non-critical regressions.",
+      "hypothesis": "Implementing a dynamic, confidence-interval-based capability floor will allow for more nuanced candidate selection without compromising system stability.",
+      "intervention": "Update the evaluation policy to use a Bayesian confidence interval for capability regression detection.",
+      "test_plan": "Simulate a series of candidate evaluations using historical data and compare the rejection rates of the current static floor vs. the proposed dynamic floor.",
+      "success_metric": "Retention of candidates that pass all critical safety gates while showing < 2% performance variance.",
+      "falsification_condition": "Any candidate accepted under the new policy fails a critical safety gate in a secondary audit.",
+      "risk": "Potential for temporary performance degradation if thresholds are set too loosely.",
+      "prerequisites": "M1 evidence ledger",
+      "quality_score": 75,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "explicit_falsification_condition",
+        "operational_test_plan",
+        "specific_risk_statement"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_review",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50450230855/PROP-003"
+    },
+    {
+      "id": "PROP-004",
+      "title": "Cross-Provider Consistency Verification",
+      "problem": "Reliance on a single model provider for research proposals may introduce systematic bias in hypothesis generation.",
+      "hypothesis": "Comparing research proposals generated by two distinct model providers (e.g., Gemini and an alternative local LLM) will identify and filter provider-specific biases.",
+      "intervention": "Implement a dual-provider proposal generation workflow and a cross-comparison script to flag divergent hypotheses.",
+      "test_plan": "Generate 20 proposals from two different providers and measure the semantic overlap using a standard embedding similarity metric.",
+      "success_metric": "Identification of at least 15% unique, high-quality hypotheses from the secondary provider.",
+      "falsification_condition": "Semantic overlap > 95%, indicating redundant or biased generation.",
+      "risk": "Increased token budget consumption.",
+      "prerequisites": "M2 research loop",
+      "quality_score": 65,
+      "quality_checks_passed": [
+        "measurable_success_metric",
+        "explicit_falsification_condition",
+        "operational_test_plan"
+      ],
+      "quality_rubric_version": 1,
+      "disposition": "novel_review",
+      "duplicate_similarity": 0.0,
+      "duplicate_of": null,
+      "proposal_ref": "50450230855/PROP-004"
+    }
+  ],
+  "proposal_registry": {
+    "ledger_path": "proposal-evidence.sqlite3",
+    "source_document_sha256": "7b90630ada593fd836319eb686b6584796353b3bc0139fb389cc6018716d0692",
+    "summary": {
+      "registered_count": 4,
+      "reviewed_count": 0,
+      "approved_count": 0,
+      "rejected_count": 0,
+      "linked_count": 0,
+      "outcome_count": 0,
+      "calibration_ready": false,
+      "minimum_samples": 5,
+      "buckets": [
+        {
+          "quality_score_range": [
+            0,
+            49
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            50,
+            69
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            70,
+            89
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        },
+        {
+          "quality_score_range": [
+            90,
+            100
+          ],
+          "sample_count": 0,
+          "success_count": 0,
+          "success_rate": null,
+          "minimum_sample_reached": false
+        }
+      ],
+      "success_label": "experiment status passed",
+      "quality_score_is_heuristic": true
+    },
+    "evidence_checkpoint": {
+      "sequence": 4,
+      "head_record_sha256": "64f523e114d9e318bee7d8bc76c5abe8c6944fb12d6b859de918ceaeb204f1f9",
+      "checkpoint_sha256": "7dead3c890ca52d4735692a253d522d8e2122df817b84f1ac122f31cac07dc36"
+    },
+    "independent_ai_review_required": true,
+    "outcome_calibration_is_heuristic": true
+  },
+  "triage": {
+    "history_entries_before": 0,
+    "history_entries_after": 4,
+    "novel_proposals": 4,
+    "duplicates": 0,
+    "mean_quality_score": 77.5,
+    "quality_rubric_is_heuristic": true,
+    "similarity_method": "weighted-token-jaccard-v1"
+  },
+  "execution_policy": {
+    "model_output_is_untrusted": true,
+    "source_patches_applied": false,
+    "candidate_code_executed": false,
+    "repository_write_permissions": false,
+    "independent_ai_review_required": true
+  }
+}

@@ -1,0 +1,17 @@
+def pairs_summing_l0(values):
+    """Number of index pairs i < j with values[i] + values[j] == 0."""
+    counts = {}
+    for x in values:
+        if x in counts:
+            counts[x] = counts[x] + 1
+        else:
+            counts[x] = 1
+    total = 0
+    for x in counts:
+        neg = -x
+        if neg in counts:
+            if x < 0:
+                total = total + counts[x] * counts[neg]
+            elif x == 0:
+                total = total + (counts[0] * (counts[0] - 1)) // 2
+    return total

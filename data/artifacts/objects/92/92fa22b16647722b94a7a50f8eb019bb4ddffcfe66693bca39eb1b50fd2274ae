@@ -1,0 +1,22 @@
+def lis_gap_l1(values):
+    """Length of the longest subsequence whose consecutive chosen values each rise by at least 3; 0 for an empty list."""
+    if not values:
+        return 0
+    dp = []
+    for x in values:
+        low = 0
+        high = len(dp)
+        while low < high:
+            mid = (low + high) // 2
+            if dp[mid][1] <= x - 3:
+                low = mid + 1
+            else:
+                high = mid
+        idx = low
+        if idx > 0 and x - 3 < dp[idx - 1][1]:
+            continue
+        if idx < len(dp):
+            if x < dp[idx][1]:
+                dp[idx] = (idx, x)
+        else:
+            dp.append((idx, x))

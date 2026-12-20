@@ -1,0 +1,90 @@
+{
+  "source_commit": "5637b86d6a9eff630f969df0902cf735de7b9319",
+  "candidates": {
+    "sum_of_values": [
+      {
+        "source": "def solve(values):\n    def _sum(lst, idx):\n        if idx == len(lst):\n            return 0\n        return lst[idx] + _sum(lst, idx + 1)\n    return _sum(values, 0)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return sum(map(lambda x: x, values))\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return sum(map(lambda x: x, values))\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      }
+    ],
+    "maximum_or_zero": [
+      {
+        "source": "def solve(values):\n    return sorted(values)[-1] if values else 0\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return next(iter(sorted(values, reverse=True)), 0)\n",
+        "model": "gemini-3.5-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return sorted(values)[-1] if values else 0\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      }
+    ],
+    "count_distinct": [
+      {
+        "source": "def solve(values):\n    unique_elements = []\n    for x in values:\n        is_new = True\n        for y in unique_elements:\n            if x == y:\n                is_new = False\n                break\n        if is_new:\n            unique_elements.append(x)\n    \n    count = 0\n    for _ in unique_elements:\n        count += 1\n    return count\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    unique_elements = []\n    for x in values:\n        is_new = True\n        for y in unique_elements:\n            if x == y:\n                is_new = False\n                break\n        if is_new:\n            unique_elements.append(x)\n    \n    count = 0\n    for _ in unique_elements:\n        count += 1\n    return count\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    unique_elements = []\n    for x in values:\n        is_new = True\n        for y in unique_elements:\n            if x == y:\n                is_new = False\n                break\n        if is_new:\n            unique_elements.append(x)\n    \n    count = 0\n    for _ in unique_elements:\n        count += 1\n    return count\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      }
+    ],
+    "count_positive_even": [
+      {
+        "source": "def solve(values):\n    return sum(1 for x in values if not (x <= 0 or x % 2))\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return sum(1 for x in values if not (x % 2 or x <= 0))\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    return sum(1 for x in values if x > 0 and not x % 2)\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      }
+    ],
+    "second_largest_distinct": [
+      {
+        "source": "def solve(values):\n    first = second = float('-inf')\n    for x in values:\n        if x > first:\n            second, first = first, x\n        elif first > x > second:\n            second = x\n    return second if second != float('-inf') else 0\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    first = second = float('-inf')\n    for x in values:\n        if x > first:\n            second, first = first, x\n        elif first > x > second:\n            second = x\n    return second if second != float('-inf') else 0\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      },
+      {
+        "source": "def solve(values):\n    first = second = float('-inf')\n    for x in values:\n        if x > first:\n            second, first = first, x\n        elif first > x > second:\n            second = x\n    return second if second != float('-inf') else 0\n",
+        "model": "gemini-3.1-flash-lite",
+        "valid": true
+      }
+    ]
+  }
+}

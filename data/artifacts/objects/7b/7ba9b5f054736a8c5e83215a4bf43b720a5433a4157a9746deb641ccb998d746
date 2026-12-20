@@ -1,0 +1,16 @@
+def drops_by_l3(values):
+    s = sorted(values)
+    count = 0
+    left = 0
+    for right in range(len(s)):
+        while s[right] - s[left] >= 10:
+            left += 1
+        count += left
+    total = len(values) * (len(values) - 1) // 2
+    bad = 0
+    left = 0
+    for right in range(len(s)):
+        while s[right] - s[left] > 0:
+            left += 1
+        bad += left
+    return total - bad

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0",
+  "id": "37dfe354-7cac-44ca-9395-8e55b1094f53",
+  "target": "2231",
+  "operation": "get_hotspots",
+  "status": "partial",
+  "generatedAt": "2026-12-18T09:32:47.830Z",
+  "host": {
+    "hostname": "runnervmee2he",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "findings": [
+    {
+      "pid": 2231,
+      "hotspots": [],
+      "processLevel": {
+        "pid": 2231,
+        "ppid": 1968,
+        "name": "bash",
+        "command": "/usr/bin/bash -e /home/runner/work/_temp/da68f0ff-f358-421a-8b4a-e8b24fe1d140.sh",
+        "executable": "/usr/bin/bash",
+        "identityToken": "linux:c3a1abc2-080f-4e54-8a34-ebd7604abe63:2804",
+        "ownerUid": 1001,
+        "startedAt": "2026-12-18T09:32:46.040Z",
+        "uptimeSeconds": 1.7890000343322754,
+        "threads": 1,
+        "rssBytes": 3534848,
+        "vmsBytes": 8155136,
+        "cpuTimeMs": 0,
+        "diskReadBytes": 376832,
+        "diskWriteBytes": 32768,
+        "openFileDescriptors": 6,
+        "state": "S"
+      }
+    }
+  ],
+  "evidence": [],
+  "limitations": [
+    "perf is installed but hotspots need REVERSE_MODE=CONTROLLED_EXECUTION.",
+    "No function-level hotspots: process-level only. Use perf (Linux) or sample (macOS) under CONTROLLED_EXECUTION."
+  ],
+  "errors": [],
+  "coverage": {
+    "examined": true,
+    "complete": false,
+    "notes": [
+      "No profiler data; process-level metrics only."
+    ]
+  }
+}

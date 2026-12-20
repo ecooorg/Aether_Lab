@@ -1,0 +1,32 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "790721eea5b8698d9fbfc959786706297d008b3d",
+  "task": "drops_by_l0",
+  "source": "def drops_by_l0(values):\n    \"\"\"Number of index pairs i < j with values[i] - values[j] >= 1.\"\"\"\n    enum = sorted(enumerate(values), key=lambda x: x[1])\n    bit = [0] * (len(values) + 1)\n    ans = 0\n    for idx, val in enum:\n        curr = idx + 1\n        s = 0\n        p = curr\n        while p > 0:\n            s = s + bit[p]\n            p = p & (p - 1)\n        ans = ans + (curr - 1 - s)\n        p = curr\n        n = len(values) + 1\n        while p < n:\n            bit[p] = bit[p] + 1\n            p = p + (p & (-p))\n    return ans\n",
+  "prediction": {
+    "p_accept": 0.6454
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1495,
+      "seconds": 1.61
+    },
+    "critic_revised": true,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "663a6a716c254423b00b53f602f92580884faf567f5115e16e74361116b13a2d"
+  }
+}

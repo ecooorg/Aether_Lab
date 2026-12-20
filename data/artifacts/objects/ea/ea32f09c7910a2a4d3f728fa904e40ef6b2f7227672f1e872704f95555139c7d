@@ -1,0 +1,45 @@
+{
+  "boundary_type": "separately-operated-evaluator",
+  "candidate_and_evaluator_share_kernel": false,
+  "candidate_secret_env": [],
+  "corpus_sha256": "f01c46c9fd8d44b23e6abef07001e4ab955dcfc029fd619a63d87f13aa0d6136",
+  "kernels": {
+    "candidate_boot_id": "eca4f0fc-771b-4c03-8e67-3ef9ccd53565",
+    "distinct": 3,
+    "evaluator_boot_ids": [
+      "4103132a-8b3e-4a5b-97cc-129893efde67",
+      "6c6ac907-d0fa-46b6-9b78-54f30fce319c"
+    ]
+  },
+  "labels_left_evaluator": false,
+  "schema_version": 1,
+  "scores": {
+    "count_distinct": {
+      "cases": 40,
+      "correct": 40,
+      "status": "completed"
+    },
+    "count_positive_even": {
+      "cases": 40,
+      "correct": 0,
+      "status": "failed"
+    },
+    "maximum_or_zero": {
+      "cases": 40,
+      "correct": 40,
+      "status": "completed"
+    },
+    "second_largest_distinct": {
+      "cases": 40,
+      "correct": 39,
+      "status": "completed"
+    },
+    "sum_of_values": {
+      "cases": 40,
+      "correct": 40,
+      "status": "completed"
+    }
+  },
+  "source_commit": "ae557f12f61314faa838a8a92205f592ac0df3f4",
+  "wrong_candidate_detected": true
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "87bfda62ea89c8ae16d921ec151c0bb3d13fe24d",
+  "task": "window_max_sum_l1",
+  "source": "def window_max_sum_l1(values):\n    \"\"\"Largest sum of 3 consecutive values; 0 if the list has fewer than 3 values.\"\"\"\n    if len(values) < 3:\n        return 0\n    return max(values[i] + values[i + 1] + values[i + 2] for i in range(len(values) - 2))\n",
+  "prediction": {
+    "p_accept": 0.8706
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 3,
+      "tokens": 1351,
+      "seconds": 1.42
+    },
+    "critic_revised": false,
+    "feedback_records": 4
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "9c89e36586c10ba0dad630cf1b250798a181df2641d901ab976c8c706a502551"
+  }
+}

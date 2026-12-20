@@ -1,0 +1,14 @@
+def subarrays_to_l3(values):
+    count = 0
+    current_sum = 0
+    sums_map = {0: 1}
+    for value in values:
+        current_sum = current_sum + value
+        target = current_sum - 10
+        if target in sums_map:
+            count = count + sums_map[target]
+        if current_sum in sums_map:
+            sums_map[current_sum] = sums_map[current_sum] + 1
+        else:
+            sums_map[current_sum] = 1
+    return count

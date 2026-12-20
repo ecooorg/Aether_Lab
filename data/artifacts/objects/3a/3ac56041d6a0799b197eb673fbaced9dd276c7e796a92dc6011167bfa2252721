@@ -1,0 +1,15 @@
+def subarrays_to_l1(values):
+    """Number of non-empty contiguous subarrays whose sum equals 5."""
+    count = 0
+    current_sum = 0
+    prefix_counts = {0: 1}
+    for val in values:
+        current_sum += val
+        target = current_sum - 5
+        if target in prefix_counts:
+            count += prefix_counts[target]
+        if current_sum in prefix_counts:
+            prefix_counts[current_sum] += 1
+        else:
+            prefix_counts[current_sum] = 1
+    return count

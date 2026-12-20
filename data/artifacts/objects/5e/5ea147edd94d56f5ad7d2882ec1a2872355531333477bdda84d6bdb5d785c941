@@ -1,0 +1,15 @@
+def subarrays_to_l3(values):
+    count = 0
+    prefix_sums = [0] * (len(values) + 1)
+    for i in range(len(values)):
+        prefix_sums[i + 1] = prefix_sums[i] + values[i]
+    seen = {}
+    for x in prefix_sums:
+        target = x - 10
+        if target in seen:
+            count = count + seen[target]
+        if x in seen:
+            seen[x] = seen[x] + 1
+        else:
+            seen[x] = 1
+    return count

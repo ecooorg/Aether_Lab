@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "a2d72fbb8555c625968896275acba7b484db9a8c",
+  "task": "repeated_in_order",
+  "source": "def repeated_in_order(values):\n    seen = set()\n    done = set()\n    result = []\n    for value in values:\n        if value not in seen:\n            if value not in done:\n                seen.add(value)\n            else:\n                done.add(value)\n                result.append(value)\n    return result\n",
+  "prediction": {
+    "p_accept": 0.625
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50153137736",
+    "cost": {
+      "requests": 1,
+      "tokens": 531,
+      "seconds": 5.09
+    },
+    "strategy": {
+      "id": "s-158d3d677b",
+      "genome": {
+        "style": "rethink",
+        "parent": "none",
+        "inspirations": 2
+      }
+    }
+  }
+}

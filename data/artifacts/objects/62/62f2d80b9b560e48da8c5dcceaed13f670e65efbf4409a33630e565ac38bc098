@@ -1,0 +1,32 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "63ffaf1783ee788e47f6618ef45bafab10cbbbc8",
+  "task": "subarrays_to_l3",
+  "source": "def subarrays_to_l3(values):\n    count = 0\n    current_sum = 0\n    sums_map = {0: 1}\n    for value in values:\n        current_sum = current_sum + value\n        target = current_sum - 10\n        if target in sums_map:\n            count = count + sums_map[target]\n        if current_sum in sums_map:\n            sums_map[current_sum] = sums_map[current_sum] + 1\n        else:\n            sums_map[current_sum] = 1\n    return count\n",
+  "prediction": {
+    "p_accept": 0.2909
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 4,
+      "tokens": 1086,
+      "seconds": 5.06
+    },
+    "critic_revised": false,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "c48fe70016a471fb96ca418f8a03df516b3c6ff0ef3f58055f5252638d4b22e8"
+  }
+}

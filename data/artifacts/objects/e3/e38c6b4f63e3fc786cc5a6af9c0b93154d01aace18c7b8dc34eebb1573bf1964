@@ -1,0 +1,5 @@
+def window_max_sum_l1(values):
+    """Largest sum of 3 consecutive values; 0 if the list has fewer than 3 values."""
+    if len(values) < 3:
+        return 0
+    return sorted(sum(values[i:i+3]) for i in range(len(values) - 2))[-1]

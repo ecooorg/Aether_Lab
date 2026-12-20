@@ -1,0 +1,19 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "b79a95e64d75a63ab19c4fc5db91b72e5b153bc0",
+  "task": "longest_increasing_run",
+  "source": "def longest_increasing_run(values):\n    best = 0\n    run = 0\n    for i in range(len(values)):\n        if i > 0 and values[i] - values[i - 1] >= 1:\n            run = run + 1\n        else:\n            run = 1\n        if run > best:\n            best = run\n    return best\n",
+  "prediction": {
+    "p_accept": 0.6
+  },
+  "generator": {
+    "kind": "search",
+    "name": "lab-schema-search",
+    "program_schema": "run",
+    "origin": "Aether_Genesis scripts/lab_programs.py",
+    "cost": {
+      "seconds": 0.5144
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "c0c45614ec979c78d9f2da16c73c896528e4de5c",
+  "task": "window_max_sum_l0",
+  "source": "def window_max_sum_l0(values):\n    \"\"\"Largest sum of 2 consecutive values; 0 if the list has fewer than 2 values.\"\"\"\n    return max([values[i] + values[i + 1] for i in range(len(values) - 1)], default=0)\n",
+  "prediction": {
+    "p_accept": 0.5
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50546124990",
+    "cost": {
+      "requests": 3,
+      "tokens": 1500,
+      "seconds": 1.35
+    },
+    "strategy": {
+      "id": "s-158d3d677b",
+      "genome": {
+        "style": "rethink",
+        "parent": "none",
+        "inspirations": 2
+      }
+    }
+  }
+}

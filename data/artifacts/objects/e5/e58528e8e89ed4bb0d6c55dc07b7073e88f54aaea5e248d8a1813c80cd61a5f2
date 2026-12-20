@@ -1,0 +1,32 @@
+{
+  "schema": "lab-submission@1",
+  "project": "aether_reverse",
+  "project_sha": "ad3459272058f1fec11ce826c494dce2c6c2de8d",
+  "task": "distinct_windows_l1",
+  "source": "def distinct_windows_l1(values):\n    \"\"\"Number of runs of 3 consecutive values that are all different; 0 if the list has fewer than 3 values.\"\"\"\n    if len(values) < 3:\n        return 0\n    return sum(1 for a, b, c in zip(values, values[1:], values[2:]) if a != b and b != c and a != c)\n",
+  "prediction": {
+    "p_accept": 0.8235
+  },
+  "generator": {
+    "kind": "model",
+    "name": "aether-reverse-cognitive",
+    "cost": {
+      "requests": 2,
+      "tokens": 1268,
+      "seconds": 2.25
+    },
+    "critic_revised": false,
+    "selection": {
+      "mode": "live",
+      "selection": "motivation@1",
+      "score": 0.79
+    },
+    "feedback_records": 0
+  },
+  "provenance": {
+    "repository": "ecooorg/Aether_Reverse",
+    "ref": "main",
+    "commit_verified": true,
+    "file_sha256": "1f73b40bc48b4c334f8c66ae06168f339b4583ab648b0f8a4d651ea259bacf17"
+  }
+}

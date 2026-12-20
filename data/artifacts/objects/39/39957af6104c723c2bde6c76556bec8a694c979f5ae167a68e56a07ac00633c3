@@ -1,0 +1,17 @@
+def balanced_mod_l2(values):
+    """Length of the longest contiguous subarray with as many values divisible by 4 (Python %) as values not divisible by 4; 0 if there is none."""
+    seen = {0: -1}
+    pref = 0
+    max_len = 0
+    for i, x in enumerate(values):
+        if x % 4 == 0:
+            pref += 1
+        else:
+            pref -= 1
+        if pref in seen:
+            cur_len = i - seen[pref]
+            if cur_len > max_len:
+                max_len = cur_len
+        else:
+            seen[pref] = i
+    return max_len

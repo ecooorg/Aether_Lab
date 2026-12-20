@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "85df2b1090cdc1520b6efb71c38f7d355b5e5d34",
+  "task": "count_repeated",
+  "source": "def count_repeated(values):\n    seen = set()\n    result = set()\n    for value in values:\n        if value in seen:\n            result.add(value)\n        else:\n            seen.add(value)\n    return len(result)\n",
+  "prediction": {
+    "p_accept": 0.3333
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50594946368",
+    "cost": {
+      "requests": 2,
+      "tokens": 983,
+      "seconds": 2.75
+    },
+    "strategy": {
+      "id": "s-158d3d677b",
+      "genome": {
+        "style": "rethink",
+        "parent": "none",
+        "inspirations": 2
+      }
+    }
+  }
+}

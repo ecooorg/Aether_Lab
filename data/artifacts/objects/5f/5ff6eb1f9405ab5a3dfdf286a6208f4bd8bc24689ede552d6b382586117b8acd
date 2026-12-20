@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "a2d72fbb8555c625968896275acba7b484db9a8c",
+  "task": "mod_run_l1",
+  "source": "def mod_run_l1(values):\n    \"\"\"Length of the longest contiguous run whose values have the same remainder modulo 3 (Python %); 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    max_len = 1\n    curr_len = 1\n    prev = values[0] % 3\n    for v in values[1:]:\n        curr = v % 3\n        if curr == prev:\n            curr_len += 1\n        else:\n            if curr_len > max_len:\n                max_len = curr_len\n            curr_len = 1\n            prev = curr\n    if curr_len > max_len:\n        max_len = curr_len\n    return max_len\n",
+  "prediction": {
+    "p_accept": 0.8333
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50203351481",
+    "cost": {
+      "requests": 1,
+      "tokens": 1048,
+      "seconds": 1.37
+    },
+    "strategy": {
+      "id": "s-04546981a4",
+      "genome": {
+        "inspirations": 2,
+        "parent": "none",
+        "style": "crossover"
+      }
+    }
+  }
+}

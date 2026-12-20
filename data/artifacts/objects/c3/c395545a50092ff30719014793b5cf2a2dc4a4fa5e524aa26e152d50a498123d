@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "401a8e7c6f093d1e253f795d668b08d5175810ac",
+  "task": "balanced_mod_l1",
+  "source": "def balanced_mod_l1(values):\n    \"\"\"Length of the longest contiguous subarray with as many values divisible by 3 (Python %) as values not divisible by 3; 0 if there is none.\"\"\"\n    keys = [0]\n    vals = [-1]\n    best = 0\n    curr = 0\n    for i, x in enumerate(values):\n        if x % 3 == 0:\n            curr = curr + 1\n        else:\n            curr = curr - 1\n        idx = 0\n        found = 0\n        while idx < len(keys):\n            if keys[idx] == curr:\n                length = i - vals[idx]\n                if length > best:\n                    best = length\n                found = 1\n                idx = len(keys)\n            idx = idx + 1\n        if found == 0:\n            keys.append(curr)\n            vals.append(i)\n    return best\n",
+  "prediction": {
+    "p_accept": 0.1667
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50574155524",
+    "cost": {
+      "requests": 2,
+      "tokens": 2065,
+      "seconds": 1.77
+    },
+    "strategy": {
+      "id": "s-04546981a4",
+      "genome": {
+        "inspirations": 2,
+        "parent": "none",
+        "style": "crossover"
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "lab-submission@1",
+  "project": "lab",
+  "project_sha": "26f966c3668d59397490a20bd9e9b0517ecd9081",
+  "task": "lis_gap_l2",
+  "source": "def lis_gap_l2(values):\n    \"\"\"Length of the longest subsequence whose consecutive chosen values each rise by at least 5; 0 for an empty list.\"\"\"\n    if not values:\n        return 0\n    dp = [1] * len(values)\n    max_len = 0\n    for i in range(len(values)):\n        current_max = 0\n        for j in range(i):\n            if values[i] >= values[j] + 5:\n                if dp[j] > current_max:\n                    current_max = dp[j]\n        dp[i] = current_max + 1\n        if dp[i] > max_len:\n            max_len = dp[i]\n    return max_len\n",
+  "prediction": {
+    "p_accept": 0.5
+  },
+  "generator": {
+    "kind": "model",
+    "name": "lab-proposer",
+    "session": "50263017669",
+    "cost": {
+      "requests": 1,
+      "tokens": 611,
+      "seconds": 0.72
+    },
+    "strategy": {
+      "id": "s-863e485f43",
+      "genome": {
+        "style": "crossover",
+        "parent": "random",
+        "inspirations": 2
+      }
+    }
+  }
+}

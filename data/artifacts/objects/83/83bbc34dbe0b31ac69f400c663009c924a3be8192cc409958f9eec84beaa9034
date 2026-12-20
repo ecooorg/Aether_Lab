@@ -1,0 +1,13 @@
+def subarrays_to_l0(values):
+    counts = {}
+    current_sum = 0
+    total = 0
+    counts[0] = 1
+    for v in values:
+        current_sum += v
+        if current_sum in counts:
+            total += counts[current_sum]
+            counts[current_sum] += 1
+        else:
+            counts[current_sum] = 1
+    return total

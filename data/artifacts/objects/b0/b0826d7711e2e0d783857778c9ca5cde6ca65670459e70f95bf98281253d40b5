@@ -1,0 +1,26 @@
+def subarrays_to_l0(values):
+    """Number of non-empty contiguous subarrays whose sum equals 0."""
+    prefix_counts = [1]
+    current_sum = 0
+    count = 0
+    for v in values:
+        current_sum += v
+        found = 0
+        for item in prefix_counts:
+            if item[0] == current_sum:
+                found = item[1]
+                break
+        count += found
+        
+        updated = 0
+        new_prefix_counts = []
+        for item in prefix_counts:
+            if item[0] == current_sum:
+                new_prefix_counts.append((item[0], item[1] + 1))
+                updated = 1
+            else:
+                new_prefix_counts.append(item)
+        if not updated:
+            new_prefix_counts.append((current_sum, 1))
+        prefix_counts = new_prefix_counts
+    return count
