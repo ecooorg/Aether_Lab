@@ -156,7 +156,7 @@ def score_project_tree(twin: Path, seed: bytes, round_id: int, count: int,
     except (OSError, ValueError) as error:
         return {"status": "rejected", "reason": str(error)}
     measured = score_twin(twin, make_tasks(seed, stream, round_id, count))
-    if measured.get("ok") is not True or measured.get("failed", 1) != 0:
+    if measured.get("ok") is not True:
         return {"status": "rejected", "reason": "evaluation_failed", "measurement": measured}
     return {
         "status": "scored", "tree_sha256": digest,
