@@ -71,8 +71,8 @@ The first native project-tree adapters and the independent post-check protocol h
 - Tests added for both engine adapters and the Lab post-check contract.
 
 Verified execution evidence:
-- Reverse native Arena workflow run `50762634217` completed successfully: four complete-tree candidates evaluated; zero met the Lab acceptance threshold, so no patch artifact was emitted.
-- Genesis native Arena workflow run `50762626686` completed successfully: four complete-tree candidates evaluated; zero met the Lab acceptance threshold, so no patch artifact was emitted.
+- Reverse native Arena workflow run `50766064459` completed successfully: eight complete-tree candidates evaluated; zero met the Lab acceptance threshold, so no patch artifact was emitted.
+- Genesis native Arena workflow run `50766071459` completed successfully: eight complete-tree candidates evaluated; zero met the Lab acceptance threshold, so no patch artifact was emitted.
 - Lab bidirectional drill run `50764163050` completed successfully using the actual two agent `twin_apply.py` implementations on isolated checkouts. For both families, the positive control passed both independent streams, the negative control was rejected, and rollback restored the exact baseline tree SHA-256. Receipt artifact: `bidirectional-postcheck-and-rollback`.
 - Reverse CI run `50763790693` and Genesis CI run `50763754124` completed successfully. The latest Lab CI run is still in progress at the time of this update.
 
