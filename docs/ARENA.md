@@ -15,7 +15,7 @@ A self-improvement loop in Python only. It proposes patches as `arena-patch@1` f
 6. A patch is accepted if the gain exceeds 2x the A/A noise.
 7. Lab writes the result to Aether-data (private, no retention); projects read the verdict only.
 
-Schedule: 4 rounds a day. `lab-proposer` is paused during the pilot.
+Schedule: 4 rounds a day (the workflow runs every 6 hours). The independent five-minute continuity proof, freshness thresholds, and 72-hour qualification are defined in `docs/CONTINUITY.md`. `lab-proposer` is paused during the pilot.
 
 ## Phase 0 exit gates
 - A/A run (same twin against itself) measures the noise level.
