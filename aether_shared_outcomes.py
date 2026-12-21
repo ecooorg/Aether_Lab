@@ -60,6 +60,8 @@ def classify_outcome(
     control_flags = (complete, identity_match, authorized, evaluator_error)
     if any(type(flag) is not bool for flag in control_flags):
         return OutcomeDecision(Outcome.BLOCKED, "invalid_control_flag")
+    if isinstance(failures, (str, bytes)):
+        return OutcomeDecision(Outcome.BLOCKED, "invalid_failure_record")
     try:
         failure_list = tuple(failures)
     except TypeError:
@@ -71,12 +73,12 @@ def classify_outcome(
         return OutcomeDecision(Outcome.BLOCKED, "authorization_missing")
     if not identity_match:
         return OutcomeDecision(Outcome.BLOCKED, "identity_mismatch")
+    if normalized in _BLOCKED:
+        return OutcomeDecision(Outcome.BLOCKED, "evaluation_blocked")
     if evaluator_error or normalized in _INCONCLUSIVE:
         return OutcomeDecision(Outcome.INCONCLUSIVE, "evaluator_incomplete_or_unavailable")
     if not complete:
         return OutcomeDecision(Outcome.INCONCLUSIVE, "evaluation_incomplete")
-    if normalized in _BLOCKED:
-        return OutcomeDecision(Outcome.BLOCKED, "evaluation_blocked")
     if normalized in _NEGATIVE or normalized.startswith("rejected_"):
         return OutcomeDecision(Outcome.REJECTED, "candidate_did_not_pass")
     if normalized in _SUCCESS:
