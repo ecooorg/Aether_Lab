@@ -191,3 +191,12 @@ Connectors the AI assistant should have enabled for this project:
 - **Render**: only when a Render service is part of the task: deploy status and logs
 
 Check what is actually connected with `ListConnectors` at the start of a session; if a needed connector is missing, say which one in one line instead of asking the owner to edit files. Bright Data is not a connector here: its key is a Worker secret (`BRIGHTDATA_API_KEY`) and it is reached only through the Mosaic Worker. Secret values are never printed or committed.
+
+
+## Arena project-tree post-check protocol — Lab-specific
+
+- `ops/arena/runner.py::score_project_tree` scores a complete twin snapshot; `postcheck_project` independently verifies baseline and candidate manifests, binds both exact tree SHA-256 digests, and evaluates separate hidden-anchor and fresh streams against the calibrated (2\sigma) threshold.
+- Missing calibration, invalid manifests, stale candidate digests, evaluation errors, or any failed task fail closed. A candidate is never treated as verified solely because the submitting agent reports success.
+- `rollback_tree` restores the exact baseline snapshot and verifies the restored digest. Both agent twin-apply workflows invoke the Lab post-check before committing; failure or missing evidence restores the pre-apply tree and prevents the commit.
+- `ops/arena/postcheck_drill.py` and `.github/workflows/arena-postcheck-drill.yml` run positive/negative controls against isolated checkouts using the actual Reverse and Genesis `twin_apply.py` implementations, then verify exact-tree rollback. This drill does not write to either repository's remote main/twin.
+- Lab remains algorithmically independent: it evaluates external outcomes only and does not prescribe or merge either agent's search mechanism.
