@@ -1,6 +1,12 @@
 name: Cross-arena continuity monitor
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/continuity-monitor.yml"
+      - "ops/continuity_monitor.py"
+      - "docs/CONTINUITY.md"
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
