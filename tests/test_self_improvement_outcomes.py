@@ -9,17 +9,17 @@ from polygon.self_improvement_outcomes import Outcome, classify_outcome
     ("kwargs", "expected", "reason"),
     [
         (
-            {"status": "passed", "complete": True, "identity_match": True},
+            {"status": "passed", "complete": True, "identity_match": True, "authorized": True},
             Outcome.PASSED,
             "complete_evaluation_passed",
         ),
         (
-            {"status": "passed", "complete": False, "identity_match": True},
+            {"status": "passed", "complete": False, "identity_match": True, "authorized": True},
             Outcome.INCONCLUSIVE,
             "evaluation_incomplete",
         ),
         (
-            {"status": "passed", "complete": True, "identity_match": False},
+            {"status": "passed", "complete": True, "identity_match": False, "authorized": True},
             Outcome.BLOCKED,
             "identity_mismatch",
         ),
@@ -29,37 +29,37 @@ from polygon.self_improvement_outcomes import Outcome, classify_outcome
             "authorization_missing",
         ),
         (
-            {"status": "passed", "complete": True, "identity_match": True, "failures": ("test_x",)},
+            {"status": "passed", "complete": True, "identity_match": True, "authorized": True, "failures": ("test_x",)},
             Outcome.REJECTED,
             "success_status_contains_failures",
         ),
         (
-            {"status": "rejected", "complete": True, "identity_match": True},
+            {"status": "rejected", "complete": True, "identity_match": True, "authorized": True},
             Outcome.REJECTED,
             "candidate_did_not_pass",
         ),
         (
-            {"status": "failed", "complete": True, "identity_match": True},
+            {"status": "failed", "complete": True, "identity_match": True, "authorized": True},
             Outcome.INCONCLUSIVE,
             "evaluator_incomplete_or_unavailable",
         ),
         (
-            {"status": "timed_out", "complete": True, "identity_match": True},
+            {"status": "timed_out", "complete": True, "identity_match": True, "authorized": True},
             Outcome.INCONCLUSIVE,
             "evaluator_incomplete_or_unavailable",
         ),
         (
-            {"status": "passed", "complete": True, "identity_match": True, "evaluator_error": True},
+            {"status": "passed", "complete": True, "identity_match": True, "authorized": True, "evaluator_error": True},
             Outcome.INCONCLUSIVE,
             "evaluator_incomplete_or_unavailable",
         ),
         (
-            {"status": "refused", "complete": True, "identity_match": True},
+            {"status": "refused", "complete": True, "identity_match": True, "authorized": True},
             Outcome.BLOCKED,
             "evaluation_blocked",
         ),
         (
-            {"status": "mystery", "complete": True, "identity_match": True},
+            {"status": "mystery", "complete": True, "identity_match": True, "authorized": True},
             Outcome.BLOCKED,
             "unknown_status_fail_closed",
         ),
@@ -73,7 +73,7 @@ def test_classification_is_fail_closed(kwargs, expected, reason):
 
 def test_invalid_failure_record_cannot_pass():
     decision = classify_outcome(
-        "passed", complete=True, identity_match=True, failures=("",)
+        "passed", complete=True, identity_match=True, authorized=True, failures=("",)
     )
     assert decision.outcome is Outcome.BLOCKED
     assert decision.reason_code == "invalid_failure_record"
@@ -136,22 +136,22 @@ def test_packaged_classifier_matches_four_repo_canonical_source():
 
 def test_native_evolution_gate_statuses_are_normalized():
     assert classify_outcome(
-        "rejected_by_critic", complete=True, identity_match=True
+        "rejected_by_critic", complete=True, identity_match=True, authorized=True
     ).outcome is Outcome.REJECTED
     assert classify_outcome(
-        "disabled_by_default", complete=True, identity_match=True
+        "disabled_by_default", complete=True, identity_match=True, authorized=True
     ).outcome is Outcome.BLOCKED
 
 def test_explicit_refusal_remains_blocked_when_evaluation_is_incomplete():
     decision = classify_outcome(
-        "refused", complete=False, identity_match=True
+        "refused", complete=False, identity_match=True, authorized=True
     )
     assert decision.outcome is Outcome.BLOCKED
 
 
 def test_string_is_not_accepted_as_a_failure_sequence():
     decision = classify_outcome(
-        "passed", complete=True, identity_match=True, failures="not-a-list"
+        "passed", complete=True, identity_match=True, authorized=True, failures="not-a-list"
     )
     assert decision.outcome is Outcome.BLOCKED
     assert decision.reason_code == "invalid_failure_record"
