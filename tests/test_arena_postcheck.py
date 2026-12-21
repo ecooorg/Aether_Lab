@@ -100,7 +100,7 @@ def test_postcheck_cli_rolls_back_stale_candidate_and_writes_receipt(tmp_path):
 
 def test_score_project_tree_reports_imperfect_baseline_without_hiding_failures(tmp_path, monkeypatch):
     twin = tmp_path / "twin"
-    _tree(twin, "VALUE = 1\\n")
+    _tree(twin, "VALUE = 1\n")
     monkeypatch.setattr(runner, "FAMILY", "reverse")
     monkeypatch.setattr(runner, "make_tasks", lambda *args: [1, 2])
     monkeypatch.setattr(
