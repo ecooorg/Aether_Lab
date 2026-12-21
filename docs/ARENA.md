@@ -71,11 +71,11 @@ The first native project-tree adapters and the independent post-check protocol h
 - Tests added for both engine adapters and the Lab post-check contract.
 
 Verified execution evidence:
-- Reverse native Arena workflow run `50766064459` completed successfully: eight complete-tree candidates evaluated; zero met the Lab acceptance threshold, so no patch artifact was emitted.
-- Genesis native Arena workflow run `50766071459` completed successfully: eight complete-tree candidates evaluated; zero met the Lab acceptance threshold, so no patch artifact was emitted.
+- Reverse native Arena workflow run `50768972561` completed successfully: eight complete-tree candidates evaluated; zero met the Lab acceptance threshold, so no patch artifact was emitted.
+- Genesis native Arena workflow run `50769007264` completed successfully: eight complete-tree candidates evaluated; zero met the Lab acceptance threshold, so no patch artifact was emitted.
 - Lab bidirectional drill run `50764163050` completed successfully using the actual two agent `twin_apply.py` implementations on isolated checkouts. For both families, the positive control passed both independent streams, the negative control was rejected, and rollback restored the exact baseline tree SHA-256. Receipt artifact: `bidirectional-postcheck-and-rollback`.
 - Reverse CI run `50766219896` completed successfully.
-- Latest source-payload gate: Reverse main+twin 6.207 MiB; Genesis main+twin 1.665 MiB; Aether-data 193.453 MiB of 200 MiB. All pass. The Aether-data margin is approximately 6.547 MiB; limits remain unchanged. Genesis CI run `50766746879` and Lab CI run `50766770507` are still running at the time of this update.
+- Latest source-payload gate: Reverse main+twin 6.207 MiB; Genesis main+twin 1.665 MiB; Aether-data 193.482 MiB of 200 MiB. All pass. The Aether-data margin is approximately 6.518 MiB; limits remain unchanged. Genesis CI run `50766746879` and Lab CI run `50766770507` are still running at the time of this update.
 
 The remaining gate is to observe an actual engine-generated candidate that clears Lab's acceptance threshold, then pass it through the real twin-apply workflow and independent post-check. The bounded native runs above produced no accepted candidates, so no engine-generated patch has yet been committed to either twin. Continue collecting comparable evidence and complete the 72-hour GREEN qualification. The six-point architecture work is implemented and the controlled bidirectional apply/post-check/rollback drill is verified, but production cross-evolution qualification is not yet complete. Stage B shadow/self-evolution remains disabled.
 
