@@ -6,6 +6,8 @@ name: Arena
 # written for it (Reverse authors patches for the Genesis twin and Genesis for the Reverse twin). A change to this file
 # runs phase0.
 on:
+  schedule:
+    - cron: "47 */6 * * *"
   push:
     branches: [main]
     paths: [".github/workflows/arena.yml"]
@@ -29,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      MODE: ${{ inputs.mode || 'phase0' }}
+      MODE: ${{ inputs.mode || (github.event_name == 'schedule' && 'round') || 'phase0' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
