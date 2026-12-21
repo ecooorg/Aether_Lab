@@ -80,8 +80,12 @@ jobs:
           python -m pip install -q -e ".[dev]"
           ruff format .
           ruff check --fix -q . || true
-          if git diff --quiet; then echo "nothing for ruff to fix"; exit 0; fi
+          # Ruff only edits Python sources. Stage only those files so generated reports,
+          # caches or other workflow artifacts cannot leak into an automatic maintenance commit.
+          changed="$(git status --porcelain -- '*.py')"
+          if [ -z "$changed" ]; then echo "nothing for ruff to fix"; exit 0; fi
           ruff check . && python -m pytest -q
-          git add -A
+          git add -- '*.py'
+          if git diff --cached --quiet; then echo "no staged Python changes"; exit 0; fi
           git commit -q -m "chore(lab): selfheal lint, ruff format and fixes"
           git pull -q --rebase && git push -q
