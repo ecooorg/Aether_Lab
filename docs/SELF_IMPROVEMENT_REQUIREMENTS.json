@@ -195,6 +195,20 @@
       "source": "docs/SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md",
       "verification": "security_policy_test",
       "status": "normative"
+    },
+    {
+      "id": "SIS-017",
+      "title": "Four-repository documentation synchronization",
+      "rule": "Keep the shared specification, specialized documents, registry, traceability matrix and synchronization manifest content-identical across Genesis, Reverse, Lab and private Aether-data in the same delivery.",
+      "applies_to": [
+        "genesis",
+        "reverse",
+        "lab",
+        "aether-data"
+      ],
+      "source": "docs/SELF_IMPROVEMENT_SYNC.md",
+      "verification": "cross_repository_content_hash_test",
+      "status": "normative"
     }
   ]
 }
