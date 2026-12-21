@@ -19,7 +19,7 @@ import zlib
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from slices import DAILY_DAYS, artifact_family, keep_days, prune_slices
+from slices import prune_slices
 
 LOG_NAME = re.compile(r"^\d+-a\d+-([a-z_]+)\.(log|summary|header)(\.gz)?$")
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -62,24 +62,24 @@ def prune_objects(root: Path, today=None) -> dict:
     for path in manifests:
         meta = json.loads(path.read_text(encoding="utf-8"))
 
-        def collect(value):
+        def collect(value, manifest_path):
             if isinstance(value, dict):
                 digest = value.get("sha256")
                 if digest is not None:
                     if not isinstance(digest, str) or len(digest) != 64:
-                        raise ValueError(f"invalid sha256 reference in manifest: {path}")
+                        raise ValueError(f"invalid sha256 reference in manifest: {manifest_path}")
                     try:
                         int(digest, 16)
                     except ValueError as exc:
-                        raise ValueError(f"invalid sha256 reference in manifest: {path}") from exc
+                        raise ValueError(f"invalid sha256 reference in manifest: {manifest_path}") from exc
                     referenced.add(digest.lower())
                 for child in value.values():
-                    collect(child)
+                    collect(child, manifest_path)
             elif isinstance(value, list):
                 for child in value:
-                    collect(child)
+                    collect(child, manifest_path)
 
-        collect(meta)
+        collect(meta, path)
 
     objects = base / "objects"
     candidates = sorted(path for path in objects.rglob("*") if path.is_file())
