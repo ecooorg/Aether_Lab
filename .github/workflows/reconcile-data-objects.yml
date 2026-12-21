@@ -1,6 +1,9 @@
 name: Reconcile private artifact objects
 
 on:
+  push:
+    paths:
+      - ".github/workflows/reconcile-data-objects.yml"
   workflow_dispatch:
 
 permissions:
