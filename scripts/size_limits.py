@@ -27,7 +27,7 @@ def limits() -> dict[str, float]:
         data = json.loads(CONFIG.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         data = {}
-    return {"repo_mb": float(data.get("repo_mb", 20)), "data_repo_mb": float(data.get("data_repo_mb", 200))}
+    return {"repo_mb": float(data.get("repo_mb", 20)), "data_repo_mb": float(data.get("data_repo_mb", 300))}
 
 
 def tracked_mb() -> float:
