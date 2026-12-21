@@ -26,5 +26,19 @@
   ],
   "matrix_version": "1.1.0",
   "status": "synchronized",
-  "verification": "shared-file Git blob SHA equality checked across all four main branches"
+  "verification": "shared documentation blob SHA equality and shared outcome-classifier source equality checked across all four main branches; active runtime adapters tested in Genesis, Reverse and Lab",
+  "shared_code_contracts": [
+    {
+      "name": "Fail-closed self-improvement outcome classifier",
+      "canonical_path": "aether_shared_outcomes.py",
+      "runtime_paths": {
+        "ecooorg/Aether_Genesis": "src/aether_genesis/self_improvement_outcomes.py",
+        "ecooorg/Aether_Reverse": "aether/core/self_improvement_outcomes.py",
+        "ecooorg/Aether_Lab": "polygon/self_improvement_outcomes.py",
+        "ecooorg/Aether-data": "aether_shared_outcomes.py"
+      },
+      "semantics": "PASSED requires complete evaluation, authorization, explicit identity match and zero failures; ambiguous failure is INCONCLUSIVE; unknown or unauthorized states BLOCK.",
+      "authority": "evidence classification only; no execution, write, release or promotion authority"
+    }
+  ]
 }
