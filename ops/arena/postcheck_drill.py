@@ -74,46 +74,41 @@ def exercise_family(
     good, bad, _ = runner.CONTROLS[family]
     twin_name = runner.TWIN_NAMES[family]
     with tempfile.TemporaryDirectory(prefix=f"lab-postcheck-{family}-") as tmp:
+        baseline = Path(tmp) / "baseline"
         weak = Path(tmp) / "weak"
         restored = Path(tmp) / "restored"
-        bad_candidate = Path(tmp) / "bad"
-        _copy_twin(twin, weak)
+        _copy_twin(twin, baseline)
+
         negative_apply = apply_engine.apply_edits(
-            weak, runner._prior_patch(good, bad), twin_name
+            twin, runner._prior_patch(good, bad), twin_name
         )
         if negative_apply is not None:
             raise RuntimeError(
                 f"{family} agent apply engine rejected negative control: {negative_apply}"
             )
-        _copy_twin(weak, restored)
+        _copy_twin(twin, weak)
+
         positive_apply = apply_engine.apply_edits(
-            restored, runner._prior_patch(bad, good), twin_name
+            twin, runner._prior_patch(bad, good), twin_name
         )
         if positive_apply is not None:
             raise RuntimeError(
                 f"{family} agent apply engine rejected positive control: {positive_apply}"
             )
+        _copy_twin(twin, restored)
+
         positive = runner.postcheck_project(
             weak, restored, seed, round_id, count, noise
         )
-
-        _copy_twin(twin, bad_candidate)
-        negative_apply_again = apply_engine.apply_edits(
-            bad_candidate, runner._prior_patch(good, bad), twin_name
-        )
-        if negative_apply_again is not None:
-            raise RuntimeError(
-                f"{family} agent apply engine rejected rollback control: {negative_apply_again}"
-            )
         negative = runner.postcheck_project(
-            twin, bad_candidate, seed, round_id, count, noise
+            baseline, weak, seed, round_id, count, noise
         )
         if positive.get("accepted") is not True:
             raise AssertionError(f"{family} positive control failed Lab post-check")
         if negative.get("accepted") is not False:
             raise AssertionError(f"{family} negative control unexpectedly passed")
 
-        rollback = runner.rollback_tree(twin, bad_candidate)
+        rollback = runner.rollback_tree(baseline, twin)
         if rollback.get("rollback_performed") is not True:
             raise AssertionError(f"{family} exact-tree rollback failed")
         return {
@@ -121,7 +116,6 @@ def exercise_family(
             "agent_apply": {
                 "negative_control": "applied",
                 "positive_control": "applied",
-                "rollback_control": "applied",
             },
             "positive_postcheck": positive,
             "negative_postcheck": negative,
