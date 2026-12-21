@@ -1,8 +1,10 @@
 # Cross-arena continuity proof
 
-This monitor is read-only. It does not change either live core or either twin.
-The only evolutionary write path remains the existing accepted-patch application
-into `twin/`.
+The monitor is read-only with respect to both agents' live cores and twin trees.
+It reads workflow, Lab and receipt evidence, then writes one operational
+checkpoint to `Aether-data/arena/continuity/state.json` and uploads a report.
+The only evolutionary write path remains accepted-patch application into
+`twin/`; the checkpoint is monitoring data, not an evolutionary change.
 
 ## Direction contract
 
@@ -11,7 +13,13 @@ into `twin/`.
 - Lab evaluates both directions on its hidden anchor and writes round results
   to `Aether-data/arena/results/`.
 - The corresponding twin-apply workflow records the processed round in
-  `twin/APPLIED.json`.
+  the target's `twin/APPLIED.json`.
+
+Each agent must ultimately use exactly one project-specific evolution
+mechanism for both cross-evolution and self-evolution. The mechanisms must
+remain different. Cross-evolution changes only the target twin; self-evolution
+is disabled during the current trial. A separate arena patch generator or a
+shadow self-evolution loop is not an approved second mechanism.
 
 ## Cadence and freshness limits
 
