@@ -50,7 +50,7 @@ Retain task/hypothesis IDs; exact repository/revision; parent/candidate digests;
 
 A Strategic Evolution Injection enters at Intake. Its schema, target selection and bounded processing remain owned by STRATEGIC_EVOLUTION_INJECTIONS.md; it does not bypass stages. Genesis and Reverse process it independently. Generated patches remain inert unless a separate gate authorizes execution. This lifecycle never overrides Genesis P0–P6/Stage A/Stage B/Aether_Lab gates or Reverse GROUND/TRACE/A2/test-evolution/protected-path/release controls.
 
-## 9. Canonical outcome classification
+## 8. Canonical outcome classification
 
 The shared runtime classifier normalizes, but does not replace, repository-native states:
 
@@ -62,6 +62,6 @@ The shared runtime classifier normalizes, but does not replace, repository-nativ
 The classifier is advisory evidence normalization only. It grants no execution or promotion authority. Each repository must bind the identity-match input to its own trusted candidate/evidence verification before treating a result as passed.
 
 
-## 10. Completion
+## 9. Completion
 
 A cycle is complete only with valid artifacts and an outcome retained with supported improvement, rejected with reason, inconclusive with missing evidence, or blocked with unmet prerequisite. Proposal generation, compilation, green intake CI or model self-report is not completion.
