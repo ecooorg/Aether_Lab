@@ -58,10 +58,17 @@ every accepted patch was applied when a round contains several accepted
 candidates, because the current applier intentionally applies at most one
 best candidate per round.
 
-This is an operational continuity gate, not the final 72-hour qualification.
-The 72-hour qualification starts only after the monitor first reports GREEN
-and requires uninterrupted GREEN evidence for 72 hours. Keep the live core
-locked during this test.
+The monitor persists a five-minute checkpoint in
+`Aether-data/arena/continuity/state.json`. Each checkpoint records status,
+the start of the current GREEN streak, the number of consecutive checks,
+elapsed GREEN seconds, resets, and the monitor run ID. A gap greater than
+10 minutes or any non-GREEN result resets the streak. The file's Git history
+is the audit trail; the state is rewritten every five minutes.
+
+This is an operational continuity gate, not an immediate pass. The 72-hour
+qualification starts only after the monitor first reports GREEN and requires
+uninterrupted GREEN evidence for 72 hours. `qualified_72h` becomes true only
+after that duration. Keep the live core locked during this test.
 
 ## Arbiters
 
