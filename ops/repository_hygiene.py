@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import urllib.request
 import subprocess
 import sys
 import urllib.error
@@ -53,6 +54,19 @@ def api(path: str, method: str = "GET") -> object:
         raise
 
 
+def archive_bytes(repo: str, branch: str) -> int:
+    """Return the actual compressed GitHub source archive size in bytes."""
+    url = f"{API}/repos/{repo}/zipball/{urllib.parse.quote(branch, safe=\"\")}"
+    request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"})
+    if TOKEN:
+        request.add_header("Authorization", f"Bearer {TOKEN}")
+    with urllib.request.urlopen(request, timeout=120) as response:
+        total = 0
+        while chunk := response.read(1024 * 1024):
+            total += len(chunk)
+        return total
+
+
 def tree_bytes(repo: str, branch: str) -> tuple[int, int]:
     encoded = urllib.parse.quote(branch, safe="")
     tree = api(f"/repos/{repo}/git/trees/{encoded}?recursive=1")
@@ -75,6 +89,7 @@ def audit(repo: str, prune: bool) -> dict:
         return {"repository": repo, "error": "repository metadata unavailable"}
     branch = meta["default_branch"]
     tree_size, tree_entries = tree_bytes(repo, branch)
+    archive_size = archive_bytes(repo, branch)
     branches = api(f"/repos/{repo}/branches?per_page=100")
     branch_report = []
     for item in branches if isinstance(branches, list) else []:
@@ -100,11 +115,15 @@ def audit(repo: str, prune: bool) -> dict:
         "github_size_kib": size_kib,
         "github_limit_kib": LIMIT_KIB[repo],
         "github_size_within_limit": size_kib <= LIMIT_KIB[repo],
+        "github_zip_bytes": archive_size,
+        "github_zip_mib": round(archive_size / (1024 * 1024), 3),
+        "github_zip_limit_mib": LIMIT_KIB[repo] / 1024,
+        "github_zip_within_limit": archive_size <= LIMIT_KIB[repo] * 1024,
         "default_branch_tree_bytes": tree_size,
         "default_branch_tree_files_and_dirs": tree_entries,
         "branches": branch_report,
         "github_size_note": "API size is a Git-storage estimate, not a downloadable ZIP size.",
-        "archive_note": "Exact GitHub ZIP bytes are not exposed by repository metadata; measure a downloaded archive separately.",
+        "archive_note": "Measured by downloading the same GitHub-generated ZIP archive used by the repository Download ZIP action.",
     }
 
 
