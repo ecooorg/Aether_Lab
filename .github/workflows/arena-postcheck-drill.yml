@@ -31,7 +31,12 @@ jobs:
           repository: ecooorg/Aether_Reverse
           ref: main
           path: reverse
-          sparse-checkout: twin
+          sparse-checkout: |
+            twin
+            scripts/twin_apply.py
+            aether/__init__.py
+            aether/core/__init__.py
+            aether/core/source_size_guard.py
           token: ${{ secrets.ECOOORG_READ_TOKEN }}
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -39,7 +44,10 @@ jobs:
           repository: ecooorg/Aether_Genesis
           ref: main
           path: genesis
-          sparse-checkout: twin
+          sparse-checkout: |
+            twin
+            scripts/twin_apply.py
+            scripts/source_size_guard.py
           token: ${{ secrets.ECOOORG_READ_TOKEN }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -50,7 +58,11 @@ jobs:
           ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
         run: |
           round_id="$(( $(date -u +%s) / 21600 ))"
-          python ops/arena/postcheck_drill.py --reverse-twin reverse/twin --genesis-twin genesis/twin --config config/arena.json --round-id "$round_id" --tasks 12 --out out/bidirectional-postcheck.json
+          python ops/arena/postcheck_drill.py \
+            --reverse-twin reverse/twin --genesis-twin genesis/twin \
+            --reverse-repo reverse --genesis-repo genesis \
+            --config config/arena.json --round-id "$round_id" --tasks 12 \
+            --out out/bidirectional-postcheck.json
       - name: Retain bidirectional receipts
         if: always() && hashFiles('out/bidirectional-postcheck.json') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
