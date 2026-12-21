@@ -166,6 +166,88 @@ def direction_status(key: str, cfg: dict, read_token: str, data_token: str, lab_
     }
 
 
+
+def persist_qualification(report: dict, token: str) -> dict:
+    """Persist the 72-hour GREEN streak in Aether-data; every check is auditable in Git history."""
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as temp:
+        repo = Path(temp) / "data"
+        url = f"https://x-access-token:{token}@github.com/ecooorg/Aether-data.git"
+        clone = subprocess.run(
+            ["git", "clone", "--quiet", "--depth", "1", url, str(repo)],
+            capture_output=True, text=True, timeout=90, check=False,
+        )
+        if clone.returncode:
+            raise RuntimeError("cannot read continuity state from Aether-data")
+        state_path = repo / "arena" / "continuity" / "state.json"
+        state_path.parent.mkdir(parents=True, exist_ok=True)
+        if state_path.exists():
+            previous = json.loads(state_path.read_text(encoding="utf-8"))
+        else:
+            previous = {"schema": "aether-continuity-state@1", "resets": 0}
+        now = NOW
+        previous_check = previous.get("last_checked_at")
+        gap = None
+        if previous_check:
+            gap = (now - dt.datetime.fromisoformat(previous_check)).total_seconds()
+        continuous = (
+            report.get("status") == "GREEN"
+            and previous.get("status") == "GREEN"
+            and gap is not None
+            and 0 <= gap <= 600
+            and previous.get("green_since")
+        )
+        if report.get("status") == "GREEN":
+            green_since = previous["green_since"] if continuous else now.isoformat()
+            checks = int(previous.get("green_checks", 0)) + 1 if continuous else 1
+            seconds = max(0.0, (now - dt.datetime.fromisoformat(green_since)).total_seconds())
+        else:
+            green_since = None
+            checks = 0
+            seconds = 0.0
+        resets = int(previous.get("resets", 0))
+        if previous.get("green_since") and not continuous:
+            resets += 1
+        qualification = {
+            "schema": "aether-continuity-state@1",
+            "status": report.get("status", "UNKNOWN"),
+            "last_checked_at": now.isoformat(),
+            "green_since": green_since,
+            "green_checks": checks,
+            "continuous_seconds": int(seconds),
+            "required_seconds": 72 * 60 * 60,
+            "qualified_72h": bool(report.get("status") == "GREEN" and seconds >= 72 * 60 * 60),
+            "resets": resets,
+            "last_monitor_run": os.environ.get("GITHUB_RUN_ID"),
+        }
+        state_path.write_text(json.dumps(qualification, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+        subprocess.run(["git", "config", "user.name", "github-actions[bot]"], cwd=repo, check=True)
+        subprocess.run(
+            ["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"],
+            cwd=repo, check=True,
+        )
+        subprocess.run(["git", "add", "arena/continuity/state.json"], cwd=repo, check=True)
+        subprocess.run(
+            ["git", "commit", "-m", "continuity: record five-minute proof checkpoint [skip ci]"],
+            cwd=repo, capture_output=True, text=True, check=True,
+        )
+        pushed = False
+        for _ in range(3):
+            result = subprocess.run(
+                ["git", "push", "origin", "HEAD:main"],
+                cwd=repo, capture_output=True, text=True, check=False, timeout=90,
+            )
+            if result.returncode == 0:
+                pushed = True
+                break
+            subprocess.run(["git", "pull", "--rebase", "origin", "main"], cwd=repo,
+                           capture_output=True, text=True, check=False, timeout=90)
+        if not pushed:
+            raise RuntimeError("cannot persist continuity checkpoint to Aether-data")
+        return qualification
+
+
 def main() -> int:
     read_token = os.environ.get("ECOOORG_READ_TOKEN", "")
     data_token = os.environ.get("ECOOORG_DATA_TOKEN", "")
@@ -196,6 +278,11 @@ def main() -> int:
             "error": str(error),
             "limits_minutes": LIMITS,
         }
+    try:
+        report["qualification"] = persist_qualification(report, data_token)
+    except Exception as error:
+        report["status"] = "UNKNOWN"
+        report["qualification_persistence_error"] = str(error)
     text = json.dumps(report, indent=2, sort_keys=True) + "\n"
     Path("continuity-report.json").write_text(text, encoding="utf-8")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
