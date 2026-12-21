@@ -61,3 +61,14 @@ def test_postcheck_fails_closed_on_missing_noise_or_stale_manifest(tmp_path, mon
     stale = runner.postcheck_project(baseline, candidate, b"seed", 1, 2, 0.1)
     assert stale["accepted"] is False
     assert stale["reason"].startswith("candidate:hash_mismatch")
+
+
+def test_rollback_tree_restores_exact_baseline_digest(tmp_path):
+    baseline = tmp_path / "baseline"
+    candidate = tmp_path / "candidate"
+    _tree(baseline, "VALUE = 1\\n")
+    _tree(candidate, "VALUE = 9\\n")
+    result = runner.rollback_tree(baseline, candidate)
+    assert result["rollback_performed"] is True
+    assert result["expected_tree_sha256"] == result["restored_tree_sha256"]
+    assert (candidate / "module.py").read_text(encoding="utf-8") == "VALUE = 1\\n"
