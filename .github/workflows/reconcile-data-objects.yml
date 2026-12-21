@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - ".github/workflows/reconcile-data-objects.yml"
+      - "ops/data-archive/prune.py"
   workflow_dispatch:
 
 permissions:

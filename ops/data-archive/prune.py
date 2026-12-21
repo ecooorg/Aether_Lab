@@ -54,6 +54,8 @@ def prune_objects(root: Path, today=None) -> dict:
     import hashlib
 
     base = root / "data" / "artifacts"
+    if not base.is_dir() and (root / "artifacts").is_dir():
+        base = root / "artifacts"
     referenced: set[str] = set()
     manifests = sorted(
         path for path in base.rglob("*.json")
