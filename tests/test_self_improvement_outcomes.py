@@ -133,3 +133,11 @@ def test_packaged_classifier_matches_four_repo_canonical_source():
     assert canonical.is_file()
     assert runtime.is_file()
     assert runtime.read_bytes() == canonical.read_bytes()
+
+def test_native_evolution_gate_statuses_are_normalized():
+    assert classify_outcome(
+        "rejected_by_critic", complete=True, identity_match=True
+    ).outcome is Outcome.REJECTED
+    assert classify_outcome(
+        "disabled_by_default", complete=True, identity_match=True
+    ).outcome is Outcome.BLOCKED
