@@ -59,3 +59,11 @@ The Owner's limits are intended to prevent runaway growth of agent code and gene
 - Measure actual file bytes available in the checked-out working tree (tracked and non-ignored untracked files) or the complete remote Git tree for Aether-data. Exclude `.git`, Git object/history storage, GitHub internal refs, and other hosting metadata. Do not substitute GitHub repository `size` or downloaded ZIP size.
 - Check before candidate generation, before apply, after apply, and immediately before commit/push. Missing or truncated evidence fails closed. Reject or roll back over-limit changes. Never auto-increase a ceiling.
 - Generated caches, temporary outputs, duplicate artifacts, and logs must not be committed to agent main/twin. Retain only project-relevant code, configuration, and explicitly required evidence/data in the repository assigned to it.
+
+## Verified implementation gap (2026-12-21)
+
+The architecture above is the binding target, not a claim that migration is finished. The current Reverse and Genesis proposal workflows still invoke their separate `scripts/arena_patch.py` files. Reverse's `aether/core/evolution.py` still has Aether-specific hypothesis, critic, preregistration, metric and publication prerequisites; Genesis's `EvolutionEngine` still evaluates candidate-program artifacts against TaskSuite baselines rather than whole project trees. Neither is yet exposed as the required universal project-target engine. The proposal scripts must remain until tested engine-backed replacements exist; deleting them now would stop cross-evolution rather than complete migration.
+
+The current twin-apply workflows apply Lab-accepted patches and run local compile/size checks, but they do not yet submit the applied twin to a fresh independent Lab post-check and roll back on a failed or missing post-check. Therefore an initial Lab acceptance plus a successful apply is not sufficient evidence of a completed full cycle. The APPLIED receipt/continuity monitor must not treat it as fully verified until this post-check protocol exists.
+
+Stage B shadow workflow is gated off (`if: false`) during the trial. Keep it disabled. The current cross-evolution author workflows remain transitional and must not be represented as testing the future self-evolution mechanism until each invokes its owner's canonical engine.
