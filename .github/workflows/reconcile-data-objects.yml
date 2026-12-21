@@ -1,0 +1,45 @@
+name: Reconcile private artifact objects
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aether-data-object-reconciliation
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Check out private Aether-data
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/Aether-data
+          token: ${{ secrets.ECOOORG_DATA_TOKEN }}
+          ref: main
+          path: aether-data
+          fetch-depth: 1
+      - name: Reconcile all manifests against object storage
+        run: python ops/data-archive/prune.py --root aether-data --objects-only
+      - name: Commit only proven orphan objects
+        working-directory: aether-data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A artifacts/objects
+          if git diff --cached --quiet; then echo "No unreferenced objects found."; exit 0; fi
+          git commit -m "data: remove only unreferenced artifact objects"
+          git push origin HEAD:main

@@ -119,18 +119,22 @@ def main(argv=None) -> int:
     parser.add_argument("--budget-mb", type=int, default=40)
     parser.add_argument("--log-days", type=int, default=7)
     parser.add_argument("--ok-log-days", type=int, default=2)
+    parser.add_argument("--objects-only", action="store_true", help="reconcile only unreferenced artifact objects")
     args = parser.parse_args(argv)
-    today = datetime.now(UTC).date()
-    result = prune_slices(args.root, today, args.budget_mb * 1024 * 1024)
-    result.update(prune_logs(args.root, today, args.log_days, args.ok_log_days))
-    result.update(prune_objects(args.root, today))
-    files = [f for f in (args.root / "data").rglob("*") if f.is_file()]
-    result["data_mb"] = round(sum(f.stat().st_size for f in files) / 1e6, 1)
-    # The budget is what the Owner downloads (ZIP of main) and what GitHub stores: compressed bytes.
-    packed = sum(len(zlib.compress(f.read_bytes(), 6)) for f in files)
-    result["data_packed_mb"] = round(packed / 1e6, 1)
-    if packed > 80e6:
-        print(f"::warning::data/ packs to {packed / 1e6:.0f} MB; the repository budget is 100 MB (Core C2)")
+    if args.objects_only:
+        result = prune_objects(args.root)
+    else:
+        today = datetime.now(UTC).date()
+        result = prune_slices(args.root, today, args.budget_mb * 1024 * 1024)
+        result.update(prune_logs(args.root, today, args.log_days, args.ok_log_days))
+        result.update(prune_objects(args.root, today))
+        files = [f for f in (args.root / "data").rglob("*") if f.is_file()]
+        result["data_mb"] = round(sum(f.stat().st_size for f in files) / 1e6, 1)
+        # The budget is what the Owner downloads (ZIP of main) and what GitHub stores: compressed bytes.
+        packed = sum(len(zlib.compress(f.read_bytes(), 6)) for f in files)
+        result["data_packed_mb"] = round(packed / 1e6, 1)
+        if packed > 80e6:
+            print(f"::warning::data/ packs to {packed / 1e6:.0f} MB; the repository budget is 100 MB (Core C2)")
     print(json.dumps(result, sort_keys=True))
     return 0
 
