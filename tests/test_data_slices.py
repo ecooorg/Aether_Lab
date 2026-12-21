@@ -85,36 +85,60 @@ def test_collapse_folds_many_unstored_files():
     assert out["_not_stored/30-files"]["files"] == 30 and out["_not_stored/30-files"]["bytes"] == 300
 
 
-def test_prune_objects_thins_old_runs_and_keeps_manifests(tmp_path):
+def test_prune_objects_removes_only_unreferenced_verified_blobs(tmp_path):
+    import hashlib
     import json
 
     base = tmp_path / "data" / "artifacts"
+    objects = base / "objects"
 
-    def run(run_id, created, sha):
-        obj = base / "objects" / sha[:2] / sha
-        obj.parent.mkdir(parents=True, exist_ok=True)
-        obj.write_text(sha)
-        path = base / "Aether_Genesis" / "wf" / str(run_id) / "shadow-inputs.json"
+    def put(data):
+        sha = hashlib.sha256(data).hexdigest()
+        path = objects / sha[:2] / sha
         path.parent.mkdir(parents=True, exist_ok=True)
-        meta = {
-            "repository": "ecooorg/Aether_Genesis",
-            "name": f"shadow-inputs-{run_id}",
-            "created_at": created,
-            "files": {"in.json": {"sha256": sha, "size": 2, "stored": True}},
-        }
-        path.write_text(json.dumps(meta))
-        return path
+        path.write_bytes(data)
+        return sha
 
-    recent = run(1, "2026-12-18T10:00:00Z", "aa11")
-    old_first = run(2, "2026-12-01T09:00:00Z", "bb22")
-    old_newest = run(3, "2026-12-01T20:00:00Z", "cc33")
-    result = prune.prune_objects(tmp_path, TODAY)
+    retained = put(b"referenced stored")
+    unstored = put(b"referenced but marked unstored")
+    orphan = put(b"proven orphan")
+    manifest_dir = base / "Aether_Genesis" / "wf" / "1"
+    manifest_dir.mkdir(parents=True)
+    manifest = manifest_dir / "artifact.json"
+    meta = {
+        "files": {
+            "stored.bin": {"sha256": retained, "stored": True},
+            "historical.bin": {"sha256": unstored, "stored": False},
+        }
+    }
+    manifest.write_text(json.dumps(meta))
+
+    result = prune.prune_objects(tmp_path)
+    assert result["manifests_scanned"] == 1
     assert result["objects_removed"] == 1
-    assert (base / "objects" / "aa" / "aa11").exists() and (base / "objects" / "cc" / "cc33").exists()
-    assert not (base / "objects" / "bb" / "bb22").exists()
-    assert json.loads(old_first.read_text())["files"]["in.json"]["stored"] is False  # manifest stays
-    assert json.loads(recent.read_text())["files"]["in.json"]["stored"] is True
-    assert json.loads(old_newest.read_text())["files"]["in.json"]["stored"] is True
+    assert result["objects_referenced"] == 2
+    assert (objects / retained[:2] / retained).exists()
+    assert (objects / unstored[:2] / unstored).exists()
+    assert not (objects / orphan[:2] / orphan).exists()
+    assert json.loads(manifest.read_text()) == meta
+
+
+def test_prune_objects_fails_closed_on_malformed_manifest(tmp_path):
+    import hashlib
+
+    base = tmp_path / "data" / "artifacts"
+    sha = hashlib.sha256(b"orphan").hexdigest()
+    obj = base / "objects" / sha[:2] / sha
+    obj.parent.mkdir(parents=True)
+    obj.write_bytes(b"orphan")
+    manifest = base / "Aether_Genesis" / "wf" / "1" / "bad.json"
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text("{invalid")
+
+    import pytest
+    with pytest.raises(ValueError):
+        prune.prune_objects(tmp_path)
+    assert obj.exists()
 
 
 def test_compact_log_names_are_pruned():

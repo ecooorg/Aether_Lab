@@ -44,50 +44,73 @@ def prune_logs(root: Path, today, keep_days: int, ok_days: int = 2) -> dict:
     return {"log_files_removed": removed, "log_bytes_freed": freed}
 
 
-def prune_objects(root: Path, today) -> dict:
+def prune_objects(root: Path, today=None) -> dict:
+    """Delete only content-addressed objects absent from every artifact manifest.
+
+    A SHA remains a reference even when a manifest marks the payload as not stored:
+    that marker describes archival availability, not permission to erase evidence.
+    Parse every manifest before deleting anything; malformed JSON fails closed.
+    """
+    import hashlib
+
     base = root / "data" / "artifacts"
-    groups: dict = {}
-    loaded = {}
-    for path in base.glob("*/*/*/*.json"):
-        meta = json.loads(path.read_text())
-        loaded[path] = meta
-        key = (meta["repository"], artifact_family(meta["name"]))
-        groups.setdefault(key, []).append(path)
-    thinned = 0
-    for paths in groups.values():
-        days = sorted({loaded[p]["created_at"][:10] for p in paths})
-        keep = keep_days(days, today)
-        newest: dict = {}
-        for p in paths:
-            day = loaded[p]["created_at"][:10]
-            if day not in newest or loaded[p]["created_at"] > loaded[newest[day]]["created_at"]:
-                newest[day] = p
-        for p in paths:
-            meta = loaded[p]
-            day = meta["created_at"][:10]
-            if (today - datetime.strptime(day, "%Y-%m-%d").date()).days <= DAILY_DAYS:
-                continue
-            if day in keep and newest[day] == p:
-                continue
-            changed = False
-            for entry in meta["files"].values():
-                if entry.get("stored"):
-                    entry.update(stored=False, note="thinned by age (size budget; tiers as for slices)")
-                    changed = True
-            if changed:
-                p.write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n")
-                thinned += 1
-    referenced = {e["sha256"] for m in loaded.values() for e in m["files"].values() if e.get("stored")}
+    referenced: set[str] = set()
+    manifests = sorted(
+        path for path in base.rglob("*.json")
+        if "objects" not in path.relative_to(base).parts and path.name != "index.json"
+    )
+    for path in manifests:
+        meta = json.loads(path.read_text(encoding="utf-8"))
+
+        def collect(value):
+            if isinstance(value, dict):
+                digest = value.get("sha256")
+                if digest is not None:
+                    if not isinstance(digest, str) or len(digest) != 64:
+                        raise ValueError(f"invalid sha256 reference in manifest: {path}")
+                    try:
+                        int(digest, 16)
+                    except ValueError as exc:
+                        raise ValueError(f"invalid sha256 reference in manifest: {path}") from exc
+                    referenced.add(digest.lower())
+                for child in value.values():
+                    collect(child)
+            elif isinstance(value, list):
+                for child in value:
+                    collect(child)
+
+        collect(meta)
+
+    objects = base / "objects"
+    candidates = sorted(path for path in objects.rglob("*") if path.is_file())
     removed = freed = 0
-    for obj in (base / "objects").glob("*/*"):
-        if obj.name not in referenced:
-            freed += obj.stat().st_size
-            obj.unlink()
-            removed += 1
-    for sub in (base / "objects").glob("*"):
+    for obj in candidates:
+        if len(obj.name) != 64:
+            continue
+        try:
+            int(obj.name, 16)
+        except ValueError:
+            continue
+        if obj.name.lower() in referenced:
+            continue
+        # Verify the content-addressed filename before deletion; mismatches fail closed.
+        digest = hashlib.sha256(obj.read_bytes()).hexdigest()
+        if digest != obj.name.lower():
+            raise ValueError(f"object hash mismatch; refusing reconciliation: {obj}")
+        freed += obj.stat().st_size
+        obj.unlink()
+        removed += 1
+
+    for sub in sorted(objects.rglob("*"), reverse=True):
         if sub.is_dir() and not any(sub.iterdir()):
             sub.rmdir()
-    return {"artifact_runs_thinned": thinned, "objects_removed": removed, "object_bytes_freed": freed}
+    return {
+        "manifests_scanned": len(manifests),
+        "objects_scanned": len(candidates),
+        "objects_referenced": len(referenced),
+        "objects_removed": removed,
+        "object_bytes_freed": freed,
+    }
 
 
 def main(argv=None) -> int:
