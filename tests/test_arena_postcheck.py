@@ -96,3 +96,19 @@ def test_postcheck_cli_rolls_back_stale_candidate_and_writes_receipt(tmp_path):
     assert receipt["accepted"] is False
     assert receipt["rollback_performed"] is True
     assert receipt["expected_tree_sha256"] == receipt["restored_tree_sha256"]
+
+
+def test_score_project_tree_reports_imperfect_baseline_without_hiding_failures(tmp_path, monkeypatch):
+    twin = tmp_path / "twin"
+    _tree(twin, "VALUE = 1\\n")
+    monkeypatch.setattr(runner, "FAMILY", "reverse")
+    monkeypatch.setattr(runner, "make_tasks", lambda *args: [1, 2])
+    monkeypatch.setattr(
+        runner,
+        "score_twin",
+        lambda *_: {"ok": True, "failed": 2, "solved": 0, "score": -0.25},
+    )
+    result = runner.score_project_tree(twin, b"seed", 1, 2)
+    assert result["status"] == "scored"
+    assert result["failed"] == 2
+    assert result["score"] == -0.25
