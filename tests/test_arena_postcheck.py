@@ -77,9 +77,9 @@ def test_rollback_tree_restores_exact_baseline_digest(tmp_path):
 def test_postcheck_cli_rolls_back_stale_candidate_and_writes_receipt(tmp_path):
     baseline = tmp_path / "baseline"
     candidate = tmp_path / "candidate"
-    _tree(baseline, "VALUE = 1\\n")
-    _tree(candidate, "VALUE = 2\\n")
-    (candidate / "module.py").write_text("VALUE = 3\\n", encoding="utf-8")
+    _tree(baseline, "VALUE = 1\n")
+    _tree(candidate, "VALUE = 2\n")
+    (candidate / "module.py").write_text("VALUE = 3\n", encoding="utf-8")
     output = tmp_path / "postcheck.json"
     code = runner.main([
         "--mode", "postcheck",
