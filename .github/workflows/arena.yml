@@ -115,7 +115,10 @@ jobs:
               fi
             done
           done
-          if [ "$MODE" = "round" ]; then mkdir -p result/patches && cp arena-patches/all/*.json result/patches/ 2>/dev/null || true; fi
+          if [ "$MODE" = "round" ] && compgen -G "arena-patches/all/*.json" > /dev/null; then
+  mkdir -p result/patches
+  cp arena-patches/all/*.json result/patches/
+fi
       - name: Commit the measured A/A noise (config/arena.json)
         if: steps.gate.outputs.run == 'yes' && (env.MODE == 'aa' || env.MODE == 'phase0')
         run: |
@@ -134,7 +137,10 @@ jobs:
           git clone -q "https://x-access-token:${GH_TOKEN}@github.com/ecooorg/Aether-data.git" aether-data
           mkdir -p aether-data/arena/results
           cp result/*.json aether-data/arena/results/
-          if [ -d result/patches ]; then mkdir -p "aether-data/arena/patches/$STAMP" && cp result/patches/*.json "aether-data/arena/patches/$STAMP/"; fi
+          if compgen -G "result/patches/*.json" > /dev/null; then
+  mkdir -p "aether-data/arena/patches/$STAMP"
+  cp result/patches/*.json "aether-data/arena/patches/$STAMP/"
+fi
           cd aether-data
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

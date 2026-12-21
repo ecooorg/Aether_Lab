@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.3 — Preserve Arena rounds with no accepted patches
+
+- Guard empty patch directories before copying artifacts to Aether-data. A round with no accepted patches now still stores its evaluation results instead of failing during the optional patch-copy step.
+- Added a regression check for both empty-input and empty-output patch-copy guards.
+
 ## 0.14.2 — Manual strategic evolution injection protocol
 
 - Added a manual, model-assisted process for preparing default 100-item strategic injection packages, with evidence-backed specifications, diversity and quality review, independent execution/evaluation, provenance, and learning from measured outcomes. No schedule or automated trigger is introduced.

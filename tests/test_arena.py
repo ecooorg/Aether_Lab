@@ -73,3 +73,9 @@ def test_empty_round_end_to_end(tmp_path):
     assert runner.main(["--mode", "empty", "--twin", str(twin), "--dev-seed", "--out", str(out), "--tasks", "2"]) == 0
     data = json.loads(out.read_text())
     assert data["schema"] == "arena-result@1" and data["baseline"]["round"]["ok"]
+
+
+def test_arena_workflow_skips_empty_patch_artifacts():
+    workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "arena.yml").read_text(encoding="utf-8")
+    assert 'if [ "$MODE" = "round" ] && compgen -G "arena-patches/all/*.json" > /dev/null; then' in workflow
+    assert 'if compgen -G "result/patches/*.json" > /dev/null; then' in workflow
