@@ -123,7 +123,10 @@ def audit(repo: str, prune: bool) -> dict:
         "default_branch_tree_files_and_dirs": tree_entries,
         "branches": branch_report,
         "github_size_note": "API size is a Git-storage estimate, not a downloadable ZIP size.",
-        "archive_note": (\n            "Measured by downloading the same GitHub-generated ZIP archive used by the repository Download ZIP action."\n        ),
+        "archive_note": (
+            "Measured by downloading the same GitHub-generated ZIP archive used by the "
+            "repository Download ZIP action."
+        ),
     }
 
 
