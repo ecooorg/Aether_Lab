@@ -141,3 +141,17 @@ def test_native_evolution_gate_statuses_are_normalized():
     assert classify_outcome(
         "disabled_by_default", complete=True, identity_match=True
     ).outcome is Outcome.BLOCKED
+
+def test_explicit_refusal_remains_blocked_when_evaluation_is_incomplete():
+    decision = classify_outcome(
+        "refused", complete=False, identity_match=True
+    )
+    assert decision.outcome is Outcome.BLOCKED
+
+
+def test_string_is_not_accepted_as_a_failure_sequence():
+    decision = classify_outcome(
+        "passed", complete=True, identity_match=True, failures="not-a-list"
+    )
+    assert decision.outcome is Outcome.BLOCKED
+    assert decision.reason_code == "invalid_failure_record"
