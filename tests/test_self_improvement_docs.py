@@ -1,0 +1,40 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+
+
+def test_self_improvement_mirror_is_complete_and_traceable() -> None:
+    registry = json.loads((DOCS / "SELF_IMPROVEMENT_REQUIREMENTS.json").read_text(encoding="utf-8"))
+    requirements = registry["requirements"]
+    ids = [item["id"] for item in requirements]
+    assert len(ids) == 16
+    assert len(ids) == len(set(ids))
+    for item in requirements:
+        assert item["status"] == "normative"
+        assert item["applies_to"] == ["genesis", "reverse"]
+        assert (ROOT / item["source"]).is_file()
+
+    manifest = json.loads((DOCS / "SELF_IMPROVEMENT_SYNC.json").read_text(encoding="utf-8"))
+    assert manifest["repositories"] == [
+        "ecooorg/Aether_Genesis",
+        "ecooorg/Aether_Reverse",
+        "ecooorg/Aether_Lab",
+        "ecooorg/Aether-data",
+    ]
+    assert manifest["shared_core"]["version"] == "v5"
+    assert manifest["shared_core"]["sha256"] == (
+        "40e71ea73c2e1140f64fb093d04ce1eef1afc5b70444badc47bc46a58bdcd557"
+    )
+
+    matrix = (DOCS / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
+    assert all(f"SIS-{number:03d}" in matrix for number in range(1, 17))
+    assert all(name in matrix for name in ("Aether_Genesis", "Aether_Reverse", "Aether_Lab", "Aether-data"))
+
+    index = (DOCS / "INDEX.md").read_text(encoding="utf-8")
+    for path in manifest["shared_files"]:
+        assert (ROOT / path).is_file()
+        assert Path(path).name in index
