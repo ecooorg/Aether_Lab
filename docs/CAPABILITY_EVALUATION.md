@@ -58,3 +58,7 @@ Reports include suite/version/digest, baseline/candidate, exact agent/model/prom
 ## 8. Current-state rule
 
 Reverse benchmark methodology remains authoritative for program-performance comparisons. Genesis evaluator/evidence contracts remain authoritative for candidate correctness. This document defines a separate target for agent-level evaluation; it does not claim a calibrated capability suite or Evolution Capability Index currently exists.
+
+## Reverse implementation note
+
+docs/BENCHMARKS.md remains authoritative for benchmarking programs and processes. This target specification concerns the Aether agent's reasoning and learning capability and does not reclassify existing runtime benchmarks as agent-capability evidence.
