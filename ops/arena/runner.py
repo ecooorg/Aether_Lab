@@ -384,19 +384,41 @@ def main(argv: list[str] | None = None) -> int:
         "calls": 0,
         "note": "phase 0 measures the model-free part only, so budget unit = task and calls = 0",
     }
-    if a.mode == "aa":
+    if a.mode == "postcheck":
+        if a.baseline_twin is None:
+            print("--baseline-twin is required for postcheck", file=sys.stderr)
+            return 2
+        out = postcheck_project(
+            a.baseline_twin, a.twin, seed, a.round_id, a.tasks, noise
+        )
+        out["mode"] = "postcheck"
+        out["family"] = a.family
+    elif a.mode == "score":
+        out = score_project_tree(a.twin, seed, a.round_id, a.tasks, a.stream)
+        out["mode"] = "score"
+        out["family"] = a.family
+    elif a.mode == "aa":
         out["aa"] = aa_noise(a.twin, seed, a.rounds, a.tasks)
     else:
-        base_hidden = score_twin(a.twin, make_tasks(seed, "round", a.round_id, a.tasks))
-        base_fresh = score_twin(a.twin, make_tasks(seed, "fresh", a.round_id, a.tasks))
+        base_hidden = score_twin(
+            a.twin, make_tasks(seed, "round", a.round_id, a.tasks)
+        )
+        base_fresh = score_twin(
+            a.twin, make_tasks(seed, "fresh", a.round_id, a.tasks)
+        )
         out["baseline"] = {
             "round": {k: v for k, v in base_hidden.items() if k != "per_task"},
             "fresh": {k: v for k, v in base_fresh.items() if k != "per_task"},
         }
         if a.mode == "control":
-            sigma = noise if noise is not None else aa_noise(a.twin, seed, a.rounds, a.tasks)["noise"]
+            sigma = (
+                noise if noise is not None
+                else aa_noise(a.twin, seed, a.rounds, a.tasks)["noise"]
+            )
             out["noise"] = sigma
-            out["control"] = run_controls(a.twin, seed, a.round_id, a.tasks, sigma, base_hidden, base_fresh)
+            out["control"] = run_controls(
+                a.twin, seed, a.round_id, a.tasks, sigma, base_hidden, base_fresh
+            )
             pos, neg = out["control"]["positive"], out["control"]["negative"]
             out["gate_passed"] = bool(
                 pos.get("status") == "measured"
@@ -407,17 +429,25 @@ def main(argv: list[str] | None = None) -> int:
             )
         elif a.mode == "round":
             out["patches"] = {}
-            for path in sorted((a.patches or Path("/nonexistent")).glob("*.json")):
+            for patch_path in sorted((a.patches or Path("/nonexistent")).glob("*.json")):
                 try:
-                    patch = json.loads(path.read_text(encoding="utf-8"))
-                except ValueError:
-                    out["patches"][path.name] = {"status": "rejected", "reason": "bad_json"}
+                    patch = json.loads(patch_path.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    out["patches"][patch_path.name] = {
+                        "status": "rejected", "reason": "bad_json"
+                    }
                     continue
-                res = evaluate_patch(a.twin, patch, seed, a.round_id, a.tasks, base_hidden, base_fresh)
-                out["patches"][path.name] = decide(res, noise)
+                measured = evaluate_patch(
+                    a.twin, patch, seed, a.round_id, a.tasks, base_hidden, base_fresh
+                )
+                out["patches"][patch_path.name] = decide(measured, noise)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in out.items() if k in ("mode", "family", "aa", "gate_passed", "noise")}))
+    if a.mode == "postcheck" and out.get("accepted") is not True:
+        return 4
+    if a.mode == "score" and out.get("status") != "scored":
+        return 4
     return 0
 
 
