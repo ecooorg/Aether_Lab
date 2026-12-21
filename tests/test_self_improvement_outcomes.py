@@ -93,3 +93,27 @@ def test_decision_serialization_is_stable():
         "outcome": "passed",
         "reason_code": "complete_evaluation_passed",
     }
+
+
+def test_accepted_evidence_must_satisfy_shared_outcome_contract():
+    import pytest
+
+    from polygon.evidence import EvidenceError, record_id, validate
+
+    record = {
+        "schema": "lab-evidence@1",
+        "kind": "candidate_evaluation",
+        "created_at": "2026-12-21T00:00:00Z",
+        "task": {"id": "task-1"},
+        "candidate": {"sha256": "a" * 64},
+        "project": {"id": "project-1"},
+        "generator": {"kind": "test"},
+        "evaluator": {"name": "test", "version": "1"},
+        "verdict": "accepted",
+        "reasons": ["hidden_case_failed"],
+        "novel": False,
+        "prev": "0" * 64,
+    }
+    record["id"] = record_id(record)
+    with pytest.raises(EvidenceError, match="shared fail-closed"):
+        validate(record)
