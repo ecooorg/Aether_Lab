@@ -72,3 +72,27 @@ def test_rollback_tree_restores_exact_baseline_digest(tmp_path):
     assert result["rollback_performed"] is True
     assert result["expected_tree_sha256"] == result["restored_tree_sha256"]
     assert (candidate / "module.py").read_text(encoding="utf-8") == "VALUE = 1\n"
+
+
+def test_postcheck_cli_rolls_back_stale_candidate_and_writes_receipt(tmp_path):
+    baseline = tmp_path / "baseline"
+    candidate = tmp_path / "candidate"
+    _tree(baseline, "VALUE = 1\\n")
+    _tree(candidate, "VALUE = 2\\n")
+    (candidate / "module.py").write_text("VALUE = 3\\n", encoding="utf-8")
+    output = tmp_path / "postcheck.json"
+    code = runner.main([
+        "--mode", "postcheck",
+        "--family", "reverse",
+        "--twin", str(candidate),
+        "--baseline-twin", str(baseline),
+        "--rollback-on-failure",
+        "--config", str(tmp_path / "missing-config.json"),
+        "--out", str(output),
+        "--dev-seed",
+    ])
+    receipt = json.loads(output.read_text(encoding="utf-8"))
+    assert code == 4
+    assert receipt["accepted"] is False
+    assert receipt["rollback_performed"] is True
+    assert receipt["expected_tree_sha256"] == receipt["restored_tree_sha256"]
