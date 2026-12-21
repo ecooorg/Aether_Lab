@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
+from pathlib import Path
 
-from ops.arena import runner
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ops" / "arena"))
+import runner  # noqa: E402
 
 
 def _tree(root, value: str) -> None:
@@ -30,7 +33,7 @@ def test_postcheck_binds_exact_trees_and_requires_both_streams(tmp_path, monkeyp
     monkeypatch.setattr(
         runner,
         "score_twin",
-        lambda tree, tasks: {"ok": True, "failed": 0, "score": 1.0 if "2" in (tree / "module.py").read_text() else 0.0},
+        lambda tree, tasks: {\n            "ok": True,\n            "failed": 0,\n            "score": 1.0 if "2" in (tree / "module.py").read_text() else 0.0,\n        },
     )
     result = runner.postcheck_project(baseline, candidate, b"seed", 1, 2, 0.1)
     assert result["status"] == "verified"
