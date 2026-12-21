@@ -128,6 +128,65 @@ def verify_manifest(twin: Path) -> str | None:
     return None
 
 
+
+def _tree_digest(root: Path) -> str:
+    digest = hashlib.sha256()
+    for item in sorted(root.rglob("*")):
+        relative = item.relative_to(root).as_posix()
+        if any(part in {".git", "__pycache__"} for part in item.relative_to(root).parts):
+            continue
+        if item.is_symlink():
+            raise ValueError("symlink_in_candidate_tree:" + relative)
+        if item.is_file():
+            digest.update(relative.encode("utf-8") + b"\\0")
+            digest.update(item.read_bytes())
+            digest.update(b"\\0")
+    return digest.hexdigest()
+
+
+def postcheck_project(baseline_twin: Path, candidate_twin: Path, seed: bytes,
+                      round_id: int, count: int, noise: float | None) -> dict:
+    """Fresh independent Lab post-check bound to exact baseline/candidate tree digests."""
+    baseline_twin, candidate_twin = baseline_twin.resolve(), candidate_twin.resolve()
+    if not baseline_twin.is_dir() or not candidate_twin.is_dir():
+        return {"status": "rejected", "reason": "baseline_or_candidate_missing"}
+    for label, root in (("baseline", baseline_twin), ("candidate", candidate_twin)):
+        problem = verify_manifest(root)
+        if problem:
+            return {"status": "rejected", "reason": label + ":" + problem}
+    if noise is None or not math.isfinite(float(noise)) or float(noise) < 0:
+        return {"status": "rejected", "reason": "aa_noise_calibration_missing"}
+    try:
+        baseline_digest = _tree_digest(baseline_twin)
+        candidate_digest = _tree_digest(candidate_twin)
+    except (OSError, ValueError) as error:
+        return {"status": "rejected", "reason": str(error)}
+    if baseline_digest == candidate_digest:
+        return {"status": "rejected", "reason": "candidate_tree_unchanged"}
+    results = {}
+    threshold = 2.0 * float(noise)
+    for stream in ("postcheck-anchor", "postcheck-fresh"):
+        tasks = make_tasks(seed, stream, round_id, count)
+        base = score_twin(baseline_twin, tasks)
+        candidate = score_twin(candidate_twin, tasks)
+        if not (base.get("ok") and candidate.get("ok")):
+            return {"status": "rejected", "reason": stream + "_evaluation_failed",
+                    "baseline": base, "candidate": candidate}
+        gain = candidate["score"] - base["score"]
+        if candidate.get("failed", 1) != 0:
+            return {"status": "rejected", "reason": stream + "_candidate_failures",
+                    "baseline": base, "candidate": candidate}
+        results[stream] = {"baseline_score": base["score"], "candidate_score": candidate["score"],
+                           "gain": gain, "threshold": threshold}
+    accepted = all(row["gain"] > threshold for row in results.values())
+    return {
+        "schema": "lab-postcheck@1", "status": "verified" if accepted else "rejected",
+        "accepted": accepted, "family": FAMILY, "round_id": round_id,
+        "baseline_tree_sha256": baseline_digest, "candidate_tree_sha256": candidate_digest,
+        "noise": float(noise), "threshold": threshold, "streams": results,
+    }
+
+
 def apply_patch(twin_src: Path, patch: dict, dest: Path) -> str | None:
     """Copy the twin and apply string edits. Returns an error text or None."""
     if patch.get("schema") != "arena-patch@1" or patch.get("twin") != TWIN_NAMES[FAMILY]:
@@ -260,8 +319,9 @@ def run_controls(
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--mode", choices=["empty", "round", "aa", "control"], required=True)
+    p.add_argument("--mode", choices=["empty", "round", "aa", "control", "postcheck"], required=True)
     p.add_argument("--twin", type=Path, required=True, help="directory holding the twin (MANIFEST.json + files)")
+    p.add_argument("--baseline-twin", type=Path, help="pre-apply twin snapshot for independent post-check")
     p.add_argument("--patches", type=Path, help="directory of arena-patch@1 json files")
     p.add_argument("--config", type=Path, default=Path("config/arena.json"))
     p.add_argument("--round-id", type=int, default=0)
