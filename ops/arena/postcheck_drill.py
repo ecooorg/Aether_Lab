@@ -149,7 +149,7 @@ def main() -> int:
     acceptance = config.get("acceptance", {})
     seed = runner.anchor.derive_seed(token)
     results = {}
-    for family, twin, key in (
+    for family, twin, repository, key in (
         ("reverse", args.reverse_twin, args.reverse_repo, "aa_noise"),
         ("genesis", args.genesis_twin, args.genesis_repo, "aa_noise_genesis"),
     ):
