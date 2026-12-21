@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 const CORE_VERSION = 'v5';
-const CORE_SHA256 = '17215dac699f98592d9d56f489d7372eb89f19cf7056ed1405dee5daaee8add6';
+const CORE_SHA256 = '5f1789beafddcc3d7582100dac520445744c32fc1fe77aa1191ccf6725297c96';
 
 const file = process.argv[2] || 'AGENTS.md';
 const text = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
