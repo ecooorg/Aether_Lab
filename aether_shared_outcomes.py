@@ -1,8 +1,7 @@
 """Fail-closed, provider-neutral classification for self-improvement evaluation outcomes.
 
-This module is deliberately advisory: it normalizes evidence and grants no execution,
-write, deployment, release, or promotion authority. Repository-native state machines
-remain authoritative.
+This module normalizes evidence only. It grants no execution, write, deployment,
+release, or promotion authority. Repository-native state machines remain authoritative.
 """
 from __future__ import annotations
 
@@ -30,9 +29,11 @@ class OutcomeDecision:
 
 
 _SUCCESS = frozenset({"passed", "completed", "accepted", "success"})
-_NEGATIVE = frozenset({"failed", "rejected", "not_passed", "regression"})
+_NEGATIVE = frozenset({"rejected", "not_passed", "regression"})
 _BLOCKED = frozenset({"blocked", "refused", "disabled", "unauthorized"})
-_INCONCLUSIVE = frozenset({"inconclusive", "timed_out", "timeout", "unavailable", "error"})
+_INCONCLUSIVE = frozenset(
+    {"failed", "inconclusive", "timed_out", "timeout", "unavailable", "error"}
+)
 
 
 def classify_outcome(
@@ -46,16 +47,22 @@ def classify_outcome(
 ) -> OutcomeDecision:
     """Classify an evaluation without ever promoting missing or ambiguous evidence.
 
-    Precedence is intentional: authorization and identity failures block first;
-    evaluator/incomplete results are inconclusive; only a complete, identity-bound,
-    authorized success with no failures can pass.
+    Authorization and identity failures block first. Evaluator/incomplete results
+    are inconclusive. Only a complete, identity-bound, authorized success with no
+    failures can pass. Generic failed is inconclusive because it may describe
+    evaluator infrastructure rather than a candidate defect.
     """
     if not isinstance(status, str) or not status.strip():
         return OutcomeDecision(Outcome.BLOCKED, "invalid_status")
-    normalized = status.strip().casefold()
-    failure_list = tuple(failures)
+    if any(type(flag) is not bool for flag in (complete, identity_match, authorized, evaluator_error)):
+        return OutcomeDecision(Outcome.BLOCKED, "invalid_control_flag")
+    try:
+        failure_list = tuple(failures)
+    except TypeError:
+        return OutcomeDecision(Outcome.BLOCKED, "invalid_failure_record")
     if any(not isinstance(item, str) or not item.strip() for item in failure_list):
         return OutcomeDecision(Outcome.BLOCKED, "invalid_failure_record")
+    normalized = status.strip().casefold()
     if not authorized:
         return OutcomeDecision(Outcome.BLOCKED, "authorization_missing")
     if not identity_match:
