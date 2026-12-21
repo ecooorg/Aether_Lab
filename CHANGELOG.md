@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.4 — Four-repository self-improvement documentation contract
+
+- Mirrored the normative self-improvement specification, specialized documents, requirements registry, 17-row traceability matrix and synchronization manifest across Genesis, Reverse, Lab and private Aether-data.
+- Added a local documentation integrity test. The Lab remains a neutral evaluator and gains no promotion authority.
+
+
 ## 0.14.3 — Preserve Arena rounds with no accepted patches
 
 - Guard empty patch directories before copying artifacts to Aether-data. A round with no accepted patches now still stores its evaluation results instead of failing during the optional patch-copy step.
