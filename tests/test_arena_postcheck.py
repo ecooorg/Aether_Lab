@@ -1,0 +1,52 @@
+from __future__ import annotations
+
+import hashlib
+import json
+
+from ops.arena import runner
+
+
+def _tree(root, value: str) -> None:
+    root.mkdir()
+    target = root / "module.py"
+    target.write_text(value, encoding="utf-8")
+    row = {
+        "path": "module.py",
+        "bytes": target.stat().st_size,
+        "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+    }
+    (root / "MANIFEST.json").write_text(
+        json.dumps({"files": [row], "total_bytes": row["bytes"]}),
+        encoding="utf-8",
+    )
+
+
+def test_postcheck_binds_exact_trees_and_requires_both_streams(tmp_path, monkeypatch):
+    baseline, candidate = tmp_path / "baseline", tmp_path / "candidate"
+    _tree(baseline, "VALUE = 1\n")
+    _tree(candidate, "VALUE = 2\n")
+    monkeypatch.setattr(runner, "FAMILY", "reverse")
+    monkeypatch.setattr(runner, "make_tasks", lambda *args: [1, 2])
+    monkeypatch.setattr(
+        runner,
+        "score_twin",
+        lambda tree, tasks: {"ok": True, "failed": 0, "score": 1.0 if "2" in (tree / "module.py").read_text() else 0.0},
+    )
+    result = runner.postcheck_project(baseline, candidate, b"seed", 1, 2, 0.1)
+    assert result["status"] == "verified"
+    assert result["accepted"] is True
+    assert result["baseline_tree_sha256"] != result["candidate_tree_sha256"]
+    assert set(result["streams"]) == {"postcheck-anchor", "postcheck-fresh"}
+
+
+def test_postcheck_fails_closed_on_missing_noise_or_stale_manifest(tmp_path, monkeypatch):
+    baseline, candidate = tmp_path / "baseline", tmp_path / "candidate"
+    _tree(baseline, "VALUE = 1\n")
+    _tree(candidate, "VALUE = 2\n")
+    monkeypatch.setattr(runner, "FAMILY", "reverse")
+    missing_noise = runner.postcheck_project(baseline, candidate, b"seed", 1, 2, None)
+    assert missing_noise["accepted"] is False
+    (candidate / "module.py").write_text("VALUE = 3\n", encoding="utf-8")
+    stale = runner.postcheck_project(baseline, candidate, b"seed", 1, 2, 0.1)
+    assert stale["accepted"] is False
+    assert stale["reason"].startswith("candidate:hash_mismatch")
