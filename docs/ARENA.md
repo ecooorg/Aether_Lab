@@ -39,3 +39,23 @@ The owner decides after the pilot: keep, replace or fold the arena into the exis
 ## Deferred
 - Dedicated `ARENA_ANCHOR_SEED` secret.
 - Patch hardening and security review (owner decision 2026-12-20).
+
+## Binding owner decisions and completion criteria
+
+- Each competitor owns exactly one distinct universal evolution mechanism. Reverse must invoke its own canonical `aether/core/evolution.py` for both Genesis-target and future self-target evolution. Genesis must invoke its own canonical `src/aether_genesis/evolution.py` / `EvolutionEngine` for both Reverse-target and future self-target evolution. The mechanisms must not be unified with each other.
+- A separate proposal generator or simplified Arena-specific evolutionary algorithm is not acceptable. CLI/workflow adapters may transport inputs and outputs only; they must call the owner's canonical engine. A mechanism is not migrated until its own cross-evolution workflow invokes that engine and tests prove the same engine can operate on a project-tree target.
+- During the present trial, Reverse may target only Genesis `twin/`; Genesis may target only Reverse `twin/`. Neither agent may evolve its own main, twin, shadow copy, or source code. Stage B shadow/self-evolution is disabled. The trial does not grant permission for self-evolution.
+- The complete lifecycle must be tested: candidate generation, isolated evaluation, Lab acceptance, exact-digest application to twin, local checks, fresh independent Lab post-check, and automatic rollback on any missing, stale, mismatched, or failed post-check. A receipt is APPLIED only after the post-check passes. A patch that Lab initially accepts but fails after application must be reverted and recorded as rolled back.
+- Lab remains an independent arbiter. It uses common external quality criteria and hidden anchor tasks; it must not prescribe or merge the competitors' internal search algorithms. The AI assistant contributes analysis; the Owner makes the final decision about any future self-evolution.
+- A continuous 72-hour GREEN result is a qualification signal only, not self-evolution authorization. Any RED, stale evidence, failed author, unapplied accepted patch, failed post-check, or missing receipt resets the interval.
+- Preserve comparable evidence for both directions: candidate identity/digest, author engine/version, proposal cost, baseline and candidate scores, independent post-check, application result, rollback evidence, and source-payload sizes.
+
+## Source-payload safety ceilings
+
+The Owner's limits are intended to prevent runaway growth of agent code and generated project content, not to measure Git internals or GitHub's repository metadata.
+
+- Each agent repository: main source payload <=20 MiB; twin payload <=20 MiB; combined main+twin payload <=20 MiB.
+- Aether-data: complete default-branch file-tree payload <=200 MiB.
+- Measure actual file bytes available in the checked-out working tree (tracked and non-ignored untracked files) or the complete remote Git tree for Aether-data. Exclude `.git`, Git object/history storage, GitHub internal refs, and other hosting metadata. Do not substitute GitHub repository `size` or downloaded ZIP size.
+- Check before candidate generation, before apply, after apply, and immediately before commit/push. Missing or truncated evidence fails closed. Reject or roll back over-limit changes. Never auto-increase a ceiling.
+- Generated caches, temporary outputs, duplicate artifacts, and logs must not be committed to agent main/twin. Retain only project-relevant code, configuration, and explicitly required evidence/data in the repository assigned to it.
