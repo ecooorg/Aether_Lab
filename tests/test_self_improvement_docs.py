@@ -11,11 +11,12 @@ def test_self_improvement_mirror_is_complete_and_traceable() -> None:
     registry = json.loads((DOCS / "SELF_IMPROVEMENT_REQUIREMENTS.json").read_text(encoding="utf-8"))
     requirements = registry["requirements"]
     ids = [item["id"] for item in requirements]
-    assert len(ids) == 16
+    assert len(ids) == 17
     assert len(ids) == len(set(ids))
     for item in requirements:
         assert item["status"] == "normative"
-        assert item["applies_to"] == ["genesis", "reverse"]
+        expected_scope = ["genesis", "reverse"] if item["id"] != "SIS-017" else ["genesis", "reverse", "lab", "aether-data"]
+        assert item["applies_to"] == expected_scope
         assert (ROOT / item["source"]).is_file()
 
     manifest = json.loads((DOCS / "SELF_IMPROVEMENT_SYNC.json").read_text(encoding="utf-8"))
@@ -31,7 +32,7 @@ def test_self_improvement_mirror_is_complete_and_traceable() -> None:
     )
 
     matrix = (DOCS / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
-    assert all(f"SIS-{number:03d}" in matrix for number in range(1, 17))
+    assert all(f"SIS-{number:03d}" in matrix for number in range(1, 18))
     assert all(name in matrix for name in ("Genesis", "Reverse", "Lab", "Aether-data"))
 
     index = (DOCS / "INDEX.md").read_text(encoding="utf-8")
