@@ -123,7 +123,7 @@ def test_packaged_classifier_matches_four_repo_canonical_source():
     import json
     from pathlib import Path
 
-    root = Path(__file__).resolve().parents[0]
+    root = Path(__file__).resolve().parents[1]
     manifest = json.loads(
         (root / "docs" / "SELF_IMPROVEMENT_SYNC.json").read_text(encoding="utf-8")
     )
