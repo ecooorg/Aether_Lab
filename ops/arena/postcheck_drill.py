@@ -47,7 +47,6 @@ def exercise_family(
         raise ValueError(f"{family} source twin is invalid: {problem}")
     good, bad, _ = runner.CONTROLS[family]
     with tempfile.TemporaryDirectory(prefix=f"lab-postcheck-{family}-") as tmp:
-        base = Path(tmp) / "baseline"
         weak = Path(tmp) / "weak"
         restored = Path(tmp) / "restored"
         if runner.apply_patch(twin, runner._prior_patch(good, bad), weak):
