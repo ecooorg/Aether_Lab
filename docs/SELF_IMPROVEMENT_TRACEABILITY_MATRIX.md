@@ -23,6 +23,8 @@ Status codes: **D** documented only; **P** partial implementation; **N** not imp
 | SIS-015 | Every requirement maps to source and verification | P — registry, matrix and sync tests | P — registry, matrix and sync tests | P — local mirror test verifies registry, manifest and matrix; not runtime compliance | A — mirrored docs |
 | SIS-016 | Immutable safety envelope; no self-granted authority | P — Stage B/security/promotion gates | P — GROUND/TRACE/A2 and live-evolution-disabled boundaries | P — no promotion/write authority | A — no runtime authority |
 
+| SIS-017 | Four-repository documentation synchronization | P — shared files and local manifest test; cross-repo equality is checked per delivery | P — shared files and local manifest test; cross-repo equality is checked per delivery | P — local mirror test; cross-repo equality is checked per delivery | P — private archival mirror; content equality is checked per delivery |
+
 ## Evidence anchors
 
 - **Genesis:** `src/aether_genesis/generation.py`, `src/aether_genesis/evolution.py`, `src/aether_genesis/patches.py`, `src/aether_genesis/manifests.py`, `src/aether_genesis/providers/gemini.py`, `scripts/propose_gemini_candidate.py`, `tests/test_self_improvement_docs.py`. Stage B remains NO-GO. MR routing, seven-role orchestration and agent-level capability suite are not implemented.
