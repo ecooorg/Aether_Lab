@@ -15,4 +15,4 @@ Read `AGENTS.md` first. Shared Core v5 defines the four-repository synchronizati
 | Requirement-to-code/test matrix | [SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md](SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md) |
 | Four-repository synchronization | [SELF_IMPROVEMENT_SYNC.md](SELF_IMPROVEMENT_SYNC.md), [SELF_IMPROVEMENT_SYNC.json](SELF_IMPROVEMENT_SYNC.json) |
 
-These documents define target behavior. Implementation status is repository-specific and requires exact code, tests and CI evidence. Aether-data is archival only; Aether Lab is a neutral evaluator without promotion authority.
+These documents define target behavior and are the sole normative source for self-improvement architecture. Implementation status is repository-specific and requires exact code, tests and CI evidence. Historical Lab phase plans and dated findings are preserved only in private Aether-data/archive/superseded-docs/Aether_Lab/; do not use them as current status or instructions. Aether-data is archival only; Aether Lab is a neutral evaluator without promotion authority.
