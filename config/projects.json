@@ -1,0 +1,37 @@
+{
+  "schema": "lab-projects@1",
+  "note": "Which generator kinds the lab will EXECUTE for each project. The strictest rule of either project applies: Aether_Genesis forbids executing model-generated code until its automated Stage B gate records GO, so the lab refuses such candidates from it. Roles (audit 2026-12-14): participants are the architectures being compared; research generators are lab tools (lab proposer, ACE); every candidate of kind `reference` is a control and never counts as novel, never opens a ladder level and never enters a ranking. `arena_intake_workflow` is the workflow whose artifact lab-arena-patches carries the arena-patch@1 files of the cross-arena (shadow work only: owner GO 2026-12-19).",
+  "projects": {
+    "aether_reverse": {
+      "repository": "ecooorg/Aether_Reverse",
+      "execute": [
+        "model",
+        "deterministic_mutation",
+        "search"
+      ],
+      "role": "participant",
+      "intake_workflow": "aether_lab_submit.yml",
+      "arena_intake_workflow": "aether_arena_patch.yml"
+    },
+    "aether_genesis": {
+      "repository": "ecooorg/Aether_Genesis",
+      "execute": [
+        "deterministic_mutation",
+        "search"
+      ],
+      "role": "participant",
+      "intake_workflow": "lab-submission.yml",
+      "arena_intake_workflow": "arena-patch.yml"
+    },
+    "lab": {
+      "repository": "ecooorg/Aether_Lab",
+      "execute": [
+        "model",
+        "deterministic_mutation",
+        "search",
+        "reference"
+      ],
+      "role": "research"
+    }
+  }
+}

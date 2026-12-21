@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "budgets": {
+      "required": [
+        "small",
+        "large"
+      ],
+      "type": "object"
+    },
+    "description": {
+      "maxLength": 2000,
+      "type": "string"
+    },
+    "learn": {
+      "type": "object"
+    },
+    "limits": {
+      "type": "object"
+    },
+    "name": {
+      "pattern": "^[a-z][a-z0-9_-]{0,40}$",
+      "type": "string"
+    },
+    "policy": {
+      "type": "object"
+    },
+    "tasks": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]{0,63}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "planner": {
+      "enum": [
+        "utility",
+        "efe",
+        "cheapest_first",
+        "largest_first"
+      ],
+      "type": "string"
+    },
+    "curriculum": {
+      "type": "boolean"
+    },
+    "use_library": {
+      "type": "boolean"
+    },
+    "weights": {
+      "additionalProperties": false,
+      "properties": {
+        "cost": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "growth": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "information": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "progress": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "risk": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "hypothesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim",
+        "control",
+        "metric",
+        "falsified_if",
+        "stop_if"
+      ],
+      "properties": {
+        "claim": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "control": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "metric": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "falsified_if": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "stop_if": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
+      }
+    }
+  },
+  "required": [
+    "name",
+    "tasks",
+    "limits",
+    "budgets",
+    "learn",
+    "policy"
+  ],
+  "title": "ACE experiment configuration",
+  "type": "object"
+}

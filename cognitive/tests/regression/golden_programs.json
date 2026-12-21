@@ -1,0 +1,8 @@
+{
+  "count_above_2": "(len (filter_gt:2 x))",
+  "sorted_unique": "(sort (unique x))",
+  "sum_even": "(sum (filter_even x))",
+  "sum_top3_unique": "(sum (@top3_desc (unique x)))",
+  "top3_desc": "(take:3 (reverse (sort x)))",
+  "value_span": "(sub (max x) (min x))"
+}

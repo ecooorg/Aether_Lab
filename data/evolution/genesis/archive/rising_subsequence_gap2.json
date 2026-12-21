@@ -1,0 +1,34 @@
+{
+  "best": {
+    "at": "2026-12-19T05:52:06.802410+00:00",
+    "cases": 40,
+    "correct": 40,
+    "generation": 14,
+    "model": "gemini-3.1-flash-lite",
+    "parent_sha256": null,
+    "run_id": "50450960995",
+    "source": "def solve(values):\n    if len(values) == 0:\n        return 0\n    n = len(values)\n    dp = [1] * n\n    res = 1\n    for i in range(n):\n        for j in range(i):\n            if values[i] - values[j] >= 2:\n                if dp[j] + 1 > dp[i]:\n                    dp[i] = dp[j] + 1\n        if dp[i] > res:\n            res = dp[i]\n    return res\n",
+    "source_sha256": "213441b2727658fb650c05fbe7324d739f4f0aaf26890b78afa2fafca002a864"
+  },
+  "description": "Return the length of the longest subsequence whose consecutive chosen values each rise by at least 2; 0 for an empty list.",
+  "history": [
+    {
+      "at": "2026-12-19T05:49:54.443238+00:00",
+      "cases": 40,
+      "correct": 4,
+      "generation": 13,
+      "parent_sha256": null,
+      "source_sha256": "c6f28ef7774d51f79afb1af2e5cf296fecff799214b11078221596fd3b7c8ea2"
+    },
+    {
+      "at": "2026-12-19T05:52:06.802410+00:00",
+      "cases": 40,
+      "correct": 40,
+      "generation": 14,
+      "parent_sha256": null,
+      "source_sha256": "213441b2727658fb650c05fbe7324d739f4f0aaf26890b78afa2fafca002a864"
+    }
+  ],
+  "last_rejections": [],
+  "task": "rising_subsequence_gap2"
+}

@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aether-cognitive-engine"
+dynamic = ["version"]
+description = "Aether Cognitive Engine (ACE): a symbolic-first, CPU-only, verifiable skill-learning research system"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest==9.0.3", "ruff==0.8.4", "mypy==1.13.0"]
+
+[tool.setuptools.dynamic]
+version = {attr = "ace.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["ace*", "benchmarks*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E501", "B905", "I001", "B008"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+warn_unused_ignores = false
+check_untyped_defs = true

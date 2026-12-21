@@ -1,0 +1,80 @@
+# Copies the logs of every completed workflow run of Aether_Reverse, Aether_Genesis and Aether_Lab into
+# logs/<repository>/workflow-logs/<workflow>/<day>/ of the private ecooorg/Aether-data (owner decision 2026-12-20: the
+# three repositories stay light, everything collected lives there), compact per the owner decision of 2026-12-19:
+# failures in full, successes as a summary, cancelled runs as one header. Reading uses ECOOORG_READ_TOKEN (Actions read
+# on the three repositories); the push to Aether-data uses ECOOORG_DATA_TOKEN. This is the only writer of logs/.
+name: Archive workflow logs
+
+on:
+  schedule:
+    - cron: "41 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      max_runs:
+        description: "Most run attempts to download in this pass"
+        required: false
+        default: "500"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: archive-workflow-logs
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Check out the trusted archiver from main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+          path: trusted
+
+      - name: Check out logs/ of Aether-data (index and state only)
+        env:
+          GH_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then echo "::error::ECOOORG_DATA_TOKEN is not set"; exit 1; fi
+          git clone -q --depth 1 --filter=blob:none --sparse --branch main \
+            "https://x-access-token:${GH_TOKEN}@github.com/ecooorg/Aether-data.git" aether-data
+          git -C aether-data sparse-checkout set --no-cone '/logs/*/README.md' '/logs/*/workflow-logs/_state.json' \
+            '/logs/*/workflow-logs/_index/'
+
+      - name: Copy logs of completed runs
+        env:
+          GH_TOKEN: ${{ secrets.ECOOORG_READ_TOKEN }}
+          MAX_RUNS: ${{ inputs.max_runs || '500' }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then echo "::error::ECOOORG_READ_TOKEN is not set"; exit 1; fi
+          case "$MAX_RUNS" in ''|*[!0-9]*) echo "max_runs must be a number"; exit 1;; esac
+          for repo in Aether_Reverse Aether_Genesis Aether_Lab; do
+            python3 -I trusted/.github/scripts/archive_workflow_logs.py --repo "ecooorg/$repo" \
+              --root "aether-data/logs/$repo" --max-runs "$MAX_RUNS" --time-budget 900
+          done
+
+      - name: Commit and push to Aether-data
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          cd aether-data
+          git add --sparse -A logs
+          if git diff --cached --quiet; then
+            echo "Nothing new to archive."
+            exit 0
+          fi
+          git -c user.name="aether-log-archiver" -c user.email="noreply@github.com" commit -q -m "logs: archive workflow logs (run $RUN_ID) [skip ci]"
+          for attempt in 1 2 3 4 5 6; do
+            if git push -q origin HEAD:refs/heads/main; then exit 0; fi
+            git fetch -q --depth 200 --filter=blob:none origin main
+            git -c user.name="aether-log-archiver" -c user.email="noreply@github.com" rebase -q FETCH_HEAD
+            sleep $((attempt * 3))
+          done
+          exit 1

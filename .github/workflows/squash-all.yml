@@ -1,0 +1,44 @@
+name: Squash all history
+
+# Owner decision 2026-12-21: git history is not needed (the owner backs up the repositories regularly), so main is
+# reduced to ONE commit holding exactly the current tree. Run by the owner by hand (Actions > Squash all history > Run
+# workflow). Needs ECOOORG_CODE_TOKEN and a main ruleset that lets the repository role bypass non_fast_forward.
+# The tree is compared before and after (git tree id must be equal); the push is a lease on the SHA that was squashed,
+# so a commit that landed meanwhile aborts the run (run it again).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: squash-all-history
+  cancel-in-progress: false
+
+jobs:
+  squash:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Replace the history by one commit
+        env:
+          GH_TOKEN: ${{ secrets.ECOOORG_CODE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then echo "::error::ECOOORG_CODE_TOKEN is not set"; exit 1; fi
+          old="$(git rev-parse HEAD)"
+          tree="$(git rev-parse HEAD^{tree})"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan squashed
+          git add -A
+          git commit -q -m "Squashed history: current tree of ${GITHUB_REPOSITORY} (was ${old})"
+          if [ "$(git rev-parse HEAD^{tree})" != "$tree" ]; then echo "::error::tree differs after squash"; exit 1; fi
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force-with-lease="main:${old}" origin HEAD:main
+          echo "history squashed: ${old} -> $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"

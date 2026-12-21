@@ -1,0 +1,35 @@
+[project]
+name = "aether-lab-polygon"
+dynamic = ["version"]
+description = "Neutral proving ground shared by Aether_Reverse and Aether_Genesis"
+requires-python = ">=3.12"
+license = "MIT"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.9"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["polygon", "polygon.baselines"]
+
+[tool.setuptools.dynamic]
+version = {attr = "polygon.__version__"}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["cognitive", "data"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["cognitive", "data", "scripts/health_check.py", ".github/scripts"]  # ported as is; their tests live in cognitive/
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"polygon/baselines/*" = ["E501"]  # task baselines are judged artifacts; their text is part of the task digest

@@ -1,0 +1,112 @@
+name: Lab intake
+
+# Evaluate one lab-submission@1 and publish its evidence record to the lab-ledger branch.
+# The evaluate job runs candidate code: read-only token, no persisted credentials, no secrets.
+# The publish job never runs candidate code: it verifies the fresh records and re-chains them onto the
+# published ledger, retrying on concurrent pushes, so parallel submissions never fork the chain.
+
+on:
+  workflow_dispatch:
+    inputs:
+      submission_path:
+        description: Path of a submission file in this repository (for example examples/reference_unique_sorted.json)
+        required: false
+        default: ""
+      submission_json:
+        description: The submission document itself (JSON), used when no path is given
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none  # data/ (the archive) is not needed here
+          sparse-checkout: |
+            /*
+            !/data/
+          sparse-checkout-cone-mode: false
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Write the submission
+        env:
+          SUBMISSION_PATH: ${{ inputs.submission_path }}
+          SUBMISSION_JSON: ${{ inputs.submission_json }}
+        run: |
+          mkdir -p out
+          if [ -n "$SUBMISSION_PATH" ]; then
+            case "$SUBMISSION_PATH" in examples/*.json|submissions/*.json) ;; *) echo "path outside examples/ or submissions/"; exit 2;; esac
+            cp -- "$SUBMISSION_PATH" out/submission.json
+          else
+            printf '%s' "$SUBMISSION_JSON" > out/submission.json
+          fi
+      - name: Verify provenance (claimed provenance is discarded; participant commits must be on main)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m polygon.collect verify-manual --file out/submission.json
+      - name: Evaluate (candidate code runs here)
+        env:
+          LAB_FIXTURE_SEED: ${{ github.run_id }}
+        run: python -m polygon.evaluate out/submission.json --ledger out/fresh.jsonl --sources out/sources
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fresh-evidence-${{ github.run_id }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 90
+
+  publish:
+    needs: evaluate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none  # data/ (the archive) is not needed here
+          sparse-checkout: |
+            /*
+            !/data/
+          sparse-checkout-cone-mode: false
+          ref: main
+          path: code
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fresh-evidence-${{ github.run_id }}
+          path: fresh
+      - name: Re-chain onto lab-ledger and push
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: ${{ github.workspace }}/code
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            python "$PYTHONPATH/ops/store.py" get lab-ledger ledger && cd ledger
+            python -m polygon.publish --published evidence.jsonl --fresh ../fresh/fresh.jsonl --out merged.jsonl \
+              --sources ../fresh/sources --candidates candidates
+            mv merged.jsonl evidence.jsonl
+            python -m polygon.status --ledger evidence.jsonl --out status.json
+            python -m polygon.export --out tasks.json --ledger evidence.jsonl
+            python -m polygon.compare --ledger evidence.jsonl --out compare.json
+            python -m polygon.report --status status.json --compare compare.json --tasks tasks.json --out REPORT.md
+            cd ..
+            if python "$PYTHONPATH/ops/store.py" put lab-ledger ledger "evidence: run ${GITHUB_RUN_ID}"; then exit 0; fi
+            sleep $((attempt * 5))
+          done
+          exit 1

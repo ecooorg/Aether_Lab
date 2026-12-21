@@ -1,0 +1,136 @@
+name: Arena
+
+# Cross-arena of evolution, phase 0/1 (docs/ARENA.md). Measures twin patches on the hidden anchor and stores the result in
+# the private Aether-data repository. Lab never writes to the projects. Modes: phase0 (aa, control, empty in order),
+# empty, round, aa, control. Every mode runs for both twins (reverse, genesis); a round gives each twin only the patches
+# written for it (Reverse authors patches for the Genesis twin and Genesis for the Reverse twin). A change to this file
+# runs phase0.
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/arena.yml"]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "phase0 | empty | round | aa | control"
+        required: true
+        default: "empty"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: arena
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      MODE: ${{ inputs.mode || 'phase0' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ecooorg/Aether_Reverse
+          ref: main
+          path: reverse
+          sparse-checkout: twin
+          token: ${{ secrets.ECOOORG_READ_TOKEN }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ecooorg/Aether_Genesis
+          ref: main
+          path: genesis
+          sparse-checkout: twin
+          token: ${{ secrets.ECOOORG_READ_TOKEN }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check that rounds are enabled
+        id: gate
+        run: |
+          enabled="$(python -c 'import json; print(json.load(open("config/arena.json"))["enabled"])')"
+          if [ "$MODE" = "round" ] && [ "$enabled" != "True" ]; then echo "run=no" >> "$GITHUB_OUTPUT"; echo "::notice::arena is disabled in config/arena.json"; else echo "run=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Pull twin patches (lab-arena-patches artifacts)
+        if: steps.gate.outputs.run == 'yes' && env.MODE == 'round'
+        env:
+          GH_TOKEN: ${{ secrets.ECOOORG_READ_TOKEN }}
+        run: |
+          python ops/pull_submissions.py --arena --out arena-patches --runs 6
+          mkdir -p arena-patches/all
+          find arena-patches -path '*/submissions/*.json' -exec cp {} arena-patches/all/ \;
+      - name: Run the arena
+        if: steps.gate.outputs.run == 'yes'
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: |
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          round_id="$(( $(date -u +%s) / 21600 ))"
+          modes="$MODE"
+          if [ "$MODE" = "phase0" ]; then modes="aa control empty"; fi
+          mkdir -p arena-patches/all
+          for fam in reverse genesis; do
+            tasks="$(python -c 'import json,sys; a=json.load(open("config/arena.json"))["anchor"]; print(a.get("tasks_per_round_" + sys.argv[1], a["tasks_per_round"]))' "$fam")"
+            rm -rf "patches-$fam" && mkdir -p "patches-$fam"
+            python - "$fam" <<'PY'
+          import json, shutil, sys
+          from pathlib import Path
+          fam = sys.argv[1]
+          for path in Path("arena-patches/all").glob("*.json"):
+              try:
+                  twin = json.loads(path.read_text(encoding="utf-8")).get("twin")
+              except ValueError:
+                  twin = None
+              if twin == "aether_" + fam:
+                  shutil.copy(path, Path(f"patches-{fam}") / path.name)
+          PY
+            for m in $modes; do
+              python ops/arena/runner.py --mode "$m" --family "$fam" --twin "$fam/twin" --patches "patches-$fam" \
+                --round-id "$round_id" --tasks "$tasks" --out "result/$m-$fam-$stamp.json"
+              if [ "$m" = "aa" ]; then
+                python - "$fam" "result/$m-$fam-$stamp.json" <<'PY'
+          import json, sys
+          fam, result = sys.argv[1], json.load(open(sys.argv[2]))
+          path = "config/arena.json"
+          config = json.load(open(path))
+          config["acceptance"]["aa_noise" if fam == "reverse" else "aa_noise_genesis"] = round(result["aa"]["noise"], 6)
+          json.dump(config, open(path, "w"), indent=2)
+          open(path, "a").write("\n")
+          PY
+              fi
+            done
+          done
+          if [ "$MODE" = "round" ]; then mkdir -p result/patches && cp arena-patches/all/*.json result/patches/ 2>/dev/null || true; fi
+      - name: Commit the measured A/A noise (config/arena.json)
+        if: steps.gate.outputs.run == 'yes' && (env.MODE == 'aa' || env.MODE == 'phase0')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/arena.json
+          git commit -q -m "arena: record A/A noise [skip ci]" || exit 0
+          for attempt in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          exit 1
+      - name: Store the result in Aether-data
+        if: steps.gate.outputs.run == 'yes'
+        env:
+          GH_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: |
+          set -euo pipefail
+          git clone -q "https://x-access-token:${GH_TOKEN}@github.com/ecooorg/Aether-data.git" aether-data
+          mkdir -p aether-data/arena/results
+          cp result/*.json aether-data/arena/results/
+          if [ -d result/patches ]; then mkdir -p "aether-data/arena/patches/$STAMP" && cp result/patches/*.json "aether-data/arena/patches/$STAMP/"; fi
+          cd aether-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A arena
+          git commit -q -m "arena: $MODE result $STAMP [skip ci]"
+          for attempt in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1

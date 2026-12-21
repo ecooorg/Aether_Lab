@@ -1,0 +1,150 @@
+# Ported from Cognitive_Lab (lab 0.8.0): ACE lives in cognitive/, so run steps work there; the ledger is this repository's ace-ledger branch.
+name: ACE Finalize Ledger
+
+# The only workflow that writes the learning state (branch ace-ledger). It runs trusted code from main, treats the
+# experiment artifact as untrusted data, re-verifies every skill itself under the trusted policy and refuses the whole
+# delta on any doubt. It never executes candidate-generated code with write credentials (candidates run only inside
+# the DSL interpreter, which has no file, network or process access).
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run id of an ACE Experiment run on main (digits)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: write  # only to hand the next decision back to the conductor
+
+concurrency:
+  group: ace-ledger-writer
+  cancel-in-progress: false
+
+jobs:
+  finalize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check that the run is an experiment run on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          case "$RUN_ID" in ''|*[!0-9]*) echo "run_id must be digits"; exit 1;; esac
+          info="$(gh api "repos/$REPOSITORY/actions/runs/$RUN_ID" --jq '[.path, .head_branch, .event] | join(" ")')"
+          if [ "$info" != ".github/workflows/ace_experiment.yml main workflow_dispatch" ]; then
+            echo "Run $RUN_ID is not an experiment run on main: $info"; exit 1
+          fi
+          # 0.30: nothing is recorded from a producer that is still running or ended without success. The producer dispatches this
+          # workflow as its last step, so it is normally still in progress here: wait until it is COMPLETED (gh run watch polls;
+          # no sleep in this file), then require conclusion success. A producer cancelled after the dispatch can no longer reach the ledger.
+          timeout 900 gh run watch "$RUN_ID" --repo "$REPOSITORY" --interval 10 > /dev/null 2>&1 || true
+          state="$(gh api "repos/$REPOSITORY/actions/runs/$RUN_ID" --jq '[.status, (.conclusion // "")] | join(" ")')"
+          if [ "$state" != "completed success" ]; then
+            echo "Run $RUN_ID is not a completed, successful experiment run ($state); nothing is recorded."; exit 1
+          fi
+
+      - name: Check out trusted code from main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none  # data/ (the archive) is not needed here
+          sparse-checkout: |
+            /*
+            !/data/
+          sparse-checkout-cone-mode: false
+          ref: main
+          path: trusted
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Prepare the ledger (data/ace-ledger on main)
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python trusted/ops/store.py get ace-ledger ledger
+          # the state before this experiment, for the change journal data/ace-history (owner 2026-12-19)
+          mkdir -p before
+          [ -f ledger/world_model.json ] && cp ledger/world_model.json before/
+          [ -d ledger/skills ] && cp -r ledger/skills before/
+          [ -f ledger/head.json ] && cp ledger/head.json before/
+          [ -f ledger/README.md ] || printf '# ACE ledger\n\nWritten only by the trusted ACE Finalize Ledger workflow. Do not edit by hand.\n' > ledger/README.md
+
+      - name: Download the experiment artifact (data only)
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ace-experiment-${{ inputs.run_id }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: delta
+
+      - name: Validate independently and append to the ledger
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ inputs.run_id }}
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          # re-read the producer's state immediately before the ledger is touched (the artifact above was downloaded earlier)
+          state="$(gh api "repos/$REPOSITORY/actions/runs/$RUN_ID" --jq '[.status, (.conclusion // "")] | join(" ")')"
+          [ "$state" = "completed success" ] || { echo "Run $RUN_ID is no longer a completed, successful run ($state); nothing is recorded."; exit 1; }
+          cd trusted/cognitive
+          python -m ace validate-state --dir ../../ledger
+          rc=0
+          python -m ace finalize --delta ../../delta --ledger-dir ../../ledger --run-id "$RUN_ID" || rc=$?
+          if [ "$rc" = "3" ]; then
+            echo "::notice::Superseded: another experiment was recorded while this one ran; nothing is recorded and nothing is wrong."
+            exit 0
+          fi
+          exit "$rc"
+
+      - name: Commit the ledger to data/ace-ledger on main
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          state="$(gh api "repos/$REPOSITORY/actions/runs/$RUN_ID" --jq '[.status, (.conclusion // "")] | join(" ")')"
+          [ "$state" = "completed success" ] || { echo "Run $RUN_ID is no longer a completed, successful run ($state); nothing is recorded."; exit 1; }
+          # ace-ledger-writer is the only writer of data/ace-ledger, so a conflict (exit 3) cannot come from another
+          # ledger write; it fails the run instead of overwriting anything.
+          python trusted/ops/store.py put ace-ledger ledger "ledger: experiment run $RUN_ID"
+
+      - name: Record what this experiment changed in data/ace-history (diff journal; owner 2026-12-19)
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          seq_of() { python -c 'import json,sys; print(json.load(open(sys.argv[1]))["seq"])' "$1" 2>/dev/null || echo none; }
+          before_seq="$(seq_of before/head.json)"; after_seq="$(seq_of ledger/head.json)"
+          if [ "$after_seq" = "none" ] || [ "$after_seq" = "$before_seq" ]; then echo "Nothing was recorded; no diff."; exit 0; fi
+          for attempt in 1 2 3; do
+            python trusted/ops/store.py get ace-history history
+            python trusted/ops/data-archive/state_history.py record --before before --after ledger --history history \
+              --seq "$after_seq" --run-id "$RUN_ID"
+            if python trusted/ops/store.py put ace-history history "ace-history: experiment run $RUN_ID"; then exit 0; fi
+          done
+          exit 1
+
+      - name: Hand the next decision back to the conductor (owner 2026-12-12; the conductor applies every limit)
+        # The 6-hour cron rarely fires here; after every finalization (also a failed one) the conductor decides whether to start the next one.
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: gh workflow run ace_conductor.yml --repo "$REPOSITORY" --ref main -f force=false

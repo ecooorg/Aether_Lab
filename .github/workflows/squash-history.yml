@@ -1,0 +1,47 @@
+name: Squash history
+
+# Core C2 (Aether_Lab exception): the repository stays under 100 MB. Data commits grow .git by a few MB a day, so
+# weekly (and on dispatch, or when .git is over the limit) the history of data/ is dropped and the current data/ tree is
+# committed once on top of the code history. Runs in the data-archive group so no archive run races it.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-archive
+  cancel-in-progress: false
+
+jobs:
+  squash:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Drop the history of data/ and push
+        env:
+          GH_TOKEN: ${{ secrets.ECOOORG_CODE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then echo "::error::ECOOORG_CODE_TOKEN is not set"; exit 1; fi
+          pip install --quiet git-filter-repo
+          python ops/data-archive/manifest.py --root data --out /tmp/before.json
+          cp -r data /tmp/data-now
+          old="$(git rev-parse HEAD)"
+          git filter-repo --force --path data --invert-paths
+          cp -r /tmp/data-now data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data
+          git commit -q -m "data: current tree after history squash [skip ci]"
+          python ops/data-archive/manifest.py --root data --out /tmp/after.json
+          cmp /tmp/before.json /tmp/after.json
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/ecooorg/Aether_Lab.git"
+          git push --force-with-lease="main:${old}" origin HEAD:main

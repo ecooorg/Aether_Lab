@@ -1,0 +1,118 @@
+name: Data archive
+
+# Owner decision 2026-12-20: the three Aether repositories stay light and everything collected goes to the private
+# ecooorg/Aether-data (artifacts/, slices/, branches/, logs/ there; no checks or workflows run in that repository).
+# This copies the run artifacts and stray branches of Aether_Reverse, Aether_Genesis and Aether_Lab into a checkout of
+# Aether-data as daily slices (ops/data-archive/slices.py), then prunes old slices and logs (ops/data-archive/prune.py).
+# The scripts address <root>/data/...; here root is `store/` whose `data` is a link to the Aether-data checkout.
+# Started hourly by the ecooorg-scheduler worker and on dispatch; idempotent and incremental. Only the Genesis shadow
+# population (data/evolution/genesis) and the manifest of the lab's own data/ are written to this repository.
+on:
+  workflow_dispatch:
+    inputs:
+      max_artifacts:
+        description: "Artifacts to copy in this run"
+        required: false
+        default: "400"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check out Aether-data (private store of everything collected)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ecooorg/Aether-data
+          token: ${{ secrets.ECOOORG_DATA_TOKEN }}
+          ref: main
+          fetch-depth: 1
+          path: aether-data
+      - name: Copy artifacts and branches into Aether-data
+        env:
+          GH_TOKEN: ${{ secrets.ECOOORG_READ_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::error::ECOOORG_READ_TOKEN is not set"; exit 1; fi
+          mkdir store && ln -s "$PWD/aether-data" store/data
+          python ops/data-archive/archive_data.py --root store --max-artifacts "${{ inputs.max_artifacts || '400' }}"
+      - name: Unpack the newest Genesis population into data/evolution/genesis
+        env:
+          GH_TOKEN: ${{ secrets.ECOOORG_READ_TOKEN }}
+        run: python ops/data-archive/population.py --target data/evolution/genesis
+      - name: Prune old slices and logs
+        run: python ops/data-archive/prune.py --root store
+      - name: Push the collected data to Aether-data
+        run: |
+          cd aether-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A artifacts slices branches logs
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -q -m "data: archive artifacts and branches [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((attempt * 10))
+          done
+          exit 1
+      - name: Write the manifest of this repository's data/ (file and row counts)
+        run: python ops/data-archive/manifest.py --root data --out data/MANIFEST.json
+      - name: Commit and push the lab's own data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -q -m "data: archive population and manifest [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((attempt * 10))
+          done
+          exit 1
+
+  chat:
+    needs: archive
+    if: ${{ always() }}  # the chat export and the Aether-data manifest do not depend on the archive pass
+    # Chat with Aether (Cloudflare KV of aether-chat-api) -> private ecooorg/Aether-data, chat/messages.jsonl.
+    # The worker accepts only this workflow's OIDC token on main (Aether_Reverse 4.111).
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Export the chat and merge it into Aether-data
+        env:
+          GH_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: |
+          set -euo pipefail
+          oidc="$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=aether-chat-export" | python -c 'import json,sys; print(json.load(sys.stdin)["value"])')"
+          curl -sS --fail -H "Authorization: Bearer $oidc" https://aether-chat-api.ecooorg.workers.dev/api/export -o export.json
+          git clone -q "https://x-access-token:${GH_TOKEN}@github.com/ecooorg/Aether-data.git" aether-data
+          python ops/data-archive/merge_chat.py export.json aether-data
+          python ops/data-archive/manifest.py --root aether-data --out aether-data/MANIFEST.json --depth 1
+          cd aether-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A chat MANIFEST.json
+          if git diff --cached --quiet; then echo "Chat archive unchanged."; exit 0; fi
+          git commit -q -m "chat: archive export [skip ci]"
+          for attempt in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1

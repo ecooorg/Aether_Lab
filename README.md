@@ -1,0 +1,11 @@
+# Aether Lab
+
+Neutral proving ground shared by [Aether_Reverse](https://github.com/ecooorg/Aether_Reverse) and [Aether_Genesis](https://github.com/ecooorg/Aether_Genesis). Both architectures submit candidates for the same tasks and are judged by the same evaluator; every result is a hash-chained evidence record. Version **0.14.1** (phases L0–L5 and X1: neutral core, intake, hourly proposer, project adapters, ACE in `cognitive/`, solve tasks, the C5.1 comparison, the program-schema search generator `lab-schema-search` ported from Genesis, and the C6 initiative windows). Evidence: `data/lab-ledger/` on `main` (readable summary: `REPORT.md` there; daily signed checkpoints of the chain head in `checkpoints/`). How results are judged and what they do and do not prove: [docs/RESEARCH_PROTOCOL.md](docs/RESEARCH_PROTOCOL.md) (participants are ranked; research generators and controls are reported apart). Rules: [AGENTS.md](AGENTS.md). Plan: [docs/PLAN.md](docs/PLAN.md). Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+License: MIT ([LICENSE](LICENSE)), the same for every ecooorg project repository (owner decision 2026-12-14).
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest -q && ruff check .
+python -m polygon.evaluate submission.json --ledger ledger/evidence.jsonl
+```

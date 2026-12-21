@@ -1,0 +1,44 @@
+name: Lab watchdog
+
+# Restarts the session chain if no lab-session run is queued or running and the last one started more than
+# two gaps ago. Schedules fire unreliably on GitHub; this is a backstop, not the clock.
+
+on:
+  schedule:
+    - cron: "37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none  # data/ (the archive) is not needed here
+          sparse-checkout: |
+            /*
+            !/data/
+          sparse-checkout-cone-mode: false
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lab-session.yml/runs?per_page=100" --jq '.workflow_runs' > runs.json
+          decision=$(python -m polygon.conductor --runs runs.json)
+          echo "$decision"
+          last=$(python3 -c "import json; r=json.load(open('runs.json')); print(r[0]['created_at'] if r else '1970-01-01T00:00:00Z')")
+          gap=$(python3 -c "import json;print(json.load(open('config/conductor.json'))['min_gap_minutes'])")
+          age=$(( ( $(date -u +%s) - $(date -u -d "$last" +%s) ) / 60 ))
+          dispatch=$(echo "$decision" | python3 -c "import json,sys; print(json.load(sys.stdin)['dispatch'])")
+          if [ "$dispatch" = "True" ] && [ "$age" -gt $(( gap * 2 + 30 )) ]; then
+            gh workflow run lab-session.yml -R "$GITHUB_REPOSITORY" --ref main && echo "chain restarted"
+          fi

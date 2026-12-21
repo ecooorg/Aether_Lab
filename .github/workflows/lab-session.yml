@@ -1,0 +1,354 @@
+name: Lab session
+
+# One proposer session per hour (config/conductor.json). Each session dispatches the next one, so the loop does
+# not depend on GitHub's unreliable schedule triggers; lab-watchdog.yml restarts it if the chain breaks.
+#   propose  — holds the Gemini keys, never executes candidate code
+#   evaluate — executes candidates, read-only token, no secrets
+#   publish  — never executes candidate code; re-chains evidence onto lab-ledger, stores accepted sources
+#   next     — dispatches the next session after min_gap_minutes
+
+on:
+  workflow_dispatch:
+    inputs:
+      not_before:
+        description: Do not start before this time (UTC ISO 8601); empty means now
+        required: false
+        default: ""
+      trigger:
+        description: "external = started by the ecooorg-scheduler Cloudflare worker (no self-chain, no idle wait); runs dispatched by a person, not by github-actions[bot], count as external"
+        required: false
+        default: ""
+
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-session
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    permissions:
+      contents: read
+      actions: write
+    outputs:
+      submitted: ${{ steps.propose.outputs.submitted }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none  # data/ (the archive) is not needed here
+          sparse-checkout: |
+            /*
+            !/data/
+          sparse-checkout-cone-mode: false
+          ref: ${{ github.sha }}  # every job of one session runs the same lab commit
+          persist-credentials: false
+      - name: Read the lab-ledger store (data/lab-ledger on main)
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: python3 ops/store.py get lab-ledger ledger
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Conductor gate for an external start (stop rules; a refused start cancels itself, which is not a failure)
+        if: inputs.trigger == 'external'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lab-session.yml/runs?per_page=100" --jq '.workflow_runs' > runs.json
+          decision=$(python3 -m polygon.conductor --runs runs.json --current-id "$GITHUB_RUN_ID")
+          echo "$decision"
+          if [ "$(echo "$decision" | python3 -c "import json,sys; print(json.load(sys.stdin)['dispatch'])")" != "True" ]; then
+            gh run cancel "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY"
+            sleep 60
+          fi
+      - name: Wait for the slot
+        env:
+          NOT_BEFORE: ${{ inputs.not_before }}
+        run: |
+          python3 - <<'PY'
+          import os, time
+          from datetime import datetime, UTC
+          text = os.environ.get("NOT_BEFORE", "").strip()
+          if text:
+              target = datetime.fromisoformat(text.replace("Z", "+00:00"))
+              while (wait := (target - datetime.now(UTC)).total_seconds()) > 0:
+                  time.sleep(min(wait, 60))
+          PY
+      - name: Propose candidates
+        id: propose
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GEMINI_API_KEY_7: ${{ secrets.GEMINI_API_KEY_7 }}
+          GEMINI_API_KEY_8: ${{ secrets.GEMINI_API_KEY_8 }}
+          GEMINI_API_KEY_9: ${{ secrets.GEMINI_API_KEY_9 }}
+        run: |
+          python -m polygon.propose --ledger-dir ledger --out out --session-id "$GITHUB_RUN_ID" --project-sha "$GITHUB_SHA"
+          echo "submitted=$(ls out/submission-*.json 2>/dev/null | wc -l)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: proposals-${{ github.run_id }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 90
+
+  collect:
+    needs: propose
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      taken: ${{ steps.take.outputs.taken }}
+      ace: ${{ steps.ace.outcome }}
+      ace_count: ${{ steps.count.outputs.ace }}
+      schema_count: ${{ steps.count.outputs.schema }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none  # data/ (the archive) is not needed here
+          sparse-checkout: |
+            /*
+            !/data/
+          sparse-checkout-cone-mode: false
+          ref: ${{ github.sha }}  # every job of one session runs the same lab commit
+          persist-credentials: false
+      - name: Read the lab-ledger store (data/lab-ledger on main)
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: python3 ops/store.py get lab-ledger ledger
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Pull the projects' submissions from their submission-workflow artifacts (read-only)
+        env:
+          GH_TOKEN: ${{ secrets.ECOOORG_READ_TOKEN }}  # Actions read on the project repositories; nothing is written
+        run: python3 ops/pull_submissions.py --config config/projects.json --out projects || echo "pull failed; intake goes on"
+      - name: Take new submissions
+        id: take
+        env:
+          GITHUB_TOKEN: ${{ github.token }}  # read-only: verifies that each submitted commit exists in its repository
+        run: |
+          mkdir -p projects intake
+          python -m polygon.collect take --projects-dir projects --intake ledger/intake.json --out intake
+          echo "taken=$(ls intake/project-*.json 2>/dev/null | wc -l)" >> "$GITHUB_OUTPUT"
+      - name: ACE proposes candidates (a failure is reported, not hidden; participants' intake still goes on)
+        id: ace
+        continue-on-error: true
+        run: python -m polygon.ace_bridge --ledger ledger/evidence.jsonl --out intake
+      - name: Program-schema search proposes candidates (Genesis's schema library as a lab generator; a failure is reported)
+        id: schema
+        continue-on-error: true
+        run: python -m polygon.schema_bridge --ledger ledger/evidence.jsonl --out intake
+      - name: Count ACE and schema-search submissions
+        id: count
+        run: |
+          echo "ace=$(ls intake/ace-*.json 2>/dev/null | grep -v ace-report | wc -l)" >> "$GITHUB_OUTPUT"
+          echo "schema=$(ls intake/schema-*.json 2>/dev/null | grep -v schema-report | wc -l)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: intake-${{ github.run_id }}
+          path: intake/
+          if-no-files-found: error
+          retention-days: 90
+
+  evaluate:
+    needs: [propose, collect]
+    if: needs.propose.outputs.submitted != '0' || needs.collect.outputs.taken != '0' || needs.collect.outputs.ace_count != '0' || needs.collect.outputs.schema_count != '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none  # data/ (the archive) is not needed here
+          sparse-checkout: |
+            /*
+            !/data/
+          sparse-checkout-cone-mode: false
+          ref: ${{ github.sha }}  # every job of one session runs the same lab commit
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: proposals-${{ github.run_id }}
+          path: proposals
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: intake-${{ github.run_id }}
+          path: intake
+      - name: Evaluate lab proposals and project submissions (candidate code runs here)
+        env:
+          LAB_FIXTURE_SEED: ${{ github.run_id }}
+        run: |
+          files=$(ls proposals/submission-*.json intake/project-*.json intake/ace-*.json intake/schema-*.json 2>/dev/null | grep -v -e ace-report -e schema-report)
+          python -m polygon.evaluate $files --ledger out/fresh.jsonl --sources out/sources
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fresh-evidence-${{ github.run_id }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 90
+
+  publish:
+    needs: [propose, collect, evaluate]
+    if: >-
+      always() && needs.propose.result == 'success' && needs.collect.result == 'success'
+      && needs.evaluate.result != 'failure' && needs.evaluate.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none  # data/ (the archive) is not needed here
+          sparse-checkout: |
+            /*
+            !/data/
+          sparse-checkout-cone-mode: false
+          ref: ${{ github.sha }}  # every job of one session runs the same lab commit
+          path: code
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: proposals-${{ github.run_id }}
+          path: proposals
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: intake-${{ github.run_id }}
+          path: intake
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.evaluate.result == 'success'
+        with:
+          name: fresh-evidence-${{ github.run_id }}
+          path: fresh
+      - name: Publish evidence, sources and the session log
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: ${{ github.workspace }}/code
+        run: |
+          [ -f fresh/fresh.jsonl ] || { mkdir -p fresh/sources; : > fresh/fresh.jsonl; }
+          for attempt in 1 2 3 4 5 6; do
+            python "$PYTHONPATH/ops/store.py" get lab-ledger ledger && cd ledger
+            python -m polygon.publish --published evidence.jsonl --fresh ../fresh/fresh.jsonl --out merged.jsonl \
+              --sources ../fresh/sources --candidates candidates
+            mv merged.jsonl evidence.jsonl
+            python -c "import json,sys; print(json.dumps(json.load(open('../proposals/session.json')), sort_keys=True))" >> sessions.jsonl
+            python -m polygon.collect merge --intake intake.json --report ../intake/intake-report.json
+            python -m polygon.export --out tasks.json --ledger evidence.jsonl
+            python -m polygon.status --ledger evidence.jsonl --out status.json
+            python -m polygon.compare --ledger evidence.jsonl --out compare.json --cycles "$PYTHONPATH/config/cycles.json"
+            python -m polygon.report --status status.json --compare compare.json --tasks tasks.json --out REPORT.md
+            cd ..
+            if python "$PYTHONPATH/ops/store.py" put lab-ledger ledger "session ${GITHUB_RUN_ID}"; then exit 0; fi
+            sleep $((attempt * 5))
+          done
+          exit 1
+      - name: Report a count-based cycle as soon as it is complete (one issue per cycle)
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Owner 2026-12-18: windows end by count, and completion is reported immediately.
+          for f in ledger/compare-*.json; do
+            [ -f "$f" ] || continue
+            name="$(python -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["cycle"] if d.get("complete") and d.get("end_after_judged") else "")' "$f")"
+            [ -n "$name" ] || continue
+            title="Lab cycle $name complete"
+            if [ -z "$(gh issue list -R "$GITHUB_REPOSITORY" --state all --search "\"$title\" in:title" --json number --jq '.[0].number // empty')" ]; then
+              gh issue create -R "$GITHUB_REPOSITORY" --title "$title" \
+                --body "@ecooorg cycle $name reached its pre-registered number of judged attempts; compare-$name.json on lab-ledger is final and ready for analysis."
+            fi
+          done
+
+  next:
+    needs: [propose, collect, publish]
+    if: always() && needs.propose.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none  # data/ (the archive) is not needed here
+          sparse-checkout: |
+            /*
+            !/data/
+          sparse-checkout-cone-mode: false
+          ref: ${{ github.sha }}  # every job of one session runs the same lab commit
+          persist-credentials: false
+      - name: Dispatch the next session (stop rules in polygon/conductor.py)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          THIS_SLOT: ${{ inputs.not_before }}
+          FAILED: ${{ needs.propose.result == 'failure' || needs.collect.result == 'failure' || needs.publish.result == 'failure' }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lab-session.yml/runs?per_page=100" --jq '.workflow_runs' > runs.json
+          # this run is still in progress; count it as failed when one of its jobs failed
+          python3 - <<'PY'
+          import json, os
+          runs = json.load(open("runs.json"))
+          for run in runs:
+              if run["id"] == int(os.environ["GITHUB_RUN_ID"]):
+                  run["status"] = "completed"
+                  run["conclusion"] = "failure" if os.environ["FAILED"] == "true" else "success"
+          json.dump(runs, open("runs.json", "w"))
+          PY
+          decision=$(python -m polygon.conductor --runs runs.json)
+          echo "$decision"
+          dispatch=$(echo "$decision" | python3 -c "import json,sys; print(json.load(sys.stdin)['dispatch'])")
+          [ "$dispatch" = "True" ] || exit 0
+          delay=$(echo "$decision" | python3 -c "import json,sys; print(json.load(sys.stdin)['delay_minutes'])")
+          # sessions start one gap apart (slot to slot), not one gap after the previous session ended
+          base="${THIS_SLOT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
+          next=$(date -u -d "$base + ${delay} minutes" +%Y-%m-%dT%H:%M:%SZ)
+          if [ "$(date -u -d "$next" +%s)" -lt "$(date -u +%s)" ]; then next=$(date -u +%Y-%m-%dT%H:%M:%SZ); fi
+          # an external hourly trigger (Cloudflare worker) replaces this self-chain: no run idles for its slot
+          since=$(date -u -d "120 minutes ago" +%Y-%m-%dT%H:%M:%SZ)
+          ext=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lab-session.yml/runs?per_page=10&created=>$since" --jq '[.workflow_runs[] | select(.event == "workflow_dispatch" and .triggering_actor.login != "github-actions[bot]")] | length')
+          if [ "$ext" = "0" ]; then
+            for attempt in 1 2 3; do
+              gh workflow run lab-session.yml -R "$GITHUB_REPOSITORY" --ref main -f not_before="$next" && break
+              sleep 20
+            done
+          else
+            echo "external trigger active; not chaining"
+          fi
+          # the log archive's hourly cron never fired here (only the health check's self-heal ran it, so the check went
+          # red every few hours): start it when its last run is older than 170 minutes, before the health check
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/archive_workflow_logs.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at // "1970-01-01T00:00:00Z"')
+          if [ $(( ($(date -u +%s) - $(date -u -d "$last" +%s)) / 60 )) -gt 170 ]; then gh workflow run archive_workflow_logs.yml -R "$GITHUB_REPOSITORY" --ref main || true; fi
+          # the health check's own cron is unreliable: start it when its last run is older than 170 minutes
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/health-check.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at // "1970-01-01T00:00:00Z"')
+          if [ $(( ($(date -u +%s) - $(date -u -d "$last" +%s)) / 60 )) -gt 170 ]; then gh workflow run health-check.yml -R "$GITHUB_REPOSITORY" --ref main || true; fi
+          # the flow guard (lab-flowguard.yml) checks after every session that the participants really produce evidence
+          gh workflow run lab-flowguard.yml -R "$GITHUB_REPOSITORY" --ref main || true
+          # the daily evidence checkpoint (lab-checkpoint.yml): start it when its last run is older than 24 hours
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lab-checkpoint.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at // "1970-01-01T00:00:00Z"')
+          if [ $(( ($(date -u +%s) - $(date -u -d "$last" +%s)) / 60 )) -gt 1440 ]; then gh workflow run lab-checkpoint.yml -R "$GITHUB_REPOSITORY" --ref main || true; fi
+      - name: Mark the session red when ACE failed (the chain has already continued)
+        if: needs.collect.outputs.ace == 'failure'
+        run: |
+          echo "::error::polygon.ace_bridge failed in this session; the session is marked failed so the health check and the stop rules see it"
+          exit 1

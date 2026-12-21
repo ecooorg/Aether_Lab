@@ -1,0 +1,28 @@
+{
+  "best": {
+    "at": "2026-12-19T05:03:53.581083+00:00",
+    "cases": 40,
+    "correct": 40,
+    "generation": 3,
+    "model": "gemini-3.5-flash-lite",
+    "parent_sha256": null,
+    "run_id": "50446561923",
+    "source": "def solve(values):\n    seen = {}\n    count = 0\n    for v in values:\n        if v not in seen:\n            seen[v] = 1\n            count += 1\n    return count\n",
+    "source_sha256": "dc1f5785ca884beb64505d5ec129c2a4f1e5ead23014f4aa76cff90c4ebdc556"
+  },
+  "description": "Return how many distinct integers the list contains.",
+  "history": [
+    {
+      "at": "2026-12-19T05:03:53.581083+00:00",
+      "cases": 40,
+      "correct": 40,
+      "generation": 3,
+      "parent_sha256": null,
+      "source_sha256": "dc1f5785ca884beb64505d5ec129c2a4f1e5ead23014f4aa76cff90c4ebdc556"
+    }
+  ],
+  "last_rejections": [
+    "failed: container exited with code 1"
+  ],
+  "task": "count_distinct"
+}

@@ -1,0 +1,53 @@
+name: ACE CI
+
+# Lint, type check, unit/integration/security/regression tests and the LLM-independence test.
+# No secrets are used or required: the whole suite must pass with every external credential absent.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ace-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install development tools
+        run: python -m pip install --disable-pip-version-check ruff==0.8.4 mypy==1.13.0 pytest==8.3.4
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Type check
+        run: mypy ace benchmarks
+
+      - name: Tests (unit, integration, security, regression)
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m pytest -q tests
+
+      - name: Independence test with every external credential removed
+        run: |
+          env -i PATH="$PATH" HOME="$HOME" PYTHONDONTWRITEBYTECODE=1 python -m pytest -q tests/integration/test_llm_independence.py
+
+      - name: Validate the state examples against the schemas
+        run: python -m ace validate-state --dir state/examples/ledger
