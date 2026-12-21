@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = "ecooorg"
 API = "https://api.github.com"
-NOW = dt.datetime.now(dt.timezone.utc)
+NOW = dt.datetime.now(dt.UTC)
 LIMITS = {
     "author_minutes": 90,
     "lab_minutes": 420,
@@ -268,7 +268,10 @@ def main() -> int:
             "limits_minutes": LIMITS,
             "lab_workflow": lab,
             "directions": directions,
-            "meaning": "GREEN means fresh successful workflows plus a matching Lab verdict and twin application receipt in both directions.",
+            "meaning": (
+                "GREEN means fresh successful workflows plus a matching Lab verdict "
+                "and twin application receipt in both directions."
+            ),
         }
     except Exception as error:  # missing evidence/API access is never GREEN
         report = {
@@ -296,7 +299,8 @@ def main() -> int:
                 stream.write(f"- Latest Lab round: {row['latest_lab_round']}\n")
                 stream.write(f"- Accepted patches: {row['accepted_patch_count']}\n")
                 for name, check in row["checks"].items():
-                    stream.write(f"- {name}: {check['state'] if 'state' in check else ('OK' if check.get('ok') else 'FAIL')}\n")
+                    state = check["state"] if "state" in check else ("OK" if check.get("ok") else "FAIL")
+                    stream.write(f"- {name}: {state}\n")
                 stream.write("\n")
             if report.get("error"):
                 stream.write(f"Monitor error: {report['error']}\n")
