@@ -30,7 +30,10 @@ class OutcomeDecision:
 
 _SUCCESS = frozenset({"passed", "completed", "accepted", "success"})
 _NEGATIVE = frozenset({"rejected", "not_passed", "regression"})
-_BLOCKED = frozenset({"blocked", "refused", "disabled", "unauthorized"})
+_BLOCKED = frozenset({
+    "blocked", "refused", "disabled", "unauthorized",
+    "disabled_by_default", "test_evolution_disabled",
+})
 _INCONCLUSIVE = frozenset(
     {"failed", "inconclusive", "timed_out", "timeout", "unavailable", "error"}
 )
@@ -74,7 +77,7 @@ def classify_outcome(
         return OutcomeDecision(Outcome.INCONCLUSIVE, "evaluation_incomplete")
     if normalized in _BLOCKED:
         return OutcomeDecision(Outcome.BLOCKED, "evaluation_blocked")
-    if normalized in _NEGATIVE:
+    if normalized in _NEGATIVE or normalized.startswith("rejected_"):
         return OutcomeDecision(Outcome.REJECTED, "candidate_did_not_pass")
     if normalized in _SUCCESS:
         if failure_list:
