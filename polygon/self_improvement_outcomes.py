@@ -44,7 +44,7 @@ def classify_outcome(
     *,
     complete: bool,
     identity_match: bool,
-    authorized: bool = True,
+    authorized: bool = False,
     evaluator_error: bool = False,
     failures: Iterable[str] = (),
 ) -> OutcomeDecision:
