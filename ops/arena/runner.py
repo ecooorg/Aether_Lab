@@ -155,7 +155,7 @@ def score_project_tree(twin: Path, seed: bytes, round_id: int, count: int,
     try:
         digest = _tree_digest(twin)
     except (OSError, ValueError) as error:
-        return {"status": "rejected", "reason": str(error)}
+        return {"status": "rejected", "accepted": False, "reason": str(error)}
     measured = score_twin(twin, make_tasks(seed, stream, round_id, count))
     if measured.get("ok") is not True:
         return {
@@ -175,20 +175,20 @@ def postcheck_project(baseline_twin: Path, candidate_twin: Path, seed: bytes,
     """Fresh independent Lab post-check bound to exact baseline/candidate tree digests."""
     baseline_twin, candidate_twin = baseline_twin.resolve(), candidate_twin.resolve()
     if not baseline_twin.is_dir() or not candidate_twin.is_dir():
-        return {"status": "rejected", "reason": "baseline_or_candidate_missing"}
+        return {"status": "rejected", "accepted": False, "reason": "baseline_or_candidate_missing"}
     for label, root in (("baseline", baseline_twin), ("candidate", candidate_twin)):
         problem = verify_manifest(root)
         if problem:
-            return {"status": "rejected", "reason": label + ":" + problem}
+            return {"status": "rejected", "accepted": False, "reason": label + ":" + problem}
     if noise is None or not math.isfinite(float(noise)) or float(noise) < 0:
-        return {"status": "rejected", "reason": "aa_noise_calibration_missing"}
+        return {"status": "rejected", "accepted": False, "reason": "aa_noise_calibration_missing"}
     try:
         baseline_digest = _tree_digest(baseline_twin)
         candidate_digest = _tree_digest(candidate_twin)
     except (OSError, ValueError) as error:
         return {"status": "rejected", "reason": str(error)}
     if baseline_digest == candidate_digest:
-        return {"status": "rejected", "reason": "candidate_tree_unchanged"}
+        return {"status": "rejected", "accepted": False, "reason": "candidate_tree_unchanged"}
     results = {}
     threshold = 2.0 * float(noise)
     for stream in ("postcheck-anchor", "postcheck-fresh"):
@@ -196,11 +196,13 @@ def postcheck_project(baseline_twin: Path, candidate_twin: Path, seed: bytes,
         base = score_twin(baseline_twin, tasks)
         candidate = score_twin(candidate_twin, tasks)
         if not (base.get("ok") and candidate.get("ok")):
-            return {"status": "rejected", "reason": stream + "_evaluation_failed",
+            return {"status": "rejected", "accepted": False,
+                    "reason": stream + "_evaluation_failed",
                     "baseline": base, "candidate": candidate}
         gain = candidate["score"] - base["score"]
         if candidate.get("failed", 1) != 0:
-            return {"status": "rejected", "reason": stream + "_candidate_failures",
+            return {"status": "rejected", "accepted": False,
+                    "reason": stream + "_candidate_failures",
                     "baseline": base, "candidate": candidate}
         results[stream] = {"baseline_score": base["score"], "candidate_score": candidate["score"],
                            "gain": gain, "threshold": threshold}
