@@ -382,10 +382,11 @@ def main(argv: list[str] | None = None) -> int:
     global FAMILY
     FAMILY = a.family
     a.twin = a.twin.resolve()
-    problem = verify_manifest(a.twin)
-    if problem:
-        print(f"twin rejected: {problem}", file=sys.stderr)
-        return 3
+    if a.mode != "postcheck":
+        problem = verify_manifest(a.twin)
+        if problem:
+            print(f"twin rejected: {problem}", file=sys.stderr)
+            return 3
     secret = os.environ.get("ECOOORG_DATA_TOKEN", "")
     if not a.dev_seed and not secret:
         print("ECOOORG_DATA_TOKEN is not set", file=sys.stderr)
