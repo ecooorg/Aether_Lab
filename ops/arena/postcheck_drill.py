@@ -28,7 +28,7 @@ def refresh_manifest(root: Path) -> None:
     manifest["files"] = rows
     manifest["total_bytes"] = sum(row["bytes"] for row in rows)
     manifest_path.write_text(
-        json.dumps(manifest, indent=2, sort_keys=True) + "\\n",
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
 
@@ -116,7 +116,7 @@ def main() -> int:
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(
-        json.dumps(receipt, indent=2, sort_keys=True) + "\\n",
+        json.dumps(receipt, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
     print(json.dumps({"status": "verified", "families": sorted(results)}))
