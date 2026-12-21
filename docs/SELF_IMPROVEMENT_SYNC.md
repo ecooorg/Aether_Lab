@@ -12,6 +12,16 @@ The shared self-improvement documentation is maintained on `main` in exactly:
 
 All four repositories must contain identical copies of the seven specialized Markdown specifications, `SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md`, `SELF_IMPROVEMENT_REQUIREMENTS.json`, `SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md`, this document and `SELF_IMPROVEMENT_SYNC.json`.
 
+## Shared code contract
+
+The first executable contract is the provider-neutral fail-closed outcome classifier. Its canonical source is `aether_shared_outcomes.py`, byte-identical in all four repositories. Active runtime adapters are also byte-identical:
+- Genesis: `src/aether_genesis/self_improvement_outcomes.py`
+- Reverse: `aether/core/self_improvement_outcomes.py`
+- Lab: `polygon/self_improvement_outcomes.py`
+- Aether-data: canonical archival copy only; no runtime adapter or execution authority.
+
+Update the canonical source and every active runtime copy in the same delivery. Local tests must prove each runtime copy equals its canonical source. The Aether-data copy remains archival. This contract classifies evidence only; it does not authorize execution, writes, releases or promotion.
+
 ## Responsibilities
 
 - **Genesis:** owns its implementation and Stage A/Stage B gates.
