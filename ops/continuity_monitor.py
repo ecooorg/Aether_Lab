@@ -64,7 +64,8 @@ def workflow(repo: str, filename: str, token: str, max_age: int) -> dict:
     rows = data.get("workflow_runs", [])
     if not rows:
         return {"ok": False, "state": "no_runs", "age_minutes": None}
-    run = rows[0]
+    # Ignore a currently running newest attempt and inspect the latest completed attempt.
+    run = next((item for item in rows if item.get("status") == "completed"), rows[0])
     age = age_minutes(run.get("updated_at") or run.get("created_at"))
     ok = (
         run.get("status") == "completed"
@@ -148,7 +149,7 @@ def main() -> int:
     data_token = os.environ.get("ECOOORG_DATA_TOKEN", "")
     if not read_token or not data_token:
         print(json.dumps({"status": "UNKNOWN", "reason": "required read/data token is missing"}))
-        return 0
+        return 1
     try:
         lab = workflow("Aether_Lab", "arena.yml", read_token, LIMITS["lab_minutes"])
         directions = [
@@ -191,7 +192,7 @@ def main() -> int:
             if report.get("error"):
                 stream.write(f"Monitor error: {report['error']}\n")
     print(text)
-    return 0
+    return 0 if report["status"] == "GREEN" else 1
 
 
 if __name__ == "__main__":
