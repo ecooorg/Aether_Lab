@@ -364,6 +364,7 @@ def main(argv: list[str] | None = None) -> int:
         "--baseline-twin", type=Path,
         help="pre-apply twin snapshot for independent post-check",
     )
+    p.add_argument("--rollback-on-failure", action="store_true")
     p.add_argument(
         "--stream",
         default="postcheck-anchor",
