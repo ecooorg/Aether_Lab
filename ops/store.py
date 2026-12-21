@@ -15,18 +15,21 @@ message needs ``[skip ci]``.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
+import urllib.request
 from pathlib import Path
 
 BASE = ".store-base"
 PREFIX = "lab"  # folder of the store inside the data repository (lab/<name>)
 DATA_REPOSITORY = "ecooorg/Aether-data"
 CONFLICT = 3
+DATA_LIMIT_BYTES = 200 * 1024 * 1024
 
 
 def git(args: list[str], cwd: Path | None = None, check: bool = True) -> str:
@@ -66,6 +69,36 @@ def get(name: str, target: Path) -> None:
         (target / BASE).write_text(tree + "\n")
 
 
+
+def projected_data_bytes(name: str, replacement: Path) -> int:
+    """Project full Aether-data source-tree bytes after replacing one lab store."""
+    token = os.environ.get("ECOOORG_DATA_TOKEN") or os.environ.get("GH_TOKEN", "")
+    if not token:
+        raise RuntimeError("Aether-data size guard requires ECOOORG_DATA_TOKEN or GH_TOKEN")
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+    def read(url: str) -> dict:
+        request = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.load(response)
+    meta = read(f"https://api.github.com/repos/{DATA_REPOSITORY}")
+    branch = read(f"https://api.github.com/repos/{DATA_REPOSITORY}/branches/{meta['default_branch']}")
+    sha = branch["commit"]["sha"]
+    tree = read(f"https://api.github.com/repos/{DATA_REPOSITORY}/git/trees/{sha}?recursive=1")
+    if tree.get("truncated"):
+        raise RuntimeError("Aether-data tree was truncated; refusing an unverifiable write")
+    prefix = f"{PREFIX}/{name}/"
+    total = sum(int(row.get("size", 0)) for row in tree.get("tree", []) if row.get("type") == "blob")
+    previous = sum(int(row.get("size", 0)) for row in tree.get("tree", [])
+                   if row.get("type") == "blob" and row.get("path", "").startswith(prefix))
+    replacement_bytes = sum(path.stat().st_size for path in replacement.rglob("*") if path.is_file())
+    projected = total - previous + replacement_bytes
+    if projected > DATA_LIMIT_BYTES:
+        raise RuntimeError(
+            f"Aether-data source payload would be {projected / (1024 * 1024):.2f} MiB; "
+            f"hard limit is 200 MiB. No commit was created."
+        )
+    return projected
+
 def put(name: str, source: Path, message: str, attempts: int = 6) -> int:
     base = (source / BASE).read_text().strip() if (source / BASE).exists() else ""
     for attempt in range(1, attempts + 1):
@@ -79,6 +112,8 @@ def put(name: str, source: Path, message: str, attempts: int = 6) -> int:
             if folder.exists():
                 shutil.rmtree(folder)
             shutil.copytree(source, folder, ignore=shutil.ignore_patterns(BASE, ".git"))
+            projected = projected_data_bytes(name, folder)
+            print(f"Aether-data projected source payload: {projected / (1024 * 1024):.2f} MiB / 200 MiB")
             git(["add", "-A", "--sparse", f"{PREFIX}/{name}"], cwd=repo)
             if not git(["status", "--porcelain"], cwd=repo):
                 print(f"store {name}: nothing to commit")
