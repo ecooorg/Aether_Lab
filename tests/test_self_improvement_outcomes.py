@@ -117,3 +117,19 @@ def test_accepted_evidence_must_satisfy_shared_outcome_contract():
     record["id"] = record_id(record)
     with pytest.raises(EvidenceError, match="shared fail-closed"):
         validate(record)
+
+
+def test_packaged_classifier_matches_four_repo_canonical_source():
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[0]
+    manifest = json.loads(
+        (root / "docs" / "SELF_IMPROVEMENT_SYNC.json").read_text(encoding="utf-8")
+    )
+    contract = manifest["shared_code_contracts"][0]
+    canonical = root / contract["canonical_path"]
+    runtime = root / contract["runtime_paths"]["ecooorg/Aether_Lab"]
+    assert canonical.is_file()
+    assert runtime.is_file()
+    assert runtime.read_bytes() == canonical.read_bytes()
