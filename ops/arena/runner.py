@@ -342,7 +342,15 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--mode", choices=["empty", "round", "aa", "control", "postcheck", "score"], required=True)
     p.add_argument("--twin", type=Path, required=True, help="directory holding the twin (MANIFEST.json + files)")
-    p.add_argument("--baseline-twin", type=Path, help="pre-apply twin snapshot for independent post-check")\n    p.add_argument("--stream", default="postcheck-anchor", choices=["postcheck-anchor", "postcheck-fresh", "round", "fresh"])
+    p.add_argument(
+        "--baseline-twin", type=Path,
+        help="pre-apply twin snapshot for independent post-check",
+    )
+    p.add_argument(
+        "--stream",
+        default="postcheck-anchor",
+        choices=["postcheck-anchor", "postcheck-fresh", "round", "fresh"],
+    )
     p.add_argument("--patches", type=Path, help="directory of arena-patch@1 json files")
     p.add_argument("--config", type=Path, default=Path("config/arena.json"))
     p.add_argument("--round-id", type=int, default=0)
