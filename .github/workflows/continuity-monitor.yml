@@ -1,0 +1,36 @@
+name: Cross-arena continuity monitor
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: cross-arena-continuity
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify both directions and their receipts
+        id: check
+        env:
+          ECOOORG_READ_TOKEN: ${{ secrets.ECOOORG_READ_TOKEN }}
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: python3 ops/continuity_monitor.py
+      - name: Archive the continuity evidence
+        if: ${{ always() && hashFiles('continuity-report.json') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: continuity-report-${{ github.run_id }}
+          path: continuity-report.json
+          retention-days: 90
