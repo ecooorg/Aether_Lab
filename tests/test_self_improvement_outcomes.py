@@ -88,7 +88,7 @@ def test_invalid_control_flag_cannot_pass():
 
 
 def test_decision_serialization_is_stable():
-    decision = classify_outcome("passed", complete=True, identity_match=True)
+    decision = classify_outcome("passed", complete=True, identity_match=True, authorized=True)
     assert decision.to_dict() == {
         "outcome": "passed",
         "reason_code": "complete_evaluation_passed",
