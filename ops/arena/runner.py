@@ -148,6 +148,7 @@ def _tree_digest(root: Path) -> str:
 def score_project_tree(twin: Path, seed: bytes, round_id: int, count: int,
                       stream: str = "postcheck-anchor") -> dict:
     """Score one exact project snapshot with Lab's independent hidden evaluator."""
+    twin = twin.resolve()
     problem = verify_manifest(twin)
     if problem:
         return {"status": "rejected", "reason": problem}
