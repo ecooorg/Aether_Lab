@@ -208,6 +208,24 @@ def postcheck_project(baseline_twin: Path, candidate_twin: Path, seed: bytes,
     }
 
 
+def rollback_tree(baseline_twin: Path, candidate_twin: Path) -> dict:
+    """Restore the exact baseline tree and verify its digest after rollback."""
+    baseline_twin, candidate_twin = baseline_twin.resolve(), candidate_twin.resolve()
+    try:
+        expected = _tree_digest(baseline_twin)
+        if candidate_twin.exists():
+            shutil.rmtree(candidate_twin)
+        shutil.copytree(baseline_twin, candidate_twin)
+        restored = _tree_digest(candidate_twin)
+    except (OSError, ValueError) as error:
+        return {"rollback_performed": False, "reason": type(error).__name__}
+    return {
+        "rollback_performed": restored == expected,
+        "expected_tree_sha256": expected,
+        "restored_tree_sha256": restored,
+    }
+
+
 def apply_patch(twin_src: Path, patch: dict, dest: Path) -> str | None:
     """Copy the twin and apply string edits. Returns an error text or None."""
     if patch.get("schema") != "arena-patch@1" or patch.get("twin") != TWIN_NAMES[FAMILY]:
@@ -388,9 +406,19 @@ def main(argv: list[str] | None = None) -> int:
         if a.baseline_twin is None:
             print("--baseline-twin is required for postcheck", file=sys.stderr)
             return 2
-        out = postcheck_project(
-            a.baseline_twin, a.twin, seed, a.round_id, a.tasks, noise
-        )
+        try:
+            out = postcheck_project(
+                a.baseline_twin, a.twin, seed, a.round_id, a.tasks, noise
+            )
+        except Exception as error:
+            out = {
+                "schema": "lab-postcheck@1",
+                "status": "rejected",
+                "accepted": False,
+                "reason": "postcheck_exception:" + type(error).__name__,
+            }
+        if out.get("accepted") is not True and a.rollback_on_failure:
+            out.update(rollback_tree(a.baseline_twin, a.twin))
         out["mode"] = "postcheck"
         out["family"] = a.family
     elif a.mode == "score":
