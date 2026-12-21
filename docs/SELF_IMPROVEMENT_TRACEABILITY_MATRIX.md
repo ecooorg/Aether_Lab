@@ -20,7 +20,7 @@ Status codes: **D** documented only; **P** partial implementation; **N** not imp
 | SIS-012 | Provenance-bound knowledge with applicability limits | P — declarative skills and strategy memory | P — persistent cognitive memory; unified schema absent | P — ACE/evidence state, not common memory contract | A |
 | SIS-013 | Retain and distinguish rejected/inconclusive outcomes | P — evidence and proposal outcome records | P — evolution/run records; common taxonomy incomplete | P — append-only verdicts and reasons | A |
 | SIS-014 | Receiver independently revalidates cross-agent transfer | N | N | N — neutral comparison is not transfer validation | A |
-| SIS-015 | Every requirement maps to source and verification | P — registry and docs tests | P — registry and docs-budget tests | D — mirrored docs; repo gate not yet added | A — mirrored docs |
+| SIS-015 | Every requirement maps to source and verification | P — registry, matrix and sync tests | P — registry, matrix and sync tests | P — local mirror test verifies registry, manifest and matrix; not runtime compliance | A — mirrored docs |
 | SIS-016 | Immutable safety envelope; no self-granted authority | P — Stage B/security/promotion gates | P — GROUND/TRACE/A2 and live-evolution-disabled boundaries | P — no promotion/write authority | A — no runtime authority |
 
 ## Evidence anchors
