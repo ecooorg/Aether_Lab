@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.2 — Manual strategic evolution injection protocol
+
+- Added a manual, model-assisted process for preparing default 100-item strategic injection packages, with evidence-backed specifications, diversity and quality review, independent execution/evaluation, provenance, and learning from measured outcomes. No schedule or automated trigger is introduced.
+
+
 ## 0.14.1 — Token audit of all workflows
 
 - Every `secrets.*` reference in the four Aether repositories was checked. Lab: `lab-session.yml` pulled project submissions with `ECOOORG_DATA_TOKEN`, which is the Aether-data token and has no Actions read on the project repositories; it now uses `ECOOORG_READ_TOKEN`. `retire-branches.yml` deletes branches in project repositories and now uses `ECOOORG_CODE_TOKEN`. Genesis: `COGNITIVE_LAB_READ_TOKEN` (old name) became `ECOOORG_READ_TOKEN`. Reverse and Aether-data had no old names.
