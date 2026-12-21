@@ -15,7 +15,11 @@ def test_self_improvement_mirror_is_complete_and_traceable() -> None:
     assert len(ids) == len(set(ids))
     for item in requirements:
         assert item["status"] == "normative"
-        expected_scope = ["genesis", "reverse"] if item["id"] != "SIS-017" else ["genesis", "reverse", "lab", "aether-data"]
+        expected_scope = (
+            ["genesis", "reverse"]
+            if item["id"] != "SIS-017"
+            else ["genesis", "reverse", "lab", "aether-data"]
+        )
         assert item["applies_to"] == expected_scope
         assert (ROOT / item["source"]).is_file()
 
