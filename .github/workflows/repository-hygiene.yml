@@ -1,6 +1,10 @@
 name: Repository hygiene
 
 on:
+  push:
+    paths:
+      - "ops/repository_hygiene.py"
+      - ".github/workflows/repository-hygiene.yml"
   workflow_dispatch:
     inputs:
       prune_merged_dependabot_branches:
