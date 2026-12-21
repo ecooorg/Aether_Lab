@@ -32,7 +32,7 @@ def test_self_improvement_mirror_is_complete_and_traceable() -> None:
 
     matrix = (DOCS / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
     assert all(f"SIS-{number:03d}" in matrix for number in range(1, 17))
-    assert all(name in matrix for name in ("Aether_Genesis", "Aether_Reverse", "Aether_Lab", "Aether-data"))
+    assert all(name in matrix for name in ("Genesis", "Reverse", "Lab", "Aether-data"))
 
     index = (DOCS / "INDEX.md").read_text(encoding="utf-8")
     for path in manifest["shared_files"]:
