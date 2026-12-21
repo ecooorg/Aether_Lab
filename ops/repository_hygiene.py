@@ -15,13 +15,9 @@ from __future__ import annotations
 
 import json
 import os
-import urllib.request
-import subprocess
-import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from pathlib import Path
 
 API = "https://api.github.com"
 REPOSITORIES = (
@@ -56,7 +52,8 @@ def api(path: str, method: str = "GET") -> object:
 
 def archive_bytes(repo: str, branch: str) -> int:
     """Return the actual compressed GitHub source archive size in bytes."""
-    url = f"{API}/repos/{repo}/zipball/{urllib.parse.quote(branch, safe=\"\")}"
+    encoded_branch = urllib.parse.quote(branch, safe="")
+    url = f"{API}/repos/{repo}/zipball/{encoded_branch}"
     request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"})
     if TOKEN:
         request.add_header("Authorization", f"Bearer {TOKEN}")
@@ -101,10 +98,13 @@ def audit(repo: str, prune: bool) -> dict:
         deleted = False
         reason = "retained: not a merged, closed Dependabot branch"
         if name.startswith("dependabot/") and merged_closed and prune:
-            ref = urllib.parse.quote(name, safe="/")
-            api(f"/repos/{repo}/git/refs/heads/{ref}", method="DELETE")
-            deleted = True
-            reason = "deleted: all associated PRs are closed and merged"
+            if repo == os.environ.get("GITHUB_REPOSITORY"):
+                ref = urllib.parse.quote(name, safe="/")
+                api(f"/repos/{repo}/git/refs/heads/{ref}", method="DELETE")
+                deleted = True
+                reason = "deleted: all associated PRs are closed and merged"
+            else:
+                reason = "eligible, but cross-repository deletion requires REPOSITORY_HYGIENE_TOKEN with contents:write"
         elif name.startswith("dependabot/") and merged_closed:
             reason = "eligible for deletion; audit-only mode"
         branch_report.append({"name": name, "deleted": deleted, "reason": reason})
