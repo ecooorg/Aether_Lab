@@ -2,7 +2,7 @@
 
 Population of the Stage B shadow evolution (written by stage-b-shadow.yml; never merged into main). Each task keeps its best program; a new program replaces it only with a strictly better score on the secret holdout, judged on a separate evaluator VM. Mutations start from the archived best.
 
-Generation 639 at 2026-12-21T05:20:50.967865+00:00: 10 of 10 tasks fully solved, 400 of 400 hidden cases correct.
+Generation 644 at 2026-12-21T07:30:44.660077+00:00: 10 of 10 tasks fully solved, 400 of 400 hidden cases correct.
 
 | task | best (hidden cases) |
 |---|---|
