@@ -91,3 +91,12 @@ These facts describe the current implementation and do not enable new behavior:
 - The M4 learning baseline uses bounded declarative skills and a trusted finite interpreter. The M5 meta-learning baseline retrieves evidence-backed outcomes, allocates bounded experiment budgets and compares parameter-only strategy variants. Neither is a general self-modifying learning policy.
 - Stage A remains limited to the frozen pure-function parent and deterministic literal mutations. Stage B remains NO-GO until its independent security, isolation and evaluation prerequisites are met.
 - The MR0–MR3 model router, multi-provider strategic roles, agent-level capability suite and composite Evolution Capability Index are target specifications, not implemented runtime components. This documentation does not add GPT access, credentials, execution permission or promotion authority.
+
+## 14. Reverse implementation notes
+
+The following are repository-specific facts, not new permissions or status changes:
+
+- Reverse's existing Aether evolution, GROUND and TRACE specifications remain authoritative for the implemented architecture and current gates.
+- The current operational state must be read from docs/ROADMAP.md and NEXT.md. The live evolution pipeline is documented as disabled (evolution_enabled=false); A2 test-evolution behavior and G5 shadow status retain their existing boundaries.
+- This MR0–MR3 router, strategic model roles and agent-level capability suite are target specifications, not implemented runtime components. This documentation does not authorize new provider integrations or a new product track.
+- Reverse's maintenance-only development boundary remains in force except for this Owner-approved documentation work. Any implementation proposal must be handled through the existing roadmap and task queue.
