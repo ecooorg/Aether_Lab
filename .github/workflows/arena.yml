@@ -139,6 +139,17 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A arena
+          python - <<'PY'
+          import subprocess, sys
+          from pathlib import Path
+          names = subprocess.run(["git", "ls-files", "-z"], check=True, capture_output=True).stdout.decode().split("\\0")
+          total = sum((Path(name).stat().st_size for name in names if name and Path(name).is_file()), 0)
+          limit = 200 * 1024 * 1024
+          print(f"Aether-data projected source payload: {total / (1024 * 1024):.2f} MiB / 200 MiB")
+          if total > limit:
+              print("Aether-data source payload limit exceeded; refusing result commit.")
+              sys.exit(3)
+          PY
           git commit -q -m "arena: $MODE result $STAMP [skip ci]"
           for attempt in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
           exit 1
