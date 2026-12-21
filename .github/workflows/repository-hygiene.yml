@@ -1,0 +1,29 @@
+name: Repository hygiene
+
+on:
+  workflow_dispatch:
+    inputs:
+      prune_merged_dependabot_branches:
+        description: Delete only Dependabot branches whose associated PRs are all closed and merged
+        required: true
+        type: boolean
+        default: false
+  schedule:
+    - cron: "23 4 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Audit repository storage and stale branches
+        env:
+          REPOSITORY_HYGIENE_TOKEN: ${{ secrets.REPOSITORY_HYGIENE_TOKEN || secrets.GITHUB_TOKEN }}
+          PRUNE_MERGED_DEPENDABOT_BRANCHES: ${{ inputs.prune_merged_dependabot_branches && 'true' || 'false' }}
+        run: python ops/repository_hygiene.py
