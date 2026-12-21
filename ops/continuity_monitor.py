@@ -58,8 +58,8 @@ def age_minutes(value: str | None) -> float | None:
     return max(0.0, (NOW - stamp).total_seconds() / 60.0)
 
 
-def workflow(repo: str, filename: str, token: str, max_age: int) -> dict:
-    path = f"repos/{ROOT}/{repo}/actions/workflows/{filename}/runs?per_page=1"
+def workflow(repo: str, filename: str, token: str, max_age: int, required_artifact: str | None = None) -> dict:
+    path = f"repos/{ROOT}/{repo}/actions/workflows/{filename}/runs?per_page=10"
     data = gh(path, token)
     rows = data.get("workflow_runs", [])
     if not rows:
@@ -73,11 +73,19 @@ def workflow(repo: str, filename: str, token: str, max_age: int) -> dict:
         and age is not None
         and age <= max_age
     )
+    artifact_ok = True
+    if required_artifact and run.get("status") == "completed":
+        artifacts = gh(f"repos/{ROOT}/{repo}/actions/runs/{run['id']}/artifacts", token)
+        artifact_ok = any(
+            item.get("name") == required_artifact and not item.get("expired")
+            for item in artifacts.get("artifacts", [])
+        )
     return {
-        "ok": ok,
+        "ok": ok and artifact_ok,
         "state": run.get("conclusion") if run.get("status") == "completed" else run.get("status"),
         "age_minutes": round(age, 1) if age is not None else None,
         "run_id": run.get("id"),
+        "artifact_ok": artifact_ok,
         "html_url": run.get("html_url"),
     }
 
@@ -91,7 +99,7 @@ def content(repo: str, path: str, token: str) -> str:
     return base64.b64decode(row["content"]).decode("utf-8")
 
 
-def latest_round(family: str, token: str) -> tuple[str, dict]:
+def latest_round(family: str, token: str) -> tuple[str, dict, float | None]:
     rows = gh(f"repos/{ROOT}/Aether-data/contents/arena/results?ref=main", token)
     names = sorted(
         row["name"] for row in rows
@@ -102,7 +110,11 @@ def latest_round(family: str, token: str) -> tuple[str, dict]:
     if not names:
         raise RuntimeError(f"no round result for {family}")
     name = names[-1]
-    return name, json.loads(content("Aether-data", f"arena/results/{name}", token))
+    commits = gh(
+        f"repos/{ROOT}/Aether-data/commits?path=arena/results/{name}&per_page=1", token
+    )
+    age = age_minutes(commits[0]["commit"]["committer"]["date"]) if commits else None
+    return name, json.loads(content("Aether-data", f"arena/results/{name}", token)), age
 
 
 def applied_state(repo: str, token: str) -> dict:
@@ -110,9 +122,12 @@ def applied_state(repo: str, token: str) -> dict:
 
 
 def direction_status(key: str, cfg: dict, read_token: str, data_token: str, lab_status: dict) -> dict:
-    author = workflow(cfg["author_repo"], cfg["author_workflow"], read_token, LIMITS["author_minutes"])
+    author = workflow(
+        cfg["author_repo"], cfg["author_workflow"], read_token,
+        LIMITS["author_minutes"], required_artifact="arena-patch-report"
+    )
     apply = workflow(cfg["target_repo"], cfg["apply_workflow"], read_token, LIMITS["apply_minutes"])
-    result_name, result = latest_round(cfg["family"], data_token)
+    result_name, result, result_age = latest_round(cfg["family"], data_token)
     stamp = result_name.removeprefix(f"round-{cfg['family']}-").removesuffix(".json")
     patches = result.get("patches") or {}
     accepted = sorted(name for name, verdict in patches.items() if verdict.get("accepted") is True)
@@ -127,9 +142,16 @@ def direction_status(key: str, cfg: dict, read_token: str, data_token: str, lab_
     else:
         ok = receipt.get("outcome") == "none_accepted"
         application = {"ok": ok, "state": receipt.get("outcome"), "round": stamp}
+    round_fresh = result_age is not None and result_age <= LIMITS["lab_minutes"]
+    round_check = {
+        "ok": round_fresh,
+        "state": "fresh" if round_fresh else "stale_or_unknown",
+        "age_minutes": round(result_age, 1) if result_age is not None else None,
+    }
     checks = {
         "author": author,
         "lab": lab_status,
+        "lab_round_freshness": round_check,
         "apply": apply,
         "round_receipt": application,
     }
