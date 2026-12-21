@@ -112,6 +112,9 @@ only after all repository checks pass. Project rules may not ask for a series of
 commits. Every product change raises the version and adds a
 CHANGELOG entry (format in Project rules). Done means code, tests, documentation and data backup
 are updated, CI is green and the report is written.
+
+
+**C8. Four-repository self-improvement documentation synchronization.** The self-improvement documentation suite is one shared normative contract maintained on `main` in exactly these repositories: `ecooorg/Aether_Genesis`, `ecooorg/Aether_Reverse`, `ecooorg/Aether_Lab` and private `ecooorg/Aether-data`. The shared files are the system specification, all specialized self-improvement documents, the machine-readable requirements registry, the requirement-to-implementation traceability matrix and the synchronization manifest. Any change to a shared requirement, definition, schema, threshold, terminology or acceptance rule MUST be propagated to all four repositories in the same delivery before the change is reported complete. Do not declare the suite synchronized while any repository is missing the same shared revision. The matrix MUST keep implementation status repository-specific and evidence-backed; copying a specification never means that a component is implemented. Genesis and Reverse remain independent implementations and promotion authorities. Aether_Lab remains a neutral evaluator/evidence repository and MUST NOT promote either agent. Aether-data is a private archival mirror only: it MUST NOT become an execution source, and private data MUST NEVER be copied from it into public repositories. The same public documentation may be mirrored into it. Each repository MUST run its Shared Core integrity check against the same version and SHA-256 in the same delivery.
 <!-- END SHARED CORE v5 -->
 
 ## Project rules — Aether Lab
