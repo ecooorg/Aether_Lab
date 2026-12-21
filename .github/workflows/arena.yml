@@ -116,9 +116,9 @@ jobs:
             done
           done
           if [ "$MODE" = "round" ] && compgen -G "arena-patches/all/*.json" > /dev/null; then
-  mkdir -p result/patches
-  cp arena-patches/all/*.json result/patches/
-fi
+          mkdir -p result/patches
+          cp arena-patches/all/*.json result/patches/
+          fi
       - name: Commit the measured A/A noise (config/arena.json)
         if: steps.gate.outputs.run == 'yes' && (env.MODE == 'aa' || env.MODE == 'phase0')
         run: |
@@ -138,9 +138,9 @@ fi
           mkdir -p aether-data/arena/results
           cp result/*.json aether-data/arena/results/
           if compgen -G "result/patches/*.json" > /dev/null; then
-  mkdir -p "aether-data/arena/patches/$STAMP"
-  cp result/patches/*.json "aether-data/arena/patches/$STAMP/"
-fi
+          mkdir -p "aether-data/arena/patches/$STAMP"
+          cp result/patches/*.json "aether-data/arena/patches/$STAMP/"
+          fi
           cd aether-data
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
