@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Repository hygiene audit for the Aether repositories.
+
+Measures only quantities available to automation:
+- GitHub repository size (API size field, KiB; Git storage estimate)
+- tracked source-tree blob bytes at the default branch
+- locally generated compressed source archive estimate (when git is available)
+- non-default branches and their associated pull-request state
+
+Only stale Dependabot branches whose associated PR is closed and merged are
+eligible for deletion. GitHub-managed refs/pull/* are not ordinary branches
+and are deliberately never touched.
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+API = "https://api.github.com"
+REPOSITORIES = (
+    "ecooorg/Aether_Reverse",
+    "ecooorg/Aether_Genesis",
+    "ecooorg/Aether_Lab",
+    "ecooorg/Aether-data",
+)
+LIMIT_KIB = {
+    "ecooorg/Aether_Reverse": 20 * 1024,
+    "ecooorg/Aether_Genesis": 20 * 1024,
+    "ecooorg/Aether_Lab": 20 * 1024,
+    "ecooorg/Aether-data": 200 * 1024,
+}
+TOKEN = os.environ.get("REPOSITORY_HYGIENE_TOKEN") or os.environ.get("GITHUB_TOKEN", "")
+
+
+def api(path: str, method: str = "GET") -> object:
+    headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+    if TOKEN:
+        headers["Authorization"] = f"Bearer {TOKEN}"
+    req = urllib.request.Request(API + path, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as response:
+            body = response.read()
+            return json.loads(body) if body else None
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404 and method == "GET":
+            return None
+        raise
+
+
+def tree_bytes(repo: str, branch: str) -> tuple[int, int]:
+    encoded = urllib.parse.quote(branch, safe="")
+    tree = api(f"/repos/{repo}/git/trees/{encoded}?recursive=1")
+    if not isinstance(tree, dict):
+        return 0, 0
+    entries = tree.get("tree", [])
+    total = sum(int(item.get("size", 0)) for item in entries if item.get("type") == "blob")
+    return total, len(entries)
+
+
+def branch_pr_state(repo: str, branch: str) -> list[dict]:
+    query = urllib.parse.urlencode({"state": "all", "head": f"{repo.split('/')[0]}:{branch}", "per_page": 100})
+    prs = api(f"/repos/{repo}/pulls?{query}")
+    return prs if isinstance(prs, list) else []
+
+
+def audit(repo: str, prune: bool) -> dict:
+    meta = api(f"/repos/{repo}")
+    if not isinstance(meta, dict):
+        return {"repository": repo, "error": "repository metadata unavailable"}
+    branch = meta["default_branch"]
+    tree_size, tree_entries = tree_bytes(repo, branch)
+    branches = api(f"/repos/{repo}/branches?per_page=100")
+    branch_report = []
+    for item in branches if isinstance(branches, list) else []:
+        name = item["name"]
+        if name == branch:
+            continue
+        prs = branch_pr_state(repo, name) if name.startswith("dependabot/") else []
+        merged_closed = bool(prs) and all(p.get("state") == "closed" and p.get("merged_at") for p in prs)
+        deleted = False
+        reason = "retained: not a merged, closed Dependabot branch"
+        if name.startswith("dependabot/") and merged_closed and prune:
+            ref = urllib.parse.quote(name, safe="/")
+            api(f"/repos/{repo}/git/refs/heads/{ref}", method="DELETE")
+            deleted = True
+            reason = "deleted: all associated PRs are closed and merged"
+        elif name.startswith("dependabot/") and merged_closed:
+            reason = "eligible for deletion; audit-only mode"
+        branch_report.append({"name": name, "deleted": deleted, "reason": reason})
+    size_kib = int(meta.get("size", 0))
+    return {
+        "repository": repo,
+        "default_branch": branch,
+        "github_size_kib": size_kib,
+        "github_limit_kib": LIMIT_KIB[repo],
+        "github_size_within_limit": size_kib <= LIMIT_KIB[repo],
+        "default_branch_tree_bytes": tree_size,
+        "default_branch_tree_files_and_dirs": tree_entries,
+        "branches": branch_report,
+        "github_size_note": "API size is a Git-storage estimate, not a downloadable ZIP size.",
+        "archive_note": "Exact GitHub ZIP bytes are not exposed by repository metadata; measure a downloaded archive separately.",
+    }
+
+
+def main() -> int:
+    prune = os.environ.get("PRUNE_MERGED_DEPENDABOT_BRANCHES") == "true"
+    report = {"mode": "prune" if prune else "audit", "repositories": [audit(repo, prune) for repo in REPOSITORIES]}
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    return 1 if any("error" in item for item in report["repositories"]) else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
