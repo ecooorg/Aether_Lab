@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Iterable
+from collections.abc import Iterable
 
 
 class Outcome(StrEnum):
@@ -54,7 +54,8 @@ def classify_outcome(
     """
     if not isinstance(status, str) or not status.strip():
         return OutcomeDecision(Outcome.BLOCKED, "invalid_status")
-    if any(type(flag) is not bool for flag in (complete, identity_match, authorized, evaluator_error)):
+    control_flags = (complete, identity_match, authorized, evaluator_error)
+    if any(type(flag) is not bool for flag in control_flags):
         return OutcomeDecision(Outcome.BLOCKED, "invalid_control_flag")
     try:
         failure_list = tuple(failures)
