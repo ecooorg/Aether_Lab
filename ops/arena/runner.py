@@ -144,6 +144,27 @@ def _tree_digest(root: Path) -> str:
     return digest.hexdigest()
 
 
+
+def score_project_tree(twin: Path, seed: bytes, round_id: int, count: int,
+                      stream: str = "postcheck-anchor") -> dict:
+    """Score one exact project snapshot with Lab's independent hidden evaluator."""
+    problem = verify_manifest(twin)
+    if problem:
+        return {"status": "rejected", "reason": problem}
+    try:
+        digest = _tree_digest(twin)
+    except (OSError, ValueError) as error:
+        return {"status": "rejected", "reason": str(error)}
+    measured = score_twin(twin, make_tasks(seed, stream, round_id, count))
+    if measured.get("ok") is not True or measured.get("failed", 1) != 0:
+        return {"status": "rejected", "reason": "evaluation_failed", "measurement": measured}
+    return {
+        "status": "scored", "tree_sha256": digest,
+        "score": measured["score"], "solved": measured.get("solved"),
+        "failed": measured.get("failed", 0), "stream": stream,
+    }
+
+
 def postcheck_project(baseline_twin: Path, candidate_twin: Path, seed: bytes,
                       round_id: int, count: int, noise: float | None) -> dict:
     """Fresh independent Lab post-check bound to exact baseline/candidate tree digests."""
@@ -319,9 +340,9 @@ def run_controls(
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--mode", choices=["empty", "round", "aa", "control", "postcheck"], required=True)
+    p.add_argument("--mode", choices=["empty", "round", "aa", "control", "postcheck", "score"], required=True)
     p.add_argument("--twin", type=Path, required=True, help="directory holding the twin (MANIFEST.json + files)")
-    p.add_argument("--baseline-twin", type=Path, help="pre-apply twin snapshot for independent post-check")
+    p.add_argument("--baseline-twin", type=Path, help="pre-apply twin snapshot for independent post-check")\n    p.add_argument("--stream", default="postcheck-anchor", choices=["postcheck-anchor", "postcheck-fresh", "round", "fresh"])
     p.add_argument("--patches", type=Path, help="directory of arena-patch@1 json files")
     p.add_argument("--config", type=Path, default=Path("config/arena.json"))
     p.add_argument("--round-id", type=int, default=0)
