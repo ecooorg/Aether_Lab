@@ -1,6 +1,6 @@
 # Self-Improvement Requirement-to-Implementation Traceability Matrix
 
-**Version:** 1.1.0. **Normative registry:** [SELF_IMPROVEMENT_REQUIREMENTS.json](SELF_IMPROVEMENT_REQUIREMENTS.json). Statuses are evidence-based snapshots, not promises.
+**Version:** 1.2.0. **Normative registry:** [SELF_IMPROVEMENT_REQUIREMENTS.json](SELF_IMPROVEMENT_REQUIREMENTS.json). Statuses are evidence-based snapshots, not promises.
 
 Status codes: **D** documented only; **P** partial implementation; **N** not implemented; **A** archival only.
 
