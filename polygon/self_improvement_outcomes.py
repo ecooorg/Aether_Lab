@@ -5,9 +5,9 @@ release, or promotion authority. Repository-native state machines remain authori
 """
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
-from collections.abc import Iterable
 
 
 class Outcome(StrEnum):
