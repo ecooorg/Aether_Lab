@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: arena
@@ -54,9 +55,14 @@ jobs:
           python-version: "3.12"
       - name: Check that rounds are enabled
         id: gate
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           enabled="$(python -c 'import json; print(json.load(open("config/arena.json"))["enabled"])')"
           if [ "$MODE" = "round" ] && [ "$enabled" != "True" ]; then echo "run=no" >> "$GITHUB_OUTPUT"; echo "::notice::arena is disabled in config/arena.json"; else echo "run=yes" >> "$GITHUB_OUTPUT"; fi
+          # owner decision 2026-12-21: at a size limit the arena pauses and waits for the owner
+          if ! python scripts/size_limits.py; then echo "run=no" >> "$GITHUB_OUTPUT"; echo "::warning::paused by a size limit"; fi
       - name: Pull twin patches (lab-arena-patches artifacts)
         if: steps.gate.outputs.run == 'yes' && env.MODE == 'round'
         env:
