@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from aether_shared_outcomes import Outcome, classify_outcome
+from polygon.self_improvement_outcomes import Outcome, classify_outcome
 
 
 @pytest.mark.parametrize(
