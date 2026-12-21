@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Read-only continuity monitor for the two cross-arena directions.
+
+GREEN requires fresh successful author/Lab/apply workflows and a matching Lab
+round -> twin APPLIED.json receipt. Missing evidence is UNKNOWN/RED, never GREEN.
+"""
+from __future__ import annotations
+
+import base64
+import datetime as dt
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = "ecooorg"
+API = "https://api.github.com"
+NOW = dt.datetime.now(dt.timezone.utc)
+LIMITS = {
+    "author_minutes": 90,
+    "lab_minutes": 420,
+    "apply_minutes": 180,
+}
+DIRECTIONS = {
+    "genesis_to_reverse": {
+        "author_repo": "Aether_Genesis",
+        "author_workflow": "arena-patch.yml",
+        "family": "reverse",
+        "target_repo": "Aether_Reverse",
+        "apply_workflow": "twin-apply.yml",
+    },
+    "reverse_to_genesis": {
+        "author_repo": "Aether_Reverse",
+        "author_workflow": "aether_arena_patch.yml",
+        "family": "genesis",
+        "target_repo": "Aether_Genesis",
+        "apply_workflow": "twin-apply.yml",
+    },
+}
+
+
+def gh(path: str, token: str) -> dict | list:
+    env = dict(os.environ, GH_TOKEN=token)
+    done = subprocess.run(
+        ["gh", "api", path],
+        capture_output=True, text=True, timeout=45, check=False, env=env,
+    )
+    if done.returncode:
+        raise RuntimeError(done.stderr.strip()[:300] or f"GitHub API failed: {path}")
+    return json.loads(done.stdout)
+
+
+def age_minutes(value: str | None) -> float | None:
+    if not value:
+        return None
+    stamp = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return max(0.0, (NOW - stamp).total_seconds() / 60.0)
+
+
+def workflow(repo: str, filename: str, token: str, max_age: int) -> dict:
+    path = f"repos/{ROOT}/{repo}/actions/workflows/{filename}/runs?per_page=1"
+    data = gh(path, token)
+    rows = data.get("workflow_runs", [])
+    if not rows:
+        return {"ok": False, "state": "no_runs", "age_minutes": None}
+    run = rows[0]
+    age = age_minutes(run.get("updated_at") or run.get("created_at"))
+    ok = (
+        run.get("status") == "completed"
+        and run.get("conclusion") == "success"
+        and age is not None
+        and age <= max_age
+    )
+    return {
+        "ok": ok,
+        "state": run.get("conclusion") if run.get("status") == "completed" else run.get("status"),
+        "age_minutes": round(age, 1) if age is not None else None,
+        "run_id": run.get("id"),
+        "html_url": run.get("html_url"),
+    }
+
+
+def content(repo: str, path: str, token: str) -> str:
+    row = gh(f"repos/{ROOT}/{repo}/contents/{path}?ref=main", token)
+    if isinstance(row, list):
+        raise RuntimeError(f"expected file: {path}")
+    if row.get("encoding") != "base64":
+        raise RuntimeError(f"unexpected encoding for {path}")
+    return base64.b64decode(row["content"]).decode("utf-8")
+
+
+def latest_round(family: str, token: str) -> tuple[str, dict]:
+    rows = gh(f"repos/{ROOT}/Aether-data/contents/arena/results?ref=main", token)
+    names = sorted(
+        row["name"] for row in rows
+        if row.get("type") == "file"
+        and row["name"].startswith(f"round-{family}-")
+        and row["name"].endswith(".json")
+    )
+    if not names:
+        raise RuntimeError(f"no round result for {family}")
+    name = names[-1]
+    return name, json.loads(content("Aether-data", f"arena/results/{name}", token))
+
+
+def applied_state(repo: str, token: str) -> dict:
+    return json.loads(content(repo, "twin/APPLIED.json", token))
+
+
+def direction_status(key: str, cfg: dict, read_token: str, data_token: str, lab_status: dict) -> dict:
+    author = workflow(cfg["author_repo"], cfg["author_workflow"], read_token, LIMITS["author_minutes"])
+    apply = workflow(cfg["target_repo"], cfg["apply_workflow"], read_token, LIMITS["apply_minutes"])
+    result_name, result = latest_round(cfg["family"], data_token)
+    stamp = result_name.removeprefix(f"round-{cfg['family']}-").removesuffix(".json")
+    patches = result.get("patches") or {}
+    accepted = sorted(name for name, verdict in patches.items() if verdict.get("accepted") is True)
+    state = applied_state(cfg["target_repo"], read_token)
+    receipt = (state.get("rounds") or {}).get(stamp)
+    if receipt is None:
+        application = {"ok": False, "state": "missing_receipt", "round": stamp}
+    elif accepted:
+        applied_name = receipt.get("patch")
+        ok = receipt.get("outcome") == "applied" and applied_name in accepted
+        application = {"ok": ok, "state": receipt.get("outcome"), "patch": applied_name, "round": stamp}
+    else:
+        ok = receipt.get("outcome") == "none_accepted"
+        application = {"ok": ok, "state": receipt.get("outcome"), "round": stamp}
+    checks = {
+        "author": author,
+        "lab": lab_status,
+        "apply": apply,
+        "round_receipt": application,
+    }
+    green = all(row.get("ok") for row in checks.values())
+    return {
+        "status": "GREEN" if green else "RED",
+        "direction": key,
+        "target_twin": f"{cfg['target_repo']}/twin",
+        "latest_lab_round": result_name,
+        "accepted_patch_count": len(accepted),
+        "checks": checks,
+    }
+
+
+def main() -> int:
+    read_token = os.environ.get("ECOOORG_READ_TOKEN", "")
+    data_token = os.environ.get("ECOOORG_DATA_TOKEN", "")
+    if not read_token or not data_token:
+        print(json.dumps({"status": "UNKNOWN", "reason": "required read/data token is missing"}))
+        return 0
+    try:
+        lab = workflow("Aether_Lab", "arena.yml", read_token, LIMITS["lab_minutes"])
+        directions = [
+            direction_status(key, cfg, read_token, data_token, lab)
+            for key, cfg in DIRECTIONS.items()
+        ]
+        overall = "GREEN" if all(row["status"] == "GREEN" for row in directions) else "RED"
+        report = {
+            "schema": "aether-continuity@1",
+            "checked_at": NOW.isoformat(),
+            "status": overall,
+            "limits_minutes": LIMITS,
+            "lab_workflow": lab,
+            "directions": directions,
+            "meaning": "GREEN means fresh successful workflows plus a matching Lab verdict and twin application receipt in both directions.",
+        }
+    except Exception as error:  # missing evidence/API access is never GREEN
+        report = {
+            "schema": "aether-continuity@1",
+            "checked_at": NOW.isoformat(),
+            "status": "UNKNOWN",
+            "error": str(error),
+            "limits_minutes": LIMITS,
+        }
+    text = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    Path("continuity-report.json").write_text(text, encoding="utf-8")
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as stream:
+            stream.write("# Aether cross-arena continuity\n\n")
+            stream.write(f"**Status: {report['status']}** — checked {report['checked_at']}\n\n")
+            for row in report.get("directions", []):
+                stream.write(f"## {row['direction']}: {row['status']}\n\n")
+                stream.write(f"- Target: {row['target_twin']}\n")
+                stream.write(f"- Latest Lab round: {row['latest_lab_round']}\n")
+                stream.write(f"- Accepted patches: {row['accepted_patch_count']}\n")
+                for name, check in row["checks"].items():
+                    stream.write(f"- {name}: {check['state'] if 'state' in check else ('OK' if check.get('ok') else 'FAIL')}\n")
+                stream.write("\n")
+            if report.get("error"):
+                stream.write(f"Monitor error: {report['error']}\n")
+    print(text)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
