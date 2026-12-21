@@ -221,7 +221,7 @@ def persist_qualification(report: dict, token: str) -> dict:
             "resets": resets,
             "last_monitor_run": os.environ.get("GITHUB_RUN_ID"),
         }
-        state_path.write_text(json.dumps(qualification, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+        state_path.write_text(json.dumps(qualification, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         subprocess.run(["git", "config", "user.name", "github-actions[bot]"], cwd=repo, check=True)
         subprocess.run(
             ["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"],
