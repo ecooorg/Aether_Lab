@@ -29,7 +29,10 @@ from polygon.self_improvement_outcomes import Outcome, classify_outcome
             "authorization_missing",
         ),
         (
-            {"status": "passed", "complete": True, "identity_match": True, "authorized": True, "failures": ("test_x",)},
+            {
+                "status": "passed", "complete": True, "identity_match": True,
+                "authorized": True, "failures": ("test_x",),
+            },
             Outcome.REJECTED,
             "success_status_contains_failures",
         ),
@@ -49,7 +52,10 @@ from polygon.self_improvement_outcomes import Outcome, classify_outcome
             "evaluator_incomplete_or_unavailable",
         ),
         (
-            {"status": "passed", "complete": True, "identity_match": True, "authorized": True, "evaluator_error": True},
+            {
+                "status": "passed", "complete": True, "identity_match": True,
+                "authorized": True, "evaluator_error": True,
+            },
             Outcome.INCONCLUSIVE,
             "evaluator_incomplete_or_unavailable",
         ),
@@ -155,3 +161,10 @@ def test_string_is_not_accepted_as_a_failure_sequence():
     )
     assert decision.outcome is Outcome.BLOCKED
     assert decision.reason_code == "invalid_failure_record"
+
+def test_missing_authorization_never_defaults_to_pass():
+    decision = classify_outcome(
+        "passed", complete=True, identity_match=True
+    )
+    assert decision.outcome is Outcome.BLOCKED
+    assert decision.reason_code == "authorization_missing"
