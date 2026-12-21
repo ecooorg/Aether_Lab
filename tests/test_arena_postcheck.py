@@ -33,7 +33,15 @@ def test_postcheck_binds_exact_trees_and_requires_both_streams(tmp_path, monkeyp
     monkeypatch.setattr(
         runner,
         "score_twin",
-        lambda tree, tasks: {\n            "ok": True,\n            "failed": 0,\n            "score": 1.0 if "2" in (tree / "module.py").read_text() else 0.0,\n        },
+        lambda tree, tasks: {
+            "ok": True,
+            "failed": 0,
+            "score": (
+                1.0
+                if "2" in (tree / "module.py").read_text()
+                else 0.0
+            ),
+        },
     )
     result = runner.postcheck_project(baseline, candidate, b"seed", 1, 2, 0.1)
     assert result["status"] == "verified"
