@@ -15,6 +15,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from .self_improvement_outcomes import Outcome, classify_outcome
+
 SCHEMA = "lab-evidence@1"
 VERDICTS = ("accepted", "rejected", "refused", "failed")
 REQUIRED = (
@@ -75,6 +77,21 @@ def validate(record: dict[str, Any]) -> None:
         raise EvidenceError("only an accepted record can be novel")
     if record["id"] != record_id(record):
         raise EvidenceError("id does not match the record body")
+    decision = classify_outcome(
+        record["verdict"],
+        complete=record["verdict"] != "failed",
+        identity_match=True,
+        authorized=record["verdict"] != "refused",
+        failures=record["reasons"],
+    )
+    expected = {
+        "accepted": Outcome.PASSED,
+        "rejected": Outcome.REJECTED,
+        "refused": Outcome.BLOCKED,
+        "failed": Outcome.INCONCLUSIVE,
+    }[record["verdict"]]
+    if decision.outcome is not expected:
+        raise EvidenceError("verdict violates the shared fail-closed outcome contract")
 
 
 class Ledger:
