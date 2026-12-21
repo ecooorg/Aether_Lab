@@ -200,3 +200,8 @@ Check what is actually connected with `ListConnectors` at the start of a session
 - `rollback_tree` restores the exact baseline snapshot and verifies the restored digest. Both agent twin-apply workflows invoke the Lab post-check before committing; failure or missing evidence restores the pre-apply tree and prevents the commit.
 - `ops/arena/postcheck_drill.py` and `.github/workflows/arena-postcheck-drill.yml` run positive/negative controls against isolated checkouts using the actual Reverse and Genesis `twin_apply.py` implementations, then verify exact-tree rollback. This drill does not write to either repository's remote main/twin.
 - Lab remains algorithmically independent: it evaluates external outcomes only and does not prescribe or merge either agent's search mechanism.
+
+
+## Strategic evolution injections
+
+- When the Owner requests a high-quality strategic injection batch, follow [`docs/STRATEGIC_EVOLUTION_INJECTIONS.md`](docs/STRATEGIC_EVOLUTION_INJECTIONS.md). The default is 100 distinct, evidence-backed task specifications per manually requested package; there is no schedule. Preserve provenance and outcomes, keep Lab neutral, and never bypass either agent's gates.
