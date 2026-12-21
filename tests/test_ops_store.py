@@ -42,6 +42,13 @@ def remote(tmp_path, monkeypatch):
 
 def test_get_put_round_trip_and_conflict(tmp_path, monkeypatch):
     remote(tmp_path, monkeypatch)
+    monkeypatch.setattr(
+        store,
+        "projected_data_bytes",
+        lambda name, replacement: sum(
+            item.stat().st_size for item in replacement.rglob("*") if item.is_file()
+        ),
+    )
     first, second = tmp_path / "a", tmp_path / "b"
     store.get("lab-ledger", first)
     store.get("lab-ledger", second)
