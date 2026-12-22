@@ -209,7 +209,7 @@ Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`, frozen and arc
 - ACE loop (`ace_conductor.yml`, `ace_experiment.yml`, `ace_finalize_ledger.yml`, `ace_watchdog.yml`) runs from the root with `cognitive/` as working directory and the store `data/ace-ledger`; running since 2026-12-15 (ledger seeded from Cognitive_Lab's `ace-ledger`).
 - `ops/data-archive/`, `.github/workflows/data-archive.yml`, `data/` — hourly size-bounded copy of the run artifacts of the three repositories (`data/README.md`); chat export to `ecooorg/Aether-data`; `ops/store.py` data stores; `retire-branches.yml` (manual) deletes a copied former branch only if it still points at the copied commit.
 - `examples/` — lab-owned reference submissions used as pipeline smoke tests.
-- `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/RESEARCH_PROTOCOL.md` (how results are judged; audit `archive/Aether_Lab_Audit.md`).
+- `docs/ARCHITECTURE.md` (component boundaries), `docs/RESEARCH_PROTOCOL.md` (evaluation contract), `docs/ARENA.md` and `docs/CONTINUITY.md` (cross-evolution path and qualification contracts).
 
 ## Recommended connectors — Aether_Lab
 
