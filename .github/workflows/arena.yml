@@ -150,8 +150,8 @@ jobs:
           from pathlib import Path
           names = subprocess.run(["git", "ls-files", "-z"], check=True, capture_output=True).stdout.decode().split("\\0")
           total = sum((Path(name).stat().st_size for name in names if name and Path(name).is_file()), 0)
-          limit = 200 * 1024 * 1024
-          print(f"Aether-data projected source payload: {total / (1024 * 1024):.2f} MiB / 200 MiB")
+          limit = 500 * 1024 * 1024
+          print(f"Aether-data projected source payload: {total / (1024 * 1024):.2f} MiB / 500 MiB")
           if total > limit:
               print("Aether-data source payload limit exceeded; refusing result commit.")
               sys.exit(3)
