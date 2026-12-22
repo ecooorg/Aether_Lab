@@ -145,10 +145,12 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 
 ### First steps
 
-1. Read "Mission" and "Non-negotiable rules" below. They are never replaced by the Shared Core (neutrality, trust policy, no promotion authority, evidence rules).
-2. The ordered plan is `docs/PLAN.md`; how results are judged is `docs/RESEARCH_PROTOCOL.md`; the layout is `docs/ARCHITECTURE.md` and the Map below.
-3. Every change bumps `polygon/__version__`, adds one `CHANGELOG.md` entry and updates "Last reviewed" (see Working rules).
-4. CI (`.github/workflows/main.yml`) runs the Shared Core check `.github/scripts/agents-core-check.mjs`. Do not edit the text between the Shared Core markers without the Owner's approval.
+1. Read this `AGENTS.md` first; it is the sole agent instruction entry point.
+2. Inspect current code, configuration, workflow definitions, schemas, tests and exact `main` SHA before making or describing changes.
+3. Use `docs/RESEARCH_PROTOCOL.md`, `docs/ARENA.md` and `docs/CONTINUITY.md` only for unique evaluator contracts; verify each claim against the implementation. `docs/INDEX.md` is navigation only.
+4. `docs/PLAN.md` is not present and MUST NOT be recreated or treated as an active plan. No historical plan or report may define current execution order.
+5. Every product change bumps `polygon/__version__`, adds one `CHANGELOG.md` entry and updates the version carrier as required by current CI.
+6. CI (`.github/workflows/main.yml`) runs the Shared Core integrity check. Do not edit text between Shared Core markers without explicit Owner approval.
 
 ### Project notes on Core C2 and C3
 
@@ -159,7 +161,7 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 
 Last reviewed against lab version **0.14.7**.
 
-Aether Lab is the single neutral proving ground for two competing self-improving architectures, `ecooorg/Aether_Reverse` and `ecooorg/Aether_Genesis`. The lab owns tasks, the evaluator, candidate isolation and the evidence ledger. Both projects are tested here on the same tasks by the same judge so that the owner can choose the better architecture or merge them on evidence. Long-term goal of the ecosystem: a system with motivation, initiative and pseudo-consciousness; the lab supplies the evidence for that work, not the claims.
+Aether Lab is the single neutral proving ground for two competing self-improving architectures, `ecooorg/Aether_Reverse` and `ecooorg/Aether_Genesis`. The lab owns tasks, the evaluator, candidate isolation and the evidence ledger. Both projects are tested here on the same tasks by the same judge so that the Owner can assess comparative evidence through AI chat. Do not merge or standardize the independent agent mechanisms; the Owner's decision is communicated only through AI chat. Long-term goal of the ecosystem: a system with motivation, initiative and pseudo-consciousness; the lab supplies the evidence for that work, not the claims.
 
 Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`, frozen and archived on GitHub on 2026-12-15. Their archives were removed from `data/archive/` on 2026-12-19 (size budget; `data/archive/README.md`).
 
@@ -179,7 +181,7 @@ Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`, frozen and arc
 - Every change bumps `polygon/__version__` by one patch step (0.1.0 → 0.1.1 …; minor for a completed plan phase), adds one `CHANGELOG.md` entry (≤ 2500 characters) and updates "Last reviewed" above.
 - Checks: `python -m pytest -q` and `ruff check .`. CI (`.github/workflows/main.yml`) is authoritative for the pushed SHA.
 - Repository text, code, comments and commits are English; chat language and the exception for stored data are in Core C6.
-- Documentation is written for AI readers; keep it short.
+- Documentation is machine-consumable context for AI agents only. Keep it concise, exact and implementation-backed; no human-facing onboarding or duplicated summaries.
 - The ordered plan is `docs/PLAN.md`; do several planned, unblocked tasks per pass without asking. Experiments run autonomously; analyse results only when the owner asks.
 - Reports to the owner and questions to the owner follow Core C6.
 
