@@ -29,7 +29,7 @@ BASE = ".store-base"
 PREFIX = "lab"  # folder of the store inside the data repository (lab/<name>)
 DATA_REPOSITORY = "ecooorg/Aether-data"
 CONFLICT = 3
-DATA_LIMIT_BYTES = 200 * 1024 * 1024
+DATA_LIMIT_BYTES = 500 * 1024 * 1024
 
 
 def git(args: list[str], cwd: Path | None = None, check: bool = True) -> str:
@@ -95,7 +95,7 @@ def projected_data_bytes(name: str, replacement: Path) -> int:
     if projected > DATA_LIMIT_BYTES:
         raise RuntimeError(
             f"Aether-data source payload would be {projected / (1024 * 1024):.2f} MiB; "
-            f"hard limit is 200 MiB. No commit was created."
+            f"hard limit is 500 MiB. No commit was created."
         )
     return projected
 
@@ -113,7 +113,7 @@ def put(name: str, source: Path, message: str, attempts: int = 6) -> int:
                 shutil.rmtree(folder)
             shutil.copytree(source, folder, ignore=shutil.ignore_patterns(BASE, ".git"))
             projected = projected_data_bytes(name, folder)
-            print(f"Aether-data projected source payload: {projected / (1024 * 1024):.2f} MiB / 200 MiB")
+            print(f"Aether-data projected source payload: {projected / (1024 * 1024):.2f} MiB / 500 MiB")
             git(["add", "-A", "--sparse", f"{PREFIX}/{name}"], cwd=repo)
             if not git(["status", "--porcelain"], cwd=repo):
                 print(f"store {name}: nothing to commit")
