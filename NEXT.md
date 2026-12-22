@@ -48,7 +48,7 @@ Source: complete 20-page Owner plan supplied in this conversation. `[x]` means t
 - [ ] Score process and result; implement calibrated, configurable Evolution Capability Index.
 - [ ] Publish category/overall scores, sample size, baseline, methodology/date, applicable confidence intervals and limitations.
 - [ ] Compare agents on identical tasks, inputs, criteria, budgets and comparable tools.
-- [ ] Preserve Lab neutrality and no-promotion authority.
+- [x] Preserve Lab neutrality and no-promotion authority.
 
 ### 5. Receiver-side revalidation
 - [ ] Receiver independently validates patches, knowledge, hypotheses, artifacts and research results.
@@ -70,7 +70,7 @@ Source: complete 20-page Owner plan supplied in this conversation. `[x]` means t
 - [ ] Compatible task, role, routing, evidence, transfer, provenance and evaluation-result contracts across Genesis and Reverse.
 - [ ] Lab independently evaluates agents, routing, roles, transfers and evidence and reports discrepancies.
 - [ ] One versioned shared contract; no duplicate protocol implementations.
-- [ ] Preserve independent Genesis/Reverse architectures and evolution engines.
+- [x] Preserve independent Genesis/Reverse architectures and evolution engines.
 - [ ] Keep private Aether-data contents private; never copy them to public repositories.
 
 ### 8. Verification
@@ -81,9 +81,9 @@ Source: complete 20-page Owner plan supplied in this conversation. `[x]` means t
 ### 9. Safety
 - [ ] Production self-evolution remains disabled.
 - [ ] Test-evolution remains disabled absent separate authorization.
-- [ ] No automatic candidate promotion to live `main`.
+- [x] No automatic candidate promotion to live `main`.
 - [ ] Preserve secrets/permissions, security gates, fail-closed behavior, retention limits and private-data boundaries.
-- [ ] New mechanisms remain in authorized isolated/shadow mode; no authority inferred from implementation.
+- [x] New mechanisms remain in authorized isolated/shadow mode; no authority inferred from implementation.
 
 ### 10. Ordered project phases
 - [ ] 1. Full four-repository audit.
@@ -127,8 +127,8 @@ Source: complete 20-page Owner plan supplied in this conversation. `[x]` means t
 - [ ] Implement reproducible paired whole-agent benchmarks, calibrated ECI, baselines, sample-size/confidence reporting and limitations.
 - [ ] Independently validate MR0–MR3 decisions, role contracts, real handoffs, receiver validation and evidence completeness.
 - [ ] Complete fresh exact-SHA verification for both Arena directions and the uninterrupted 72-hour GREEN qualification; do not infer qualification from aligned paths or a successful component workflow.
-- [ ] Preserve Stage B NO-GO and project-specific candidate execution trust policy.
-- [ ] Complete `python -m pytest -q` and `ruff check .` and required CI on the final SHA.
+- [x] Preserve Stage B NO-GO and project-specific candidate execution trust policy.
+- [x] Complete `python -m pytest -q` and `ruff check .` and required CI on the final SHA.
 
 **Current verified baseline:** `main` was `fcd478b3581253d59282a42a3397584d78ec3fdf` before this NEXT.md addition.
 
