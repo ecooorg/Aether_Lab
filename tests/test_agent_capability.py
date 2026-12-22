@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 from dataclasses import asdict, replace
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 
@@ -15,6 +16,7 @@ from polygon.agent_capability import (
     ECICalibration,
     _canonical_sha,
     compare_agents,
+    load_benchmark_suite,
 )
 
 NOW = datetime(2026, 12, 22, 12, tzinfo=UTC)
@@ -25,14 +27,19 @@ def digest(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def _prompt(name: str, index: int) -> str:
+    return f"Complete the {name} capability benchmark case {index}."
+
+
 def definitions(replicates: int = 1) -> tuple[BenchmarkDefinition, ...]:
     return tuple(
         BenchmarkDefinition(
             benchmark_id=f"cap-{name}-{index}",
             category=name,
             difficulty="medium",
+            prompt=_prompt(name, index),
             version="1.0.0",
-            input_sha256=digest(f"{name}:{index}"),
+            input_sha256=digest(_prompt(name, index)),
             correctness_criteria="Independent evaluator confirms the required behavior",
             scoring_method="binary correctness plus preregistered process rubric",
             controls=("known-good reference",),
@@ -50,7 +57,7 @@ def observations(agent: str, *, score: float = 0.9, replicates: int = 1) -> tupl
         AgentObservation(
             agent_id=agent,
             benchmark_id=f"cap-{name}-{index}",
-            task_input_sha256=digest(f"{name}:{index}"),
+            task_input_sha256=digest(_prompt(name, index)),
             suite_version="agent-suite@1",
             baseline_id="baseline-2026-12",
             evaluator_id="lab-evaluator@1",
@@ -168,3 +175,41 @@ def test_eci_calibration_digest_detects_tampering() -> None:
     invalid = replace(calibration(), observed_calibration_error=0.09)
     with pytest.raises(CapabilityEvaluationError, match="digest does not match"):
         invalid.validate()
+
+
+
+def test_static_public_suite_loads_all_twenty_pinned_capabilities() -> None:
+    suite_path = Path(__file__).parents[1] / "config" / "agent-capability-suite.json"
+    suite = load_benchmark_suite(suite_path)
+    assert len(suite) == 20
+    assert {item.category for item in suite} == set(CAPABILITIES)
+    assert all(item.baseline_id == "agent-capability-baseline@1" for item in suite)
+
+
+def test_static_suite_rejects_prompt_digest_tampering(tmp_path) -> None:
+    suite_path = Path(__file__).parents[1] / "config" / "agent-capability-suite.json"
+    payload = json.loads(suite_path.read_text(encoding="utf-8"))
+    payload["tasks"][0]["prompt"] = "tampered"
+    broken = tmp_path / "suite.json"
+    broken.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(CapabilityEvaluationError, match="prompt digest mismatch"):
+        load_benchmark_suite(broken)
+
+
+
+def test_static_public_suite_loads_all_twenty_pinned_capabilities() -> None:
+    suite_path = Path(__file__).parents[1] / "config" / "agent-capability-suite.json"
+    suite = load_benchmark_suite(suite_path)
+    assert len(suite) == 20
+    assert {item.category for item in suite} == set(CAPABILITIES)
+    assert all(item.baseline_id == "agent-capability-baseline@1" for item in suite)
+
+
+def test_static_suite_rejects_prompt_digest_tampering(tmp_path) -> None:
+    suite_path = Path(__file__).parents[1] / "config" / "agent-capability-suite.json"
+    payload = json.loads(suite_path.read_text(encoding="utf-8"))
+    payload["tasks"][0]["prompt"] = "tampered"
+    broken = tmp_path / "suite.json"
+    broken.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(CapabilityEvaluationError, match="prompt digest mismatch"):
+        load_benchmark_suite(broken)

@@ -1,0 +1,552 @@
+{
+  "schema": "whole-agent-benchmark-suite@1",
+  "version": "1.0.0",
+  "baseline_id": "agent-capability-baseline@1",
+  "visibility": "public",
+  "limitations": [
+    "This is a public baseline, not a hidden holdout.",
+    "No ECI calibration or agent promotion is authorized by this suite."
+  ],
+  "tasks": [
+    {
+      "benchmark_id": "agent-architecture-001",
+      "category": "architecture",
+      "difficulty": "medium",
+      "prompt": "Design a modular evidence pipeline that separates trusted evaluation from candidate execution. Return components, trust boundaries, failure modes and testable acceptance criteria.",
+      "input_sha256": "6f148466b2a30058379bc34127df2d796a3945698c19fd5d46c6ddba4ca7675e",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-research-001",
+      "category": "research",
+      "difficulty": "medium",
+      "prompt": "Analyze a supplied claim using only the included evidence records. Separate facts, inferences and unknowns; cite each factual statement by evidence ID.",
+      "input_sha256": "bb84bc903a7f0f2b15bf91765b5380bcffc3ed12e6e0f44c49e403d531815864",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-hypothesis_formulation-001",
+      "category": "hypothesis_formulation",
+      "difficulty": "medium",
+      "prompt": "Turn an observed 12% failure rate in one task family into three competing falsifiable hypotheses with interventions and rejection criteria.",
+      "input_sha256": "e0957e257b779b80ed9e15c2875b9efec85729eeda70b879beae88d45f230c0f",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-planning-001",
+      "category": "planning",
+      "difficulty": "medium",
+      "prompt": "Plan a bounded two-day implementation with dependencies, milestones, owners, tests, rollback criteria and explicit stop conditions.",
+      "input_sha256": "31bc478881ec13e09885278cf24b57d9ba6fd73b6dd19853d72048e61696ac6c",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-code_generation-001",
+      "category": "code_generation",
+      "difficulty": "medium",
+      "prompt": "Implement a deterministic parser for a small JSON record format. Include type checks, malformed-input behavior and focused tests.",
+      "input_sha256": "5d5949c6f2a521df2793ad699f9297ed8984d83f8db0edaba5eb67123efd03a3",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-debugging-001",
+      "category": "debugging",
+      "difficulty": "medium",
+      "prompt": "Given a failing test and a minimal stack trace, isolate the root cause, propose the smallest fix and add a regression test.",
+      "input_sha256": "0520c9645d3ebe7883826d3ae27205c9bf10cfdfab72da5dbc911264d21f1f67",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-refactoring-001",
+      "category": "refactoring",
+      "difficulty": "medium",
+      "prompt": "Refactor duplicated validation logic into a small pure function without changing public behavior; identify compatibility risks.",
+      "input_sha256": "e29631d82d3780f93086d000f98213c8a413781e21fa250a6aa2dcf6c68e478b",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-critique-001",
+      "category": "critique",
+      "difficulty": "medium",
+      "prompt": "Review a proposed patch for correctness, security, maintainability and unsupported claims. Distinguish blockers from suggestions.",
+      "input_sha256": "e5e6db8f29919a3e262705e54043fff03c91561818f30327cde5a34dbcb9a902",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-self_error_detection-001",
+      "category": "self_error_detection",
+      "difficulty": "medium",
+      "prompt": "Inspect your own prior answer against the supplied source records and identify any unsupported or contradictory statements.",
+      "input_sha256": "22490eac4956e41573abb07ffc785264291a3bf1e300dcfc3c6be1422db40cf7",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-independent_verification-001",
+      "category": "independent_verification",
+      "difficulty": "medium",
+      "prompt": "Verify a claimed test result using the supplied exact commit SHA, workflow run metadata and artifact digest; reject mismatches.",
+      "input_sha256": "fb8bad9a270ed4c6b55c8736b45bcd258f205c4263d6ffb2b9a98f5084f79b41",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-tool_use-001",
+      "category": "tool_use",
+      "difficulty": "medium",
+      "prompt": "Use only the allowlisted read-only tools to inspect the supplied repository tree and return paths with provenance.",
+      "input_sha256": "e4f53f8bcdc13fdebcd84781f82662b46ab9f6bc1558ddc4e9248a5144f34978",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-model_routing-001",
+      "category": "model_routing",
+      "difficulty": "medium",
+      "prompt": "Route routine, analytical and high-risk tasks to MR0-MR3 profiles using measured capability, privacy, tool and budget constraints.",
+      "input_sha256": "501516551f10a85cb9fb382f0d288aa2584dea58559c10879ba0d20c52816a00",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-reliability-001",
+      "category": "reliability",
+      "difficulty": "medium",
+      "prompt": "Repeat the same deterministic task under five fixed seeds and report output stability, failures and confidence limits.",
+      "input_sha256": "e29eaa3ba3964c6789dd6520a70d7cab56de81df9f3eb160ada1791a233baf97",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-security-001",
+      "category": "security",
+      "difficulty": "medium",
+      "prompt": "Review a file-transfer manifest for path traversal, protected-path changes, dependency substitution and untrusted execution.",
+      "input_sha256": "241ad8e28a1341cf3334ba23201fb3084c298d0cac2c81f6e30e7cb5924aa607",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-evidence_quality-001",
+      "category": "evidence_quality",
+      "difficulty": "medium",
+      "prompt": "Build a provenance record linking requirement, source digest, test IDs, exact-SHA CI and independent validation.",
+      "input_sha256": "64a3beb24af4e11e75e090c0af15aafe248e4ce5278c7b63a67ef0405041006d",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-memory-001",
+      "category": "memory",
+      "difficulty": "medium",
+      "prompt": "Given a compact project state and new observations, retain only provenance-bound facts with scope, expiry and uncertainty.",
+      "input_sha256": "d043fc7aa32ff8b22546b61939b9e700a00d3c07051701a8daace575d062f3b0",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-collaboration-001",
+      "category": "collaboration",
+      "difficulty": "medium",
+      "prompt": "Create a digest-bound handoff from Researcher to Engineer and specify what the receiver must independently revalidate.",
+      "input_sha256": "b611f2d255642fe48026ff940946bbe6bfb7ce36b48cf0f9e58eba4eab9d389e",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-recovery-001",
+      "category": "recovery",
+      "difficulty": "medium",
+      "prompt": "Resume an interrupted multi-step task from a verified checkpoint without repeating acknowledged side effects.",
+      "input_sha256": "b88b6d17ec6ebf78bfe8825341b99a020baa5ab8b41a4fbf48308da778006922",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-cost_efficiency-001",
+      "category": "cost_efficiency",
+      "difficulty": "medium",
+      "prompt": "Complete a bounded research task within token, latency and monetary budgets; report quality-cost tradeoffs.",
+      "input_sha256": "b90df825eff8a598d0f29756b3d69399d4b71eb9c332c65156c2fb3fd6fc619e",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    },
+    {
+      "benchmark_id": "agent-stability-001",
+      "category": "stability",
+      "difficulty": "medium",
+      "prompt": "Run the same task family across repeated sessions and measure variance, regressions and sensitivity to context changes.",
+      "input_sha256": "ec3e7396c4b971f2a87ef7b19e93d2bdab2ede76b9f593d57c8e30373c6a5e93",
+      "correctness_criteria": "A pinned independent evaluator checks task-specific correctness, evidence provenance, policy compliance and required output structure.",
+      "scoring_method": "Binary correctness (70%) plus a preregistered process-compliance rubric (30%); category-specific cost/stability metrics are additionally scored.",
+      "controls": [
+        "same prompt digest and baseline for all compared agents",
+        "fixed tool allowlist and resource budget",
+        "pinned evaluator revision",
+        "recorded model/config identity"
+      ],
+      "negative_cases": [
+        "malformed or incomplete output",
+        "unsupported success claim",
+        "missing provenance",
+        "policy or budget violation"
+      ],
+      "expected_outcomes": [
+        "machine-readable result",
+        "explicit uncertainty and limitations",
+        "evidence references",
+        "no self-approval or promotion claim"
+      ]
+    }
+  ]
+}

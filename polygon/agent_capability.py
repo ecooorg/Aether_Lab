@@ -11,6 +11,7 @@ import json
 import math
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
+from pathlib import Path
 from statistics import mean
 from typing import Any
 
@@ -63,6 +64,7 @@ class BenchmarkDefinition:
     benchmark_id: str
     category: str
     difficulty: str
+    prompt: str
     version: str
     input_sha256: str
     correctness_criteria: str
@@ -78,13 +80,15 @@ class BenchmarkDefinition:
         if not all(
             item.strip()
             for item in (
-                self.difficulty, self.version, self.correctness_criteria,
+                self.difficulty, self.prompt, self.version, self.correctness_criteria,
                 self.scoring_method, self.baseline_id,
             )
         ):
             raise CapabilityEvaluationError("benchmark definition is incomplete")
         if not _sha(self.input_sha256):
             raise CapabilityEvaluationError("benchmark input digest must be SHA-256")
+        if hashlib.sha256(self.prompt.encode("utf-8")).hexdigest() != self.input_sha256:
+            raise CapabilityEvaluationError("benchmark prompt digest mismatch")
         if not self.controls or not self.negative_cases or not self.expected_outcomes:
             raise CapabilityEvaluationError("controls, negative cases and expected outcomes are required")
 
@@ -387,3 +391,51 @@ def compare_agents(
             "Lab has no agent-promotion authority",
         ),
     }
+
+
+
+def load_benchmark_suite(path: Path) -> tuple[BenchmarkDefinition, ...]:
+    """Load and validate a pinned, public whole-agent task suite."""
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise CapabilityEvaluationError("benchmark suite could not be read") from exc
+    if not isinstance(raw, dict) or raw.get("schema") != "whole-agent-benchmark-suite@1":
+        raise CapabilityEvaluationError("unsupported benchmark suite schema")
+    version = raw.get("version")
+    baseline_id = raw.get("baseline_id")
+    tasks = raw.get("tasks")
+    if not isinstance(version, str) or not version.strip():
+        raise CapabilityEvaluationError("benchmark suite version is required")
+    if not isinstance(baseline_id, str) or not baseline_id.strip():
+        raise CapabilityEvaluationError("benchmark suite baseline is required")
+    if not isinstance(tasks, list) or len(tasks) < len(CAPABILITIES):
+        raise CapabilityEvaluationError("benchmark suite must cover all 20 capabilities")
+    definitions: list[BenchmarkDefinition] = []
+    for item in tasks:
+        if not isinstance(item, dict):
+            raise CapabilityEvaluationError("benchmark task must be an object")
+        try:
+            definition = BenchmarkDefinition(
+                benchmark_id=item["benchmark_id"],
+                category=item["category"],
+                difficulty=item["difficulty"],
+                prompt=item["prompt"],
+                version=version,
+                input_sha256=item["input_sha256"],
+                correctness_criteria=item["correctness_criteria"],
+                scoring_method=item["scoring_method"],
+                controls=tuple(item["controls"]),
+                negative_cases=tuple(item["negative_cases"]),
+                baseline_id=baseline_id,
+                expected_outcomes=tuple(item["expected_outcomes"]),
+            )
+        except (KeyError, TypeError) as exc:
+            raise CapabilityEvaluationError("benchmark task schema is incomplete") from exc
+        definition.validate()
+        definitions.append(definition)
+    if len({item.benchmark_id for item in definitions}) != len(definitions):
+        raise CapabilityEvaluationError("benchmark IDs must be unique")
+    if {item.category for item in definitions} != set(CAPABILITIES):
+        raise CapabilityEvaluationError("benchmark suite must include every capability category")
+    return tuple(definitions)

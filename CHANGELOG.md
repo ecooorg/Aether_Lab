@@ -1,3 +1,7 @@
+## 0.14.25 — Add pinned 20-capability public benchmark suite
+
+Added a versioned public task suite covering all 20 whole-agent capability categories, with per-prompt SHA-256 binding, common controls, negative cases, scoring criteria and expected outcomes. Added a loader that fails closed on malformed schema, missing categories, duplicate IDs or prompt tampering. No ECI calibration or agent-promotion authority is added.
+
 ## 0.14.24 — Align calibrated ECI test expectation and agent review version
 
 Corrected the expected ECI from 90.0 to 96.4 to reflect the declared result/process composite plus explicit cost-efficiency and stability category scoring. Updated the AGENTS.md reviewed release marker. Calibration remains gated by five observations per category and an independent digest-validated artifact.

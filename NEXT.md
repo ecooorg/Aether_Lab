@@ -134,3 +134,8 @@ Source: complete 20-page Owner plan supplied in this conversation. `[x]` means t
 
 ## Cross-agent receipt continuity
 - [x] `ops/arena/receipt_continuity.py` verifies Reverse and Genesis target manifests, APPLIED chains, private result/patch hashes, evaluator provenance, independent post-check hashes and baseline/result tree digests. `.github/workflows/arena.yml` runs the verifier before evaluation and retains only a hash-only report. Lab CI run `51118372157` passed on SHA `3d9f6b51117412940886b8bc8b4d5375bf749a19`; Arena phase-0 run `51117067400` on SHA `9a146e8479d1c9342b3f01c10d046a9862df9946` emitted a green report (two legacy non-applied Genesis receipts; zero applied receipts). Package 2 still requires a fresh accepted round and both-direction post-check evidence.
+
+
+## Whole-agent public benchmark suite — partial
+
+Added `config/agent-capability-suite.json` with one pinned public task for each of the 20 capability categories and SHA-256 prompt digests. `load_benchmark_suite` validates schema, category coverage, unique IDs and prompt integrity. This is a public baseline, not a hidden holdout; no live Genesis/Reverse agent execution, ECI calibration or promotion is authorized.
