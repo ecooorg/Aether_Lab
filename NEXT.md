@@ -128,3 +128,6 @@ Source: complete 20-page Owner plan supplied in this conversation. `[x]` means t
 - [ ] Complete `python -m pytest -q` and `ruff check .` and required CI on the final SHA.
 
 **Current verified baseline:** `main` was `fcd478b3581253d59282a42a3397584d78ec3fdf` before this NEXT.md addition.
+
+## Cross-agent receipt continuity
+- [ ] `ops/arena/receipt_continuity.py` verifies Reverse and Genesis target manifests, APPLIED chains, private result/patch hashes, evaluator provenance, independent post-check hashes and baseline/result tree digests. `.github/workflows/arena.yml` runs the verifier before evaluation and retains only the hash-only report; exact-SHA Lab CI remains pending.

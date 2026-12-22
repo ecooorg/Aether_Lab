@@ -52,6 +52,14 @@ jobs:
           sparse-checkout: arena_target
           token: ${{ secrets.ECOOORG_READ_TOKEN }}
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ecooorg/Aether-data
+          ref: main
+          path: aether-data
+          sparse-checkout: arena
+          token: ${{ secrets.ECOOORG_DATA_TOKEN }}
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -65,6 +73,19 @@ jobs:
           if [ "$MODE" = "round" ] && [ "$enabled" != "True" ]; then echo "run=no" >> "$GITHUB_OUTPUT"; echo "::notice::arena is disabled in config/arena.json"; else echo "run=yes" >> "$GITHUB_OUTPUT"; fi
           # owner decision 2026-12-21: at a size limit the arena pauses and waits for the owner
           if ! python scripts/size_limits.py; then echo "run=no" >> "$GITHUB_OUTPUT"; echo "::warning::paused by a size limit"; fi
+      - name: Verify cross-agent receipt continuity (read-only)
+        if: steps.gate.outputs.run == 'yes'
+        run: |
+          python ops/arena/receipt_continuity.py --data aether-data --reverse reverse/arena_target --genesis genesis/arena_target --out arena-continuity.json
+          cat arena-continuity.json
+      - name: Retain hash-only receipt continuity evidence
+        if: always() && hashFiles('arena-continuity.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: arena-receipt-continuity
+          path: arena-continuity.json
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Pull twin patches (lab-arena-patches artifacts)
         if: steps.gate.outputs.run == 'yes' && env.MODE == 'round'
         env:

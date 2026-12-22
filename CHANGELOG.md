@@ -1,3 +1,7 @@
+## 0.14.13 — Independent cross-agent receipt continuity verifier
+
+Added a read-only verifier for both receiver manifests, current tree digests, APPLIED receipt chains, private Lab result/patch hashes, evaluator provenance and canonical independent post-check hashes. The Lab Arena workflow runs it before evaluation and retains a hash-only report. Legacy non-applied rounds are reported; any unverified applied mutation fails closed. No project target or promotion state is modified.
+
 # Changelog
 
 ## 0.14.12 — Add Owner-plan execution checklist

@@ -159,7 +159,7 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 
 ### Mission
 
-Last reviewed against lab version **0.14.12**.
+Last reviewed against lab version **0.14.13**.
 
 Aether Lab is the single neutral proving ground for two competing self-improving architectures, `ecooorg/Aether_Reverse` and `ecooorg/Aether_Genesis`. The lab owns tasks, the evaluator, candidate isolation and the evidence ledger. Both projects are tested here on the same tasks by the same judge so that the Owner can assess comparative evidence through AI chat. Do not merge or standardize the independent agent mechanisms; the Owner's decision is communicated only through AI chat. Long-term goal of the ecosystem: a system with motivation, initiative and pseudo-consciousness; the lab supplies the evidence for that work, not the claims.
 
@@ -195,7 +195,7 @@ Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`, frozen and arc
 - `polygon/evaluate.py` — end-to-end evaluation of one submission.
 - `polygon/publish.py`, `polygon/status.py`, `.github/workflows/lab-intake.yml` — intake, re-chaining onto the `data/lab-ledger` store (`evidence.jsonl`, `status.json`).
 - `polygon/gemini.py`, `polygon/strategy.py`, `polygon/propose.py`, `config/conductor.json`, `.github/workflows/lab-session.yml`, `lab-watchdog.yml` — hourly proposer sessions (Gemini keys only in the propose job).
-- `polygon/collect.py`, `polygon/export.py` — pull intake: `ops/pull_submissions.py` downloads the projects' `lab-submissions` artifacts of their submission workflows (`intake_workflow`); `data/lab-ledger/tasks.json` (`lab-tasks@1`) is the local working copy of the private Aether-data task contract, materialized by the Lab store adapter. It is not a public raw URL. The Reverse-side adapters still reference the retired public `Aether_Lab/data/lab-ledger/` URL, which no longer exists; treat Reverse-to-Lab task/feedback reads as unavailable until those adapters are migrated to authenticated private-store access.
+- `polygon/collect.py`, `polygon/export.py` — pull intake: `ops/pull_submissions.py` downloads the projects' `lab-submissions` artifacts of their submission workflows (`intake_workflow`); `data/lab-ledger/tasks.json` (`lab-tasks@1`) is the local working copy of the private Aether-data task contract, materialized by the Lab store adapter. It is not a public raw URL. Reverse task/feedback readers now use only the mounted private store from `AETHER_LAB_LEDGER_DIR`; submission and pulse workflows perform read-only sparse checkout of private `Aether-data` using `ECOOORG_DATA_TOKEN` with `persist-credentials: false`. Missing store, permission denial, path escape and symlink escape fail closed; no public raw-URL fallback exists.
 - `cognitive/` — the Aether Cognitive Engine (ACE), imported from Cognitive_Lab with its full history; its own checks run in CI from that folder. `polygon/ace_bridge.py` makes ACE a lab generator (kind `search`).
 - `polygon/solve_tasks.py` — task family `solve` (correctness only, wider syntax policy, hidden inputs drawn per run); novelty there is the first acceptance per project.
 - `polygon/compare.py` — `compare.json` in `data/lab-ledger`: per project, generator and task family; `config/cycles.json` names comparison windows, each published as `compare-<cycle>.json` (C5.1).
