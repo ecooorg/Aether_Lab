@@ -146,6 +146,8 @@ def _tree_digest(root: Path) -> str:
         relative = item.relative_to(root).as_posix()
         if any(part in {".git", "__pycache__"} for part in item.relative_to(root).parts):
             continue
+        if relative == "APPLIED.json":
+            continue  # receipt is bound to this digest and must not hash itself
         if item.is_symlink():
             raise ValueError("symlink_in_candidate_tree:" + relative)
         if item.is_file():
