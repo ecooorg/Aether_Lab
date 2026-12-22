@@ -43,3 +43,16 @@ def test_self_improvement_mirror_is_complete_and_traceable() -> None:
     for path in manifest["shared_files"]:
         assert (ROOT / path).is_file()
         assert Path(path).name in index
+
+
+def test_lab_docs_describe_private_operational_stores_and_public_data_boundary():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    readme = (root / "data" / "README.md").read_text(encoding="utf-8")
+    index = (root / "docs" / "INDEX.md").read_text(encoding="utf-8")
+    project = (root / "README.md").read_text(encoding="utf-8")
+    assert "Aether-data/lab/lab-ledger/" in readme
+    assert "ops/store.py" in readme
+    assert "Aether-data is the private operational data and archival store" in index
+    assert "data/lab-ledger/" not in project

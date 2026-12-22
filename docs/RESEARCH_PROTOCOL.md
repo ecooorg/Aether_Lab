@@ -1,6 +1,6 @@
 # Research protocol
 
-Rules by which Aether Lab answers one question: did a participant really do better than another under comparable conditions? Adopted after the external audit of 2026-12-14 (`archive/Aether_Lab_Audit.md`).
+Rules by which Aether Lab answers one question: did a participant really do better than another under comparable conditions. This is the current Lab-specific evaluation protocol; dated audit reports and phase snapshots are historical evidence, not operating instructions.
 
 ## Roles
 
@@ -14,7 +14,7 @@ An experiment is one evaluated submission. It succeeds when the verdict is `acce
 
 ## Evidence and provenance
 
-Every record binds: task id and digest, candidate sha256 and structural digest, project, commit, class, generator (kind, name, cost, strategy), prediction, evaluator version, hidden-input seed and validation scope, environment (Python, platform, runner, run id, lab commit), verdict and reasons, benchmark summary per input set. Submissions from projects also carry provenance written by the lab, never taken from the file: repository, ref `main` and the confirmation that the commit is in the history of `main` (GitHub compare). A submission whose commit is not on `main` is refused; when GitHub cannot be asked, the file waits for the next session instead of being evaluated unverified. Manual intake applies the same check. Accepted sources are stored under `candidates/` on `lab-ledger`. The ledger is hash-chained and append-only; publication re-chains fresh records and decides novelty once.
+Every record binds: task id and digest, candidate sha256 and structural digest, project, commit, class, generator (kind, name, cost, strategy), prediction, evaluator version, hidden-input seed and validation scope, environment (Python, platform, runner, run id, lab commit), verdict and reasons, benchmark summary per input set. Submissions from projects also carry provenance written by the lab, never taken from the file: repository, ref `main` and the confirmation that the commit is in the history of `main` (GitHub compare). A submission whose commit is not on `main` is refused; when GitHub cannot be asked, the file waits for the next session instead of being evaluated unverified. Manual intake applies the same check. Accepted sources are stored under `candidates/` in the private `Aether-data/lab/lab-ledger/` store. Lab workflows use `ops/store.py` to materialize a local `data/lab-ledger/` working copy and safely write it back. The private ledger is hash-chained and append-only; publication re-chains fresh records and decides novelty once.
 
 ## Correctness
 
@@ -34,11 +34,11 @@ All participants see the same tasks (`tasks.json`), the same judge and the same 
 
 ## Reproduction
 
-Every verdict can be replayed: lab commit, task digest, candidate source, seed and environment are recorded. The workflow logs are kept on `workflow-logs`.
+Every verdict can be replayed: lab commit, task digest, candidate source, seed and environment are recorded. Workflow logs are archived in private `Aether-data/logs/Aether_Lab/workflow-logs/`; there is no `workflow-logs` data branch.
 
 ## Limits
 
-The isolation is a development boundary, not a hostile-code sandbox. Branch protection of `main`, `lab-ledger` and `workflow-logs` is an owner setting; until it is on, the hash chain detects edits but cannot prevent a full rewrite. External checkpoints of the chain head are not implemented yet.
+The isolation is a development boundary, not a hostile-code sandbox. Lab and ACE stores are folders in private Aether-data, not branches. Daily signed chain-head checkpoints are stored under `Aether-data/lab/lab-ledger/checkpoints/` and verified against earlier checkpoints. The hash chain and checkpoints provide tamper evidence; they do not replace GitHub branch protection.
 
 ## Promotion
 

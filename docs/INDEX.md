@@ -1,6 +1,6 @@
 # Documentation map
 
-Read `AGENTS.md` first. Shared Core v5 defines the four-repository synchronization contract.
+Read `AGENTS.md` first. Shared Core v6 defines the four-repository synchronization contract.
 
 | Topic | Authoritative document |
 |---|---|
@@ -19,4 +19,4 @@ Read `AGENTS.md` first. Shared Core v5 defines the four-repository synchronizati
 | Bounded cross-arena twin trial and continuity | [ARENA.md](ARENA.md), [CONTINUITY.md](CONTINUITY.md) |
 | Owner-requested strategic proposals (non-normative) | [STRATEGIC_EVOLUTION_INJECTIONS.md](STRATEGIC_EVOLUTION_INJECTIONS.md) |
 
-These documents define target behavior and are the sole normative source for self-improvement architecture. Implementation status is repository-specific and requires exact code, tests and CI evidence. Historical Lab phase plans and dated findings are preserved only in private Aether-data/archive/superseded-docs/Aether_Lab/; do not use them as current status or instructions. Aether-data is archival only; Aether Lab is a neutral evaluator without promotion authority.
+These documents define target behavior and are the sole normative source for self-improvement architecture. Implementation status is repository-specific and requires exact code, tests and CI evidence. Historical Lab phase plans and dated findings are preserved only in private Aether-data/archive/superseded-docs/Aether_Lab/; do not use them as current status or instructions. Aether-data is the private operational data and archival store used by authorized workflows in the project repositories; no application code or GitHub Actions workflow runs inside it. Aether Lab is a neutral evaluator without agent-promotion authority.
