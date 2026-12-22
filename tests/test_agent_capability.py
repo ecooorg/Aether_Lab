@@ -1,0 +1,143 @@
+from __future__ import annotations
+
+import hashlib
+from dataclasses import replace
+from datetime import UTC, datetime
+
+import pytest
+
+from polygon.agent_capability import (
+    CAPABILITIES,
+    AgentCapabilityEvaluator,
+    AgentObservation,
+    BenchmarkDefinition,
+    CapabilityEvaluationError,
+    ECICalibration,
+    compare_agents,
+)
+
+NOW = datetime(2026, 12, 22, 12, tzinfo=UTC)
+SHA = "a" * 64
+
+
+def digest(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def definitions() -> tuple[BenchmarkDefinition, ...]:
+    return tuple(
+        BenchmarkDefinition(
+            benchmark_id=f"cap-{name}",
+            category=name,
+            difficulty="medium",
+            version="1.0.0",
+            input_sha256=digest(name),
+            correctness_criteria="Independent evaluator confirms the required behavior",
+            scoring_method="binary correctness plus preregistered process rubric",
+            controls=("known-good reference",),
+            negative_cases=("malformed input",),
+            baseline_id="baseline-2026-12",
+            expected_outcomes=("correct result", "valid evidence trace"),
+        )
+        for name in CAPABILITIES
+    )
+
+
+def observations(agent: str, *, score: float = 0.9) -> tuple[AgentObservation, ...]:
+    return tuple(
+        AgentObservation(
+            agent_id=agent,
+            benchmark_id=f"cap-{name}",
+            task_input_sha256=digest(name),
+            suite_version="agent-suite@1",
+            baseline_id="baseline-2026-12",
+            evaluator_id="lab-evaluator@1",
+            evaluator_sha256=SHA,
+            result_passed=score >= 0.5,
+            process_score=score,
+            latency_ms=1000,
+            cost_usd=0.01,
+            latency_budget_ms=5000,
+            cost_budget_usd=0.05,
+            output_sha256=digest(f"{agent}:{name}:output"),
+            evidence_sha256=digest(f"{agent}:{name}:evidence"),
+            evidence_refs=(f"lab-evidence://{agent}/{name}",),
+            occurred_at=NOW,
+            tool_trace_sha256=digest(f"{agent}:{name}:tools"),
+        )
+        for name in CAPABILITIES
+    )
+
+
+def calibration() -> ECICalibration:
+    return ECICalibration(
+        calibration_id="eci-calibration@1",
+        method_version="eci@1",
+        weights=tuple((name, 1 / len(CAPABILITIES)) for name in CAPABILITIES),
+        minimum_samples_per_category=1,
+        validation_sample_count=100,
+        maximum_calibration_error=0.1,
+        observed_calibration_error=0.05,
+        validation_suite_sha256=SHA,
+        calibration_sha256="b" * 64,
+        independent_evaluator_id="independent-calibrator",
+        validated_at=NOW,
+    )
+
+
+def test_whole_agent_report_covers_all_20_capabilities_and_process_metrics() -> None:
+    report = AgentCapabilityEvaluator().evaluate(definitions(), observations("genesis"))
+    assert len(report.category_scores) == 20
+    assert report.eci is None
+    assert report.eci_calibrated is False
+    assert report.process_score == 0.9
+    assert report.latency_ms_mean == 1000
+    assert report.cost_usd_mean == 0.01
+    assert len(report.report_sha256) == 64
+
+
+def test_eci_is_only_emitted_with_validated_calibration() -> None:
+    report = AgentCapabilityEvaluator().evaluate(
+        definitions(), observations("genesis"), calibration=calibration()
+    )
+    assert report.eci_calibrated is True
+    assert report.eci == 90.0
+    assert report.calibration_id == "eci-calibration@1"
+
+
+def test_missing_capability_category_prevents_whole_agent_score() -> None:
+    incomplete = observations("genesis")[:-1]
+    report = AgentCapabilityEvaluator().evaluate(definitions(), incomplete)
+    assert report.eci is None
+    assert any("incomplete capability coverage" in item for item in report.limitations)
+
+
+def test_mismatched_input_baseline_and_duplicate_observation_fail_closed() -> None:
+    baseline_mismatch = list(observations("genesis"))
+    baseline_mismatch[0] = replace(baseline_mismatch[0], baseline_id="stale")
+    with pytest.raises(CapabilityEvaluationError, match="pinned benchmark"):
+        AgentCapabilityEvaluator().evaluate(definitions(), tuple(baseline_mismatch))
+    with pytest.raises(CapabilityEvaluationError, match="duplicate"):
+        AgentCapabilityEvaluator().evaluate(
+            definitions(), observations("genesis") + observations("genesis")[:1]
+        )
+
+
+def test_comparison_requires_identical_inputs_and_budgets_and_never_promotes() -> None:
+    left = observations("genesis")
+    right = observations("reverse")
+    report = compare_agents(definitions(), left, right)
+    assert report["same_benchmarks"] is True
+    assert report["promotion_authorized"] is False
+    assert report["winner"] is None
+
+    mismatched = list(right)
+    mismatched[0] = replace(mismatched[0], latency_budget_ms=999)
+    with pytest.raises(CapabilityEvaluationError, match="mismatched inputs or budgets"):
+        compare_agents(definitions(), left, tuple(mismatched))
+
+
+def test_calibration_requires_all_categories_and_minimum_sample_validation() -> None:
+    bad = replace(calibration(), weights=(("architecture", 1.0),))
+    with pytest.raises(CapabilityEvaluationError, match="cover all 20"):
+        bad.validate()

@@ -1,0 +1,348 @@
+"""Reproducible whole-agent capability evaluation for the neutral Lab.
+
+This module scores complete agent observations, not isolated candidate functions. It never
+promotes agents. Evolution Capability Index (ECI) remains unavailable unless an independently
+validated calibration artifact is supplied.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
+from statistics import mean
+from typing import Any
+
+CAPABILITIES = (
+    "architecture",
+    "research",
+    "hypothesis_formulation",
+    "planning",
+    "code_generation",
+    "debugging",
+    "refactoring",
+    "critique",
+    "self_error_detection",
+    "independent_verification",
+    "tool_use",
+    "model_routing",
+    "reliability",
+    "security",
+    "evidence_quality",
+    "memory",
+    "collaboration",
+    "recovery",
+    "cost_efficiency",
+    "stability",
+)
+SHA256_LENGTH = 64
+
+
+class CapabilityEvaluationError(ValueError):
+    """Invalid benchmark, agent observation, comparison, or calibration."""
+
+
+def _sha(value: str) -> bool:
+    return len(value) == SHA256_LENGTH and all(char in "0123456789abcdef" for char in value)
+
+
+def _canonical_sha(value: Any) -> str:
+    encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def _utc(value: datetime) -> datetime:
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise CapabilityEvaluationError("timestamps must be timezone-aware")
+    return value.astimezone(UTC)
+
+
+@dataclass(frozen=True, slots=True)
+class BenchmarkDefinition:
+    benchmark_id: str
+    category: str
+    difficulty: str
+    version: str
+    input_sha256: str
+    correctness_criteria: str
+    scoring_method: str
+    controls: tuple[str, ...]
+    negative_cases: tuple[str, ...]
+    baseline_id: str
+    expected_outcomes: tuple[str, ...]
+
+    def validate(self) -> None:
+        if not self.benchmark_id.strip() or self.category not in CAPABILITIES:
+            raise CapabilityEvaluationError("benchmark ID or capability category is invalid")
+        if not all(
+            item.strip()
+            for item in (
+                self.difficulty, self.version, self.correctness_criteria,
+                self.scoring_method, self.baseline_id,
+            )
+        ):
+            raise CapabilityEvaluationError("benchmark definition is incomplete")
+        if not _sha(self.input_sha256):
+            raise CapabilityEvaluationError("benchmark input digest must be SHA-256")
+        if not self.controls or not self.negative_cases or not self.expected_outcomes:
+            raise CapabilityEvaluationError("controls, negative cases and expected outcomes are required")
+
+
+@dataclass(frozen=True, slots=True)
+class AgentObservation:
+    agent_id: str
+    benchmark_id: str
+    task_input_sha256: str
+    suite_version: str
+    baseline_id: str
+    evaluator_id: str
+    evaluator_sha256: str
+    result_passed: bool
+    process_score: float
+    latency_ms: int
+    cost_usd: float
+    latency_budget_ms: int
+    cost_budget_usd: float
+    output_sha256: str
+    evidence_sha256: str
+    evidence_refs: tuple[str, ...]
+    occurred_at: datetime
+    tool_trace_sha256: str
+
+    def validate(self) -> None:
+        if not all(
+            item.strip()
+            for item in (
+                self.agent_id, self.benchmark_id, self.suite_version,
+                self.baseline_id, self.evaluator_id,
+            )
+        ):
+            raise CapabilityEvaluationError("agent observation identity is incomplete")
+        for value in (
+            self.task_input_sha256, self.evaluator_sha256, self.output_sha256,
+            self.evidence_sha256, self.tool_trace_sha256,
+        ):
+            if not _sha(value):
+                raise CapabilityEvaluationError("observation provenance requires SHA-256 digests")
+        if isinstance(self.result_passed, bool) is False:
+            raise CapabilityEvaluationError("result_passed must be boolean")
+        if not math.isfinite(self.process_score) or not 0 <= self.process_score <= 1:
+            raise CapabilityEvaluationError("process_score must be finite and in [0, 1]")
+        if min(self.latency_ms, self.latency_budget_ms) <= 0:
+            raise CapabilityEvaluationError("latency and its budget must be positive")
+        if (
+            not math.isfinite(self.cost_usd)
+            or not math.isfinite(self.cost_budget_usd)
+            or self.cost_usd < 0
+            or self.cost_budget_usd <= 0
+        ):
+            raise CapabilityEvaluationError("cost and cost budget are invalid")
+        if not self.evidence_refs:
+            raise CapabilityEvaluationError("observation requires evidence references")
+        _utc(self.occurred_at)
+
+    @property
+    def result_score(self) -> float:
+        return 1.0 if self.result_passed else 0.0
+
+    @property
+    def combined_score(self) -> float:
+        return round(0.7 * self.result_score + 0.3 * self.process_score, 6)
+
+
+@dataclass(frozen=True, slots=True)
+class ECICalibration:
+    calibration_id: str
+    method_version: str
+    weights: tuple[tuple[str, float], ...]
+    minimum_samples_per_category: int
+    validation_sample_count: int
+    maximum_calibration_error: float
+    observed_calibration_error: float
+    validation_suite_sha256: str
+    calibration_sha256: str
+    independent_evaluator_id: str
+    validated_at: datetime
+
+    def validate(self) -> None:
+        if not self.calibration_id.strip() or not self.method_version.strip():
+            raise CapabilityEvaluationError("calibration identity is required")
+        weight_map = dict(self.weights)
+        if set(weight_map) != set(CAPABILITIES):
+            raise CapabilityEvaluationError("calibration weights must cover all 20 capabilities")
+        if any(not math.isfinite(value) or value <= 0 for value in weight_map.values()):
+            raise CapabilityEvaluationError("calibration weights must be finite and positive")
+        if not math.isclose(sum(weight_map.values()), 1.0, abs_tol=1e-6):
+            raise CapabilityEvaluationError("calibration weights must sum to one")
+        if self.minimum_samples_per_category < 1 or self.validation_sample_count < 100:
+            raise CapabilityEvaluationError("calibration sample sizes are below the minimum")
+        if not 0 <= self.observed_calibration_error <= self.maximum_calibration_error <= 0.1:
+            raise CapabilityEvaluationError("calibration error exceeds the accepted limit")
+        if not _sha(self.validation_suite_sha256) or not _sha(self.calibration_sha256):
+            raise CapabilityEvaluationError("calibration provenance digests are invalid")
+        if not self.independent_evaluator_id.strip():
+            raise CapabilityEvaluationError("independent calibration evaluator is required")
+        _utc(self.validated_at)
+
+
+def _wilson(successes: int, total: int) -> tuple[float, float] | None:
+    if total <= 0:
+        return None
+    z = 1.959963984540054
+    proportion = successes / total
+    denominator = 1 + z * z / total
+    center = (proportion + z * z / (2 * total)) / denominator
+    margin = z * math.sqrt(
+        proportion * (1 - proportion) / total + z * z / (4 * total * total)
+    ) / denominator
+    return round(max(0.0, center - margin), 6), round(min(1.0, center + margin), 6)
+
+
+@dataclass(frozen=True, slots=True)
+class AgentCapabilityReport:
+    schema: str
+    agent_id: str
+    suite_version: str
+    benchmark_ids: tuple[str, ...]
+    category_scores: tuple[tuple[str, float], ...]
+    category_pass_rates: tuple[tuple[str, float], ...]
+    category_confidence_intervals: tuple[tuple[str, tuple[float, float] | None], ...]
+    sample_sizes: tuple[tuple[str, int], ...]
+    process_score: float
+    latency_ms_mean: float
+    cost_usd_mean: float
+    eci: float | None
+    eci_calibrated: bool
+    calibration_id: str | None
+    limitations: tuple[str, ...]
+    report_sha256: str
+
+
+class AgentCapabilityEvaluator:
+    """Evaluate whole-agent task records with paired, provenance-bound benchmark definitions."""
+
+    def evaluate(
+        self,
+        definitions: tuple[BenchmarkDefinition, ...],
+        observations: tuple[AgentObservation, ...],
+        *,
+        calibration: ECICalibration | None = None,
+    ) -> AgentCapabilityReport:
+        if not definitions or not observations:
+            raise CapabilityEvaluationError("benchmark definitions and observations are required")
+        definition_map = {item.benchmark_id: item for item in definitions}
+        if len(definition_map) != len(definitions):
+            raise CapabilityEvaluationError("benchmark IDs must be unique")
+        for item in definitions:
+            item.validate()
+        for item in observations:
+            item.validate()
+        agents = {item.agent_id for item in observations}
+        suites = {item.suite_version for item in observations}
+        if len(agents) != 1 or len(suites) != 1:
+            raise CapabilityEvaluationError("one report must describe one agent and one suite version")
+        if any(item.benchmark_id not in definition_map for item in observations):
+            raise CapabilityEvaluationError("observation references an unknown benchmark")
+        for item in observations:
+            definition = definition_map[item.benchmark_id]
+            if (
+                item.task_input_sha256 != definition.input_sha256
+                or item.baseline_id != definition.baseline_id
+            ):
+                raise CapabilityEvaluationError("observation does not match pinned benchmark identity")
+        if len({item.benchmark_id for item in observations}) != len(observations):
+            raise CapabilityEvaluationError("duplicate benchmark observations are not independent samples")
+        categories: dict[str, list[AgentObservation]] = {name: [] for name in CAPABILITIES}
+        for item in observations:
+            categories[definition_map[item.benchmark_id].category].append(item)
+        category_scores = tuple(
+            (name, round(mean(item.combined_score for item in values), 6))
+            for name, values in sorted(categories.items()) if values
+        )
+        pass_rates = tuple(
+            (name, round(mean(item.result_score for item in values), 6))
+            for name, values in sorted(categories.items()) if values
+        )
+        intervals = tuple(
+            (name, _wilson(sum(item.result_passed for item in values), len(values)))
+            for name, values in sorted(categories.items()) if values
+        )
+        sample_sizes = tuple((name, len(values)) for name, values in sorted(categories.items()) if values)
+        eci: float | None = None
+        calibrated = False
+        calibration_id: str | None = None
+        limitations: list[str] = []
+        if calibration is None:
+            limitations.append("ECI is unavailable: no independently validated calibration artifact supplied")
+        else:
+            calibration.validate()
+            calibration_id = calibration.calibration_id
+            minimum = calibration.minimum_samples_per_category
+            if any(len(categories[name]) < minimum for name in CAPABILITIES):
+                limitations.append("ECI is unavailable: one or more capability categories lack calibration sample size")
+            else:
+                scores = dict(category_scores)
+                weights = dict(calibration.weights)
+                eci = round(sum(scores[name] * weights[name] for name in CAPABILITIES) * 100, 4)
+                calibrated = True
+        if len(categories) < len(CAPABILITIES) or any(not categories[name] for name in CAPABILITIES):
+            limitations.append("incomplete capability coverage; category scores are not a whole-agent total")
+        body = {
+            "schema": "whole-agent-capability@1",
+            "agent_id": next(iter(agents)),
+            "suite_version": next(iter(suites)),
+            "benchmark_ids": tuple(sorted(item.benchmark_id for item in observations)),
+            "category_scores": category_scores,
+            "category_pass_rates": pass_rates,
+            "category_confidence_intervals": intervals,
+            "sample_sizes": sample_sizes,
+            "process_score": round(mean(item.process_score for item in observations), 6),
+            "latency_ms_mean": round(mean(item.latency_ms for item in observations), 3),
+            "cost_usd_mean": round(mean(item.cost_usd for item in observations), 6),
+            "eci": eci,
+            "eci_calibrated": calibrated,
+            "calibration_id": calibration_id,
+            "limitations": tuple(limitations),
+        }
+        return AgentCapabilityReport(
+            **body,
+            report_sha256=_canonical_sha(body),
+        )
+
+
+def compare_agents(
+    definitions: tuple[BenchmarkDefinition, ...],
+    left: tuple[AgentObservation, ...],
+    right: tuple[AgentObservation, ...],
+    *,
+    calibration: ECICalibration | None = None,
+) -> dict[str, Any]:
+    """Compare agents only on identical benchmark identities, baselines and resource budgets."""
+    left_map = {item.benchmark_id: item for item in left}
+    right_map = {item.benchmark_id: item for item in right}
+    if set(left_map) != set(right_map):
+        raise CapabilityEvaluationError("agents must be evaluated on identical benchmark IDs")
+    for benchmark_id in left_map:
+        a, b = left_map[benchmark_id], right_map[benchmark_id]
+        if (
+            a.task_input_sha256 != b.task_input_sha256
+            or a.baseline_id != b.baseline_id
+            or a.latency_budget_ms != b.latency_budget_ms
+            or not math.isclose(a.cost_budget_usd, b.cost_budget_usd, abs_tol=1e-12)
+        ):
+            raise CapabilityEvaluationError("paired agent comparison has mismatched inputs or budgets")
+    evaluator = AgentCapabilityEvaluator()
+    left_report = evaluator.evaluate(definitions, left, calibration=calibration)
+    right_report = evaluator.evaluate(definitions, right, calibration=calibration)
+    return {
+        "schema": "whole-agent-comparison@1",
+        "agents": (left_report, right_report),
+        "same_benchmarks": True,
+        "promotion_authorized": False,
+        "winner": None,
+        "limitations": (
+            "comparison is descriptive; no winner is declared without preregistered sufficiency criteria",
+            "Lab has no agent-promotion authority",
+        ),
+    }
