@@ -1,3 +1,7 @@
+## 0.14.22 — Bind paired comparisons to the same evaluator and tool policy
+
+Require identical evaluator identity/revision and tool-policy digest across paired agent runs. Generate the ECI calibration fixture from its canonical digest and test tamper detection. No Lab promotion authority is added.
+
 ## 0.14.21 — Require minimum category samples for calibrated ECI
 
 Require at least five independent observations per capability category and 100 calibration-validation samples before ECI can be emitted. Reject duplicate calibration weights and same-agent comparisons. The evaluator remains descriptive and cannot promote agents.

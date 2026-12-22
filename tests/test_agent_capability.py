@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import hashlib
-from dataclasses import replace
+from dataclasses import asdict, replace
 from datetime import UTC, datetime
 
 import pytest
@@ -14,6 +14,7 @@ from polygon.agent_capability import (
     CapabilityEvaluationError,
     ECICalibration,
     compare_agents,
+    _canonical_sha,
 )
 
 NOW = datetime(2026, 12, 22, 12, tzinfo=UTC)
@@ -75,7 +76,7 @@ def observations(agent: str, *, score: float = 0.9, replicates: int = 1) -> tupl
 
 
 def calibration() -> ECICalibration:
-    return ECICalibration(
+    item = ECICalibration(
         calibration_id="eci-calibration@1",
         method_version="eci@1",
         weights=tuple((name, 1 / len(CAPABILITIES)) for name in CAPABILITIES),
@@ -84,10 +85,14 @@ def calibration() -> ECICalibration:
         maximum_calibration_error=0.1,
         observed_calibration_error=0.05,
         validation_suite_sha256=SHA,
-        calibration_sha256="b" * 64,
+        calibration_sha256="0" * 64,
         independent_evaluator_id="independent-calibrator",
         validated_at=NOW,
     )
+    body = asdict(item)
+    body.pop("calibration_sha256")
+    body["validated_at"] = NOW.isoformat()
+    return replace(item, calibration_sha256=_canonical_sha(body))
 
 
 def test_whole_agent_report_covers_all_20_capabilities_and_process_metrics() -> None:
@@ -156,3 +161,10 @@ def test_comparison_rejects_different_evaluator_or_tool_policy() -> None:
     right[0] = replace(right[0], tool_policy_sha256=digest("different-policy"))
     with pytest.raises(CapabilityEvaluationError, match="mismatched inputs or budgets"):
         compare_agents(definitions(), left, tuple(right))
+
+
+
+def test_eci_calibration_digest_detects_tampering() -> None:
+    invalid = replace(calibration(), observed_calibration_error=0.09)
+    with pytest.raises(CapabilityEvaluationError, match="digest does not match"):
+        invalid.validate()

@@ -366,6 +366,9 @@ def compare_agents(
         if (
             a.task_input_sha256 != b.task_input_sha256
             or a.baseline_id != b.baseline_id
+            or a.evaluator_id != b.evaluator_id
+            or a.evaluator_sha256 != b.evaluator_sha256
+            or a.tool_policy_sha256 != b.tool_policy_sha256
             or a.latency_budget_ms != b.latency_budget_ms
             or not math.isclose(a.cost_budget_usd, b.cost_budget_usd, abs_tol=1e-12)
         ):
