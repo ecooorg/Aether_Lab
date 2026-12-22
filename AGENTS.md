@@ -159,7 +159,7 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 
 ### Mission
 
-Last reviewed against lab version **0.14.13**.
+Last reviewed against lab version **0.14.14**.
 
 Aether Lab is the single neutral proving ground for two competing self-improving architectures, `ecooorg/Aether_Reverse` and `ecooorg/Aether_Genesis`. The lab owns tasks, the evaluator, candidate isolation and the evidence ledger. Both projects are tested here on the same tasks by the same judge so that the Owner can assess comparative evidence through AI chat. Do not merge or standardize the independent agent mechanisms; the Owner's decision is communicated only through AI chat. Long-term goal of the ecosystem: a system with motivation, initiative and pseudo-consciousness; the lab supplies the evidence for that work, not the claims.
 
