@@ -8,6 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ops" / "arena"))
 import anchor  # noqa: E402
 import runner  # noqa: E402
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ops.continuity_monitor import verify_receipt  # noqa: E402
 
