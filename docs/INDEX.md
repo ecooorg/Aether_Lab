@@ -1,6 +1,6 @@
 # Documentation map
 
-Read `AGENTS.md` first. Shared Core v6 defines the four-repository synchronization contract.
+Read `AGENTS.md` first. Shared Core v7 defines the four-repository synchronization contract.
 
 | Topic | Authoritative document |
 |---|---|
