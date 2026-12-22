@@ -63,9 +63,9 @@ Owner makes local backups from GitHub `main`, and a restored backup must be full
   cancelled and skipped logs for 2 days; older logs are replaced by permanent index lines.
   Content-addressed artifact objects are removed only when no manifest references them and the
   object hash verifies. Lab/ACE ledger stores and Reverse live memory are not subject to these
-  artifact/log/slice pruning tiers. The archive writer has a 300 MiB source-tree guard; Lab
-  `ops/store.py` separately fails closed above a 200 MiB projected source-payload ceiling.
-  Do not change retention tiers, remove other private data or raise either limit automatically.
+  artifact/log/slice pruning tiers. The Aether-data archive and Lab store-write guards enforce a
+  500 MiB projected source-payload ceiling, as explicitly authorized by the Owner on 2026-12-22.
+  Do not change retention tiers or remove other private data.
 - Any change that adds a table, bucket, file type, log or browser-side data includes it in the
   backup in the same change. Backups are automatic and never delete earlier copies. A restore
   procedure is documented and rehearsed on temporary resources, and the date of the last
