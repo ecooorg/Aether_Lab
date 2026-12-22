@@ -30,9 +30,9 @@ def test_self_improvement_mirror_is_complete_and_traceable() -> None:
         "ecooorg/Aether_Lab",
         "ecooorg/Aether-data",
     ]
-    assert manifest["shared_core"]["version"] == "v6"
+    assert manifest["shared_core"]["version"] == "v7"
     assert manifest["shared_core"]["sha256"] == (
-        "3285243bb677b3486cef46885b38f257a60b9e3e9dc568b15c5b770929fca900"
+        "c0de37c72cec62f8257d850e169192242ab3b38693d33046b391a50350c2e535"
     )
 
     matrix = (DOCS / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
