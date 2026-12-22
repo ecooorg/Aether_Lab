@@ -51,7 +51,7 @@ def test_lab_docs_describe_private_operational_stores_and_public_data_boundary()
     root = Path(__file__).resolve().parents[1]
     readme = (root / "data" / "README.md").read_text(encoding="utf-8")
     index = (root / "docs" / "INDEX.md").read_text(encoding="utf-8")
-    project = (root / "README.md").read_text(encoding="utf-8")
+    project = (root / "AGENTS.md").read_text(encoding="utf-8")
     assert "`lab/lab-ledger/`" in readme
     assert "`data/lab-ledger/`" in readme
     assert "working copies only" in readme
