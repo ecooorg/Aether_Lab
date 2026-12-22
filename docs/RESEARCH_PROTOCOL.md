@@ -14,7 +14,7 @@ An experiment is one evaluated submission. It succeeds when the verdict is `acce
 
 ## Evidence and provenance
 
-Every record binds: task id and digest, candidate sha256 and structural digest, project, commit, class, generator (kind, name, cost, strategy), prediction, evaluator version, hidden-input seed and validation scope, environment (Python, platform, runner, run id, lab commit), verdict and reasons, benchmark summary per input set. Submissions from projects also carry provenance written by the lab, never taken from the file: repository, ref `main` and the confirmation that the commit is in the history of `main` (GitHub compare). A submission whose commit is not on `main` is refused; when GitHub cannot be asked, the file waits for the next session instead of being evaluated unverified. Manual intake applies the same check. Accepted sources are stored under `candidates/` on `lab-ledger`. The ledger is hash-chained and append-only; publication re-chains fresh records and decides novelty once.
+Every record binds: task id and digest, candidate sha256 and structural digest, project, commit, class, generator (kind, name, cost, strategy), prediction, evaluator version, hidden-input seed and validation scope, environment (Python, platform, runner, run id, lab commit), verdict and reasons, benchmark summary per input set. Submissions from projects also carry provenance written by the lab, never taken from the file: repository, ref `main` and the confirmation that the commit is in the history of `main` (GitHub compare). A submission whose commit is not on `main` is refused; when GitHub cannot be asked, the file waits for the next session instead of being evaluated unverified. Manual intake applies the same check. Accepted sources are stored under `candidates/` in the Lab ledger store, persisted on `main` at private `ecooorg/Aether-data/lab/lab-ledger/` and accessed through `ops/store.py`. The ledger is hash-chained and append-only; publication re-chains fresh records and decides novelty once.
 
 ## Correctness
 
@@ -34,11 +34,11 @@ All participants see the same tasks (`tasks.json`), the same judge and the same 
 
 ## Reproduction
 
-Every verdict can be replayed: lab commit, task digest, candidate source, seed and environment are recorded. The workflow logs are kept on `workflow-logs`.
+Every verdict can be replayed: lab commit, task digest, candidate source, seed and environment are recorded. Workflow logs are archived in private `ecooorg/Aether-data/logs/Aether_Lab/workflow-logs/`.
 
 ## Limits
 
-The isolation is a development boundary, not a hostile-code sandbox. Branch protection of `main`, `lab-ledger` and `workflow-logs` is an owner setting; until it is on, the hash chain detects edits but cannot prevent a full rewrite. External checkpoints of the chain head are not implemented yet.
+The isolation is a development boundary, not a hostile-code sandbox. `lab-ledger` and `workflow-logs` are directories in private Aether-data, not branches. Protection of Aether-data `main` remains an owner setting; the hash chain detects edits but cannot prevent a full rewrite if the protected branch can be rewritten. Daily signed checkpoints of the chain head are stored under `lab/lab-ledger/checkpoints/` and checked against earlier checkpoints; they provide external tamper evidence, not write prevention.
 
 ## Promotion
 
