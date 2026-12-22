@@ -195,22 +195,3 @@ def test_static_suite_rejects_prompt_digest_tampering(tmp_path) -> None:
     broken.write_text(json.dumps(payload), encoding="utf-8")
     with pytest.raises(CapabilityEvaluationError, match="prompt digest mismatch"):
         load_benchmark_suite(broken)
-
-
-
-def test_static_public_suite_loads_all_twenty_pinned_capabilities() -> None:
-    suite_path = Path(__file__).parents[1] / "config" / "agent-capability-suite.json"
-    suite = load_benchmark_suite(suite_path)
-    assert len(suite) == 20
-    assert {item.category for item in suite} == set(CAPABILITIES)
-    assert all(item.baseline_id == "agent-capability-baseline@1" for item in suite)
-
-
-def test_static_suite_rejects_prompt_digest_tampering(tmp_path) -> None:
-    suite_path = Path(__file__).parents[1] / "config" / "agent-capability-suite.json"
-    payload = json.loads(suite_path.read_text(encoding="utf-8"))
-    payload["tasks"][0]["prompt"] = "tampered"
-    broken = tmp_path / "suite.json"
-    broken.write_text(json.dumps(payload), encoding="utf-8")
-    with pytest.raises(CapabilityEvaluationError, match="prompt digest mismatch"):
-        load_benchmark_suite(broken)

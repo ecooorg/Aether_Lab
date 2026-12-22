@@ -1,3 +1,7 @@
+## 0.14.27 — Remove duplicate public-suite regression tests
+
+Removed duplicated static-suite loader and prompt-tampering tests introduced during suite integration. The retained tests continue to validate all 20 categories and reject digest tampering.
+
 ## 0.14.26 — Import JSON for static suite tamper regression
 
 Added the missing standard-library JSON import used by the pinned-suite tamper test. No runtime evaluation behavior changed.
