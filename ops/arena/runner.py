@@ -14,12 +14,12 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import statistics
 import subprocess
 import sys
 import tempfile
-import re
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
