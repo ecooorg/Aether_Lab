@@ -221,12 +221,18 @@ class AgentCapabilityReport:
     schema: str
     agent_id: str
     suite_version: str
+    baseline_id: str
+    methodology_version: str
+    evaluation_date: datetime
     benchmark_ids: tuple[str, ...]
     observation_digests: tuple[str, ...]
     category_scores: tuple[tuple[str, float], ...]
     category_pass_rates: tuple[tuple[str, float], ...]
     category_confidence_intervals: tuple[tuple[str, tuple[float, float] | None], ...]
     sample_sizes: tuple[tuple[str, int], ...]
+    overall_score: float | None
+    overall_pass_rate: float
+    overall_confidence_interval: tuple[float, float] | None
     process_score: float
     latency_ms_mean: float
     cost_usd_mean: float
@@ -256,10 +262,14 @@ class AgentCapabilityEvaluator:
         observations: tuple[AgentObservation, ...],
         *,
         calibration: ECICalibration | None = None,
+        evaluated_at: datetime | None = None,
     ) -> AgentCapabilityReport:
         if not definitions or not observations:
             raise CapabilityEvaluationError("benchmark definitions and observations are required")
         definition_map = {item.benchmark_id: item for item in definitions}
+        baselines = {item.baseline_id for item in definitions}
+        if len(baselines) != 1:
+            raise CapabilityEvaluationError("one report must use a single pinned baseline")
         if len(definition_map) != len(definitions):
             raise CapabilityEvaluationError("benchmark IDs must be unique")
         for item in definitions:
@@ -281,6 +291,7 @@ class AgentCapabilityEvaluator:
                 raise CapabilityEvaluationError("observation does not match pinned benchmark identity")
         if len({item.benchmark_id for item in observations}) != len(observations):
             raise CapabilityEvaluationError("duplicate benchmark observations are not independent samples")
+        evaluation_time = _utc(evaluated_at or datetime.now(UTC))
         categories: dict[str, list[AgentObservation]] = {name: [] for name in CAPABILITIES}
         for item in observations:
             categories[definition_map[item.benchmark_id].category].append(item)
@@ -318,10 +329,21 @@ class AgentCapabilityEvaluator:
                 calibrated = True
         if len(categories) < len(CAPABILITIES) or any(not categories[name] for name in CAPABILITIES):
             limitations.append("incomplete capability coverage; category scores are not a whole-agent total")
+        full_coverage = all(categories[name] for name in CAPABILITIES)
+        overall_score = (
+            round(mean(score for _, score in category_scores), 6) if full_coverage else None
+        )
+        overall_pass_rate = round(mean(item.result_score for item in observations), 6)
+        overall_interval = _wilson(
+            sum(item.result_passed for item in observations), len(observations)
+        )
         body = {
             "schema": "whole-agent-capability@1",
             "agent_id": next(iter(agents)),
             "suite_version": next(iter(suites)),
+            "baseline_id": next(iter(baselines)),
+            "methodology_version": "whole-agent-evaluation@1",
+            "evaluation_date": evaluation_time.isoformat(),
             "benchmark_ids": tuple(sorted(item.benchmark_id for item in observations)),
             "observation_digests": tuple(
                 sorted(
@@ -333,6 +355,9 @@ class AgentCapabilityEvaluator:
             "category_pass_rates": pass_rates,
             "category_confidence_intervals": intervals,
             "sample_sizes": sample_sizes,
+            "overall_score": overall_score,
+            "overall_pass_rate": overall_pass_rate,
+            "overall_confidence_interval": overall_interval,
             "process_score": round(mean(item.process_score for item in observations), 6),
             "latency_ms_mean": round(mean(item.latency_ms for item in observations), 3),
             "cost_usd_mean": round(mean(item.cost_usd for item in observations), 6),

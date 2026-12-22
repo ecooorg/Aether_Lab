@@ -109,6 +109,11 @@ def test_whole_agent_report_covers_all_20_capabilities_and_process_metrics() -> 
     assert report.eci is None
     assert report.eci_calibrated is False
     assert report.process_score == 0.9
+    assert report.baseline_id == "baseline-2026-12"
+    assert report.methodology_version == "whole-agent-evaluation@1"
+    assert report.overall_score == 0.964
+    assert report.overall_pass_rate == 1.0
+    assert report.overall_confidence_interval is not None
     assert report.latency_ms_mean == 1000
     assert report.cost_usd_mean == 0.01
     assert len(report.report_sha256) == 64
@@ -128,6 +133,7 @@ def test_missing_capability_category_prevents_whole_agent_score() -> None:
     incomplete = observations("genesis")[:-1]
     report = AgentCapabilityEvaluator().evaluate(definitions(), incomplete)
     assert report.eci is None
+    assert report.overall_score is None
     assert any("incomplete capability coverage" in item for item in report.limitations)
 
 

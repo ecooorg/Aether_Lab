@@ -1,3 +1,7 @@
+## 0.14.28 — Publish complete whole-agent report metadata
+
+Added pinned baseline, methodology version, evaluation date, overall composite score, overall pass rate and Wilson confidence interval to whole-agent reports. Mixed baselines are rejected, and incomplete 20-category coverage cannot produce an overall score. ECI remains separately calibration-gated.
+
 ## 0.14.27 — Remove duplicate public-suite regression tests
 
 Removed duplicated static-suite loader and prompt-tampering tests introduced during suite integration. The retained tests continue to validate all 20 categories and reject digest tampering.
