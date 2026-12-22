@@ -59,6 +59,8 @@ def test_lab_docs_describe_private_operational_stores_and_public_data_boundary()
     assert "archive/superseded-docs/Aether_Lab/" in index
     assert "ops/store.py" in readme
     assert "Aether-data is the private operational data and archival store" in index
+    assert not (root / "README.md").exists()
+    assert "AI-only development and documentation contract" in project
     assert "data/lab-ledger/" not in project
     agents = (root / "AGENTS.md").read_text(encoding="utf-8")
     assert "not a public raw URL" in agents
