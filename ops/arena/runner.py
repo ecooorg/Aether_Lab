@@ -137,7 +137,7 @@ def evaluator_provenance() -> dict[str, str]:
         ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=True
     ).stdout.strip()
     version_source = (root / "polygon" / "__init__.py").read_text(encoding="utf-8")
-    match = re.search(r'^__version__\\s*=\\s*["\\']([^"\\']+)["\\']', version_source, re.MULTILINE)
+    match = re.search(r"""^__version__\s*=\s*['"]([^'"]+)['"]""", version_source, re.MULTILINE)
     if match is None:
         raise RuntimeError("Lab package version is not declared")
     return {"evaluator_revision": revision, "evaluator_version": match.group(1)}
