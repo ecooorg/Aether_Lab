@@ -19,7 +19,7 @@ import statistics
 import subprocess
 import sys
 import tempfile
-import tomllib
+import re
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -136,9 +136,11 @@ def evaluator_provenance() -> dict[str, str]:
     revision = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=True
     ).stdout.strip()
-    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    version = str(project["version"])
-    return {"evaluator_revision": revision, "evaluator_version": version}
+    version_source = (root / "polygon" / "__init__.py").read_text(encoding="utf-8")
+    match = re.search(r'^__version__\\s*=\\s*["\\']([^"\\']+)["\\']', version_source, re.MULTILINE)
+    if match is None:
+        raise RuntimeError("Lab package version is not declared")
+    return {"evaluator_revision": revision, "evaluator_version": match.group(1)}
 
 
 def _tree_digest(root: Path) -> str:
