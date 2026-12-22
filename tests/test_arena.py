@@ -8,6 +8,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ops" / "arena"))
 import anchor  # noqa: E402
 import runner  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from ops.continuity_monitor import verify_receipt  # noqa: E402
 
 PREDICTOR = """PRIOR_STRENGTH = 2.0
 
@@ -96,3 +98,66 @@ def test_evaluator_provenance_is_exact_checkout_and_package_version():
     provenance = runner.evaluator_provenance()
     assert len(provenance["evaluator_revision"]) == 40
     assert provenance["evaluator_version"]
+
+def test_continuity_receipt_verifies_patch_result_and_independent_tree_postcheck():
+    result = {
+        "schema": "arena-result@1",
+        "family": "reverse",
+        "evaluator_revision": "a" * 40,
+        "evaluator_version": "0.14.11",
+        "patches": {"p.json": {"accepted": True}},
+    }
+    result_bytes = json.dumps(result, sort_keys=True).encode("utf-8")
+    patch_bytes = b'{"schema":"arena-patch@1"}'
+    postcheck = {
+        "schema": "lab-postcheck@1",
+        "status": "verified",
+        "accepted": True,
+        "family": "reverse",
+        "evaluator_revision": "b" * 40,
+        "evaluator_version": "0.14.11",
+        "baseline_tree_sha256": "c" * 64,
+        "candidate_tree_sha256": "d" * 64,
+    }
+    canonical = json.dumps(postcheck, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    receipt = {
+        "round_stamp": "S1",
+        "outcome": "applied",
+        "patch": "p.json",
+        "patch_sha256": hashlib.sha256(patch_bytes).hexdigest(),
+        "lab_result_sha256": hashlib.sha256(result_bytes).hexdigest(),
+        "baseline_tree_sha256": "c" * 64,
+        "resulting_tree_sha256": "d" * 64,
+        "tree_digest_schema": "aether-tree-sha256@1",
+        "evaluator_revision": "a" * 40,
+        "evaluator_version": "0.14.11",
+        "lab_postcheck": postcheck,
+        "lab_postcheck_sha256": hashlib.sha256(canonical).hexdigest(),
+    }
+    verified = verify_receipt(receipt, ["p.json"], result, result_bytes, patch_bytes, "reverse", "S1")
+    assert verified["ok"] is True
+    receipt["patch_sha256"] = "0" * 64
+    assert verify_receipt(receipt, ["p.json"], result, result_bytes, patch_bytes, "reverse", "S1")["ok"] is False
+
+
+def test_continuity_receipt_verifies_no_accepted_patch_without_postcheck():
+    result = {
+        "schema": "arena-result@1",
+        "family": "genesis",
+        "evaluator_revision": "a" * 40,
+        "evaluator_version": "0.14.11",
+        "patches": {},
+    }
+    result_bytes = json.dumps(result, sort_keys=True).encode("utf-8")
+    digest = "c" * 64
+    receipt = {
+        "round_stamp": "S2",
+        "outcome": "none_accepted",
+        "lab_result_sha256": hashlib.sha256(result_bytes).hexdigest(),
+        "baseline_tree_sha256": digest,
+        "resulting_tree_sha256": digest,
+        "tree_digest_schema": "aether-tree-sha256@1",
+        "evaluator_revision": "a" * 40,
+        "evaluator_version": "0.14.11",
+    }
+    assert verify_receipt(receipt, [], result, result_bytes, None, "genesis", "S2")["ok"] is True
