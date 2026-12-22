@@ -40,6 +40,10 @@ def remote(tmp_path, monkeypatch):
     return bare
 
 
+def test_private_store_ceiling_matches_owner_authorization():
+    assert store.DATA_LIMIT_BYTES == 500 * 1024 * 1024
+
+
 def test_get_put_round_trip_and_conflict(tmp_path, monkeypatch):
     remote(tmp_path, monkeypatch)
     monkeypatch.setattr(
