@@ -79,3 +79,8 @@ def test_arena_workflow_skips_empty_patch_artifacts():
     workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "arena.yml").read_text(encoding="utf-8")
     assert 'if [ "$MODE" = "round" ] && compgen -G "arena-patches/all/*.json" > /dev/null; then' in workflow
     assert 'if compgen -G "result/patches/*.json" > /dev/null; then' in workflow
+    assert "limit = 500 * 1024 * 1024" in workflow
+    assert "500 MiB" in workflow
+    config = json.loads((Path(__file__).resolve().parents[1] / "config" / "arena.json").read_text())
+    assert config["twins"]["aether_reverse"]["path"] == "arena_target/"
+    assert config["twins"]["aether_genesis"]["path"] == "arena_target/"
