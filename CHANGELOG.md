@@ -24,6 +24,11 @@ Added a read-only verifier for both receiver manifests, current tree digests, AP
 
 # Changelog
 
+## 0.14.19 — Add whole-agent capability evaluation contracts
+
+Added a neutral 20-capability benchmark and provenance schema, process-plus-result scoring, Wilson confidence intervals, paired agent comparisons, and an ECI that remains unavailable without a digest-validated independent calibration artifact. The Lab still has no promotion authority.
+
+
 ## 0.14.12 — Add Owner-plan execution checklist
 
 Added the repository-local NEXT.md execution ledger mapped to the Owner's complete Aether Self-Improvement System plan. Preserved docs/PLAN.md as intentionally absent; no runtime behavior or evaluator authority changed.

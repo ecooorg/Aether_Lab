@@ -109,6 +109,9 @@ class AgentObservation:
     evidence_refs: tuple[str, ...]
     occurred_at: datetime
     tool_trace_sha256: str
+    tool_policy_sha256: str
+    agent_config_sha256: str
+    stability_score: float
 
     def validate(self) -> None:
         if not all(
@@ -122,6 +125,7 @@ class AgentObservation:
         for value in (
             self.task_input_sha256, self.evaluator_sha256, self.output_sha256,
             self.evidence_sha256, self.tool_trace_sha256,
+            self.tool_policy_sha256, self.agent_config_sha256,
         ):
             if not _sha(value):
                 raise CapabilityEvaluationError("observation provenance requires SHA-256 digests")
@@ -138,6 +142,10 @@ class AgentObservation:
             or self.cost_budget_usd <= 0
         ):
             raise CapabilityEvaluationError("cost and cost budget are invalid")
+        if self.evaluator_id == self.agent_id:
+            raise CapabilityEvaluationError("agent cannot evaluate itself")
+        if not math.isfinite(self.stability_score) or not 0 <= self.stability_score <= 1:
+            raise CapabilityEvaluationError("stability_score must be finite and in [0, 1]")
         if not self.evidence_refs:
             raise CapabilityEvaluationError("observation requires evidence references")
         _utc(self.occurred_at)
@@ -181,6 +189,11 @@ class ECICalibration:
             raise CapabilityEvaluationError("calibration error exceeds the accepted limit")
         if not _sha(self.validation_suite_sha256) or not _sha(self.calibration_sha256):
             raise CapabilityEvaluationError("calibration provenance digests are invalid")
+        calibration_body = asdict(self)
+        claimed_digest = calibration_body.pop("calibration_sha256")
+        calibration_body["validated_at"] = self.validated_at.isoformat()
+        if _canonical_sha(calibration_body) != claimed_digest:
+            raise CapabilityEvaluationError("calibration digest does not match its evidence")
         if not self.independent_evaluator_id.strip():
             raise CapabilityEvaluationError("independent calibration evaluator is required")
         _utc(self.validated_at)
@@ -222,6 +235,16 @@ class AgentCapabilityReport:
 class AgentCapabilityEvaluator:
     """Evaluate whole-agent task records with paired, provenance-bound benchmark definitions."""
 
+    @staticmethod
+    def _score(item: AgentObservation, category: str) -> float:
+        base = item.combined_score
+        if category == "cost_efficiency":
+            efficiency = max(0.0, 1.0 - item.cost_usd / item.cost_budget_usd)
+            return round(0.5 * base + 0.5 * efficiency, 6)
+        if category == "stability":
+            return round(0.5 * base + 0.5 * item.stability_score, 6)
+        return base
+
     def evaluate(
         self,
         definitions: tuple[BenchmarkDefinition, ...],
@@ -257,7 +280,7 @@ class AgentCapabilityEvaluator:
         for item in observations:
             categories[definition_map[item.benchmark_id].category].append(item)
         category_scores = tuple(
-            (name, round(mean(item.combined_score for item in values), 6))
+            (name, round(mean(self._score(item, name) for item in values), 6))
             for name, values in sorted(categories.items()) if values
         )
         pass_rates = tuple(
@@ -278,6 +301,8 @@ class AgentCapabilityEvaluator:
         else:
             calibration.validate()
             calibration_id = calibration.calibration_id
+            if calibration.independent_evaluator_id == next(iter(agents)):
+                raise CapabilityEvaluationError("agent cannot validate its own ECI calibration")
             minimum = calibration.minimum_samples_per_category
             if any(len(categories[name]) < minimum for name in CAPABILITIES):
                 limitations.append("ECI is unavailable: one or more capability categories lack calibration sample size")
@@ -293,6 +318,7 @@ class AgentCapabilityEvaluator:
             "agent_id": next(iter(agents)),
             "suite_version": next(iter(suites)),
             "benchmark_ids": tuple(sorted(item.benchmark_id for item in observations)),
+            "observation_digests": tuple(sorted(_canonical_sha({**asdict(item), "occurred_at": item.occurred_at.isoformat()}) for item in observations)),
             "category_scores": category_scores,
             "category_pass_rates": pass_rates,
             "category_confidence_intervals": intervals,

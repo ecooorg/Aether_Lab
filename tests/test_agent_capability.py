@@ -64,6 +64,9 @@ def observations(agent: str, *, score: float = 0.9) -> tuple[AgentObservation, .
             evidence_refs=(f"lab-evidence://{agent}/{name}",),
             occurred_at=NOW,
             tool_trace_sha256=digest(f"{agent}:{name}:tools"),
+            tool_policy_sha256=digest("shared-tool-policy@1"),
+            agent_config_sha256=digest(f"{agent}:config@1"),
+            stability_score=score,
         )
         for name in CAPABILITIES
     )
