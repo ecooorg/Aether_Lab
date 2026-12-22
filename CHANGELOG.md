@@ -1,3 +1,7 @@
+## 0.14.21 — Require minimum category samples for calibrated ECI
+
+Require at least five independent observations per capability category and 100 calibration-validation samples before ECI can be emitted. Reject duplicate calibration weights and same-agent comparisons. The evaluator remains descriptive and cannot promote agents.
+
 ## 0.14.20 — Harden whole-agent capability evidence and calibration
 
 Bound reports to every observation digest, require identical suite/evaluator/tool policy and resource budgets in paired comparisons, and validate the ECI calibration digest itself. Cost efficiency and stability receive explicit process-aware scoring. ECI remains unavailable without a valid independent calibration artifact; Lab has no promotion authority.

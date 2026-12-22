@@ -177,13 +177,13 @@ class ECICalibration:
         if not self.calibration_id.strip() or not self.method_version.strip():
             raise CapabilityEvaluationError("calibration identity is required")
         weight_map = dict(self.weights)
-        if set(weight_map) != set(CAPABILITIES):
+        if len(weight_map) != len(self.weights) or set(weight_map) != set(CAPABILITIES):
             raise CapabilityEvaluationError("calibration weights must cover all 20 capabilities")
         if any(not math.isfinite(value) or value <= 0 for value in weight_map.values()):
             raise CapabilityEvaluationError("calibration weights must be finite and positive")
         if not math.isclose(sum(weight_map.values()), 1.0, abs_tol=1e-6):
             raise CapabilityEvaluationError("calibration weights must sum to one")
-        if self.minimum_samples_per_category < 1 or self.validation_sample_count < 100:
+        if self.minimum_samples_per_category < 5 or self.validation_sample_count < 100:
             raise CapabilityEvaluationError("calibration sample sizes are below the minimum")
         if not 0 <= self.observed_calibration_error <= self.maximum_calibration_error <= 0.1:
             raise CapabilityEvaluationError("calibration error exceeds the accepted limit")
@@ -355,6 +355,8 @@ def compare_agents(
     right_map = {item.benchmark_id: item for item in right}
     if set(left_map) != set(right_map):
         raise CapabilityEvaluationError("agents must be evaluated on identical benchmark IDs")
+    if not left or not right or left[0].agent_id == right[0].agent_id:
+        raise CapabilityEvaluationError("comparison requires two distinct agents")
     left_suites = {item.suite_version for item in left}
     right_suites = {item.suite_version for item in right}
     if left_suites != right_suites:

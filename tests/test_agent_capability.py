@@ -24,14 +24,14 @@ def digest(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def definitions() -> tuple[BenchmarkDefinition, ...]:
+def definitions(replicates: int = 1) -> tuple[BenchmarkDefinition, ...]:
     return tuple(
         BenchmarkDefinition(
-            benchmark_id=f"cap-{name}",
+            benchmark_id=f"cap-{name}-{index}",
             category=name,
             difficulty="medium",
             version="1.0.0",
-            input_sha256=digest(name),
+            input_sha256=digest(f"{name}:{index}"),
             correctness_criteria="Independent evaluator confirms the required behavior",
             scoring_method="binary correctness plus preregistered process rubric",
             controls=("known-good reference",),
@@ -40,15 +40,16 @@ def definitions() -> tuple[BenchmarkDefinition, ...]:
             expected_outcomes=("correct result", "valid evidence trace"),
         )
         for name in CAPABILITIES
+        for index in range(replicates)
     )
 
 
-def observations(agent: str, *, score: float = 0.9) -> tuple[AgentObservation, ...]:
+def observations(agent: str, *, score: float = 0.9, replicates: int = 1) -> tuple[AgentObservation, ...]:
     return tuple(
         AgentObservation(
             agent_id=agent,
-            benchmark_id=f"cap-{name}",
-            task_input_sha256=digest(name),
+            benchmark_id=f"cap-{name}-{index}",
+            task_input_sha256=digest(f"{name}:{index}"),
             suite_version="agent-suite@1",
             baseline_id="baseline-2026-12",
             evaluator_id="lab-evaluator@1",
@@ -69,6 +70,7 @@ def observations(agent: str, *, score: float = 0.9) -> tuple[AgentObservation, .
             stability_score=score,
         )
         for name in CAPABILITIES
+        for index in range(replicates)
     )
 
 
@@ -77,7 +79,7 @@ def calibration() -> ECICalibration:
         calibration_id="eci-calibration@1",
         method_version="eci@1",
         weights=tuple((name, 1 / len(CAPABILITIES)) for name in CAPABILITIES),
-        minimum_samples_per_category=1,
+        minimum_samples_per_category=5,
         validation_sample_count=100,
         maximum_calibration_error=0.1,
         observed_calibration_error=0.05,
@@ -102,7 +104,7 @@ def test_whole_agent_report_covers_all_20_capabilities_and_process_metrics() -> 
 
 def test_eci_is_only_emitted_with_validated_calibration() -> None:
     report = AgentCapabilityEvaluator().evaluate(
-        definitions(), observations("genesis"), calibration=calibration()
+        definitions(5), observations("genesis", replicates=5), calibration=calibration()
     )
     assert report.eci_calibrated is True
     assert report.eci == 90.0
