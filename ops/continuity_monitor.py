@@ -148,7 +148,7 @@ def verify_receipt(
         ),
     }
     if not accepted:
-        checks["none_accepted"] = receipt.get("outcome") == "none_accepted"
+        checks["none_accepted"] = receipt.get("outcome") == "none_accepted" and not receipt.get("accepted")
         checks["unchanged_tree"] = (
             receipt.get("tree_digest_schema") == "aether-tree-sha256@1"
             and receipt.get("baseline_tree_sha256") == receipt.get("resulting_tree_sha256")
