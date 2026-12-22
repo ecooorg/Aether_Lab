@@ -129,6 +129,7 @@ def verify_receipt(
     result_bytes: bytes,
     patch_bytes: bytes | None = None,
     family: str | None = None,
+    expected_stamp: str | None = None,
 ) -> dict:
     """Verify a receiver receipt against exact private Lab result/patch bytes and Lab post-check."""
     if not isinstance(receipt, dict):
@@ -136,6 +137,8 @@ def verify_receipt(
     result_digest = hashlib.sha256(result_bytes).hexdigest()
     checks = {
         "result_digest": receipt.get("lab_result_sha256") == result_digest,
+        "result_identity": result.get("schema") == "arena-result@1" and result.get("family") == family,
+        "round_stamp": receipt.get("round_stamp") == expected_stamp,
         "result_evaluator": (
             receipt.get("evaluator_revision") == result.get("evaluator_revision")
             and receipt.get("evaluator_version") == result.get("evaluator_version")
@@ -146,6 +149,12 @@ def verify_receipt(
     }
     if not accepted:
         checks["none_accepted"] = receipt.get("outcome") == "none_accepted"
+        checks["unchanged_tree"] = (
+            receipt.get("tree_digest_schema") == "aether-tree-sha256@1"
+            and receipt.get("baseline_tree_sha256") == receipt.get("resulting_tree_sha256")
+            and isinstance(receipt.get("baseline_tree_sha256"), str)
+            and len(receipt.get("baseline_tree_sha256", "")) == 64
+        )
         ok = all(checks.values())
         return {
             "ok": ok,
@@ -217,7 +226,7 @@ def direction_status(key: str, cfg: dict, read_token: str, data_token: str, lab_
         except (OSError, RuntimeError, KeyError):
             patch_bytes = None
     application = verify_receipt(
-        receipt, accepted, result, result_bytes, patch_bytes, cfg["family"]
+        receipt, accepted, result, result_bytes, patch_bytes, cfg["family"], stamp
     )
     round_fresh = result_age is not None and result_age <= LIMITS["lab_minutes"]
     round_check = {
