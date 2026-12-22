@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.12 — Add Owner-plan execution checklist
+
+Added the repository-local NEXT.md execution ledger mapped to the Owner's complete Aether Self-Improvement System plan. Preserved docs/PLAN.md as intentionally absent; no runtime behavior or evaluator authority changed.
+
+
 ## 0.14.11 — Digest-bound cross-arena receipts
 
 Added exact evaluator revision/version provenance to Arena and post-check reports; excluded `APPLIED.json` from the shared target-tree digest; bound receiver receipts to Lab result and patch hashes, baseline/result tree digests, and an independently evaluated post-check. The continuity monitor now verifies these bindings before GREEN. Self-evolution remains disabled.
