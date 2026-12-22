@@ -84,3 +84,15 @@ def test_arena_workflow_skips_empty_patch_artifacts():
     config = json.loads((Path(__file__).resolve().parents[1] / "config" / "arena.json").read_text())
     assert config["twins"]["aether_reverse"]["path"] == "arena_target/"
     assert config["twins"]["aether_genesis"]["path"] == "arena_target/"
+
+def test_tree_digest_excludes_applied_receipt(tmp_path):
+    twin = make_twin(tmp_path / "twin")
+    before = runner._tree_digest(twin)
+    (twin / "APPLIED.json").write_text('{"rounds": {}}\\n', encoding="utf-8")
+    assert runner._tree_digest(twin) == before
+
+
+def test_evaluator_provenance_is_exact_checkout_and_package_version():
+    provenance = runner.evaluator_provenance()
+    assert len(provenance["evaluator_revision"]) == 40
+    assert provenance["evaluator_version"]
