@@ -13,8 +13,8 @@ from polygon.agent_capability import (
     BenchmarkDefinition,
     CapabilityEvaluationError,
     ECICalibration,
-    compare_agents,
     _canonical_sha,
+    compare_agents,
 )
 
 NOW = datetime(2026, 12, 22, 12, tzinfo=UTC)

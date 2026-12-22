@@ -1,3 +1,7 @@
+## 0.14.23 — Correct canonical test import order
+
+Corrected the whole-agent capability test's canonical digest import ordering to satisfy Lab Ruff policy; no evaluation or trust behavior changed.
+
 ## 0.14.22 — Bind paired comparisons to the same evaluator and tool policy
 
 Require identical evaluator identity/revision and tool-policy digest across paired agent runs. Generate the ECI calibration fixture from its canonical digest and test tamper detection. No Lab promotion authority is added.
