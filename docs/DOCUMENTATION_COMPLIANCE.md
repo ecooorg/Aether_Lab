@@ -5,7 +5,7 @@
 
 ## 1. Purpose
 
-Keep documentation unambiguous, navigable, internally consistent, machine-checkable where practical and aligned with implementation. Documentation is an operational interface for maintainers and AI assistants.
+Keep documentation unambiguous, navigable, internally consistent, machine-checkable where practical and aligned with implementation. Documentation is machine-consumable operational context for AI agents only; no human programmer, maintainer, reviewer or operator participates in development.
 
 ## 2. Required checks
 
