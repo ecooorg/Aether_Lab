@@ -1,3 +1,7 @@
+## 0.14.26 — Import JSON for static suite tamper regression
+
+Added the missing standard-library JSON import used by the pinned-suite tamper test. No runtime evaluation behavior changed.
+
 ## 0.14.25 — Add pinned 20-capability public benchmark suite
 
 Added a versioned public task suite covering all 20 whole-agent capability categories, with per-prompt SHA-256 binding, common controls, negative cases, scoring criteria and expected outcomes. Added a loader that fails closed on malformed schema, missing categories, duplicate IDs or prompt tampering. No ECI calibration or agent-promotion authority is added.
