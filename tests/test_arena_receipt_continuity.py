@@ -168,6 +168,9 @@ def test_rejects_current_tree_drift_after_applied_receipt(tmp_path):
     try:
         monitor.verify_receiver("reverse", target, data)
     except ValueError as error:
-        assert "target_manifest_file_digest_mismatch" in str(error) or "current_tree_does_not_match_latest_receipt" in str(error)
+        assert (
+            "target_manifest_file_digest_mismatch" in str(error)
+            or "current_tree_does_not_match_latest_receipt" in str(error)
+        )
     else:
         raise AssertionError("drifted target tree was accepted")

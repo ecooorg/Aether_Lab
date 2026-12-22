@@ -1,3 +1,7 @@
+## 0.14.15 — Correct receipt monitor lint and retrigger Arena verification
+
+Split two overlong expressions flagged by Ruff without changing receipt verification behavior. The Arena workflow step label was updated to rerun the phase-0 continuity check on this release. The private result writer remains isolated in `aether-data-write`; the monitor checkout remains read-only.
+
 ## 0.14.14 — Separate read-only continuity checkout from private evidence writer
 
 Kept the Arena continuity monitor's sparse Aether-data checkout read-only and moved the existing result writer to a separate checkout directory, avoiding a destination collision without persisting read credentials. The prior phase-0 run emitted a green hash-only continuity report; its later result-write step failed on the duplicate directory. No private content was published.

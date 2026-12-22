@@ -267,9 +267,10 @@ def main(argv: list[str] | None = None) -> int:
             receivers[family] = verify_receiver(family, target, args.data)
         except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError) as error:
             errors.append({"family": family, "reason": str(error)})
+    overall_status = "red" if errors else "green"
     report = {
         "schema": "arena-receipt-continuity@1",
-        "status": "red" if errors else "green",
+        "status": overall_status,
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
         "receivers": receivers,
         "errors": errors,
