@@ -129,6 +129,17 @@ def verify_manifest(twin: Path) -> str | None:
 
 
 
+def evaluator_provenance() -> dict[str, str]:
+    """Return the exact Lab checkout revision and package version used for an evaluation."""
+    root = Path(__file__).resolve().parents[2]
+    revision = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    from polygon import __version__ as version
+
+    return {"evaluator_revision": revision, "evaluator_version": version}
+
+
 def _tree_digest(root: Path) -> str:
     digest = hashlib.sha256()
     for item in sorted(root.rglob("*")):
@@ -212,6 +223,7 @@ def postcheck_project(baseline_twin: Path, candidate_twin: Path, seed: bytes,
         "accepted": accepted, "family": FAMILY, "round_id": round_id,
         "baseline_tree_sha256": baseline_digest, "candidate_tree_sha256": candidate_digest,
         "noise": float(noise), "threshold": threshold, "streams": results,
+        **evaluator_provenance(),
     }
 
 
@@ -408,6 +420,7 @@ def main(argv: list[str] | None = None) -> int:
         "anchor": anchor.ANCHOR_VERSION,
         "round_id": a.round_id,
         "tasks_per_set": a.tasks,
+        **evaluator_provenance(),
         "calls": 0,
         "note": "phase 0 measures the model-free part only, so budget unit = task and calls = 0",
     }
