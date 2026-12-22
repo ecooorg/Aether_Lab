@@ -18,16 +18,16 @@ The first executable contract is the provider-neutral fail-closed outcome classi
 - Genesis: `src/aether_genesis/self_improvement_outcomes.py`
 - Reverse: `aether/core/self_improvement_outcomes.py`
 - Lab: `polygon/self_improvement_outcomes.py`
-- Aether-data: canonical archival copy only; no runtime adapter or execution authority.
+- Aether-data: canonical private classifier copy only; no runtime adapter for this classifier and no agent execution or promotion authority.
 
-Update the canonical source and every active runtime copy in the same delivery. Local tests must prove each runtime copy equals its canonical source. The Aether-data copy remains archival. This contract classifies evidence only; it does not authorize execution, writes, releases or promotion.
+Update the canonical source and every active runtime copy in the same delivery. Local tests must prove each runtime copy equals its canonical source. The Aether-data copy is a private canonical source mirror, not an active runtime adapter. This contract classifies evidence only; it does not authorize execution, writes, releases or promotion.
 
 ## Responsibilities
 
 - **Genesis:** owns its implementation and Stage A/Stage B gates.
 - **Reverse:** owns its implementation and GROUND/TRACE/A2, security and release gates.
 - **Lab:** owns neutral intake, isolation, evaluation and evidence; it cannot promote either agent.
-- **Aether-data:** private archival mirror only; no runtime or execution authority.
+- **Aether-data:** private operational data and archival store; workflows in the other repositories may read and write documented paths, but no application code or GitHub Actions workflow runs there.
 
 ## Synchronization procedure
 
@@ -42,4 +42,4 @@ Never create long-lived branches for this process. Never copy private data from 
 
 ## Interpretation safeguards
 
-A shared specification is not implementation. A matrix status in one repository does not automatically apply to another. The Lab candidate benchmark is not a complete agent-capability benchmark. Aether-data copies are archival only. Shared documents do not create shared execution state, cross-agent trust or promotion authority.
+A shared specification is not implementation. A matrix status in one repository does not automatically apply to another. The Lab candidate benchmark is not a complete agent-capability benchmark. Aether-data has no agent execution or promotion authority; it stores private operational data and archives. Shared documents do not create shared execution state, cross-agent trust or promotion authority.
