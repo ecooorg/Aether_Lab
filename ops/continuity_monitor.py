@@ -165,6 +165,7 @@ def verify_receipt(
 
     patch_name = receipt.get("patch")
     checks["accepted_patch"] = receipt.get("outcome") == "applied" and patch_name in accepted
+    checks["accepted_set"] = set(receipt.get("accepted") or []) == set(accepted)
     checks["patch_digest"] = (
         patch_bytes is not None
         and receipt.get("patch_sha256") == hashlib.sha256(patch_bytes).hexdigest()
