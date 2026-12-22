@@ -1,2 +1,2 @@
 # Aether Lab
-AI assistant operating rules: [AGENTS.md](AGENTS.md)
+Rules: [AGENTS.md](AGENTS.md)
