@@ -10,22 +10,15 @@ Reverse and Genesis retain independent evolution mechanisms. Cross-evolution pro
 
 - Reverse author: `ecooorg/Aether_Reverse/.github/workflows/aether_arena_patch.yml`; it checks out Genesis `arena_target/` and invokes `scripts/native_arena.py` / `aether/core/evolution.py`.
 - Genesis author: `ecooorg/Aether_Genesis` native Arena workflow and `scripts/native_arena.py`; it operates on Reverse `arena_target/` using Genesis `EvolutionEngine`.
-- Lab evaluator: `.github/workflows/arena.yml` currently checks out each agent's `twin/` directory and invokes `ops/arena/runner.py --twin <family>/twin`.
+- Lab evaluator: `.github/workflows/arena.yml` currently checks out each agent's `arena_target/` directory and invokes `ops/arena/runner.py --twin <family>/arena_target`.
 - Lab manifest validation: `ops/arena/runner.py::verify_manifest` requires `MANIFEST.json` inside the path passed as `--twin`.
-- Lab continuity monitor: `ops/continuity_monitor.py` reads `twin/APPLIED.json` from each receiving repository.
+- Lab continuity monitor: `ops/continuity_monitor.py` reads `arena_target/APPLIED.json` from each receiving repository.
 
 ## Blocking path-contract mismatch
 
-The agent author workflows currently use `arena_target/`, while the Lab Arena workflow and continuity monitor still use `twin/`. These are different directory contracts. A manifest in `arena_target/` does not satisfy a request for `twin/MANIFEST.json`; an application receipt at another path does not satisfy the monitor's `twin/APPLIED.json` lookup.
+The canonical cross-evolution target is `arena_target/` in both agent repositories. Lab Arena checks out that directory for baseline evaluation; receiver workflows apply only there; the continuity monitor reads `arena_target/APPLIED.json`. `MANIFEST.json` and `APPLIED.json` are siblings inside this target. The legacy `twin/` path is not part of the Arena contract.
 
-Until all producers, evaluator and receiver agree on one path and receipt schema:
-- Arena evaluation may fail with `manifest_unreadable`;
-- continuity may return UNKNOWN/RED because the required receipt is absent;
-- no end-to-end cross-evolution cycle may be claimed as qualified;
-- no 72-hour GREEN qualification may be claimed;
-- no agent main tree may be modified as a workaround.
-
-The required remediation is one explicit, versioned contract for target path, manifest schema, accepted patch identity, application receipt, post-check result and exact source SHA. Update the author workflows, Lab workflow, monitor, receiver workflows and tests together. Fail closed on missing, stale, malformed or mismatched evidence.
+The path contract is aligned on `arena_target/` across author, evaluator, receiver and monitor. This code change does not itself establish a successful round or a 72-hour qualification. Missing, stale, malformed or mismatched evidence remains a hard failure.
 
 ## Evaluation lifecycle
 

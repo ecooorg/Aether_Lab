@@ -41,7 +41,7 @@ jobs:
           repository: ecooorg/Aether_Reverse
           ref: main
           path: reverse
-          sparse-checkout: twin
+          sparse-checkout: arena_target
           token: ${{ secrets.ECOOORG_READ_TOKEN }}
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,7 +49,7 @@ jobs:
           repository: ecooorg/Aether_Genesis
           ref: main
           path: genesis
-          sparse-checkout: twin
+          sparse-checkout: arena_target
           token: ${{ secrets.ECOOORG_READ_TOKEN }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -100,7 +100,7 @@ jobs:
                   shutil.copy(path, Path(f"patches-{fam}") / path.name)
           PY
             for m in $modes; do
-              python ops/arena/runner.py --mode "$m" --family "$fam" --twin "$fam/twin" --patches "patches-$fam" \
+              python ops/arena/runner.py --mode "$m" --family "$fam" --twin "$fam/arena_target" --patches "patches-$fam" \
                 --round-id "$round_id" --tasks "$tasks" --out "result/$m-$fam-$stamp.json"
               if [ "$m" = "aa" ]; then
                 python - "$fam" "result/$m-$fam-$stamp.json" <<'PY'

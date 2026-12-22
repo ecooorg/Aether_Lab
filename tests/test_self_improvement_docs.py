@@ -66,8 +66,11 @@ def test_lab_docs_describe_private_operational_stores_and_public_data_boundary()
     assert "retired public `Aether_Lab/data/lab-ledger/` URL" in agents
 
 
-def test_lab_cross_evolution_path_mismatch_is_explicitly_unqualified():
-    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    assert "agent workflows use isolated `arena_target/` copies" in agents
-    assert "Lab Arena and the continuity monitor still request `reverse/twin/MANIFEST.json`" in agents
-    assert "qualified_72h=false" in agents
+def test_lab_cross_evolution_uses_canonical_arena_target_contract():
+    workflow = (ROOT / ".github" / "workflows" / "arena.yml").read_text(encoding="utf-8")
+    monitor = (ROOT / "ops" / "continuity_monitor.py").read_text(encoding="utf-8")
+    assert workflow.count("sparse-checkout: arena_target") == 2
+    assert '--twin "$fam/arena_target"' in workflow
+    assert 'content(repo, "arena_target/APPLIED.json", token)' in monitor
+    assert 'content(repo, "twin/APPLIED.json", token)' not in monitor
+    assert '"target_twin": f"{cfg[\'target_repo\']}/arena_target"' in monitor

@@ -1,14 +1,11 @@
 # Changelog
 
-## 0.14.7 — Canonical data layout and documentation cleanup
+## 0.14.8 — Canonical Arena target and receipt paths
 
-- Aligned Shared Core v7 and all repository digests with the current path-specific archive retention code.
-- Corrected the public Lab/private Aether-data split, local working-copy semantics, checkpoint location and Stage B population documentation.
-- Recorded the stale Reverse public-raw task/feedback adapter and the `arena_target/` versus `twin/` manifest/receipt mismatch as unresolved integration defects; the end-to-end 72-hour cycle remains unqualified.
-- Corrected the Health Check step label to identify the private `ops/store.py` read, and made CI sparse checkout include only the small public `data/README.md` needed by documentation tests.
-- Rewrote `docs/ARENA.md` and `docs/CONTINUITY.md` against the actual author, evaluator and monitor code; documented the unresolved `arena_target/` versus `twin/` and receipt mismatch without claiming qualification.
-- Removed the duplicate root README; `AGENTS.md` is the sole agent instruction entry point. Owner decisions are communicated through AI chat only.
-- Added regression tests for private-store semantics and current integration contracts. No evaluator, promotion or execution authority changed.
+- Aligned Lab Arena sparse checkouts and evaluator inputs with the agents' canonical `arena_target/` directory.
+- Aligned continuity receipt lookup and reported target identity with `arena_target/APPLIED.json`.
+- Updated contract documentation and regression assertions. This path fix does not claim successful cross-evolution or 72-hour qualification.
+
 
 ## 0.14.6 — Current Lab documentation map
 

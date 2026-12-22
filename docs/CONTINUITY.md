@@ -13,15 +13,13 @@ The current implementation defines two directions in `ops/continuity_monitor.py:
 - Genesis → Reverse: Genesis author workflow `arena-patch.yml`; family `reverse`; receiving repository Reverse; apply workflow `twin-apply.yml`.
 - Reverse → Genesis: Reverse author workflow `aether_arena_patch.yml`; family `genesis`; receiving repository Genesis; apply workflow `twin-apply.yml`.
 
-Freshness windows are defined in `LIMITS`: author 90 minutes, Lab 420 minutes, apply 180 minutes. The monitor requires a successful author workflow with an unexpired `arena-patch-report` artifact, a fresh successful Lab round, a fresh successful apply workflow, and a matching round receipt read from `twin/APPLIED.json`.
+Freshness windows are defined in `LIMITS`: author 90 minutes, Lab 420 minutes, apply 180 minutes. The monitor requires a successful author workflow with an unexpired `arena-patch-report` artifact, a fresh successful Lab round, a fresh successful apply workflow, and a matching round receipt read from `arena_target/APPLIED.json`.
 
 The receipt must identify the processed round. Accepted patches require an `applied` receipt naming an accepted patch; a round with no accepted patch requires `none_accepted`. Missing GitHub evidence, API errors, stale results, failed workflows or missing receipts are UNKNOWN/RED, never GREEN.
 
 ## Current integration defect
 
-The current agent author workflows use isolated `arena_target/` directories. The Lab Arena workflow `.github/workflows/arena.yml` and the monitor still check out/read `twin/` paths; the monitor explicitly reads `twin/APPLIED.json`. Therefore the path and receipt contracts are not aligned.
-
-Do not interpret a successful author run or a GREEN component workflow as a qualified end-to-end cycle. Do not claim `qualified_72h=true` until the producer, evaluator, receiver and monitor share one verified target/manifest/receipt contract and the monitor actually records the uninterrupted interval.
+The canonical target is `arena_target/` in both agent repositories. Lab Arena checks out `arena_target/` for baseline evaluation, receiver workflows apply there, and the monitor reads `arena_target/APPLIED.json`. The manifest and receipt are siblings under that target. This path alignment alone does not establish end-to-end success or 72-hour qualification. Do not interpret a successful author run or a GREEN component workflow as a qualified end-to-end cycle; `qualified_72h=true` requires an uninterrupted observed interval.
 
 ## Qualification
 

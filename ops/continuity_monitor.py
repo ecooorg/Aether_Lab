@@ -118,7 +118,7 @@ def latest_round(family: str, token: str) -> tuple[str, dict, float | None]:
 
 
 def applied_state(repo: str, token: str) -> dict:
-    return json.loads(content(repo, "twin/APPLIED.json", token))
+    return json.loads(content(repo, "arena_target/APPLIED.json", token))
 
 
 def direction_status(key: str, cfg: dict, read_token: str, data_token: str, lab_status: dict) -> dict:
@@ -159,7 +159,7 @@ def direction_status(key: str, cfg: dict, read_token: str, data_token: str, lab_
     return {
         "status": "GREEN" if green else "RED",
         "direction": key,
-        "target_twin": f"{cfg['target_repo']}/twin",
+        "target_twin": f"{cfg['target_repo']}/arena_target",
         "latest_lab_round": result_name,
         "accepted_patch_count": len(accepted),
         "checks": checks,
