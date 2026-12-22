@@ -32,7 +32,7 @@ def test_self_improvement_mirror_is_complete_and_traceable() -> None:
     ]
     assert manifest["shared_core"]["version"] == "v6"
     assert manifest["shared_core"]["sha256"] == (
-        "f94aff8e59654f88ead940b09f626ea866cab92f46a908aaf64f00b76826e8a4"
+        "3285243bb677b3486cef46885b38f257a60b9e3e9dc568b15c5b770929fca900"
     )
 
     matrix = (DOCS / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")

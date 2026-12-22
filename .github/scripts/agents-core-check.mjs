@@ -9,8 +9,8 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-const CORE_VERSION = 'v6';
-const CORE_SHA256 = 'f94aff8e59654f88ead940b09f626ea866cab92f46a908aaf64f00b76826e8a4';
+const CORE_VERSION = 'v7';
+const CORE_SHA256 = '3285243bb677b3486cef46885b38f257a60b9e3e9dc568b15c5b770929fca900';
 
 const file = process.argv[2] || 'AGENTS.md';
 const text = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
