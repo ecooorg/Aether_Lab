@@ -97,6 +97,7 @@ def test_whole_agent_report_covers_all_20_capabilities_and_process_metrics() -> 
     assert report.latency_ms_mean == 1000
     assert report.cost_usd_mean == 0.01
     assert len(report.report_sha256) == 64
+    assert len(report.observation_digests) == 20
 
 
 def test_eci_is_only_emitted_with_validated_calibration() -> None:
@@ -144,3 +145,12 @@ def test_calibration_requires_all_categories_and_minimum_sample_validation() -> 
     bad = replace(calibration(), weights=(("architecture", 1.0),))
     with pytest.raises(CapabilityEvaluationError, match="cover all 20"):
         bad.validate()
+
+
+
+def test_comparison_rejects_different_evaluator_or_tool_policy() -> None:
+    left = observations("genesis")
+    right = list(observations("reverse"))
+    right[0] = replace(right[0], tool_policy_sha256=digest("different-policy"))
+    with pytest.raises(CapabilityEvaluationError, match="mismatched inputs or budgets"):
+        compare_agents(definitions(), left, tuple(right))

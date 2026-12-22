@@ -218,6 +218,7 @@ class AgentCapabilityReport:
     agent_id: str
     suite_version: str
     benchmark_ids: tuple[str, ...]
+    observation_digests: tuple[str, ...]
     category_scores: tuple[tuple[str, float], ...]
     category_pass_rates: tuple[tuple[str, float], ...]
     category_confidence_intervals: tuple[tuple[str, tuple[float, float] | None], ...]
@@ -318,7 +319,12 @@ class AgentCapabilityEvaluator:
             "agent_id": next(iter(agents)),
             "suite_version": next(iter(suites)),
             "benchmark_ids": tuple(sorted(item.benchmark_id for item in observations)),
-            "observation_digests": tuple(sorted(_canonical_sha({**asdict(item), "occurred_at": item.occurred_at.isoformat()}) for item in observations)),
+            "observation_digests": tuple(
+                sorted(
+                    _canonical_sha({**asdict(item), "occurred_at": item.occurred_at.isoformat()})
+                    for item in observations
+                )
+            ),
             "category_scores": category_scores,
             "category_pass_rates": pass_rates,
             "category_confidence_intervals": intervals,
@@ -349,6 +355,10 @@ def compare_agents(
     right_map = {item.benchmark_id: item for item in right}
     if set(left_map) != set(right_map):
         raise CapabilityEvaluationError("agents must be evaluated on identical benchmark IDs")
+    left_suites = {item.suite_version for item in left}
+    right_suites = {item.suite_version for item in right}
+    if left_suites != right_suites:
+        raise CapabilityEvaluationError("agents used different benchmark suite versions")
     for benchmark_id in left_map:
         a, b = left_map[benchmark_id], right_map[benchmark_id]
         if (

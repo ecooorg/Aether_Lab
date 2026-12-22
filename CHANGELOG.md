@@ -1,3 +1,11 @@
+## 0.14.20 — Harden whole-agent capability evidence and calibration
+
+Bound reports to every observation digest, require identical suite/evaluator/tool policy and resource budgets in paired comparisons, and validate the ECI calibration digest itself. Cost efficiency and stability receive explicit process-aware scoring. ECI remains unavailable without a valid independent calibration artifact; Lab has no promotion authority.
+
+## 0.14.19 — Add whole-agent capability evaluation contracts
+
+Added a neutral 20-capability benchmark and provenance schema, process-plus-result scoring, Wilson confidence intervals, paired agent comparisons, and an ECI that remains unavailable without an independently validated calibration artifact. The Lab still has no promotion authority.
+
 ## 0.14.18 — Record receipt-continuity CI and phase-0 evidence
 
 The read-only cross-agent receipt verifier and its regression suite passed Lab CI run 51118372157 on SHA 3d9f6b51117412940886b8bc8b4d5375bf749a19. Arena phase-0 continuity run 51117067400 on SHA 9a146e8479d1c9342b3f01c10d046a9862df9946 emitted a green hash-only report for both receivers. A fresh accepted round and both-direction post-check remain separate acceptance gates.
@@ -23,11 +31,6 @@ Kept the Arena continuity monitor's sparse Aether-data checkout read-only and mo
 Added a read-only verifier for both receiver manifests, current tree digests, APPLIED receipt chains, private Lab result/patch hashes, evaluator provenance and canonical independent post-check hashes. The Lab Arena workflow runs it before evaluation and retains a hash-only report. Legacy non-applied rounds are reported; any unverified applied mutation fails closed. No project target or promotion state is modified.
 
 # Changelog
-
-## 0.14.19 — Add whole-agent capability evaluation contracts
-
-Added a neutral 20-capability benchmark and provenance schema, process-plus-result scoring, Wilson confidence intervals, paired agent comparisons, and an ECI that remains unavailable without a digest-validated independent calibration artifact. The Lab still has no promotion authority.
-
 
 ## 0.14.12 — Add Owner-plan execution checklist
 
