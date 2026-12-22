@@ -1,3 +1,7 @@
+## 0.14.16 — Use Ruff's canonical UTC timestamp API
+
+Updated the receipt-continuity report timestamp to Python's `datetime.UTC` constant to satisfy the repository's Ruff rules. No verification behavior or workflow authority changed; the Arena workflow step label was updated to rerun the monitor on this release.
+
 ## 0.14.15 — Correct receipt monitor lint and retrigger Arena verification
 
 Split two overlong expressions flagged by Ruff without changing receipt verification behavior. The Arena workflow step label was updated to rerun the phase-0 continuity check on this release. The private result writer remains isolated in `aether-data-write`; the monitor checkout remains read-only.

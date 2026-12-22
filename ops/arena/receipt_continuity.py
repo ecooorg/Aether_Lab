@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -271,7 +271,7 @@ def main(argv: list[str] | None = None) -> int:
     report = {
         "schema": "arena-receipt-continuity@1",
         "status": overall_status,
-        "checked_at_utc": datetime.now(timezone.utc).isoformat(),
+        "checked_at_utc": datetime.now(UTC).isoformat(),
         "receivers": receivers,
         "errors": errors,
     }

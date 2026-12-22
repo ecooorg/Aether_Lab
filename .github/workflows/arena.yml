@@ -73,7 +73,7 @@ jobs:
           if [ "$MODE" = "round" ] && [ "$enabled" != "True" ]; then echo "run=no" >> "$GITHUB_OUTPUT"; echo "::notice::arena is disabled in config/arena.json"; else echo "run=yes" >> "$GITHUB_OUTPUT"; fi
           # owner decision 2026-12-21: at a size limit the arena pauses and waits for the owner
           if ! python scripts/size_limits.py; then echo "run=no" >> "$GITHUB_OUTPUT"; echo "::warning::paused by a size limit"; fi
-      - name: Verify both receiver receipt chains before Arena evaluation (read-only)
+      - name: Verify both receiver receipt chains before every Arena evaluation (read-only)
         if: steps.gate.outputs.run == 'yes'
         run: |
           python ops/arena/receipt_continuity.py --data aether-data --reverse reverse/arena_target --genesis genesis/arena_target --out arena-continuity.json
