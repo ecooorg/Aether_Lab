@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import datetime as dt
+import hashlib
 import json
 import os
 import subprocess
@@ -121,6 +122,79 @@ def applied_state(repo: str, token: str) -> dict:
     return json.loads(content(repo, "arena_target/APPLIED.json", token))
 
 
+def verify_receipt(
+    receipt: dict | None,
+    accepted: list[str],
+    result: dict,
+    result_bytes: bytes,
+    patch_bytes: bytes | None = None,
+    family: str | None = None,
+) -> dict:
+    """Verify a receiver receipt against exact private Lab result/patch bytes and Lab post-check."""
+    if not isinstance(receipt, dict):
+        return {"ok": False, "state": "missing_receipt", "digest_checks": {}}
+    result_digest = hashlib.sha256(result_bytes).hexdigest()
+    checks = {
+        "result_digest": receipt.get("lab_result_sha256") == result_digest,
+        "result_evaluator": (
+            receipt.get("evaluator_revision") == result.get("evaluator_revision")
+            and receipt.get("evaluator_version") == result.get("evaluator_version")
+            and isinstance(result.get("evaluator_revision"), str)
+            and len(result.get("evaluator_revision", "")) == 40
+            and bool(result.get("evaluator_version"))
+        ),
+    }
+    if not accepted:
+        checks["none_accepted"] = receipt.get("outcome") == "none_accepted"
+        ok = all(checks.values())
+        return {
+            "ok": ok,
+            "state": receipt.get("outcome"),
+            "round": receipt.get("round_stamp"),
+            "digest_checks": checks,
+        }
+
+    patch_name = receipt.get("patch")
+    checks["accepted_patch"] = receipt.get("outcome") == "applied" and patch_name in accepted
+    checks["patch_digest"] = (
+        patch_bytes is not None
+        and receipt.get("patch_sha256") == hashlib.sha256(patch_bytes).hexdigest()
+    )
+    postcheck = receipt.get("lab_postcheck")
+    if not isinstance(postcheck, dict):
+        postcheck = {}
+    canonical_postcheck = json.dumps(postcheck, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    checks["postcheck_digest"] = (
+        receipt.get("lab_postcheck_sha256") == hashlib.sha256(canonical_postcheck).hexdigest()
+    )
+    checks["postcheck_acceptance"] = (
+        postcheck.get("schema") == "lab-postcheck@1"
+        and postcheck.get("status") == "verified"
+        and postcheck.get("accepted") is True
+        and postcheck.get("family") == family
+        and isinstance(postcheck.get("evaluator_revision"), str)
+        and len(postcheck.get("evaluator_revision", "")) == 40
+        and bool(postcheck.get("evaluator_version"))
+    )
+    checks["tree_binding"] = (
+        receipt.get("tree_digest_schema") == "aether-tree-sha256@1"
+        and isinstance(receipt.get("baseline_tree_sha256"), str)
+        and len(receipt.get("baseline_tree_sha256", "")) == 64
+        and isinstance(receipt.get("resulting_tree_sha256"), str)
+        and len(receipt.get("resulting_tree_sha256", "")) == 64
+        and postcheck.get("baseline_tree_sha256") == receipt.get("baseline_tree_sha256")
+        and postcheck.get("candidate_tree_sha256") == receipt.get("resulting_tree_sha256")
+    )
+    ok = all(checks.values())
+    return {
+        "ok": ok,
+        "state": receipt.get("outcome"),
+        "patch": patch_name,
+        "round": receipt.get("round_stamp"),
+        "digest_checks": checks,
+    }
+
+
 def direction_status(key: str, cfg: dict, read_token: str, data_token: str, lab_status: dict) -> dict:
     author = workflow(
         cfg["author_repo"], cfg["author_workflow"], read_token,
@@ -133,15 +207,18 @@ def direction_status(key: str, cfg: dict, read_token: str, data_token: str, lab_
     accepted = sorted(name for name, verdict in patches.items() if verdict.get("accepted") is True)
     state = applied_state(cfg["target_repo"], read_token)
     receipt = (state.get("rounds") or {}).get(stamp)
-    if receipt is None:
-        application = {"ok": False, "state": "missing_receipt", "round": stamp}
-    elif accepted:
-        applied_name = receipt.get("patch")
-        ok = receipt.get("outcome") == "applied" and applied_name in accepted
-        application = {"ok": ok, "state": receipt.get("outcome"), "patch": applied_name, "round": stamp}
-    else:
-        ok = receipt.get("outcome") == "none_accepted"
-        application = {"ok": ok, "state": receipt.get("outcome"), "round": stamp}
+    result_bytes = content("Aether-data", f"arena/results/{result_name}", data_token).encode("utf-8")
+    patch_bytes = None
+    if accepted and receipt and receipt.get("patch") in accepted:
+        try:
+            patch_bytes = content(
+                "Aether-data", f"arena/patches/{stamp}/{receipt['patch']}", data_token
+            ).encode("utf-8")
+        except (OSError, RuntimeError, KeyError):
+            patch_bytes = None
+    application = verify_receipt(
+        receipt, accepted, result, result_bytes, patch_bytes, cfg["family"]
+    )
     round_fresh = result_age is not None and result_age <= LIMITS["lab_minutes"]
     round_check = {
         "ok": round_fresh,
