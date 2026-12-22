@@ -1,3 +1,7 @@
+## 0.14.24 — Align calibrated ECI test expectation and agent review version
+
+Corrected the expected ECI from 90.0 to 96.4 to reflect the declared result/process composite plus explicit cost-efficiency and stability category scoring. Updated the AGENTS.md reviewed release marker. Calibration remains gated by five observations per category and an independent digest-validated artifact.
+
 ## 0.14.23 — Correct canonical test import order
 
 Corrected the whole-agent capability test's canonical digest import ordering to satisfy Lab Ruff policy; no evaluation or trust behavior changed.

@@ -117,6 +117,9 @@ Source: complete 20-page Owner plan supplied in this conversation. `[x]` means t
 **Completion rule:** a document, interface, added test, queued workflow or copied checkbox is not completion. Require working implementation, passing exact-SHA checks and linked evidence.
 
 ## Lab-specific execution notes
+
+**Verified partial implementation:** `polygon/agent_capability.py` and `tests/test_agent_capability.py` define the 20-category whole-agent observation/evaluation contract, process/result scoring, Wilson pass-rate intervals, paired same-input/baseline/evaluator/tool-policy/resource-budget comparisons, digest-bound reports and minimum-sample ECI calibration. ECI remains unavailable without an independently validated calibration artifact. No Genesis/Reverse agent runtime adapter or end-to-end whole-agent run has yet been executed; the owner-plan acceptance checkboxes remain open.
+
 - [x] `polygon/evaluate.py` implements end-to-end evaluation of an individual submission with trust-policy refusal, isolated correctness execution, independent reference checking, benchmarking and evidence-ledger output.
 - [x] Cross-arena target/receipt contract is documented around `arena_target/`; receiver post-check and rollback protocol is defined.
 - [x] Lab operational ledgers and Arena results are designated for private `ecooorg/Aether-data`, not public repository storage.

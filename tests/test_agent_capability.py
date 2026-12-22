@@ -112,7 +112,7 @@ def test_eci_is_only_emitted_with_validated_calibration() -> None:
         definitions(5), observations("genesis", replicates=5), calibration=calibration()
     )
     assert report.eci_calibrated is True
-    assert report.eci == 90.0
+    assert report.eci == 96.4
     assert report.calibration_id == "eci-calibration@1"
 
 
