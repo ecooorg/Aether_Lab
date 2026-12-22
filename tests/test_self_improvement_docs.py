@@ -63,3 +63,10 @@ def test_lab_docs_describe_private_operational_stores_and_public_data_boundary()
     agents = (root / "AGENTS.md").read_text(encoding="utf-8")
     assert "not a public raw URL" in agents
     assert "retired public `Aether_Lab/data/lab-ledger/` URL" in agents
+
+
+def test_lab_cross_evolution_path_mismatch_is_explicitly_unqualified():
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    assert "agent workflows use isolated `arena_target/` copies" in agents
+    assert "Lab Arena and the continuity monitor still request `reverse/twin/MANIFEST.json`" in agents
+    assert "qualified_72h=false" in agents
