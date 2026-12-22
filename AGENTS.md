@@ -52,16 +52,20 @@ Owner makes local backups from GitHub `main`, and a restored backup must be full
   is not `main`: a copy there is only an extra copy.
 - Secret values (keys, tokens, passwords) and login-session tokens are never stored in GitHub.
   Store only the names of required secrets and how to obtain them.
-- Data is kept without an end date and is never deleted, cleaned or shortened unless the Owner
-  asks. No Project rule may set a retention period, with one exception: the run data of the
-  Aether projects in the public repository Aether_Lab is bounded (Owner decision 2026-12-19). The
-  whole repository stays under 100 MB: cumulative files (databases, trial state) are kept as
-  daily compressed slices thinned by age, old logs are reduced to an index line, and the Git
-  history of `data/` is squashed weekly. The Aether_Lab Project rules define the exact tiers.
-  Nothing else changes: every other repository, and every private `ecooorg/*-data` repository,
-  keeps its data in full. Workflow logs (Owner decision 2026-12-19): failed runs are kept in
-  full, successful runs as a short summary (steps, durations, test counts, warnings), cancelled
-  runs as one line naming the run that replaced them.
+- Data retention is path-specific and follows the current archive code. Public `Aether_Lab`
+  keeps only the Genesis Stage B shadow population and its manifest under a 100 MB repository
+  budget. Private `Aether-data` stores Lab/ACE ledgers, Reverse memory, artifacts, branches,
+  slices, workflow logs and chat exports. The archive workflow keeps all artifact payloads for
+  the latest 3 days; older artifact payloads are retained for the newest run of each family per
+  kept slice day, while every artifact manifest remains. Daily slices are retained for 3 days,
+  newest weekly slices through 38 days, and newest monthly slices beyond that; the newest slice
+  is never removed. Failed/timed-out workflow logs are retained in full for 7 days; successful,
+  cancelled and skipped logs for 2 days; older logs are replaced by permanent index lines.
+  Content-addressed artifact objects are removed only when no manifest references them and the
+  object hash verifies. Lab/ACE ledger stores and Reverse live memory are not subject to these
+  artifact/log/slice pruning tiers. The archive writer has a 300 MiB source-tree guard; Lab
+  `ops/store.py` separately fails closed above a 200 MiB projected source-payload ceiling.
+  Do not change retention tiers, remove other private data or raise either limit automatically.
 - Any change that adds a table, bucket, file type, log or browser-side data includes it in the
   backup in the same change. Backups are automatic and never delete earlier copies. A restore
   procedure is documented and rehearsed on temporary resources, and the date of the last
