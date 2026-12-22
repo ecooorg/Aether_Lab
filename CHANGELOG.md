@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.9 — 500 MiB private store ceiling
+
+Raised the fail-closed projected Aether-data source-payload ceiling for Lab store writes from 200 MiB to the Owner-approved 500 MiB. No data was pruned and the optimistic concurrency check remains unchanged.
+
+
 ## 0.14.8 — Canonical Arena target and receipt paths
 
 - Aligned Lab Arena sparse checkouts and evaluator inputs with the agents' canonical `arena_target/` directory.
