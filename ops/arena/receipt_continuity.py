@@ -59,11 +59,14 @@ def tree_digest(root: Path) -> str:
     return digest.hexdigest()
 
 
-def verify_manifest(root: Path) -> int:
+def verify_manifest(root: Path, family: str) -> int:
     manifest_path = _safe_file(root, "MANIFEST.json")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    expected_repo = "ecooorg/Aether_Reverse" if family == "reverse" else "ecooorg/Aether_Genesis"
     if not isinstance(manifest, dict) or manifest.get("schema") != "arena-twin-manifest@1":
         raise ValueError("target_manifest_schema_invalid")
+    if manifest.get("repository") != expected_repo or not _is_git_sha(manifest.get("source_commit")):
+        raise ValueError("target_manifest_source_binding_invalid")
     rows = manifest.get("files")
     if not isinstance(rows, list) or not rows:
         raise ValueError("target_manifest_files_missing")
@@ -82,6 +85,15 @@ def verify_manifest(root: Path) -> int:
         total += len(content)
     if total != manifest.get("total_bytes"):
         raise ValueError("target_manifest_total_bytes_mismatch")
+    actual = {
+        item.relative_to(root).as_posix()
+        for item in root.rglob("*")
+        if item.is_file()
+        and item.relative_to(root).as_posix() not in {"MANIFEST.json", "APPLIED.json", "README.md"}
+        and not any(part in {".git", "__pycache__"} for part in item.relative_to(root).parts)
+    }
+    if actual != seen:
+        raise ValueError("target_manifest_file_set_mismatch")
     return total
 
 
@@ -158,7 +170,7 @@ def verify_receiver(family: str, target: Path, data: Path) -> dict[str, Any]:
     target, data = target.resolve(), data.resolve()
     if not target.is_dir() or not data.is_dir():
         raise ValueError(f"{family}:target_or_private_data_directory_missing")
-    manifest_bytes = verify_manifest(target)
+    manifest_bytes = verify_manifest(target, family)
     current_digest = tree_digest(target)
     state_path = _safe_file(target, "APPLIED.json")
     state = json.loads(state_path.read_text(encoding="utf-8"))

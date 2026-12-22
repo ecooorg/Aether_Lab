@@ -9,15 +9,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ops" / "arena"))
 import receipt_continuity as monitor  # noqa: E402
 
 
-def _target(root: Path) -> Path:
+def _target(root: Path, family: str) -> Path:
     root.mkdir()
     module = root / "module.py"
     module.write_text("VALUE = 1\n", encoding="utf-8")
     content = module.read_bytes()
     row = {"path": "module.py", "bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()}
+    repository = "ecooorg/Aether_Reverse" if family == "reverse" else "ecooorg/Aether_Genesis"
     manifest = {
         "schema": "arena-twin-manifest@1",
-        "repository": "ecooorg/Aether_Reverse",
+        "repository": repository,
         "source_commit": "a" * 40,
         "total_bytes": len(content),
         "files": [row],
@@ -26,11 +27,12 @@ def _target(root: Path) -> Path:
     (root / "APPLIED.json").write_text(
         json.dumps({"schema": "twin-applied@1", "rounds": {}}), encoding="utf-8"
     )
+    (root / "README.md").write_text("isolated receiver target\n", encoding="utf-8")
     return root
 
 
 def _applied_case(tmp_path: Path, family: str = "reverse") -> tuple[Path, Path]:
-    target = _target(tmp_path / family)
+    target = _target(tmp_path / family, family)
     data = tmp_path / "private"
     patch_dir = data / "arena" / "patches" / "S1"
     result_dir = data / "arena" / "results"
@@ -141,13 +143,23 @@ def test_rejects_tampered_independent_postcheck(tmp_path):
 
 
 def test_reports_legacy_non_applied_rounds_without_promoting_them(tmp_path):
-    target = _target(tmp_path / "legacy")
+    target = _target(tmp_path / "legacy", "genesis")
     state = {"schema": "twin-applied@1", "rounds": {"old": {"accepted": [], "outcome": "none_accepted"}}}
     (target / "APPLIED.json").write_text(json.dumps(state), encoding="utf-8")
     result = monitor.verify_receiver("genesis", target, tmp_path)
     assert result["status"] == "green"
     assert result["legacy_noop_rounds"] == 1
     assert result["applied_rounds"] == 0
+
+
+def test_rejects_manifest_bound_to_the_wrong_receiver(tmp_path):
+    target = _target(tmp_path / "wrong", "reverse")
+    try:
+        monitor.verify_receiver("genesis", target, tmp_path)
+    except ValueError as error:
+        assert "target_manifest_source_binding_invalid" in str(error)
+    else:
+        raise AssertionError("cross-receiver manifest was accepted")
 
 
 def test_rejects_current_tree_drift_after_applied_receipt(tmp_path):
