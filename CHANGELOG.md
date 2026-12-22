@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.14.7 — Canonical data layout and documentation cleanup
+
+- Aligned Shared Core v7 and all repository digests with the current path-specific archive retention code.
+- Corrected the public Lab/private Aether-data split, local working-copy semantics, checkpoint location and Stage B population documentation.
+- Recorded the stale Reverse public-raw task/feedback adapter as an unresolved integration defect instead of claiming the private ledger is publicly readable.
+- Added documentation regression coverage. No evaluator, promotion or execution authority changed.
+
+## 0.14.6 — Current Lab documentation map
+
+- Registered the Lab-specific architecture and neutral evaluation references in docs/INDEX.md.
+- Identified historical phase plans and dated findings as private Aether-data archive material, not current instructions.
+
+## 0.14.5 — Archive superseded Lab plans
+
+- Moved stale Lab plans and historical findings out of active documentation and into private Aether-data. No runtime behavior changed.
+
 ## 0.14.4 — Four-repository self-improvement documentation contract
 
 - Mirrored the normative self-improvement specification, specialized documents, requirements registry, 17-row traceability matrix and synchronization manifest across Genesis, Reverse, Lab and private Aether-data.
