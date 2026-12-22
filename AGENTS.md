@@ -8,7 +8,7 @@
 description or checkpoint. 4) If unsure, make a reasonable reversible choice, state it in
 your report and continue.
 
-<!-- BEGIN SHARED CORE v6 -->
+<!-- BEGIN SHARED CORE v5 -->
 ## Shared Core v5
 
 **C1. Precedence.** Order: the Owner's direct instruction in the current session → this Core →
@@ -30,17 +30,12 @@ Owner makes local backups from GitHub `main`, and a restored backup must be full
   artifacts); original external sources (documents, archives, downloaded pages); a manifest with
   row and file counts so a backup can be verified (a project that has no manifest yet lists it
   as open work in its Project rules).
-- Code and public data go in the project repository, or in the repository its Project rules name.
-  The Aether projects use an explicit split: `Aether_Lab` is the public neutral evaluator and retains
-  only its documented public data (currently `data/evolution/genesis/` and its manifest); operational
-  lab stores (`lab/lab-ledger/`, `lab/ace-ledger/`, `lab/ace-history/`), Arena results, workflow
-  artifacts, slices, branch copies, workflow logs and chat exports live in private `ecooorg/Aether-data`.
-  Lab workflows access the three `lab/<name>/` stores through `Aether_Lab/ops/store.py`; other
-  explicitly authorized workflows may read or write their documented private paths. Aether-data is
-  therefore an operational private data store as well as an archive, not a code-execution host.
-  Private data must never be copied into a public repository. The Owner allows private
-  `ecooorg/*-data` repositories to hold complete data; secret values and login-session tokens are
-  excluded. Privacy is not a reason to omit data from them.
+- Code and public data go in the project repository, or in the repository its Project rules name
+  for them (for example Aether_Reverse and Aether_Genesis keep run data in Aether_Lab). Everything
+  else goes in the private repository `ecooorg/<Project>-data`, never in a branch of a public
+  repository. The Owner allows private `ecooorg/*-data` repositories to hold any data in full,
+  including complete dialogue transcripts, user content and personal data. The only exclusions are
+  secret values and login-session tokens. Privacy is not a reason to omit data from them.
 - `main` is the only permanent branch (Owner decision 2026-12-19). Data that was kept in other
   branches lives in folders of `main` of the project repository or of its data repository. Only
   automated disposable branches are allowed (for example a candidate under test or a rollback
@@ -52,15 +47,16 @@ Owner makes local backups from GitHub `main`, and a restored backup must be full
   is not `main`: a copy there is only an extra copy.
 - Secret values (keys, tokens, passwords) and login-session tokens are never stored in GitHub.
   Store only the names of required secrets and how to obtain them.
-- Data retention is path-specific and follows Owner-approved rules. The public `Aether_Lab`
-  repository has a 100 MB repository budget; its retained-data tiers are documented in
-  `Aether_Lab/data/README.md`. Private `Aether-data` is outside that repository-size budget, but
-  its artifact, slice and workflow-log archive currently follows the path-specific tiers enforced
-  by `Aether_Lab/ops/data-archive/prune.py`; do not change those tiers or prune other private
-  paths without Owner approval. Writes to operational Lab stores fail closed at the 200 MiB
-  source-payload ceiling enforced by `Aether_Lab/ops/store.py`; never raise it automatically.
-  Workflow logs follow the Owner's policy: failed runs in full, successful runs as short summaries,
-  and cancelled runs as one line naming the replacement.
+- Data is kept without an end date and is never deleted, cleaned or shortened unless the Owner
+  asks. No Project rule may set a retention period, with one exception: the run data of the
+  Aether projects in the public repository Aether_Lab is bounded (Owner decision 2026-12-19). The
+  whole repository stays under 100 MB: cumulative files (databases, trial state) are kept as
+  daily compressed slices thinned by age, old logs are reduced to an index line, and the Git
+  history of `data/` is squashed weekly. The Aether_Lab Project rules define the exact tiers.
+  Nothing else changes: every other repository, and every private `ecooorg/*-data` repository,
+  keeps its data in full. Workflow logs (Owner decision 2026-12-19): failed runs are kept in
+  full, successful runs as a short summary (steps, durations, test counts, warnings), cancelled
+  runs as one line naming the run that replaced them.
 - Any change that adds a table, bucket, file type, log or browser-side data includes it in the
   backup in the same change. Backups are automatic and never delete earlier copies. A restore
   procedure is documented and rehearsed on temporary resources, and the date of the last
@@ -118,8 +114,8 @@ CHANGELOG entry (format in Project rules). Done means code, tests, documentation
 are updated, CI is green and the report is written.
 
 
-**C8. Four-repository self-improvement documentation synchronization.** The self-improvement documentation suite is one shared normative contract maintained on `main` in exactly these repositories: `ecooorg/Aether_Genesis`, `ecooorg/Aether_Reverse`, `ecooorg/Aether_Lab` and private `ecooorg/Aether-data`. The shared files are the system specification, all specialized self-improvement documents, the machine-readable requirements registry, the requirement-to-implementation traceability matrix and the synchronization manifest. Any change to a shared requirement, definition, schema, threshold, terminology or acceptance rule MUST be propagated to all four repositories in the same delivery before the change is reported complete. Do not declare the suite synchronized while any repository is missing the same shared revision. The matrix MUST keep implementation status repository-specific and evidence-backed; copying a specification never means that a component is implemented. Genesis and Reverse remain independent implementations and promotion authorities. Aether_Lab remains a neutral evaluator/evidence repository and MUST NOT promote either agent. Aether-data is the private operational data and archival store: explicitly authorized workflows and store adapters may read or write documented paths there, but no application code or workflow executes inside Aether-data. Private data MUST NEVER be copied from it into public repositories. The same public documentation may be mirrored into it. Each repository MUST run its Shared Core integrity check against the same version and SHA-256 in the same delivery.
-<!-- END SHARED CORE v6 -->
+**C8. Four-repository self-improvement documentation synchronization.** The self-improvement documentation suite is one shared normative contract maintained on `main` in exactly these repositories: `ecooorg/Aether_Genesis`, `ecooorg/Aether_Reverse`, `ecooorg/Aether_Lab` and private `ecooorg/Aether-data`. The shared files are the system specification, all specialized self-improvement documents, the machine-readable requirements registry, the requirement-to-implementation traceability matrix and the synchronization manifest. Any change to a shared requirement, definition, schema, threshold, terminology or acceptance rule MUST be propagated to all four repositories in the same delivery before the change is reported complete. Do not declare the suite synchronized while any repository is missing the same shared revision. The matrix MUST keep implementation status repository-specific and evidence-backed; copying a specification never means that a component is implemented. Genesis and Reverse remain independent implementations and promotion authorities. Aether_Lab remains a neutral evaluator/evidence repository and MUST NOT promote either agent. Aether-data is a private archival mirror only: it MUST NOT become an execution source, and private data MUST NEVER be copied from it into public repositories. The same public documentation may be mirrored into it. Each repository MUST run its Shared Core integrity check against the same version and SHA-256 in the same delivery.
+<!-- END SHARED CORE v5 -->
 
 ## Project rules — Aether Lab
 
@@ -132,7 +128,7 @@ are updated, CI is green and the report is written.
 
 ### Project notes on Core C2 and C3
 
-- C2 in Aether Lab (current data layout): this public repository is the neutral evaluator and keeps only the documented `data/evolution/genesis/` store and `data/MANIFEST.json` under its 100 MB repository budget. The operational stores `lab-ledger`, `ace-ledger` and `ace-history` live in private `ecooorg/Aether-data/lab/<name>/` and are accessed through `ops/store.py` with `ECOOORG_DATA_TOKEN`. Arena results, artifacts, slices, branch copies, workflow logs and chat exports also live in Aether-data. The private repository has its separate 200 MiB source-payload write ceiling; do not weaken it or prune data automatically.
+- C2 in Aether Lab (owner decision 2026-12-21: the stores `lab-ledger`, `ace-ledger` and `ace-history` now live in the private `ecooorg/Aether-data` under `lab/<name>/`, read and written by `ops/store.py` with `ECOOORG_DATA_TOKEN`; read `data/` below accordingly; git history is squashed to one commit): this repository kept the data of the Aether projects under `data/` of `main`, its only permanent branch. Stores that replaced data branches: `data/lab-ledger/` (evidence chain, `tasks.json`, `REPORT.md`, checkpoints), `data/ace-ledger/` (ACE learning state, current), `data/ace-history/` (its change journal: one diff per experiment plus weekly snapshots, `ops/data-archive/state_history.py`; any past state is rebuilt from them), `data/logs/<repository>/` (workflow logs of all three repositories, compact per Core C2), `data/slices/` (daily slices of cumulative run files). Workflows read and write a store with `ops/store.py` (get / change / put; `put` never overwrites a store that changed meanwhile). Since 2026-12-20 `artifacts/`, `slices/`, `branches/` and `logs/` live in the private `ecooorg/Aether-data` (paths below read as relative to it; `data-archive.yml` and `archive_workflow_logs.yml` write there with `ECOOORG_DATA_TOKEN`), and this repository keeps only `lab-ledger/`, `ace-ledger/`, `ace-history/` and `evolution/genesis/`. `data-archive.yml` (hourly at :33) copies run artifacts of the three repositories into `data/artifacts/` (project submissions included) and any stray non-main branch into `data/branches/` (disposable branches excepted; former branches kept there as found), writes `data/MANIFEST.json` (file and row counts; check a restore with `ops/data-archive/manifest.py --check`) and exports the owner chat to the private `ecooorg/Aether-data`. Layout and restore: `data/README.md`. The former branches `lab-ledger`, `ace-ledger`, `workflow-logs` and `archive` were deleted on 2026-12-19 after their copy was verified (`retire-branches.yml`). Lab jobs check out `main` without `data/` (sparse). The lab pulls; the self-modifying agents get no write access here. Size budget (owner decision 2026-12-19, the Core C2 exception): the whole repository stays under 100 MB. `ops/data-archive/slices.py` keeps cumulative files only as daily xz slices, thinned by tiers (40 MB budget); `prune.py` (every archive run) drops logs older than 7 days (failed) or 2 days (others) leaving the `_index` lines; `squash-history.yml` (weekly) drops the Git history of `data/`. Do not raise the budget or keep extra copies without the Owner.
 - C3 in Aether Lab: the `ecooorg` account has 2,000 included Actions minutes per month for private repositories (public repositories on standard runners are free, but the rules apply to every repository so workflows stay portable). Chains and scheduled workflows exit early when there is nothing to do. Slot timing comes from the Cloudflare worker `ecooorg-scheduler` (`workflow_dispatch` with `trigger=external`).
 
 ### Mission
