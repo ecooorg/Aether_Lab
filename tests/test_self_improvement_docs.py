@@ -63,7 +63,9 @@ def test_lab_docs_describe_private_operational_stores_and_public_data_boundary()
     assert "AI-only development and documentation contract" in project
     agents = (root / "AGENTS.md").read_text(encoding="utf-8")
     assert "not a public raw URL" in agents
-    assert "retired public `Aether_Lab/data/lab-ledger/` URL" in agents
+    assert "AETHER_LAB_LEDGER_DIR" in agents
+    assert "ECOOORG_DATA_TOKEN" in agents
+    assert "no public raw-URL fallback exists" in agents
 
 
 def test_lab_cross_evolution_uses_canonical_arena_target_contract():

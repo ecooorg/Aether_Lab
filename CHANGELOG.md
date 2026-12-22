@@ -1,3 +1,7 @@
+## 0.14.17 — Align private-store documentation test with migrated readers
+
+Replaced the stale assertion that required the retired public Lab ledger URL to remain documented with assertions for the mounted private ledger path, authenticated read-only checkout and absence of a public raw-URL fallback. The 0.14.16 run had 221 passing tests and this single stale-documentation assertion failure; no runtime defect was found.
+
 ## 0.14.16 — Use Ruff's canonical UTC timestamp API
 
 Updated the receipt-continuity report timestamp to Python's `datetime.UTC` constant to satisfy the repository's Ruff rules. No verification behavior or workflow authority changed; the Arena workflow step label was updated to rerun the monitor on this release.
