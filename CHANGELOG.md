@@ -1,3 +1,7 @@
+## 0.14.14 — Separate read-only continuity checkout from private evidence writer
+
+Kept the Arena continuity monitor's sparse Aether-data checkout read-only and moved the existing result writer to a separate checkout directory, avoiding a destination collision without persisting read credentials. The prior phase-0 run emitted a green hash-only continuity report; its later result-write step failed on the duplicate directory. No private content was published.
+
 ## 0.14.13 — Independent cross-agent receipt continuity verifier
 
 Added a read-only verifier for both receiver manifests, current tree digests, APPLIED receipt chains, private Lab result/patch hashes, evaluator provenance and canonical independent post-check hashes. The Lab Arena workflow runs it before evaluation and retains a hash-only report. Legacy non-applied rounds are reported; any unverified applied mutation fails closed. No project target or promotion state is modified.
