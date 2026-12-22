@@ -1,3 +1,7 @@
+## 0.14.18 — Record receipt-continuity CI and phase-0 evidence
+
+The read-only cross-agent receipt verifier and its regression suite passed Lab CI run 51118372157 on SHA 3d9f6b51117412940886b8bc8b4d5375bf749a19. Arena phase-0 continuity run 51117067400 on SHA 9a146e8479d1c9342b3f01c10d046a9862df9946 emitted a green hash-only report for both receivers. A fresh accepted round and both-direction post-check remain separate acceptance gates.
+
 ## 0.14.17 — Align private-store documentation test with migrated readers
 
 Replaced the stale assertion that required the retired public Lab ledger URL to remain documented with assertions for the mounted private ledger path, authenticated read-only checkout and absence of a public raw-URL fallback. The 0.14.16 run had 221 passing tests and this single stale-documentation assertion failure; no runtime defect was found.
