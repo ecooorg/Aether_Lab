@@ -4,8 +4,9 @@
 
 - Aligned Shared Core v7 and all repository digests with the current path-specific archive retention code.
 - Corrected the public Lab/private Aether-data split, local working-copy semantics, checkpoint location and Stage B population documentation.
-- Recorded the stale Reverse public-raw task/feedback adapter as an unresolved integration defect instead of claiming the private ledger is publicly readable.
-- Added documentation regression coverage. No evaluator, promotion or execution authority changed.
+- Recorded the stale Reverse public-raw task/feedback adapter and the `arena_target/` versus `twin/` manifest/receipt mismatch as unresolved integration defects; the end-to-end 72-hour cycle remains unqualified.
+- Corrected the Health Check step label to identify the private `ops/store.py` read, and made CI sparse checkout include only the small public `data/README.md` needed by documentation tests.
+- Added regression tests for private-store semantics and the current cross-evolution path mismatch. No evaluator, promotion or execution authority changed.
 
 ## 0.14.6 — Current Lab documentation map
 
