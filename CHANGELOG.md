@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.11 — Digest-bound cross-arena receipts
+
+Added exact evaluator revision/version provenance to Arena and post-check reports; excluded `APPLIED.json` from the shared target-tree digest; bound receiver receipts to Lab result and patch hashes, baseline/result tree digests, and an independently evaluated post-check. The continuity monitor now verifies these bindings before GREEN. Self-evolution remains disabled.
+
+
 ## 0.14.10 — Unified 500 MiB Aether-data capacity
 
 Aligned the Arena result writer, size-limit fallback, configured data-repository ceiling and private store-write guard at 500 MiB. Updated the Arena twin paths to `arena_target/` and added regression checks. No data was pruned; the evaluator remains neutral.
