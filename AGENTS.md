@@ -52,13 +52,15 @@ Owner makes local backups from GitHub `main`, and a restored backup must be full
   is not `main`: a copy there is only an extra copy.
 - Secret values (keys, tokens, passwords) and login-session tokens are never stored in GitHub.
   Store only the names of required secrets and how to obtain them.
-- Data is kept without an end date and is never deleted, cleaned or shortened unless the Owner
-  asks. The public `Aether_Lab` repository has a separate 100 MB repository budget; its exact
-  retained-data tiers are defined in `Aether_Lab/data/README.md`. Private `Aether-data` is not
-  subject to that retention schedule, but writes are fail-closed at a 200 MiB source-payload
-  ceiling enforced by `Aether_Lab/ops/store.py`. Never prune private data or raise that ceiling
-  automatically. Workflow-log retention follows the Owner's policy: failed runs are kept in full,
-  successful runs as short summaries, and cancelled runs as one line naming the replacement.
+- Data retention is path-specific and follows Owner-approved rules. The public `Aether_Lab`
+  repository has a 100 MB repository budget; its retained-data tiers are documented in
+  `Aether_Lab/data/README.md`. Private `Aether-data` is outside that repository-size budget, but
+  its artifact, slice and workflow-log archive currently follows the path-specific tiers enforced
+  by `Aether_Lab/ops/data-archive/prune.py`; do not change those tiers or prune other private
+  paths without Owner approval. Writes to operational Lab stores fail closed at the 200 MiB
+  source-payload ceiling enforced by `Aether_Lab/ops/store.py`; never raise it automatically.
+  Workflow logs follow the Owner's policy: failed runs in full, successful runs as short summaries,
+  and cancelled runs as one line naming the replacement.
 - Any change that adds a table, bucket, file type, log or browser-side data includes it in the
   backup in the same change. Backups are automatic and never delete earlier copies. A restore
   procedure is documented and rehearsed on temporary resources, and the date of the last
