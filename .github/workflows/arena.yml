@@ -155,14 +155,14 @@ jobs:
           GH_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
         run: |
           set -euo pipefail
-          git clone -q "https://x-access-token:${GH_TOKEN}@github.com/ecooorg/Aether-data.git" aether-data
-          mkdir -p aether-data/arena/results
-          cp result/*.json aether-data/arena/results/
+          git clone -q "https://x-access-token:${GH_TOKEN}@github.com/ecooorg/Aether-data.git" aether-data-write
+          mkdir -p aether-data-write/arena/results
+          cp result/*.json aether-data-write/arena/results/
           if compgen -G "result/patches/*.json" > /dev/null; then
-          mkdir -p "aether-data/arena/patches/$STAMP"
-          cp result/patches/*.json "aether-data/arena/patches/$STAMP/"
+          mkdir -p "aether-data-write/arena/patches/$STAMP"
+          cp result/patches/*.json "aether-data-write/arena/patches/$STAMP/"
           fi
-          cd aether-data
+          cd aether-data-write
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A arena
