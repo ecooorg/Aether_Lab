@@ -124,6 +124,7 @@ def test_continuity_receipt_verifies_patch_result_and_independent_tree_postcheck
     receipt = {
         "round_stamp": "S1",
         "outcome": "applied",
+        "accepted": ["p.json"],
         "patch": "p.json",
         "patch_sha256": hashlib.sha256(patch_bytes).hexdigest(),
         "lab_result_sha256": hashlib.sha256(result_bytes).hexdigest(),
