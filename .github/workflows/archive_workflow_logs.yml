@@ -10,6 +10,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/archive_workflow_logs.yml"
+      - ".github/scripts/archive_workflow_logs.py"
   schedule:
     - cron: "41 */3 * * *"
   workflow_dispatch:
