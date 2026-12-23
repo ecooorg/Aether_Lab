@@ -31,10 +31,9 @@ Tests assert that the digests are disjoint for every task and several seeds. The
 Task success (exact agreement with the checker on every unseen evaluation input), mean accuracy, false acceptance rate (accepted
 but wrong on the evaluation split), skill reuse, candidates searched, oracle queries per learned skill, Brier score.
 
-## Baseline result (5 seeds, config `47bd79807cc2`)
+## Historical baseline result (learner 0.1.0; 5 seeds)
 
-See [`experiments/reports/baseline_v0.1.md`](../experiments/reports/baseline_v0.1.md). ACE 1.000 task success and 0.000 false
-acceptance; without the library 0.833; without counterexample refinement 0.600; random search 0.667; the others 0.000.
+The original artifact records config digest `47bd79807cc2acf820b604ed01fbc8a685059e6f0265aea855d6d86946d1de88`. Its source commit and evaluator commit were not captured, so this is historical benchmark evidence only—not current package status, a release claim or proof of general capability. The narrative is in [`baseline_v0.1.md`](../experiments/reports/baseline_v0.1.md); raw per-seed values are in [`baseline_v0.1.json`](../experiments/reports/baseline_v0.1.json). ACE recorded 1.000 task success and 0.000 false acceptance; without the library 0.833; without counterexample refinement 0.600; random search 0.667; the others 0.000.
 
 ## What the numbers do not show
 
