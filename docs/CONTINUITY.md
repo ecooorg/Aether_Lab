@@ -17,11 +17,13 @@ Freshness windows are defined in `LIMITS`: author 90 minutes, Lab 420 minutes, a
 
 The receipt must identify the processed round. Accepted patches require an `applied` receipt naming an accepted patch; a round with no accepted patch requires `none_accepted`. Missing GitHub evidence, API errors, stale results, failed workflows or missing receipts are UNKNOWN/RED, never GREEN.
 
-## Current integration defect
+## Input contract
 
-The canonical target is `arena_target/` in both agent repositories. Lab Arena checks out `arena_target/` for baseline evaluation, receiver workflows apply there, and the monitor reads `arena_target/APPLIED.json`. The manifest and receipt are siblings under that target. This path alignment alone does not establish end-to-end success or 72-hour qualification. Do not interpret a successful author run or a GREEN component workflow as a qualified end-to-end cycle; `qualified_72h=true` requires an uninterrupted observed interval.
+The monitor consumes receiver receipts under the target-path and receipt contract defined in [ARENA.md](ARENA.md). It MUST NOT infer acceptance from aligned paths, a successful author run or a GREEN component workflow.
 
 ## Qualification
+
+`qualified_72h=true` is permitted only after both directions remain GREEN for one uninterrupted, observed 72-hour interval with fresh author, Lab and apply evidence and exact matching receiver receipts. Any missing, stale, failed or unverifiable observation resets the interval.
 
 - Both directions must be GREEN at every check.
 - Any non-GREEN result, stale or missing evidence, failed author/Lab/apply workflow, absent receipt or API error resets the interval.

@@ -18,7 +18,7 @@ Reverse and Genesis retain independent evolution mechanisms. Cross-evolution pro
 
 The canonical cross-evolution target is `arena_target/` in both agent repositories. Lab Arena checks out that directory for baseline evaluation; receiver workflows apply only there; the continuity monitor reads `arena_target/APPLIED.json`. `MANIFEST.json` and `APPLIED.json` are siblings inside this target. The legacy `twin/` path is not part of the Arena contract.
 
-The path contract is aligned on `arena_target/` across author, evaluator, receiver and monitor. This code change does not itself establish a successful round or a 72-hour qualification. Missing, stale, malformed or mismatched evidence remains a hard failure.
+The path contract is aligned on `arena_target/` across author, evaluator, receiver and monitor. This alignment does not itself establish a successful round. Missing, stale, malformed or mismatched evidence remains a hard failure. The monitor and qualification interval semantics are owned exclusively by [CONTINUITY.md](CONTINUITY.md).
 
 ## Evaluation lifecycle
 
@@ -51,4 +51,4 @@ Tests MUST verify the same target-path and receipt contract across author, evalu
 - private-data isolation;
 - source-size limit failure.
 
-A green test of one component does not establish end-to-end qualification. Qualification requires fresh exact-SHA evidence for both directions and a continuous 72-hour GREEN interval from the monitor.
+A green test of one component does not establish end-to-end qualification. Use [CONTINUITY.md](CONTINUITY.md) as the sole contract for monitor behavior, qualification evidence and the required observation interval.

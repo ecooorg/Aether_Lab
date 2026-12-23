@@ -49,12 +49,12 @@ before any integration.
 | Aether concept (where it lives) | ACE counterpart | Reuse decision for now |
 |---|---|---|
 | goals and motivation (`core/goals.py`, `core/motivation.py`) | `core/goals.py`: goals are measurable gaps in the skill library | Same idea, simpler form. Align names; do not import. |
-| prediction and prediction error (`core/prediction.py`, `outcome_predictor.py`) | `world_model/transitions.py`: Beta statistics, Brier score, calibration | Keep ACE's own; compare calibration numbers in ACE-5. |
+| prediction and prediction error (`core/prediction.py`, `outcome_predictor.py`) | `world_model/transitions.py`: Beta statistics, Brier score, calibration | Keep ACE's own; compare calibration numbers only in a separately scoped, evidence-backed experiment. |
 | planner (`core/planner.py`) | `planner/`: utility with explicit terms, hard constraints first | Same shape. ACE's planner is the testbed for ideas that production may later adopt. |
 | critic and safety gates (`core/critic.py`, `independent_critic.py`, `launch_gates.py`) | `verification/` and trusted `apply_delta` | ACE's trust rule is the same: the producer is never the judge. |
-| hypergraph knowledge (`core/hypergraph.py`, `memory/knowledge_graph.json`) | `world_model/state.py` facts with kinds and evidence | Export format only (ACE-5): facts could be mapped to hyperedges. |
+| hypergraph knowledge (`core/hypergraph.py`, `memory/knowledge_graph.json`) | `world_model/state.py` facts with kinds and evidence | Any future export is read-only and requires a separately approved field mapping; facts could be mapped to hyperedges. |
 | SQLite archival memory (`memory/memory.db`) | hash-chained JSON ledger on a Git branch | Different medium on purpose (auditable in Git, no binary state). |
-| evidence and reproducibility (`core/evidence.py`, `reproducibility.py`) | ledger entries, `reproduce` command, result digest | Compatible in spirit; verify field mapping in ACE-5. |
+| evidence and reproducibility (`core/evidence.py`, `reproducibility.py`) | ledger entries, `reproduce` command, result digest | Compatible in spirit; verify field mapping before any separately authorized shadow-only exchange. |
 
 From `Evolution_Lab` ACE takes engineering lessons, not code: one experiment per workflow run and no sleeping runners (event-driven
 sessions), a trusted workflow as the only writer of a ledger branch, schema-validated idempotent ledger entries, benchmarks with

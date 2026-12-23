@@ -1,6 +1,6 @@
 """One source for the project version: ``ace.__version__``.
 
-``pyproject.toml`` reads it (``dynamic = ["version"]``); the places in the documentation that state the current version are
+``pyproject.toml`` reads it (``dynamic = ["version"]``); the package README version carrier is
 rewritten from it by ``python -m ace.versioning --write`` and checked by ``python -m ace.versioning`` (and by a test), so
 a version bump is one edit plus one command and a document can no longer lag behind.
 """
@@ -17,7 +17,6 @@ ROOT = Path(__file__).resolve().parents[1]
 # (file, pattern with exactly one group around the version number)
 CARRIERS: list[tuple[str, str]] = [
     ("README.md", r"## What is here \(version (\d+\.\d+\.\d+)"),
-    ("docs/ACE_ROADMAP.md", r"Version convention: (\d+\.\d+\.\d+) now"),
 ]
 CHANGELOG = ("CHANGELOG.md", r"(?m)^## (\d+\.\d+\.\d+) - ")  # the newest entry names the current version
 

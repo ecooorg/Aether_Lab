@@ -79,3 +79,22 @@ def test_lab_cross_evolution_uses_canonical_arena_target_contract():
     assert 'content(repo, "arena_target/APPLIED.json", token)' in monitor
     assert 'content(repo, "twin/APPLIED.json", token)' not in monitor
     assert '"target_twin": f"{cfg[\'target_repo\']}/arena_target"' in monitor
+
+
+def test_lab_has_one_execution_queue_and_ace_plans_are_archived() -> None:
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    next_doc = (ROOT / "NEXT.md").read_text(encoding="utf-8")
+    arena = (ROOT / "docs" / "ARENA.md").read_text(encoding="utf-8")
+    continuity = (ROOT / "docs" / "CONTINUITY.md").read_text(encoding="utf-8")
+    ace_readme = (ROOT / "cognitive" / "README.md").read_text(encoding="utf-8")
+    assert not (ROOT / "docs" / "PLAN.md").exists()
+    assert not (ROOT / "cognitive" / "docs" / "ACE_ROADMAP.md").exists()
+    assert not (ROOT / "cognitive" / "Aether_Cognitive_Engine_Project_Proposal.md").exists()
+    assert "root `NEXT.md` is the sole local execution queue" in agents
+    assert "The ordered plan is `docs/PLAN.md`" not in agents
+    assert "Package L6" in next_doc and "cumulative held-out improvement" in next_doc
+    assert "docs/CONTINUITY.md" in arena
+    assert "72-hour GREEN interval" not in arena
+    assert "uninterrupted, observed 72-hour interval" in continuity
+    assert "ACE_ROADMAP.md" not in ace_readme
+    assert "Project_Proposal" not in ace_readme

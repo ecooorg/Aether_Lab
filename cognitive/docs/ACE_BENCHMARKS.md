@@ -1,6 +1,6 @@
 # Benchmarks
 
-## Task families (ACE-0)
+## Task families
 
 | task | family | what it needs |
 |---|---|---|
@@ -40,7 +40,7 @@ acceptance; without the library 0.833; without counterexample refinement 0.600; 
 
 The tasks are small and synthetic, the DSL was designed with them in mind, and the search space is small enough that random search
 sometimes succeeds. Success here means the machinery works and each component contributes. It is not evidence of general learning;
-ACE-2 and ACE-4 must add harder, held-out families, and a held-out family must be chosen before looking at results.
+Future evaluations must add harder, held-out task families, and each held-out family must be chosen before looking at results.
 The "examples per skill" column counts oracle queries, so it is not comparable between systems that query differently.
 
 ## Independence

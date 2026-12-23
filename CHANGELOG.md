@@ -1,3 +1,7 @@
+## 0.14.32 — Consolidate Lab and ACE documentation authority
+
+Made root `NEXT.md` the sole Lab execution queue and removed the contradictory `docs/PLAN.md` instruction. Migrated ACE's open research requirements into a dedicated local backlog, archived the superseded ACE roadmap and original proposal in private Aether-data, retained the package README and technical contracts, and made `docs/CONTINUITY.md` the sole detailed 72-hour qualification contract. No evaluator, execution or promotion authority changed.
+
 ## 0.14.31 — Verify the shared AI-only documentation contract
 
 Extended the Shared Core integrity checker to hash-verify the AI-only development and documentation contract separately. The canonical Aether document mirror and Lab execution queue remain unchanged; no evaluator or promotion authority changed.

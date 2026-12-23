@@ -1,6 +1,6 @@
 # Aether Lab — NEXT
 
-**Current Lab version:** 0.14.31
+**Current Lab version:** 0.14.32
 
 ## 1. Strategic alignment
 
@@ -77,16 +77,26 @@
 - [ ] Run the uninterrupted 72-hour GREEN monitor interval; do not infer qualification from aligned paths or a successful component workflow.
 - [ ] Keep `qualified_72h=false` until the complete evidence window is independently verified.
 
+### Package L6 — Preserve ACE's independent research line
+
+**Scope:** ACE-specific research tasks only. This package does not authorize integration, candidate execution outside existing policy, or production changes.
+
+- [ ] Improve predictive planning on a task family where small budgets often fail; test a task-conditioned small-tier failure estimate or a materially different action space, calibrate on separate seeds, and compare on held-out seeds.
+- [ ] Measure cumulative improvement from prior experience across consecutive real-ledger runs on a new held-out task family. Bind task-family selection, train/validation/holdout splits, seed schedule, baseline, ledger sequence and candidate counts; reject leakage or one-run-only gains.
+- [ ] Run and retain ACE failure-recovery drills, including interrupted experiment/finalization and ledger recovery; distinguish process-level tests from host/daemon recovery evidence.
+- [ ] Complete the Reverse reuse-boundary comparison as a read-only field mapping for prediction, planning and evidence interfaces. Do not import, call or modify Reverse implementation.
+- [ ] Only after cumulative held-out improvement is independently demonstrated, define a read-only export format and mapping to Aether structures with a risk assessment. Production integration requires a separate explicit Owner decision; never change production autonomy from Lab.
 ## 5. Execution backlog
 
-The actionable backlog is the ordered set of unchecked tasks in Packages L1–L5. Do not create a duplicate shared MR0–MR3 or seven-role checklist here; those common milestones and dependencies are defined in the central Roadmap.
+The actionable backlog is the ordered set of unchecked tasks in Packages L1–L6. Do not create a duplicate shared MR0–MR3 or seven-role checklist here; those common milestones and dependencies are defined in the central Roadmap.
 
 Execution order:
 1. Complete L1 whole-agent adapters and paired benchmark evidence.
 2. Complete L2 contract and lifecycle verification.
 3. Complete L3 receiver-side acceptance and rollback proof.
 4. Complete L4 evidence traceability enforcement.
-5. Complete L5 fresh bidirectional receipts and 72-hour qualification.
+5. Complete L5 fresh bidirectional receipts and qualification evidence.
+6. Execute ACE-specific L6 research only within its read-only, no-production-integration boundary; shadow export remains gated by cumulative held-out improvement.
 
 Independent, dependency-free tasks may proceed in parallel; milestone acceptance follows the central Roadmap dependencies.
 
@@ -129,4 +139,4 @@ A Lab package is accepted only when:
 
 ## 10. Next transition
 
-Proceed with L1: implement the whole-agent runtime adapters and paired benchmark execution for Genesis and Reverse. Preserve the public-suite limitation, require independent ECI calibration, and do not change either platform's execution or promotion authority.
+Proceed with L1: implement the whole-agent runtime adapters and paired benchmark execution for Genesis and Reverse. Preserve the public-suite limitation, require independent ECI calibration, and do not change either platform's execution or promotion authority. L6 ACE shadow export remains blocked until cumulative held-out improvement is demonstrated without leakage.

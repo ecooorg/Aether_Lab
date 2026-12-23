@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def test_the_version_has_one_source_and_every_document_agrees():
     assert re.fullmatch(r"\d+\.\d+\.\d+", ace.__version__)
+    assert [name for name, _ in versioning.CARRIERS] == ["README.md"]
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert "version" not in project["project"] and project["project"]["dynamic"] == ["version"]
     assert project["tool"]["setuptools"]["dynamic"]["version"] == {"attr": "ace.__version__"}

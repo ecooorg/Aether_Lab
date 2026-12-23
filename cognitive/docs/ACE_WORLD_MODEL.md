@@ -16,7 +16,7 @@ A `Fact` has a key, a kind, a value, a confidence in [0, 1] and evidence. Kinds:
 | `counterexample` | an input that broke a candidate | kept as evidence |
 
 A hypothesis cannot silently become an observation: replacing it with `observed` is refused; it must pass through `inferred`
-with evidence. This is the "observations are distinguished from hypotheses and predictions" requirement of ACE-1.
+with evidence. This enforces the distinction between observations, hypotheses and predictions.
 
 ## Transitions
 

@@ -166,7 +166,7 @@ Aether_Genesis and Aether_Reverse are independent, competing research platforms 
 
 ### Mission
 
-Last reviewed against lab version **0.14.31**.
+Last reviewed against lab version **0.14.32**.
 
 Aether Lab is the neutral proving ground for two independent, competing research platforms, `ecooorg/Aether_Genesis` and `ecooorg/Aether_Reverse`. Both pursue the same strategic objective: develop better mechanisms for AI-system self-improvement from different architectural foundations. Reverse's additional program/code-analysis capabilities are an attribute of its foundation, not a different mission. The lab owns common tasks, evaluator policy, candidate isolation and the evidence ledger. Both platforms are tested under comparable tasks, budgets, tools and criteria so comparative evidence can reveal not only a stronger current mechanism but also new research directions. Do not merge, prescribe or standardize the competitors' internal mechanisms. Lab remains neutral and has no authority to select, promote or terminate either platform. The Owner assesses comparative evidence through AI chat. Long-term ecosystem aspirations are not evidence of current capability; Lab supplies evidence, not claims.
 
@@ -189,7 +189,7 @@ Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`, frozen and arc
 - Checks: `python -m pytest -q` and `ruff check .`. CI (`.github/workflows/main.yml`) is authoritative for the pushed SHA.
 - Repository text, code, comments and commits are English; chat language and the exception for stored data are in Core C6.
 - Documentation is machine-consumable context for AI agents only. Keep it concise, exact and implementation-backed; no human-facing onboarding or duplicated summaries.
-- The ordered plan is `docs/PLAN.md`; do several planned, unblocked tasks per pass without asking. Experiments run autonomously; analyse results only when the owner asks.
+- Root `NEXT.md` is the sole local execution queue. `docs/PLAN.md` is absent and MUST NOT be recreated. No project-local roadmap, ACE roadmap, secondary plan or status ledger may compete with `NEXT.md`. The central Aether Roadmap is the sole cross-project milestone plan. Execute unblocked queue tasks without asking; experiments run autonomously and are analysed only when the Owner asks.
 - Reports to the owner and questions to the owner follow Core C6.
 
 ### Map
