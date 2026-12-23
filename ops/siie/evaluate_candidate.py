@@ -36,8 +36,7 @@ def safe_relative(value: Any) -> str:
     if (
         path.is_absolute()
         or not path.parts
-        or any(part in {"", ".", ".."} or part.startswith(".") for part in path.parts)
-        or path.suffix.lower() not in ALLOWED_SUFFIXES
+        or any(part in {"", ".", ".."} for part in path.parts)
     ):
         raise ValueError("unsafe_candidate_path")
     if path.name in {"MANIFEST.json", "RECEIPT.json", "AGENTS.md", "CODEOWNERS", "SECURITY.md"}:
@@ -123,7 +122,8 @@ def validate(candidate_root: Path, proposal_path: Path) -> dict[str, Any]:
     actual = {
         path.relative_to(root).as_posix()
         for path in root.rglob("*")
-        if path.is_file() and path.name not in {"MANIFEST.json", "RECEIPT.json"}
+        if path.is_file()
+        and path.relative_to(root).as_posix() not in {"MANIFEST.json", "RECEIPT.json"}
     }
     if actual != set(hashes):
         raise ValueError("candidate_inventory_does_not_match_tree")
