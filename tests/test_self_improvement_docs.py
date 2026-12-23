@@ -78,7 +78,8 @@ def test_siie_uses_canonical_four_lane_twin_contract():
     assert "twin_revers" in agents
     workflow = (ROOT / ".github" / "workflows" / "arena.yml").read_text(encoding="utf-8")
     assert "workflow_dispatch" in workflow
-    assert "arena_target" not in workflow
+    assert "sparse-checkout" not in workflow
+    assert "retired" in workflow.lower()
     arena = (ROOT / "docs" / "ARENA.md").read_text(encoding="utf-8")
     assert "twin_genesis" in arena and "twin_revers" in arena
 
