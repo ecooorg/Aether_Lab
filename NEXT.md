@@ -18,7 +18,7 @@
 - ECI remains unavailable without an independently validated calibration artifact. No Genesis/Reverse whole-agent runtime adapter or end-to-end whole-agent run has been executed.
 - `config/agent-capability-suite.json` contains one pinned public task per capability category and SHA-256 prompt digests. It is a public baseline, not a hidden holdout.
 - `polygon/evaluate.py` implements end-to-end evaluation of an individual submission with trust-policy refusal, isolated correctness execution, independent reference checking, benchmarking and evidence-ledger output. This is candidate-level evaluation.
-- The cross-Arena target/receipt contract is organized around isolated `arena_target/` copies; receiver post-check and rollback protocols are defined. `.github/workflows/arena.yml` runs the read-only receipt-continuity verifier before evaluation and retains a hash-only report.
+- The four-lane target/receipt contract uses only `twin_genesis/` and `twin_revers/`; legacy `arena_target/` and its workflow are retired. Receiver post-check and rollback protocols remain defined but are not yet proven through fresh accepted rounds. `.github/workflows/siie-four-lane-evaluate.yml` performs independent static candidate evaluation; it does not execute candidate code or grant promotion authority.
 - `ops/arena/receipt_continuity.py` verifies Genesis and Reverse target manifests, APPLIED chains, private result/patch hashes, evaluator provenance, independent post-check hashes and baseline/result tree digests. It does not by itself establish an accepted round or 72-hour qualification.
 - Lab operational ledgers and Arena results are stored in private `ecooorg/Aether-data`; public Lab data remains restricted to documented paths.
 
