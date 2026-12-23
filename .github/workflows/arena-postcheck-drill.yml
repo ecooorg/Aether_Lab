@@ -32,7 +32,8 @@ jobs:
           ref: main
           path: reverse
           sparse-checkout: |
-            twin
+            twin_genesis
+            twin_revers
             scripts/twin_apply.py
             aether/__init__.py
             aether/core/__init__.py
@@ -59,7 +60,7 @@ jobs:
         run: |
           round_id="$(( $(date -u +%s) / 21600 ))"
           python ops/arena/postcheck_drill.py \
-            --reverse-twin reverse/twin --genesis-twin genesis/twin \
+            --reverse-twin reverse/twin_revers --genesis-twin genesis/twin_genesis \
             --reverse-repo reverse --genesis-repo genesis \
             --config config/arena.json --round-id "$round_id" --tasks 12 \
             --out out/bidirectional-postcheck.json
