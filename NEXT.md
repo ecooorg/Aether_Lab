@@ -1,141 +1,129 @@
 # Aether Lab — NEXT
 
-Owner-plan checklist for the neutral evaluation and evidence repository. `docs/PLAN.md` is intentionally absent and MUST NOT be recreated. This checklist does not replace the existing evaluator contracts in `docs/ARENA.md`, `docs/CONTINUITY.md`, `docs/RESEARCH_PROTOCOL.md`, the shared requirements registry or traceability matrix. Lab remains neutral and has no agent-promotion authority.
+## 1. Strategic alignment
 
-## Owner plan execution checklist — prompt_aether.docx
+- Cross-project milestone sequence: [AETHER_DEVELOPMENT_ROADMAP.md](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md).
+- Lab mission, neutrality, safety and authority boundaries: this repository's `AGENTS.md`.
+- Genesis and Reverse are independent competitors pursuing the same self-improvement objective from different architectural foundations. Lab applies comparable external evaluation; it does not prescribe, merge, standardize, select, promote or terminate either mechanism.
+- `docs/PLAN.md` is intentionally absent and MUST NOT be recreated. Shared cross-project milestones belong in the central Aether Roadmap; this file contains only Lab's local execution queue.
+- Candidate-level evaluation is not whole-agent evaluation. A public benchmark suite is not a hidden or confidential holdout.
 
-Source: complete 20-page Owner plan supplied in this conversation. `[x]` means the stated artifact/behavior was directly verified in this repository; `[ ]` means open, partial, externally blocked or not yet verified. A checkbox is not a substitute for code, passing tests, exact-SHA CI and evidence.
+## 2. Current state
 
-### 0. Preparation
-- [x] Read this repository's complete `AGENTS.md`.
-- [ ] Complete source/configuration/test/workflow/CI audit and record exact baseline SHA.
-- [ ] Complete four-repository integration map and verify versions, dependencies and CI.
+**Verified partial implementation at baseline SHA `5bc0a1aa513d10b3b091a70d404716f9b4e7875d`:**
 
-### 1. Common interfaces and model routing
-- [x] Shared target architecture and model-orchestration contract are present in the synchronized documentation set.
-- [ ] MR0 executable, provenance-backed model registry with capability, modality, tool, context, measured quality/latency/cost/reliability, limits, availability, freshness and config-version fields.
-- [ ] MR1 measured capability routing for architecture, research, code analysis/generation/refactoring, critique, testing, evidence evaluation, coordination and ambiguous tasks.
-- [ ] MR2 configurable quality/cost/latency/reliability/complexity/history/evidence optimization with auditable decisions.
-- [ ] MR3 fail-closed fallback, minimum capability floor, explicit refusal and complete switch/rejection audit.
-- [ ] No-silent-downgrade tests for missing provider/model, budget, capability, latency, quality, fallback failure, policy conflict and unverifiable tier.
-- [ ] Both agents use compatible routing contracts; Lab independently verifies routing.
+- `polygon/agent_capability.py` and `tests/test_agent_capability.py` define the 20-category whole-agent observation/evaluation contract, process/result scoring, Wilson pass-rate intervals, paired same-input/baseline/evaluator/tool-policy/resource-budget comparisons, digest-bound reports and minimum-sample ECI calibration.
+- ECI remains unavailable without an independently validated calibration artifact. No Genesis/Reverse whole-agent runtime adapter or end-to-end whole-agent run has been executed.
+- `config/agent-capability-suite.json` contains one pinned public task per capability category and SHA-256 prompt digests. It is a public baseline, not a hidden holdout.
+- `polygon/evaluate.py` implements end-to-end evaluation of an individual submission with trust-policy refusal, isolated correctness execution, independent reference checking, benchmarking and evidence-ledger output. This is candidate-level evaluation.
+- `ops/arena/receipt_continuity.py` verifies Genesis and Reverse target manifests, APPLIED chains, private result/patch hashes, evaluator provenance, independent post-check hashes and baseline/result tree digests. It does not by itself establish an accepted round or 72-hour qualification.
+- Lab operational ledgers and Arena results are stored in private `ecooorg/Aether-data`; public Lab data remains restricted to documented paths.
 
-### 2. Seven executable roles
-- [x] Shared role definitions and target contracts are documented.
-- [ ] Strategic Architect executable role.
-- [ ] Researcher executable role with source-backed findings, hypotheses, confidence and uncertainties.
-- [ ] Engineer executable role with implementation, tests, integration and exact SHA evidence.
-- [ ] Independent Critic with blocker authority, threat/regression analysis and evidence-based objections.
-- [ ] Evaluator with independent test execution, metrics, baselines, limitations and acceptance decisions.
-- [ ] Coordinator with dependency/lifecycle/task-ledger/handoff/completion controls; cannot self-certify.
-- [ ] Least-privilege Routine Worker without architecture/security/promotion authority.
-- [ ] Implement all seven roles in Genesis.
-- [ ] Implement all seven roles in Reverse.
-- [ ] Each role has 15 contract fields: ID, version, purpose, input/output schemas, authority, MR routing, context/memory, handoff, errors, timeouts, retries, audit events, unit and integration tests.
-- [ ] Prove role-specific interfaces, permissions and results; no seven-prompt/one-model substitution.
+## 3. Current development phase
 
-### 3. Lifecycle and handoffs
-- [ ] Real Coordinator → Researcher → Strategic Architect → Critic → Engineer → Evaluator → Critic → Coordinator execution.
-- [ ] Routine Worker integrated only into bounded repeatable steps.
-- [ ] Critic/Evaluator rejection returns work to the appropriate prior stage.
-- [ ] Every handoff binds task ID, roles, input/output digests, model/version, timestamp, result, validation status and evidence.
-- [ ] Receiver verifies each handoff; sender assertions alone are untrusted.
+- Complete Lab's independent whole-agent evaluation, cross-platform contract verification and evidence/continuity work.
+- Preserve strict neutrality: identical tasks, scoring, budgets and comparable tools; no competitor-specific hidden advantage.
+- Continue to treat missing, stale, incomplete or unverifiable evidence as non-passing.
+- Preserve Stage B NO-GO and project-specific candidate execution trust policy. Lab does not grant execution or promotion authority.
 
-### 4. Whole-agent evaluation (Lab)
-- [ ] Evaluate complete Genesis and Reverse agents, not just candidates/functions.
-- [ ] Cover 20 capabilities: architecture, research, hypotheses, planning, code generation, debugging, refactoring, critique, self-error detection, independent verification, tools, routing, reliability, security, evidence, memory, collaboration, recovery, cost and stability.
-- [ ] Reproducible benchmarks include ID/category/difficulty/version/input/correctness/scoring/controls/negative cases/baseline/expected outcomes.
-- [ ] Score process and result; implement calibrated, configurable Evolution Capability Index.
-- [ ] Publish category/overall scores, sample size, baseline, methodology/date, applicable confidence intervals and limitations.
-- [ ] Compare agents on identical tasks, inputs, criteria, budgets and comparable tools.
-- [x] Preserve Lab neutrality and no-promotion authority.
+## 4. Active work packages
 
-### 5. Receiver-side revalidation
-- [ ] Receiver independently validates patches, knowledge, hypotheses, artifacts and research results.
-- [ ] Validate integrity, provenance, source, version, compatibility, schema, dependencies, semantics, knowledge conflicts, security, reproducibility, applicability and integrated outcome.
-- [ ] Complete contract: transfer/sender/receiver IDs, source repo/SHA/artifact digest, schema, target baseline/environment, procedure/results, decision, rollback, timestamp and evidence.
-- [ ] Persist ACCEPTED, ACCEPTED_WITH_LIMITATIONS, REJECTED, NEEDS_REVIEW and ROLLED_BACK.
-- [ ] Fail closed on validation failure; critical transfers use an independent evaluator.
-- [ ] Test corrupt digest, stale baseline, source substitution, incompatible schema, malicious/invalid artifact, false claim, knowledge conflict, failed tests, success and rollback.
+### Package L1 — Complete paired whole-agent evaluation and calibrated ECI
 
-### 6. Evidence traceability
-- [x] Shared requirements registry and traceability-matrix documents are present.
-- [ ] Implement Requirement → Design → Implementation → Test → CI → exact SHA → Artifact → Independent Validation → Final Status.
-- [ ] Evidence records bind evidence/requirement/component IDs, repo, SHA, path, artifact digest, test/CI IDs, model, role, timestamp, result, provenance and validation.
-- [ ] Implement SHA-256, chain/tamper verification, artifact-reference checks, missing/stale evidence detection and exact-SHA binding.
-- [ ] DONE is impossible without code, passing tests, exact-SHA CI and independent evidence.
-- [ ] Lab detects incomplete, stale, mismatched and fabricated evidence.
+**Priority:** P0. **Status:** partial.
 
-### 7. Cross-repository integration
-- [ ] Compatible task, role, routing, evidence, transfer, provenance and evaluation-result contracts across Genesis and Reverse.
-- [ ] Lab independently evaluates agents, routing, roles, transfers and evidence and reports discrepancies.
-- [ ] One versioned shared contract; no duplicate protocol implementations.
-- [x] Preserve independent Genesis/Reverse architectures and evolution engines.
-- [ ] Keep private Aether-data contents private; never copy them to public repositories.
+- [ ] Implement runtime adapters for both complete agents; candidate-level submissions are insufficient.
+- [ ] Execute reproducible paired benchmarks across all 20 capability categories using identical task definitions, inputs, budgets, tools, evaluator and baselines.
+- [ ] Calibrate ECI only after minimum independent sample and validation requirements are met.
+- [ ] Publish category and aggregate scores, process/result scoring, sample sizes, baseline, methodology, confidence intervals where applicable and limitations.
+- [ ] Keep ECI unavailable when calibration evidence is missing, stale, mixed-baseline or invalid.
 
-### 8. Verification
-- [ ] Unit, integration, contract, end-to-end, negative, failure-injection, regression and security tests for each component.
-- [ ] Verify normal/invalid input, missing provider, network error, timeout, partial failure, redelivery, duplication, version conflict, corruption, rollback, Lab outage and missing evidence.
-- [ ] Real interfaces are exercised in integration tests; mocks are not sole proof.
+### Package L2 — Independently verify routing, roles and lifecycle
 
-### 9. Safety
-- [ ] Production self-evolution remains disabled.
-- [ ] Test-evolution remains disabled absent separate authorization.
-- [x] No automatic candidate promotion to live `main`.
-- [ ] Preserve secrets/permissions, security gates, fail-closed behavior, retention limits and private-data boundaries.
-- [x] New mechanisms remain in authorized isolated/shadow mode; no authority inferred from implementation.
+**Priority:** P1. **Status:** not verified end to end.
 
-### 10. Ordered project phases
-- [ ] 1. Full four-repository audit.
-- [ ] 2. Formalize common interfaces.
-- [ ] 3. Implement MR0–MR3.
-- [ ] 4. Implement seven Genesis roles.
-- [ ] 5. Implement seven Reverse roles.
-- [ ] 6. Integrate real handoffs.
-- [ ] 7. Implement whole-agent evaluation in Lab.
-- [ ] 8. Implement receiver-side validation.
-- [ ] 9. Implement evidence traceability.
-- [ ] 10. Integrate all components.
-- [ ] 11. Unit and contract tests.
-- [ ] 12. Integration and end-to-end tests.
-- [ ] 13. Failure-injection tests.
-- [ ] 14. Full CI.
-- [ ] 15. Fix all failures without weakening gates.
-- [ ] 16. Rerun full CI after final changes.
-- [ ] 17. Independent verification.
-- [ ] 18. Update documentation and traceability matrix.
+- [ ] Independently validate MR0–MR3 model registry, routing, adaptive optimization and no-silent-downgrade behavior in both platforms.
+- [ ] Verify all seven role contracts, permissions and distinct runtime responsibilities in Genesis and Reverse.
+- [ ] Exercise the real Coordinator → Researcher → Strategic Architect → Critic → Engineer → Evaluator → Critic → Coordinator lifecycle.
+- [ ] Verify receiver-validated handoffs, rejection/rework, timeouts, retries and fail-closed behavior using real interfaces.
 
-### 11. Final acceptance
-- [ ] MR0–MR3 implemented, integrated into both agents and independently checked by Lab; no-silent-downgrade proven.
-- [ ] Seven roles run in both agents with distinct runtime contracts and real handoffs.
-- [ ] Critic/Evaluator block bad work; Coordinator governs lifecycle; Routine Worker is least-privileged.
-- [ ] Lab publishes reproducible whole-agent benchmark, calibrated ECI, baseline and limitations.
-- [ ] Receiver validation, persisted decisions, fail-closed integration and rollback are proven.
-- [ ] Every requirement has code, passing tests, exact-SHA CI, digest-bound evidence and independent validation.
-- [ ] Final report includes changed files, architecture, roles/routing/transfers, evaluation and receiver reports, traceability, tests, CI IDs, SHAs, limitations and remaining work.
+### Package L3 — Complete independent receiver-side revalidation
 
-**Completion rule:** a document, interface, added test, queued workflow or copied checkbox is not completion. Require working implementation, passing exact-SHA checks and linked evidence.
+**Priority:** P1. **Status:** contract and Arena post-check protocol exist; complete transfer acceptance remains open.
 
-## Lab-specific execution notes
+- [ ] Independently validate patches, knowledge, hypotheses, artifacts and research results at the receiving platform.
+- [ ] Verify source identity/revision, digest, schema, compatibility, dependencies, baseline/environment, semantics, security, tests, evaluator evidence and rollback.
+- [ ] Verify all persisted decisions: ACCEPTED, ACCEPTED_WITH_LIMITATIONS, REJECTED, NEEDS_REVIEW and receipt-backed ROLLED_BACK.
+- [ ] Add negative tests for corruption, stale baseline, source substitution, incompatible schema, malicious/invalid artifact, false claim, conflict, failed tests and rollback.
 
-**Verified partial implementation:** `polygon/agent_capability.py` and `tests/test_agent_capability.py` define the 20-category whole-agent observation/evaluation contract, process/result scoring, Wilson pass-rate intervals, paired same-input/baseline/evaluator/tool-policy/resource-budget comparisons, digest-bound reports and minimum-sample ECI calibration. ECI remains unavailable without an independently validated calibration artifact. No Genesis/Reverse agent runtime adapter or end-to-end whole-agent run has yet been executed; the owner-plan acceptance checkboxes remain open.
+### Package L4 — Enforce evidence traceability
 
-- [x] `polygon/evaluate.py` implements end-to-end evaluation of an individual submission with trust-policy refusal, isolated correctness execution, independent reference checking, benchmarking and evidence-ledger output.
-- [x] Cross-arena target/receipt contract is documented around `arena_target/`; receiver post-check and rollback protocol is defined.
-- [x] Lab operational ledgers and Arena results are designated for private `ecooorg/Aether-data`, not public repository storage.
-- [ ] Implement whole-agent evaluation of Genesis and Reverse across all 20 capabilities; candidate-level evaluation is not whole-agent evaluation.
-- [ ] Implement reproducible paired whole-agent benchmarks, calibrated ECI, baselines, sample-size/confidence reporting and limitations.
-- [ ] Independently validate MR0–MR3 decisions, role contracts, real handoffs, receiver validation and evidence completeness.
-- [ ] Complete fresh exact-SHA verification for both Arena directions and the uninterrupted 72-hour GREEN qualification; do not infer qualification from aligned paths or a successful component workflow.
-- [x] Preserve Stage B NO-GO and project-specific candidate execution trust policy.
-- [x] Complete `python -m pytest -q` and `ruff check .` and required CI on the final SHA.
+**Priority:** P1. **Status:** registry and matrix exist; automated end-to-end enforcement is incomplete.
 
-**Current verified baseline:** `main` was `fcd478b3581253d59282a42a3397584d78ec3fdf` before this NEXT.md addition.
+- [ ] Enforce Requirement → Design → Implementation → Test → CI → exact SHA → Artifact → Independent Validation → Final Status.
+- [ ] Detect missing, stale, mismatched, corrupted and fabricated evidence.
+- [ ] Bind evidence to repository, exact SHA, requirement/component IDs, artifact digest, test/CI IDs, provenance, timestamp, result and independent validation.
+- [ ] Prevent DONE without implementation, passing exact-SHA checks and required independent evidence.
 
-## Cross-agent receipt continuity
-- [x] `ops/arena/receipt_continuity.py` verifies Reverse and Genesis target manifests, APPLIED chains, private result/patch hashes, evaluator provenance, independent post-check hashes and baseline/result tree digests. `.github/workflows/arena.yml` runs the verifier before evaluation and retains only a hash-only report. Lab CI run `51118372157` passed on SHA `3d9f6b51117412940886b8bc8b4d5375bf749a19`; Arena phase-0 run `51117067400` on SHA `9a146e8479d1c9342b3f01c10d046a9862df9946` emitted a green report (two legacy non-applied Genesis receipts; zero applied receipts). Package 2 still requires a fresh accepted round and both-direction post-check evidence.
+### Package L5 — Qualify bidirectional Arena continuity
 
+**Priority:** P0. **Status:** verifier and workflows exist; fresh accepted evidence and uninterrupted qualification remain open.
 
-## Whole-agent public benchmark suite — partial
+- [ ] Complete fresh exact-SHA verification for both Arena directions.
+- [ ] Require accepted results, receiver post-check receipts and matching target/result digests for both platforms.
+- [ ] Run the uninterrupted 72-hour GREEN monitor interval; do not infer qualification from aligned paths or a successful component workflow.
+- [ ] Keep `qualified_72h=false` until the complete evidence window is independently verified.
 
-Added `config/agent-capability-suite.json` with one pinned public task for each of the 20 capability categories and SHA-256 prompt digests. `load_benchmark_suite` validates schema, category coverage, unique IDs and prompt integrity. This is a public baseline, not a hidden holdout; no live Genesis/Reverse agent execution, ECI calibration or promotion is authorized.
+## 5. Execution backlog
+
+The actionable backlog is the ordered set of unchecked tasks in Packages L1–L5. Do not create a duplicate shared MR0–MR3 or seven-role checklist here; those common milestones and dependencies are defined in the central Roadmap.
+
+Execution order:
+1. Complete L1 whole-agent adapters and paired benchmark evidence.
+2. Complete L2 contract and lifecycle verification.
+3. Complete L3 receiver-side acceptance and rollback proof.
+4. Complete L4 evidence traceability enforcement.
+5. Complete L5 fresh bidirectional receipts and 72-hour qualification.
+
+Independent, dependency-free tasks may proceed in parallel; milestone acceptance follows the central Roadmap dependencies.
+
+## 6. Cross-project dependencies
+
+- **Genesis and Reverse:** provide versioned external task, role, routing, lifecycle, transfer and evidence contracts, plus exact-SHA candidate/agent artifacts. Their internal mechanisms remain independent.
+- **Aether:** publishes the canonical cross-project Roadmap and shared normative documents.
+- **Aether-data:** retains private Lab/ACE ledgers, Arena results and operational artifacts. Lab accesses only documented paths through `ops/store.py`; never copy private contents to this public repository.
+- **Evaluation inputs:** every result must bind source SHA, evaluator revision/version, suite version, task identity, budgets and tool policy.
+
+## 7. Acceptance criteria
+
+A Lab package is accepted only when:
+- Both platforms are assessed under comparable, reproducible conditions.
+- Evaluation reports bind exact source/evaluator/suite revisions and all required evidence digests.
+- ECI is emitted only from independently validated calibration data.
+- Receiver-side decisions and rollback are independently reproducible.
+- Evidence traceability checks detect stale, missing and mismatched records.
+- Required unit, integration, contract, end-to-end, negative, failure-injection, regression and security tests pass.
+- Exact-SHA Lab CI is green and the result is independently verified.
+- No Lab action writes to, promotes or changes either competitor's live repository.
+
+## 8. Risks and blockers
+
+- Whole-agent runtime adapters and end-to-end paired runs are not yet verified.
+- ECI is unavailable without an independently validated calibration artifact and sufficient samples.
+- The public benchmark suite is not a confidential holdout.
+- Candidate isolation is a development boundary, not proof of hostile-code containment.
+- Fresh accepted rounds and both-direction post-check receipts are outstanding; 72-hour qualification remains false until proven.
+- Stage B remains NO-GO under the Genesis-specific trust policy.
+- Lab has no promotion authority and cannot grant execution permissions.
+
+## 9. Evidence and verification
+
+- Baseline commit: `5bc0a1aa513d10b3b091a70d404716f9b4e7875d`.
+- Exact-SHA Lab CI: run `51242180165` passed, including Shared Core integrity, Ruff, operations-script lint, pytest and ACE lint/tests.
+- Prior receipt-continuity CI: run `51118372157` passed on SHA `3d9f6b51117412940886b8bc8b4d5375bf749a19`.
+- Prior Arena phase-0 run `51117067400` on SHA `9a146e8479d1c9342b3f01c10d046a9862df9946` emitted a GREEN hash-only report with two legacy non-applied Genesis receipts and zero applied receipts. This is not accepted-round or 72-hour qualification evidence.
+- The above evidence verifies partial components only; L1–L5 remain open until their full acceptance criteria are met.
+
+## 10. Next transition
+
+Proceed with L1: implement the whole-agent runtime adapters and paired benchmark execution for Genesis and Reverse. Preserve the public-suite limitation, require independent ECI calibration, and do not change either platform's execution or promotion authority.

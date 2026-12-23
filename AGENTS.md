@@ -163,7 +163,7 @@ Aether_Genesis and Aether_Reverse are independent, competing research platforms 
 
 ### Mission
 
-Last reviewed against lab version **0.14.28**.
+Last reviewed against lab version **0.14.29**.
 
 Aether Lab is the neutral proving ground for two independent, competing research platforms, `ecooorg/Aether_Genesis` and `ecooorg/Aether_Reverse`. Both pursue the same strategic objective: develop better mechanisms for AI-system self-improvement from different architectural foundations. Reverse's additional program/code-analysis capabilities are an attribute of its foundation, not a different mission. The lab owns common tasks, evaluator policy, candidate isolation and the evidence ledger. Both platforms are tested under comparable tasks, budgets, tools and criteria so comparative evidence can reveal not only a stronger current mechanism but also new research directions. Do not merge, prescribe or standardize the competitors' internal mechanisms. Lab remains neutral and has no authority to select, promote or terminate either platform. The Owner assesses comparative evidence through AI chat. Long-term ecosystem aspirations are not evidence of current capability; Lab supplies evidence, not claims.
 

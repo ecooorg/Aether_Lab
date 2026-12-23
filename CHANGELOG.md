@@ -1,3 +1,7 @@
+## 0.14.29 — Align local execution queue with ecosystem roadmap
+
+Replaced the duplicated cross-project owner checklist with a Lab-specific queue using the shared ten-section structure. Preserved whole-agent evaluation, routing/role verification, receiver validation, evidence traceability, Arena continuity, safety limits and exact-SHA evidence. No evaluation or promotion authority changed.
+
 ## 0.14.28 — Publish complete whole-agent report metadata
 
 Added pinned baseline, methodology version, evaluation date, overall composite score, overall pass rate and Wilson confidence interval to whole-agent reports. Mixed baselines are rejected, and incomplete 20-category coverage cannot produce an overall score. ECI remains separately calibration-gated.
