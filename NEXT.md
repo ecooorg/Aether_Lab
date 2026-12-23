@@ -12,7 +12,7 @@
 
 ## 2. Current state
 
-**Verified partial implementation at baseline SHA `5bc0a1aa513d10b3b091a70d404716f9b4e7875d`:**
+**Historical implementation snapshot at baseline SHA `5bc0a1aa513d10b3b091a70d404716f9b4e7875d` (not current status evidence):**
 
 - `polygon/agent_capability.py` and `tests/test_agent_capability.py` define the 20-category whole-agent observation/evaluation contract, process/result scoring, Wilson pass-rate intervals, paired same-input/baseline/evaluator/tool-policy/resource-budget comparisons, digest-bound reports and minimum-sample ECI calibration.
 - ECI remains unavailable without an independently validated calibration artifact. No Genesis/Reverse whole-agent runtime adapter or end-to-end whole-agent run has been executed.
