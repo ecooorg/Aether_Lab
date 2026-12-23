@@ -143,6 +143,10 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 
 ## Project rules — Aether Lab
 
+## Shared competitive objective
+
+Aether_Genesis and Aether_Reverse are independent, competing research platforms with the same strategic objective: develop increasingly capable mechanisms for AI-system self-improvement. They began from different architectural foundations and must retain independent designs, evolutionary algorithms, internal strategies and implementation choices. Neither platform is a production counterpart, predecessor, read-only reference or subordinate implementation of the other. Reverse's additional program/code-analysis capabilities are properties of its architectural foundation; they do not define a different strategic mission. Competition exists to preserve meaningful choice, challenge conservative convergence and discover both better implementations and genuinely new mechanisms. Aether_Lab evaluates both under comparable, neutral conditions; it does not prescribe or unify their internal mechanisms. Strong results may inform the wider Aether ecosystem only through evidence-backed, explicitly governed adoption. A result winning one comparison does not terminate the other platform's independent development.
+
 ### First steps
 
 1. Read this `AGENTS.md` first; it is the sole agent instruction entry point.
@@ -161,7 +165,7 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 
 Last reviewed against lab version **0.14.28**.
 
-Aether Lab is the single neutral proving ground for two competing self-improving architectures, `ecooorg/Aether_Reverse` and `ecooorg/Aether_Genesis`. The lab owns tasks, the evaluator, candidate isolation and the evidence ledger. Both projects are tested here on the same tasks by the same judge so that the Owner can assess comparative evidence through AI chat. Do not merge or standardize the independent agent mechanisms; the Owner's decision is communicated only through AI chat. Long-term goal of the ecosystem: a system with motivation, initiative and pseudo-consciousness; the lab supplies the evidence for that work, not the claims.
+Aether Lab is the neutral proving ground for two independent, competing research platforms, `ecooorg/Aether_Genesis` and `ecooorg/Aether_Reverse`. Both pursue the same strategic objective: develop better mechanisms for AI-system self-improvement from different architectural foundations. Reverse's additional program/code-analysis capabilities are an attribute of its foundation, not a different mission. The lab owns common tasks, evaluator policy, candidate isolation and the evidence ledger. Both platforms are tested under comparable tasks, budgets, tools and criteria so comparative evidence can reveal not only a stronger current mechanism but also new research directions. Do not merge, prescribe or standardize the competitors' internal mechanisms. Lab remains neutral and has no authority to select, promote or terminate either platform. The Owner assesses comparative evidence through AI chat. Long-term ecosystem aspirations are not evidence of current capability; Lab supplies evidence, not claims.
 
 Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`, frozen and archived on GitHub on 2026-12-15. Their archives were removed from `data/archive/` on 2026-12-19 (size budget; `data/archive/README.md`).
 
