@@ -164,7 +164,7 @@ def validate(candidate_root: Path, proposal_path: Path) -> dict[str, Any]:
         hashes[name] = digest
         total += len(data)
 
-    for name, parent_sha in parent_files.items():
+    for name in parent_files:
         change = change_map.get(name)
         if name not in hashes:
             if change is None or change.get("operation") != "delete":
