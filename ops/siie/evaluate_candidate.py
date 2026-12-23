@@ -151,6 +151,8 @@ def validate(candidate_root: Path, proposal_path: Path) -> dict[str, Any]:
             json.loads(text)
         elif suffix == ".toml":
             tomllib.loads(text)
+        if name in PROTECTED_NAMES and parent_files.get(name) != digest:
+            raise ValueError("protected_baseline_file_changed:" + name)
         change = change_map.get(name)
         if change is None:
             if parent_files.get(name) != digest:
@@ -159,8 +161,6 @@ def validate(candidate_root: Path, proposal_path: Path) -> dict[str, Any]:
             raise ValueError("deleted_candidate_file_present:" + name)
         elif change.get("candidate_sha256") != digest:
             raise ValueError("proposal_candidate_sha_mismatch:" + name)
-        if name in PROTECTED_NAMES and parent_files.get(name) != digest:
-            raise ValueError("protected_baseline_file_changed:" + name)
         hashes[name] = digest
         total += len(data)
 
