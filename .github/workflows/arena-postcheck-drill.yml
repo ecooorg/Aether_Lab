@@ -46,7 +46,8 @@ jobs:
           ref: main
           path: genesis
           sparse-checkout: |
-            twin
+            twin_genesis
+            twin_revers
             scripts/twin_apply.py
             scripts/source_size_guard.py
           token: ${{ secrets.ECOOORG_READ_TOKEN }}
