@@ -23,7 +23,7 @@ def test_write_repairs_a_lagging_document_and_never_touches_the_changelog(tmp_pa
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text((ROOT / name).read_text(encoding="utf-8"), encoding="utf-8")
     readme = tmp_path / "README.md"
-    readme.write_text(readme.read_text(encoding="utf-8").replace(f"(version {ace.__version__}", "## ACE package version 0.1.0"), encoding="utf-8")
+    readme.write_text(readme.read_text(encoding="utf-8").replace(f"## ACE package version {ace.__version__}", "## ACE package version 0.1.0"), encoding="utf-8")
     assert any("README.md" in problem for problem in versioning.check(tmp_path))
     changelog_before = (tmp_path / "CHANGELOG.md").read_text(encoding="utf-8")
     assert versioning.write(tmp_path) == ["README.md"]

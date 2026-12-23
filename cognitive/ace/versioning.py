@@ -16,7 +16,7 @@ from ace import __version__
 ROOT = Path(__file__).resolve().parents[1]
 # (file, pattern with exactly one group around the version number)
 CARRIERS: list[tuple[str, str]] = [
-    ("README.md", r"## What is here \(version (\d+\.\d+\.\d+)"),
+    ("README.md", r"## ACE package version (\d+\.\d+\.\d+)"),
 ]
 CHANGELOG = ("CHANGELOG.md", r"(?m)^## (\d+\.\d+\.\d+) - ")  # the newest entry names the current version
 
