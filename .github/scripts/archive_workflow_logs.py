@@ -58,12 +58,33 @@ class ApiError(Exception):
         self.gone = gone
 
 
+def _rate_limit_wait() -> int:
+    """Wait until the authenticated core API quota resets; /rate_limit is exempt."""
+    proc = subprocess.run(["gh", "api", "rate_limit"], capture_output=True, timeout=60)
+    if proc.returncode == 0:
+        try:
+            reset = int(json.loads(proc.stdout).get("resources", {}).get("core", {}).get("reset", 0))
+            if reset:
+                return max(5, min(1800, reset - int(time.time()) + 5))
+        except (ValueError, TypeError, json.JSONDecodeError):
+            pass
+    return 60
+
+
 def gh_api(path: str) -> bytes:
-    proc = subprocess.run(["gh", "api", path], capture_output=True, timeout=300)
-    if proc.returncode != 0:
+    for attempt in range(2):
+        proc = subprocess.run(["gh", "api", path], capture_output=True, timeout=300)
+        if proc.returncode == 0:
+            return proc.stdout
         err = proc.stderr.decode("utf-8", "replace").strip()
+        if "API rate limit exceeded" in err or "secondary rate limit" in err.lower():
+            if attempt == 0:
+                delay = _rate_limit_wait()
+                print(f"GitHub API quota exhausted; waiting {delay}s before retrying.", file=sys.stderr)
+                time.sleep(delay)
+                continue
         raise ApiError(f"{path}: {err[:300]}", gone=bool(re.search(r"HTTP (404|410)", err)))
-    return proc.stdout
+    raise ApiError(f"{path}: GitHub API quota remained exhausted after retry")
 
 
 def parse_time(text: str) -> datetime:
