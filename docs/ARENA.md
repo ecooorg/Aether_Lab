@@ -35,6 +35,8 @@ A lane is identified by executor, target twin, package ID, task ID, parent tree 
 
 The first run is a four-lane canary, not a 200-task batch. Each lane must have one unique task ID and its own immutable artifact. The initial Lab gate is structural/static and does not execute candidate code. A lane with missing artifact, stale parent digest, mismatched twin identity, unsafe path, syntax/format failure or digest mismatch is rejected fail-closed.
 
+See [CONTINUITY.md](CONTINUITY.md) for the evidence-chain and verdict semantics.
+
 ## Safety
 
 - No candidate modifies either canonical twin.
