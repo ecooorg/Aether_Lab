@@ -32,7 +32,13 @@ LIMIT_KIB = {
     "ecooorg/Aether_Lab": 20 * 1024,
     "ecooorg/Aether-data": 200 * 1024,
 }
-TOKEN = os.environ.get("REPOSITORY_HYGIENE_TOKEN") or os.environ.get("GITHUB_TOKEN", "")
+# The cross-repository hygiene audit includes private Aether-data. Prefer its
+# dedicated read token when present; a same-repo GITHUB_TOKEN cannot inspect it.
+TOKEN = (
+    os.environ.get("ECOOORG_DATA_TOKEN")
+    or os.environ.get("REPOSITORY_HYGIENE_TOKEN")
+    or os.environ.get("GITHUB_TOKEN", "")
+)
 
 
 def api(path: str, method: str = "GET") -> object:
