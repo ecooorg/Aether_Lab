@@ -327,7 +327,7 @@ def _prior_patch(old: str, new: str) -> dict:
             "twin": TWIN_NAMES[FAMILY],
             "edits": [
                 {
-                    "path": "src/aether_genesis/evolution.py",
+                    "path": "src/aether_genesis/parent_selection.py",
                     "find": f"{head}{old}, neighbors: int = 5)",
                     "replace": f"{head}{new}, neighbors: int = 5)",
                 }
