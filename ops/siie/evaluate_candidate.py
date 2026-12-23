@@ -13,7 +13,10 @@ EXPECTED = {
     "twin_genesis": "ecooorg/Aether_Genesis",
     "twin_revers": "ecooorg/Aether_Reverse",
 }
-ALLOWED_SUFFIXES = {".py", ".json", ".toml", ".yaml", ".yml", ".md", ".txt", ".ts", ".js", ".mjs", ".sh", ".sql"}
+ALLOWED_SUFFIXES = {
+    ".py", ".json", ".toml", ".yaml", ".yml", ".md", ".txt",
+    ".ts", ".js", ".mjs", ".sh", ".sql",
+}
 MAX_TREE_BYTES = 20 * 1024 * 1024
 
 
@@ -50,6 +53,8 @@ def validate(candidate_root: Path, proposal_path: Path) -> dict[str, Any]:
     receipt_path = root / "RECEIPT.json"
     if manifest_path.is_symlink() or receipt_path.is_symlink():
         raise ValueError("candidate_control_file_symlink")
+    if proposal_path.is_symlink() or not proposal_path.is_file():
+        raise ValueError("proposal_missing_or_symlink")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
     proposal = json.loads(proposal_path.read_text(encoding="utf-8"))
@@ -57,6 +62,11 @@ def validate(candidate_root: Path, proposal_path: Path) -> dict[str, Any]:
         raise ValueError("candidate_manifest_schema_invalid")
     if proposal.get("schema") != "sei-tree-candidate@1":
         raise ValueError("proposal_schema_invalid")
+    source_commit = manifest.get("source_commit")
+    if not isinstance(source_commit, str) or len(source_commit) != 40 or any(
+        char not in "0123456789abcdef" for char in source_commit
+    ):
+        raise ValueError("candidate_source_commit_invalid")
     twin = manifest.get("twin")
     if twin not in EXPECTED or manifest.get("repository") != EXPECTED[twin]:
         raise ValueError("candidate_repository_identity_invalid")
@@ -107,6 +117,9 @@ def validate(candidate_root: Path, proposal_path: Path) -> dict[str, Any]:
             tomllib.loads(text)
         hashes[name] = digest
         total += len(data)
+    all_paths = list(root.rglob("*"))
+    if any(path.is_symlink() for path in all_paths):
+        raise ValueError("candidate_tree_contains_symlink")
     actual = {
         path.relative_to(root).as_posix()
         for path in root.rglob("*")
@@ -133,7 +146,10 @@ def validate(candidate_root: Path, proposal_path: Path) -> dict[str, Any]:
         "candidate_tree_sha256": digest,
         "files_checked": len(hashes),
         "bytes_checked": total,
-        "static_checks": ["manifest_binding", "path_safety", "file_inventory", "sha256", "python_ast", "json", "toml"],
+        "static_checks": [
+            "manifest_binding", "path_safety", "file_inventory", "sha256",
+            "python_ast", "json", "toml",
+        ],
         "candidate_executed": False,
         "behavioral_improvement_claimed": False,
     }
@@ -148,8 +164,12 @@ def main() -> int:
     try:
         verdict = validate(args.candidate, args.proposal)
     except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, SyntaxError) as error:
-        verdict = {"schema": "lab-siie-independent-verdict@1", "status": "REJECTED",
-                   "reason": str(error), "candidate_executed": False}
+        verdict = {
+            "schema": "lab-siie-independent-verdict@1",
+            "status": "REJECTED",
+            "reason": str(error),
+            "candidate_executed": False,
+        }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(verdict, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(verdict, sort_keys=True))
