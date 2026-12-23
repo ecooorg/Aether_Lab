@@ -98,6 +98,7 @@ def test_lab_has_one_execution_queue_and_ace_plans_are_archived() -> None:
     assert "Package L6" in next_doc and "cumulative held-out improvement" in next_doc
     assert "[CONTINUITY.md](CONTINUITY.md)" in arena
     assert "72-hour GREEN interval" not in arena
-    assert "uninterrupted, observed 72-hour interval" in continuity
+    assert "four independent" in arena
+    assert "four lane" in continuity.lower()
     assert "ACE_ROADMAP.md" not in ace_readme
     assert "Project_Proposal" not in ace_readme
