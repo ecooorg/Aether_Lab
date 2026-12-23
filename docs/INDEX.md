@@ -4,6 +4,7 @@ Read `AGENTS.md` first. Shared Core v8 defines the four-repository synchronizati
 
 | Topic | Authoritative document |
 |---|---|
+| Local execution queue | [NEXT.md](../NEXT.md) — sole local task queue |
 | Self-improvement architecture | [SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md](SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md) |
 | Model routing | [AI_MODEL_ORCHESTRATION.md](AI_MODEL_ORCHESTRATION.md) |
 | Agent roles | [AI_AGENT_ROLES_AND_RESPONSIBILITIES.md](AI_AGENT_ROLES_AND_RESPONSIBILITIES.md) |
