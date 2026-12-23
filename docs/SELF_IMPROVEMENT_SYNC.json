@@ -37,8 +37,8 @@
     "docs/SELF_IMPROVEMENT_SYNC.json"
   ],
   "matrix_version": "1.2.0",
-  "status": "publication_in_progress",
-  "verification": "Canonical Aether documents prepared; mirror rollout and byte-for-byte SHA-256 verification are pending. Do not report synchronized.",
+  "status": "synchronized",
+  "verification": "Verified 2026-12-23: all 11 shared files are byte-identical across the canonical Aether source and all four mirrors. SHA-256 values and exact repository commit SHAs are recorded in docs/SYNC_EVIDENCE.json. Shared Core v8 is identical across the four mirrors; applicable Genesis, Reverse and Lab CI checks passed.",
   "shared_code_contracts": [
     {
       "name": "Fail-closed self-improvement outcome classifier",
@@ -52,5 +52,6 @@
       "semantics": "PASSED requires complete evaluation, authorization, explicit identity match and zero failures; ambiguous failure is INCONCLUSIVE; unknown or unauthorized states BLOCK.",
       "authority": "evidence classification only; no execution, write, release or promotion authority"
     }
-  ]
+  ],
+  "last_verified_at": "2026-12-23"
 }
