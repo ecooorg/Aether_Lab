@@ -90,7 +90,7 @@ def test_lab_has_one_execution_queue_and_ace_plans_are_archived() -> None:
     assert not (ROOT / "docs" / "PLAN.md").exists()
     assert not (ROOT / "cognitive" / "docs" / "ACE_ROADMAP.md").exists()
     assert not (ROOT / "cognitive" / "Aether_Cognitive_Engine_Project_Proposal.md").exists()
-    assert "root `NEXT.md` is the sole local execution queue" in agents
+    assert "Root `NEXT.md` is the sole local execution queue" in agents
     assert "The ordered plan is `docs/PLAN.md`" not in agents
     assert "Package L6" in next_doc and "cumulative held-out improvement" in next_doc
     assert "docs/CONTINUITY.md" in arena
