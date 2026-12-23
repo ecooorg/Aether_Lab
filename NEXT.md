@@ -137,6 +137,15 @@ A Lab package is accepted only when:
 - Prior Arena phase-0 run `51117067400` on SHA `9a146e8479d1c9342b3f01c10d046a9862df9946` emitted a GREEN hash-only report with two legacy non-applied Genesis receipts and zero applied receipts. This is not accepted-round or 72-hour qualification evidence.
 - The above evidence verifies partial components only; L1–L5 remain open until their full acceptance criteria are met.
 
+### 9.1 Current verification snapshot — 2026-12-23 18:10 UTC
+
+- Current `main` HEAD: `858e09e4c6bb07379a9a32d583e4d599d2e86fd2` (shared-document metadata update). The latest full Lab code/test SHA is `ec030b1a1eb921ca5ac17b4cae633005a9016d77`.
+- Exact-SHA Lab CI run `51378747144` passed: **239 main tests** and **284 ACE tests**, plus Ruff, operations lint and Shared Core checks. ACE Conductor run `51378814146` also passed on the same code SHA.
+- Subsequent ACE Conductor `51401223952`, ACE Watchdog `51401155038`, Lab watchdog `51402779745` and data archive run `51396061115` passed on the current docs-only HEAD. Lab session `51403229232` was cancelled; do not count it as a successful evaluation session.
+- The two previously failing version-sync tests were repaired by aligning `cognitive/ace/versioning.py` and its fixture with the actual `## ACE package version X.Y.Z` heading.
+- L1 remains partial: no paired whole-agent runtime adapters/run across all 20 categories and no independently calibrated ECI. L1-05 remains open because stale-calibration and mixed-baseline rejection are not yet demonstrated.
+- L2–L5 remain open. The green unit/ACE suites do not establish receiver acceptance, fresh bidirectional post-check receipts or the uninterrupted 72-hour window. Keep `qualified_72h=false`.
+- Lab remains neutral and read-only with respect to both agents: no candidate execution, write, selection, promotion or production authority is granted.
 ## 10. Next transition
 
 Proceed with L1: implement the whole-agent runtime adapters and paired benchmark execution for Genesis and Reverse. Preserve the public-suite limitation, require independent ECI calibration, and do not change either platform's execution or promotion authority. L6 ACE shadow export remains blocked until cumulative held-out improvement is demonstrated without leakage.
