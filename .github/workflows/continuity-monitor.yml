@@ -1,42 +1,17 @@
-name: Cross-arena continuity monitor
+name: Retired legacy arena_target continuity monitor
 
+# The old monitor depended on arena_target/APPLIED.json and arena-patch@1.
+# It is intentionally retired; four-lane SIIE receipts use a separate contract.
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/continuity-monitor.yml"
-      - "ops/continuity_monitor.py"
-      - "docs/CONTINUITY.md"
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
-  actions: read
-
-concurrency:
-  group: cross-arena-continuity
-  cancel-in-progress: false
 
 jobs:
-  monitor:
+  retired:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Verify both directions and their receipts
-        id: check
-        env:
-          ECOOORG_READ_TOKEN: ${{ secrets.ECOOORG_READ_TOKEN }}
-          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
-        run: python3 ops/continuity_monitor.py
-      - name: Archive the continuity evidence
-        if: ${{ always() && hashFiles('continuity-report.json') != '' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: continuity-report-${{ github.run_id }}
-          path: continuity-report.json
-          retention-days: 90
+      - run: |
+          echo "::notice::Legacy arena_target continuity monitor is retired."
+          echo "No legacy evidence is interpreted as SIIE evidence."
