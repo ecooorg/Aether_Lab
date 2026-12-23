@@ -1,6 +1,6 @@
 # Self-Improvement Requirement-to-Implementation Traceability Matrix
 
-**Version:** 1.3.0. **Normative registry:** [SELF_IMPROVEMENT_REQUIREMENTS.json](SELF_IMPROVEMENT_REQUIREMENTS.json). Statuses are evidence-based snapshots, not promises.
+**Version:** 1.3.1. **Normative registry:** [SELF_IMPROVEMENT_REQUIREMENTS.json](SELF_IMPROVEMENT_REQUIREMENTS.json). Statuses are evidence-based snapshots, not promises.
 
 Status codes: **D** documented only; **P** partial implementation; **N** not implemented; **A** archival only.
 
@@ -33,15 +33,7 @@ Status codes: **D** documented only; **P** partial implementation; **N** not imp
 
 ## Evidence snapshot
 
-**Observed 2026-12-23 UTC.** These are immutable source revisions and verification results for this matrix revision, not claims about a later branch head. A subsequent source change requires a new exact-SHA evidence snapshot before changing a status.
-
-| Repository | Source revision | Verification observed on that revision |
-|---|---|---|
-| Aether | `65d5be10fa2fb3e194046da7af6d65a677081f7d` | Shared documentation synchronization run `51283220589`, attempt 2: success; all 11 shared files, Shared Core v8, AI-only contract, documentation hierarchy, archive provenance and private Aether-data manifest verified. |
-| Genesis | `059d57023387262f2e1114900fde85dbd2c69988` | CI run `51283027123`: success; source-payload guard run `51283027099`: success. |
-| Reverse | `7859f0c9057229b77f21a699bb33d4ada31aef7d` | Capabilities `51282923472`, Structure `51282923545`, Supply chain `51282923477` and source-payload guard `51282923475`: success. |
-| Lab | `c4343042c33f2e1f8eb6a0b44739a407a85a54f2` | Lab CI run `51283050383`: success, including Python tests and ACE checks. |
-| Aether-data | `8d9ec97c93e1ca90bbd23463ca0099e4c536ee60` | Private tree, all archive provenance entries, root manifest and all four shared-document mirrors verified by Aether synchronization run `51283220589`, attempt 2. No CI/workflow runs in Aether-data by policy. |
+Historical exact-SHA evidence from 2026-12-23; current status is maintained in Aether's `AETHER_EXECUTION_REGISTER.md`. Aether `65d5be10fa2fb3e194046da7af6d65a677081f7d` (sync `51283220589`, attempt 2); Genesis `059d57023387262f2e1114900fde85dbd2c69988` (CI `51283027123`, size guard `51283027099`); Reverse `7859f0c9057229b77f21a699bb33d4ada31aef7d` (Capabilities `51282923472`, Structure `51282923545`, Supply chain `51282923477`, size guard `51282923475`); Lab `c4343042c33f2e1f8eb6a0b44739a407a85a54f2` (CI `51283050383`, Python and ACE); Aether-data `8d9ec97c93e1ca90bbd23463ca0099e4c536ee60` (private tree/archive/mirror checks through Aether sync; no CI by policy).
 
 ## Acceptance gate
 
