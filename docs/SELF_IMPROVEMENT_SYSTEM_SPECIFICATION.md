@@ -11,7 +11,7 @@ Define one unambiguous architecture connecting model selection, specialist roles
 
 **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are requirements keywords.
 
-Precedence: Owner's current-session instruction (subject to non-waivable security limits) → Shared Core and AGENTS.md → existing security, privacy, authorization, release, stage and launch-gate specifications → current roadmap/task ledger for status and order → specialized documents below. This specification owns the conceptual architecture only. Each specialized document owns its detailed topic. If requirements conflict, follow the higher-precedence source and fail closed for the affected operation. A proposal, model output, green workflow or example never grants permission.
+Precedence: Owner's current-session instruction (subject to non-waivable security limits) → Shared Core and project AGENTS.md → existing security, privacy, authorization, release, stage and launch-gate specifications → Aether's AETHER_DEVELOPMENT_ROADMAP.md for cross-project milestone sequence and the project's root NEXT.md for local task order → specialized technical contracts. Current implementation/runtime status MUST be derived from current code, configuration, workflows, tests and exact-SHA execution evidence; neither roadmap nor task queue is runtime evidence. A project-specific capability ledger MAY be used only as a subordinate index and MUST NOT override implementation or exact-SHA evidence. This specification owns the conceptual architecture only. Each specialized document owns its detailed topic. If requirements conflict, follow the higher-precedence source and fail closed for the affected operation. A proposal, model output, green workflow or example never grants permission.
 
 ## 3. Definitions
 
@@ -72,11 +72,11 @@ No evolving agent or model role may grant itself repository/deployment/release p
 
 ## 10. Implementation status discipline
 
-Label mechanisms **implemented and verified**, **implemented, not accepted**, **planned**, **experimental/shadow** or **blocked**. Never describe planned/experimental behavior as operational. Documentation alone does not complete a task. Current status belongs in the repository's designated status ledger.
+Label mechanisms **implemented and verified**, **implemented, not accepted**, **planned**, **experimental/shadow** or **blocked**. Never describe planned/experimental behavior as operational. Documentation alone does not complete a task. Current implementation/runtime status MUST be established from code, configuration, workflows, tests and exact-SHA execution evidence. A project-local NEXT.md records task order and task state, not runtime truth; Aether_DEVELOPMENT_ROADMAP.md records cross-project milestones, not project-local task completion. A subordinate capability ledger MAY index implementation areas but MUST defer to current source and exact-SHA evidence.
 
 ## 11. Adoption sequence
 
-Publish and cross-link docs; validate links/registry/terminology; map each target mechanism to code/tests/workflows/status; record gaps in the existing roadmap/task ledger; implement model profiles/routing as a separately scoped change; add capability benchmarks and memory validation; introduce new orchestration in read-only/shadow mode; consider promotion only after exact-revision evidence and existing independent gates pass. This documentation task does not authorize implementation of later steps.
+Publish and cross-link docs; validate links/registry/terminology; map each target mechanism to code/tests/workflows/status; record cross-project milestone changes in AETHER_DEVELOPMENT_ROADMAP.md and project-local actionable tasks in the relevant NEXT.md; implement model profiles/routing as a separately scoped change; add capability benchmarks and memory validation; introduce new orchestration in read-only/shadow mode; consider promotion only after exact-revision evidence and existing independent gates pass. This documentation task does not authorize implementation of later steps.
 
 ## 12. Successful cycle
 
@@ -99,4 +99,4 @@ The following are repository-specific facts, not new permissions or status chang
 - Reverse's existing Aether evolution, GROUND and TRACE specifications remain authoritative for the implemented architecture and current gates.
 - Reverse operational state MUST be derived from current code, configuration, workflows and exact-SHA evidence; the project-local task queue and task order are maintained in NEXT.md. The retired docs/ROADMAP.md is not a current status source. The live evolution pipeline remains disabled (evolution_enabled=false); A2 test-evolution behavior and G5 shadow status retain their existing boundaries.
 - This MR0–MR3 router, strategic model roles and agent-level capability suite are target specifications, not implemented runtime components. This documentation does not authorize new provider integrations or a new product track.
-- Reverse's maintenance-only development boundary remains in force except for this Owner-approved documentation work. Any implementation proposal must be handled through the existing roadmap and task queue.
+- Reverse's maintenance-only development boundary remains in force except for this Owner-approved documentation work. Any implementation proposal must be handled through AETHER_DEVELOPMENT_ROADMAP.md for cross-project milestone changes and Reverse NEXT.md for local task order; runtime status remains code/configuration/workflows/tests plus exact-SHA evidence.
