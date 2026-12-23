@@ -1,3 +1,7 @@
+## 0.14.31 — Verify the shared AI-only documentation contract
+
+Extended the Shared Core integrity checker to hash-verify the AI-only development and documentation contract separately. The canonical Aether document mirror and Lab execution queue remain unchanged; no evaluator or promotion authority changed.
+
 ## 0.14.30 — Adopt canonical Aether publication source
 
 Updated Shared Core to v8 and synchronized the shared self-improvement documentation from the canonical Aether source. The Lab NEXT queue remains local and neutral; no evaluator, execution or promotion authority changed.
