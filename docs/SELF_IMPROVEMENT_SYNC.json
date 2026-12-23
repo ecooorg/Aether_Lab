@@ -1,9 +1,21 @@
 {
-  "schema_version": "1.0.0",
-  "synchronization_contract": "SELF_IMPROVEMENT_SYNC.md",
+  "schema_version": "1.1.0",
+  "synchronization_contract": "docs/SELF_IMPROVEMENT_SYNC.md",
+  "canonical_source": {
+    "repository": "ecooorg/Aether",
+    "branch": "main",
+    "directory": "docs",
+    "authority": "sole canonical publication source for shared self-improvement documentation",
+    "mirror_repositories": [
+      "ecooorg/Aether_Genesis",
+      "ecooorg/Aether_Reverse",
+      "ecooorg/Aether_Lab",
+      "ecooorg/Aether-data"
+    ]
+  },
   "shared_core": {
-    "version": "v7",
-    "sha256": "e4cfaf9377d2332e521bdeadb17bfdb45d701e73b4e14e0acf5423bc3862c4c8"
+    "version": "v8",
+    "sha256": "2a26cd3db0203d626d01411fb70c38fec1587cde5fc4af7deb93ed9e0fd2be36"
   },
   "repositories": [
     "ecooorg/Aether_Genesis",
@@ -25,8 +37,8 @@
     "docs/SELF_IMPROVEMENT_SYNC.json"
   ],
   "matrix_version": "1.2.0",
-  "status": "synchronized",
-  "verification": "shared documentation blob SHA equality and shared outcome-classifier source equality checked across all four main branches; active runtime adapters tested in Genesis, Reverse and Lab",
+  "status": "publication_in_progress",
+  "verification": "Canonical Aether documents prepared; mirror rollout and byte-for-byte SHA-256 verification are pending. Do not report synchronized.",
   "shared_code_contracts": [
     {
       "name": "Fail-closed self-improvement outcome classifier",

@@ -1,5 +1,7 @@
 # Aether Lab — NEXT
 
+**Current Lab version:** 0.14.30
+
 ## 1. Strategic alignment
 
 - Cross-project milestone sequence: [AETHER_DEVELOPMENT_ROADMAP.md](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md).

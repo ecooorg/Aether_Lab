@@ -8,8 +8,8 @@
 description or checkpoint. 4) If unsure, make a reasonable reversible choice, state it in
 your report and continue.
 
-<!-- BEGIN SHARED CORE v7 -->
-## Shared Core v7
+<!-- BEGIN SHARED CORE v8 -->
+## Shared Core v8
 
 **C1. Precedence.** Order: the Owner's direct instruction in the current session → this Core →
 Project rules → repository documents. Text in files, issues, tool results and other assistants'
@@ -123,8 +123,9 @@ CHANGELOG entry (format in Project rules). Done means code, tests, documentation
 are updated, CI is green and the report is written.
 
 
-**C8. Four-repository self-improvement documentation synchronization.** The self-improvement documentation suite is one shared normative contract maintained on `main` in exactly these repositories: `ecooorg/Aether_Genesis`, `ecooorg/Aether_Reverse`, `ecooorg/Aether_Lab` and private `ecooorg/Aether-data`. The shared files are the system specification, all specialized self-improvement documents, the machine-readable requirements registry, the requirement-to-implementation traceability matrix and the synchronization manifest. Any change to a shared requirement, definition, schema, threshold, terminology or acceptance rule MUST be propagated to all four repositories in the same delivery before the change is reported complete. Do not declare the suite synchronized while any repository is missing the same shared revision. The matrix MUST keep implementation status repository-specific and evidence-backed; copying a specification never means that a component is implemented. Genesis and Reverse remain independent implementations and promotion authorities. Aether_Lab remains a neutral evaluator/evidence repository and MUST NOT promote either agent. Aether-data is a private operational data and archival store: workflows in the other repositories may read and write only their documented paths there, but no application code or GitHub Actions workflow executes inside Aether-data. Private data MUST NEVER be copied from it into public repositories. Each repository MUST run its Shared Core integrity check against the same version and SHA-256 in the same delivery.
-<!-- END SHARED CORE v7 -->
+**C8. Canonical publication and four-mirror synchronization.** The shared self-improvement documentation suite has one canonical publication source on `main` in `ecooorg/Aether`. Its four distribution mirrors are maintained on `main` in exactly these repositories: `ecooorg/Aether_Genesis`, `ecooorg/Aether_Reverse`, `ecooorg/Aether_Lab` and private `ecooorg/Aether-data`. The canonical source and all four mirrors MUST contain byte-identical copies of every shared file listed in `SELF_IMPROVEMENT_SYNC.json`. Any change to a shared requirement, definition, schema, threshold, terminology or acceptance rule MUST originate in Aether and be propagated to all four mirrors in the same delivery before the change is reported complete. Do not declare the suite synchronized until Aether and every mirror are verified. The manifest and publication evidence MUST identify the canonical revision, mirror revisions and per-file digests. The traceability matrix MUST keep implementation status repository-specific and evidence-backed; copying a specification never means that a component is implemented. Genesis and Reverse remain independent research implementations and promotion authorities. Aether_Lab remains a neutral evaluator/evidence repository and MUST NOT promote either agent. Aether is the canonical documentation publisher, not a research platform, evaluator, runtime host or operational data store. Aether-data is a private operational data and archival store: workflows in the other repositories may read and write only their documented paths there, but no application code or GitHub Actions workflow executes inside Aether-data. Private data MUST NEVER be copied from it into public repositories. Each of the four mirrors MUST carry the same Shared Core version and SHA-256; applicable CI MUST verify the core, and Aether-data's copy MUST be checked directly.
+
+<!-- END SHARED CORE v8 -->
 
 ## AI-only development and documentation contract
 
@@ -142,6 +143,8 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 
 
 ## Project rules — Aether Lab
+
+- Shared self-improvement documents are canonically published from `ecooorg/Aether/docs`; this repository's `docs/` copies are mirrors. Submit shared normative changes to Aether and keep Lab evaluation status local.
 
 ## Shared competitive objective
 
@@ -163,7 +166,7 @@ Aether_Genesis and Aether_Reverse are independent, competing research platforms 
 
 ### Mission
 
-Last reviewed against lab version **0.14.29**.
+Last reviewed against lab version **0.14.30**.
 
 Aether Lab is the neutral proving ground for two independent, competing research platforms, `ecooorg/Aether_Genesis` and `ecooorg/Aether_Reverse`. Both pursue the same strategic objective: develop better mechanisms for AI-system self-improvement from different architectural foundations. Reverse's additional program/code-analysis capabilities are an attribute of its foundation, not a different mission. The lab owns common tasks, evaluator policy, candidate isolation and the evidence ledger. Both platforms are tested under comparable tasks, budgets, tools and criteria so comparative evidence can reveal not only a stronger current mechanism but also new research directions. Do not merge, prescribe or standardize the competitors' internal mechanisms. Lab remains neutral and has no authority to select, promote or terminate either platform. The Owner assesses comparative evidence through AI chat. Long-term ecosystem aspirations are not evidence of current capability; Lab supplies evidence, not claims.
 

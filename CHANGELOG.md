@@ -1,3 +1,7 @@
+## 0.14.30 — Adopt canonical Aether publication source
+
+Updated Shared Core to v8 and synchronized the shared self-improvement documentation from the canonical Aether source. The Lab NEXT queue remains local and neutral; no evaluator, execution or promotion authority changed.
+
 ## 0.14.29 — Align local execution queue with ecosystem roadmap
 
 Replaced the duplicated cross-project owner checklist with a Lab-specific queue using the shared ten-section structure. Preserved whole-agent evaluation, routing/role verification, receiver validation, evidence traceability, Arena continuity, safety limits and exact-SHA evidence. No evaluation or promotion authority changed.
