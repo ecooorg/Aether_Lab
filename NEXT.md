@@ -145,8 +145,9 @@ A Lab package is accepted only when:
 - The two previously failing version-sync tests were repaired by aligning `cognitive/ace/versioning.py` and its fixture with the actual `## ACE package version X.Y.Z` heading.
 - L1 remains partial: no paired whole-agent runtime adapters/run across all 20 categories and no independently calibrated ECI. L1-05 remains open because stale-calibration and mixed-baseline rejection are not yet demonstrated.
 - L2–L5 remain open. The green unit/ACE suites do not establish receiver acceptance, fresh bidirectional post-check receipts or the uninterrupted 72-hour window. Keep `qualified_72h=false`.
+- Current Health Check `51405088889` is **red: 9 problems of 29 checks**. Open signals include bidirectional post-check/rollback drill, repository hygiene, stale Lab/ACE session/finalization runs, Lab flow guard, archive freshness and stale `data/lab-ledger` / `data/ace-ledger` branches. The test-suite pass does not resolve these operational/continuity issues.
 - Lab remains neutral and read-only with respect to both agents: no candidate execution, write, selection, promotion or production authority is granted.
-- The local queue documentation SHA `26e8eab025d9616bc5cb4e6c7c35b8499c2816e9` passed Lab CI run `51404110868`. ACE Conductor run `51405045311` is currently in progress; earlier exact-SHA ACE Conductor run `51378814146` passed.
+- The local queue documentation SHA `26e8eab025d9616bc5cb4e6c7c35b8499c2816e9` passed Lab CI run `51404110868`. ACE Conductor run `51405045311` also passed on that SHA. The subsequent queue update triggered Lab CI `51405168896`, which is in progress.
 ## 10. Next transition
 
 Proceed with L1: implement the whole-agent runtime adapters and paired benchmark execution for Genesis and Reverse. Preserve the public-suite limitation, require independent ECI calibration, and do not change either platform's execution or promotion authority. L6 ACE shadow export remains blocked until cumulative held-out improvement is demonstrated without leakage.
