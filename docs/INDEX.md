@@ -17,7 +17,7 @@ Read `AGENTS.md` first. Shared Core v8 defines the four-repository synchronizati
 | Four-repository synchronization | [SELF_IMPROVEMENT_SYNC.md](SELF_IMPROVEMENT_SYNC.md), [SELF_IMPROVEMENT_SYNC.json](SELF_IMPROVEMENT_SYNC.json) |
 
 | Lab architecture and neutral evaluation protocol | [ARCHITECTURE.md](ARCHITECTURE.md), [RESEARCH_PROTOCOL.md](RESEARCH_PROTOCOL.md) |
-| Bounded cross-arena twin trial and continuity | [ARENA.md](ARENA.md), [CONTINUITY.md](CONTINUITY.md) |
+| SIIE four-lane independent evaluation and evidence continuity | [ARENA.md](ARENA.md), [CONTINUITY.md](CONTINUITY.md) |
 | Owner-requested strategic proposals (non-normative) | [STRATEGIC_EVOLUTION_INJECTIONS.md](STRATEGIC_EVOLUTION_INJECTIONS.md) |
 
 Aether-data is the private operational data and archival store; Lab's public repository contains only explicitly approved public documentation and fixtures.
