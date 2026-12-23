@@ -1,7 +1,7 @@
 {
   "schema": "lab-arena@1",
-  "note": "Cross-arena of evolution, phase 0. Owner decision 2026-12-20: security hardening is deferred; the pilot runs on the shared ecooorg tokens. The anchor seed is derived as HMAC-SHA256(ECOOORG_DATA_TOKEN, 'arena-anchor-v1'), so no extra secret is needed; replace it with a dedicated ARENA_ANCHOR_SEED later.",
-  "enabled": true,
+  "note": "Legacy arena_target/arena-patch@1 workflow retired. SIIE uses twin_genesis/ and twin_revers/ with independent four-lane Lab verdicts. Retained A/A calibration values below are used only by the controlled post-check drill; they do not authorize candidate promotion.",
+  "enabled": false,
   "phase": 0,
   "rounds_per_day": 4,
   "calls_per_round": 20,
@@ -20,16 +20,16 @@
   "twins": {
     "aether_reverse": {
       "repository": "ecooorg/Aether_Reverse",
-      "path": "arena_target/",
+      "path": "twin_revers/",
       "language": "python"
     },
     "aether_genesis": {
       "repository": "ecooorg/Aether_Genesis",
-      "path": "arena_target/",
+      "path": "twin_genesis/",
       "language": "python"
     }
   },
-  "patch_channel": "artifact lab-arena-patches of the project submission workflow, schema arena-patch@1",
+  "patch_channel": "retired; SIIE candidate artifacts are evaluated by .github/workflows/siie-four-lane-evaluate.yml",
   "models": [
     "gemini-3.1-flash-lite",
     "gemini-3.5-flash-lite"
