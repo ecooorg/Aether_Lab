@@ -1,38 +1,35 @@
-# Cross-evolution continuity monitor — implementation contract
+# SIIE four-lane evidence continuity
 
 ## Purpose
 
-`ops/continuity_monitor.py` is read-only with respect to agent repositories. It queries author, Lab and apply workflow evidence, reads Arena results from private Aether-data, checks receiver receipts, and writes monitoring state under `Aether-data/arena/continuity/`.
+This document defines evidence continuity for the four independent SIIE directions. Legacy `arena_target/APPLIED.json` receipts and `arena-patch@1` outcomes are retired and MUST NOT be interpreted as SIIE evidence.
 
-A monitor result is a qualification signal only. It does not grant self-evolution or promotion authority.
+## Required lane identity
 
-## What the current monitor actually checks
+Every lane receipt binds:
 
-The current implementation defines two directions in `ops/continuity_monitor.py::DIRECTIONS`:
+- executor: `genesis` or `reverse`;
+- target: `twin_genesis` or `twin_revers`;
+- package ID and task ID;
+- executor workflow run and artifact name;
+- source repository and pinned source commit;
+- parent and candidate tree SHA-256;
+- Lab evaluator revision and version;
+- static verdict and, when separately authorized, sandbox measurement receipt.
 
-- Genesis → Reverse: Genesis author workflow `arena-patch.yml`; family `reverse`; receiving repository Reverse; apply workflow `twin-apply.yml`.
-- Reverse → Genesis: Reverse author workflow `aether_arena_patch.yml`; family `genesis`; receiving repository Genesis; apply workflow `twin-apply.yml`.
+The four lane keys are `genesis_to_twin_genesis`, `genesis_to_twin_revers`, `reverse_to_twin_genesis`, and `reverse_to_twin_revers`.
 
-Freshness windows are defined in `LIMITS`: author 90 minutes, Lab 420 minutes, apply 180 minutes. The monitor requires a successful author workflow with an unexpired `arena-patch-report` artifact, a fresh successful Lab round, a fresh successful apply workflow, and a matching round receipt read from `arena_target/APPLIED.json`.
+## Verdict semantics
 
-The receipt must identify the processed round. Accepted patches require an `applied` receipt naming an accepted patch; a round with no accepted patch requires `none_accepted`. Missing GitHub evidence, API errors, stale results, failed workflows or missing receipts are UNKNOWN/RED, never GREEN.
+- `REJECTED`: integrity, provenance, policy or static checks failed.
+- `VALIDATED_FOR_SANDBOX`: independent static validation passed; no claim of behavioral improvement.
+- `MEASURED`: a separate isolated evaluator completed baseline and candidate measurements with complete receipts.
+- `INCONCLUSIVE`: evidence is missing, stale, resource-limited or statistically insufficient.
 
-## Input contract
+Missing or unverifiable evidence is never GREEN. A successful author workflow is not a Lab verdict. A static verdict is not a behavioral acceptance. A measured improvement is not promotion authority.
 
-The monitor consumes receiver receipts under the target-path and receipt contract defined in [ARENA.md](ARENA.md). It MUST NOT infer acceptance from aligned paths, a successful author run or a GREEN component workflow.
+## Qualification and authority
 
-## Qualification
+The first controlled run must include all four lanes and four unique candidate receipts. Lab evaluates each lane independently and stores the verdicts in private Aether-data. Any missing lane prevents a complete four-lane result.
 
-`qualified_72h=true` is permitted only after both directions remain GREEN for one uninterrupted, observed 72-hour interval with fresh author, Lab and apply evidence and exact matching receiver receipts. Any missing, stale, failed or unverifiable observation resets the interval.
-
-- Both directions must be GREEN at every check.
-- Any non-GREEN result, stale or missing evidence, failed author/Lab/apply workflow, absent receipt or API error resets the interval.
-- GitHub Actions schedules are best-effort; freshness is determined by observed timestamps, not assumed start times.
-- A successful author run proves only that the author stage ran. It does not prove a useful candidate was generated or accepted.
-- A Lab acceptance does not prove application. Application does not prove a successful post-check. A receipt is valid only when bound to the exact round, patch digest and target commit.
-
-## Authority
-
-Lab is the automated technical evaluator and owns its hidden-anchor verdict. The AI assistant may analyse evidence when the Owner requests it. The Owner's policy and promotion decisions are communicated through AI chat; the monitor does not infer approval from a Lab verdict or a workflow success.
-
-No monitor state, 72-hour interval or Lab verdict authorizes self-evolution, Stage B execution or live-core modification. Each agent's configuration and safety gates remain controlling.
+No verdict or continuity interval authorizes modification of live agent code, enabling self-evolution, bypassing Stage gates or deployment. Promotion requires separate safety evidence and explicit Owner authorization.
