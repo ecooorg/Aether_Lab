@@ -44,10 +44,10 @@ def test_private_store_ceiling_matches_owner_authorization():
     assert store.DATA_LIMIT_BYTES == 500 * 1024 * 1024
 
 
-def test_arena_result_writer_uses_same_500_mib_ceiling():
-    workflow = (ROOT / ".github" / "workflows" / "arena.yml").read_text(encoding="utf-8")
-    assert "limit = 500 * 1024 * 1024" in workflow
-    assert "500 MiB" in workflow
+def test_private_store_writer_enforces_500_mib_ceiling():
+    source = (ROOT / "ops" / "store.py").read_text(encoding="utf-8")
+    assert store.DATA_LIMIT_BYTES == 500 * 1024 * 1024
+    assert "hard limit is 500 MiB" in source
 
 
 def test_get_put_round_trip_and_conflict(tmp_path, monkeypatch):
