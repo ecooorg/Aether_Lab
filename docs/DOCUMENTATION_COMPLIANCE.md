@@ -16,7 +16,7 @@ A complete future gate MUST check:
 4. **Normative clarity:** roles, inputs, outputs, authority, transitions and failure behavior are explicit; MUST/SHOULD/MAY are defined.
 5. **Traceability:** every machine-readable requirement points to a source document and verification method.
 6. **Implementation parity:** every claim labelled implemented has code and relevant test/workflow evidence; planned behavior is not described as live.
-7. **Status consistency:** current status remains in the designated ledger; historical evidence is not rewritten.
+7. **Status consistency:** cross-project requirement status is recorded only in the shared traceability matrix with exact-SHA evidence anchors; project-local actionable task state is recorded only in root `NEXT.md`; runtime implementation truth remains in code, configuration, tests, workflows and exact-SHA evidence. Historical evidence is not rewritten.
 8. **Safety consistency:** no document weakens Shared Core, security, privacy, authorization, stage or promotion gates.
 9. **Language/hygiene:** repository language, formatting, secret scanning and link checks pass.
 10. **Exact revision:** checks identify the exact commit SHA.

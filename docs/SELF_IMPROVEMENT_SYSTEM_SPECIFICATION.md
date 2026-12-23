@@ -72,7 +72,7 @@ No evolving agent or model role may grant itself repository/deployment/release p
 
 ## 10. Implementation status discipline
 
-Label mechanisms **implemented and verified**, **implemented, not accepted**, **planned**, **experimental/shadow** or **blocked**. Never describe planned/experimental behavior as operational. Documentation alone does not complete a task. Current implementation/runtime status MUST be established from code, configuration, workflows, tests and exact-SHA execution evidence. A project-local NEXT.md records task order and task state, not runtime truth; Aether_DEVELOPMENT_ROADMAP.md records cross-project milestones, not project-local task completion. No secondary capability/status ledger is maintained. The root NEXT.md records actionable work only; implementation status is established exclusively from current source, configuration, workflows, tests and exact-SHA evidence.
+Label mechanisms **implemented and verified**, **implemented, not accepted**, **planned**, **experimental/shadow** or **blocked**. Never describe planned/experimental behavior as operational. Documentation alone does not complete a task. Current implementation/runtime status MUST be established from code, configuration, workflows, tests and exact-SHA execution evidence. A project-local root NEXT.md records actionable task order and task state, not runtime truth; Aether_DEVELOPMENT_ROADMAP.md records cross-project milestones, not project-local task completion. The shared SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md is the sole cross-project requirement-level status summary and MUST bind its snapshot to exact repository SHAs and observed verification runs. It is not a project-local capability ledger, runtime-status source or task queue. No project-local secondary capability/status ledger is maintained; implementation truth is established exclusively from current source, configuration, workflows, tests and exact-SHA evidence.
 
 ## 11. Adoption sequence
 
@@ -82,6 +82,6 @@ Publish and cross-link docs; validate links/registry/terminology; map each targe
 
 A cycle is successful only when problem and falsifiable hypothesis are recorded; candidate and baseline are reproducibly identified; technical and security checks pass; the independent evaluator passes; capability measurements support preregistered improvement without protected-floor regressions; evidence/lessons are retained; and promotion, if any, uses the existing authorized gate. Otherwise report incomplete, inconclusive, rejected or blocked.
 
-## 13. Project-specific implementation status
+## 13. Project-specific status ownership
 
 This shared conceptual specification intentionally contains no repository-specific implementation inventory, runtime status, task list or project progress snapshot. Such information is not normative here and must not be copied into another document. Determine actual implementation status from the owning repository's current code, configuration, workflows, tests and exact-SHA CI evidence. Use the root `NEXT.md` only to discover the owning project's actionable work queue.
