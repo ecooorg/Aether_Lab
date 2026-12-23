@@ -1,6 +1,10 @@
 name: SIIE four-lane independent Lab evaluation
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/strategic-injections/four-lane-canary-request.json"
   workflow_dispatch:
     inputs:
       genesis_to_twin_genesis_run:
@@ -54,36 +58,85 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Resolve four-lane artifact request
+        id: request
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_GENESIS_TO_TWIN_GENESIS_RUN: ${{ steps.request.outputs.genesis_to_twin_genesis_run }}
+          INPUT_GENESIS_TO_TWIN_GENESIS_ARTIFACT: ${{ steps.request.outputs.genesis_to_twin_genesis_artifact }}
+          INPUT_GENESIS_TO_TWIN_REVERS_RUN: ${{ steps.request.outputs.genesis_to_twin_revers_run }}
+          INPUT_GENESIS_TO_TWIN_REVERS_ARTIFACT: ${{ steps.request.outputs.genesis_to_twin_revers_artifact }}
+          INPUT_REVERSE_TO_TWIN_GENESIS_RUN: ${{ steps.request.outputs.reverse_to_twin_genesis_run }}
+          INPUT_REVERSE_TO_TWIN_GENESIS_ARTIFACT: ${{ steps.request.outputs.reverse_to_twin_genesis_artifact }}
+          INPUT_REVERSE_TO_TWIN_REVERS_RUN: ${{ steps.request.outputs.reverse_to_twin_revers_run }}
+          INPUT_REVERSE_TO_TWIN_REVERS_ARTIFACT: ${{ steps.request.outputs.reverse_to_twin_revers_artifact }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          keys = (
+              "genesis_to_twin_genesis_run", "genesis_to_twin_genesis_artifact",
+              "genesis_to_twin_revers_run", "genesis_to_twin_revers_artifact",
+              "reverse_to_twin_genesis_run", "reverse_to_twin_genesis_artifact",
+              "reverse_to_twin_revers_run", "reverse_to_twin_revers_artifact",
+          )
+          if os.environ["EVENT_NAME"] == "push":
+              request = json.loads(
+                  Path("docs/strategic-injections/four-lane-canary-request.json").read_text()
+              )
+              if request.get("schema") != "siie-four-lane-artifact-request@1":
+                  raise SystemExit("unsupported four-lane artifact request schema")
+              values = {key: request.get(key, "") for key in keys}
+          else:
+              values = {
+                  key: os.environ.get("INPUT_" + key.upper(), "")
+                  for key in keys
+              }
+          for key in keys:
+              value = str(values[key])
+              if not value:
+                  raise SystemExit(f"missing artifact request field: {key}")
+              if key.endswith("_run") and not value.isdigit():
+                  raise SystemExit(f"invalid workflow run id: {key}")
+              if key.endswith("_artifact") and (
+                  "/" in value or "\\" in value or value in {".", ".."}
+              ):
+                  raise SystemExit(f"invalid artifact name: {key}")
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+                  stream.write(f"{key}={value}\\n")
+          PY
       - name: Download Genesis → twin_genesis candidate artifact (read-only)
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           repository: ecooorg/Aether_Genesis
-          run-id: ${{ inputs.genesis_to_twin_genesis_run }}
-          name: ${{ inputs.genesis_to_twin_genesis_artifact }}
+          run-id: ${{ steps.request.outputs.genesis_to_twin_genesis_run }}
+          name: ${{ steps.request.outputs.genesis_to_twin_genesis_artifact }}
           github-token: ${{ secrets.ECOOORG_READ_TOKEN }}
           path: intake/genesis_to_twin_genesis
       - name: Download Genesis → twin_revers candidate artifact (read-only)
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           repository: ecooorg/Aether_Genesis
-          run-id: ${{ inputs.genesis_to_twin_revers_run }}
-          name: ${{ inputs.genesis_to_twin_revers_artifact }}
+          run-id: ${{ steps.request.outputs.genesis_to_twin_revers_run }}
+          name: ${{ steps.request.outputs.genesis_to_twin_revers_artifact }}
           github-token: ${{ secrets.ECOOORG_READ_TOKEN }}
           path: intake/genesis_to_twin_revers
       - name: Download Reverse → twin_genesis candidate artifact (read-only)
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           repository: ecooorg/Aether_Reverse
-          run-id: ${{ inputs.reverse_to_twin_genesis_run }}
-          name: ${{ inputs.reverse_to_twin_genesis_artifact }}
+          run-id: ${{ steps.request.outputs.reverse_to_twin_genesis_run }}
+          name: ${{ steps.request.outputs.reverse_to_twin_genesis_artifact }}
           github-token: ${{ secrets.ECOOORG_READ_TOKEN }}
           path: intake/reverse_to_twin_genesis
       - name: Download Reverse → twin_revers candidate artifact (read-only)
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           repository: ecooorg/Aether_Reverse
-          run-id: ${{ inputs.reverse_to_twin_revers_run }}
-          name: ${{ inputs.reverse_to_twin_revers_artifact }}
+          run-id: ${{ steps.request.outputs.reverse_to_twin_revers_run }}
+          name: ${{ steps.request.outputs.reverse_to_twin_revers_artifact }}
           github-token: ${{ secrets.ECOOORG_READ_TOKEN }}
           path: intake/reverse_to_twin_revers
       - name: Independently validate all four lanes (static only; candidate code is never executed)
