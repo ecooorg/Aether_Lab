@@ -29,7 +29,10 @@ def tree_digest(rows: dict[str, str]) -> str:
     return sha256(payload)
 
 
-def safe_relative(value: Any) -> str:
+PROTECTED_NAMES = {"MANIFEST.json", "RECEIPT.json", "AGENTS.md", "CODEOWNERS", "SECURITY.md"}
+
+
+def safe_relative(value: Any, *, allow_protected_baseline: bool = False) -> str:
     if not isinstance(value, str):
         raise ValueError("manifest_path_not_string")
     path = PurePosixPath(value)
@@ -39,7 +42,7 @@ def safe_relative(value: Any) -> str:
         or any(part in {"", ".", ".."} for part in path.parts)
     ):
         raise ValueError("unsafe_candidate_path")
-    if path.name in {"MANIFEST.json", "RECEIPT.json", "AGENTS.md", "CODEOWNERS", "SECURITY.md"}:
+    if not allow_protected_baseline and path.name in PROTECTED_NAMES:
         raise ValueError("protected_candidate_path")
     return path.as_posix()
 
@@ -83,6 +86,40 @@ def validate(candidate_root: Path, proposal_path: Path) -> dict[str, Any]:
         raise ValueError("candidate_execution_or_live_write_flag_invalid")
     if receipt.get("status") != "candidate_snapshot_prepared" or receipt.get("candidate_executed") is not False:
         raise ValueError("candidate_preparation_receipt_invalid")
+    parent_raw = manifest.get("parent_files")
+    if not isinstance(parent_raw, dict) or not parent_raw:
+        raise ValueError("candidate_parent_file_inventory_missing")
+    parent_files: dict[str, str] = {}
+    for raw_name, raw_digest in parent_raw.items():
+        name = safe_relative(raw_name, allow_protected_baseline=True)
+        if not isinstance(raw_digest, str) or len(raw_digest) != 64:
+            raise ValueError("candidate_parent_file_digest_invalid:" + name)
+        parent_files[name] = raw_digest
+    if tree_digest(parent_files) != manifest.get("parent_tree_sha256"):
+        raise ValueError("candidate_parent_tree_digest_mismatch")
+
+    changes = proposal.get("changes")
+    if not isinstance(changes, list) or not changes:
+        raise ValueError("proposal_change_inventory_missing")
+    change_map: dict[str, dict[str, Any]] = {}
+    for change in changes:
+        if not isinstance(change, dict):
+            raise ValueError("proposal_change_row_invalid")
+        name = safe_relative(change.get("path"))
+        if name in change_map:
+            raise ValueError("proposal_duplicate_change_path")
+        operation = change.get("operation")
+        parent_sha = change.get("parent_sha256")
+        if operation == "create":
+            if name in parent_files or parent_sha is not None:
+                raise ValueError("proposal_create_parent_mismatch:" + name)
+        elif operation in {"update", "delete"}:
+            if parent_files.get(name) != parent_sha:
+                raise ValueError("proposal_parent_sha_mismatch:" + name)
+        else:
+            raise ValueError("proposal_operation_invalid:" + name)
+        change_map[name] = change
+
     rows = manifest.get("files")
     if not isinstance(rows, list) or not rows:
         raise ValueError("candidate_file_inventory_missing")
@@ -91,7 +128,7 @@ def validate(candidate_root: Path, proposal_path: Path) -> dict[str, Any]:
     for row in rows:
         if not isinstance(row, dict):
             raise ValueError("candidate_manifest_row_invalid")
-        name = safe_relative(row.get("path"))
+        name = safe_relative(row.get("path"), allow_protected_baseline=True)
         if name in hashes:
             raise ValueError("candidate_duplicate_path")
         path = root.joinpath(*PurePosixPath(name).parts)
@@ -114,8 +151,33 @@ def validate(candidate_root: Path, proposal_path: Path) -> dict[str, Any]:
             json.loads(text)
         elif suffix == ".toml":
             tomllib.loads(text)
+        change = change_map.get(name)
+        if change is None:
+            if parent_files.get(name) != digest:
+                raise ValueError("candidate_unproposed_file_change:" + name)
+        elif change.get("operation") == "delete":
+            raise ValueError("deleted_candidate_file_present:" + name)
+        elif change.get("candidate_sha256") != digest:
+            raise ValueError("proposal_candidate_sha_mismatch:" + name)
+        if name in PROTECTED_NAMES and parent_files.get(name) != digest:
+            raise ValueError("protected_baseline_file_changed:" + name)
         hashes[name] = digest
         total += len(data)
+
+    for name, parent_sha in parent_files.items():
+        change = change_map.get(name)
+        if name not in hashes:
+            if change is None or change.get("operation") != "delete":
+                raise ValueError("candidate_parent_file_missing_without_delete:" + name)
+        elif change is not None and change.get("operation") == "delete":
+            raise ValueError("deleted_candidate_file_present:" + name)
+    for name, change in change_map.items():
+        if change.get("operation") == "delete":
+            if name in hashes:
+                raise ValueError("deleted_candidate_file_present:" + name)
+        elif name not in hashes:
+            raise ValueError("proposal_candidate_file_missing:" + name)
+
     all_paths = list(root.rglob("*"))
     if any(path.is_symlink() for path in all_paths):
         raise ValueError("candidate_tree_contains_symlink")
