@@ -11,7 +11,7 @@ Define one unambiguous architecture connecting model selection, specialist roles
 
 **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are requirements keywords.
 
-Precedence: Owner's current-session instruction (subject to non-waivable security limits) → Shared Core and project AGENTS.md → existing security, privacy, authorization, release, stage and launch-gate specifications → Aether's AETHER_DEVELOPMENT_ROADMAP.md for cross-project milestone sequence and the project's root NEXT.md for local task order → specialized technical contracts. Current implementation/runtime status MUST be derived from current code, configuration, workflows, tests and exact-SHA execution evidence; neither roadmap nor task queue is runtime evidence. A project-specific capability ledger MAY be used only as a subordinate index and MUST NOT override implementation or exact-SHA evidence. This specification owns the conceptual architecture only. Each specialized document owns its detailed topic. If requirements conflict, follow the higher-precedence source and fail closed for the affected operation. A proposal, model output, green workflow or example never grants permission.
+Precedence: Owner's current-session instruction (subject to non-waivable security limits) → Shared Core and project AGENTS.md → existing security, privacy, authorization, release, stage and launch-gate specifications → Aether's AETHER_DEVELOPMENT_ROADMAP.md for cross-project milestone sequence and the project's root NEXT.md for local task order → specialized technical contracts. Current implementation/runtime status MUST be derived from current code, configuration, workflows, tests and exact-SHA execution evidence; neither roadmap nor task queue is runtime evidence. No project-local roadmap, capability ledger, status register or secondary task list is permitted. This specification owns the conceptual architecture only. Each specialized document owns its detailed topic. If requirements conflict, follow the higher-precedence source and fail closed for the affected operation. A proposal, model output, green workflow or example never grants permission.
 
 ## 3. Definitions
 
@@ -72,7 +72,7 @@ No evolving agent or model role may grant itself repository/deployment/release p
 
 ## 10. Implementation status discipline
 
-Label mechanisms **implemented and verified**, **implemented, not accepted**, **planned**, **experimental/shadow** or **blocked**. Never describe planned/experimental behavior as operational. Documentation alone does not complete a task. Current implementation/runtime status MUST be established from code, configuration, workflows, tests and exact-SHA execution evidence. A project-local NEXT.md records task order and task state, not runtime truth; Aether_DEVELOPMENT_ROADMAP.md records cross-project milestones, not project-local task completion. A subordinate capability ledger MAY index implementation areas but MUST defer to current source and exact-SHA evidence.
+Label mechanisms **implemented and verified**, **implemented, not accepted**, **planned**, **experimental/shadow** or **blocked**. Never describe planned/experimental behavior as operational. Documentation alone does not complete a task. Current implementation/runtime status MUST be established from code, configuration, workflows, tests and exact-SHA execution evidence. A project-local NEXT.md records task order and task state, not runtime truth; Aether_DEVELOPMENT_ROADMAP.md records cross-project milestones, not project-local task completion. No secondary capability/status ledger is maintained. The root NEXT.md records actionable work only; implementation status is established exclusively from current source, configuration, workflows, tests and exact-SHA evidence.
 
 ## 11. Adoption sequence
 
@@ -82,21 +82,6 @@ Publish and cross-link docs; validate links/registry/terminology; map each targe
 
 A cycle is successful only when problem and falsifiable hypothesis are recorded; candidate and baseline are reproducibly identified; technical and security checks pass; the independent evaluator passes; capability measurements support preregistered improvement without protected-floor regressions; evidence/lessons are retained; and promotion, if any, uses the existing authorized gate. Otherwise report incomplete, inconclusive, rejected or blocked.
 
+## 13. Project-specific implementation status
 
-## 13. Genesis implementation notes
-
-These facts describe the current implementation and do not enable new behavior:
-
-- docs/MODEL_PROVIDERS.md is the operational source of truth for the optional Gemini proposal adapter, configured Gemini model cascades, key slots and research-cycle budgets. The adapter produces proposal text; it does not authorize arbitrary source execution or application.
-- The M4 learning baseline uses bounded declarative skills and a trusted finite interpreter. The M5 meta-learning baseline retrieves evidence-backed outcomes, allocates bounded experiment budgets and compares parameter-only strategy variants. Neither is a general self-modifying learning policy.
-- Stage A remains limited to the frozen pure-function parent and deterministic literal mutations. Stage B remains NO-GO until its independent security, isolation and evaluation prerequisites are met.
-- The MR0–MR3 model router, multi-provider strategic roles, agent-level capability suite and composite Evolution Capability Index are target specifications, not implemented runtime components. This documentation does not add GPT access, credentials, execution permission or promotion authority.
-
-## 14. Reverse implementation notes
-
-The following are repository-specific facts, not new permissions or status changes:
-
-- Reverse's existing Aether evolution, GROUND and TRACE specifications remain authoritative for the implemented architecture and current gates.
-- Reverse operational state MUST be derived from current code, configuration, workflows and exact-SHA evidence; the project-local task queue and task order are maintained in NEXT.md. The retired docs/ROADMAP.md is not a current status source. The live evolution pipeline remains disabled (evolution_enabled=false); A2 test-evolution behavior and G5 shadow status retain their existing boundaries.
-- This MR0–MR3 router, strategic model roles and agent-level capability suite are target specifications, not implemented runtime components. This documentation does not authorize new provider integrations or a new product track.
-- Reverse's maintenance-only development boundary remains in force except for this Owner-approved documentation work. Any implementation proposal must be handled through AETHER_DEVELOPMENT_ROADMAP.md for cross-project milestone changes and Reverse NEXT.md for local task order; runtime status remains code/configuration/workflows/tests plus exact-SHA evidence.
+This shared conceptual specification intentionally contains no repository-specific implementation inventory, runtime status, task list or project progress snapshot. Such information is not normative here and must not be copied into another document. Determine actual implementation status from the owning repository's current code, configuration, workflows, tests and exact-SHA CI evidence. Use the root `NEXT.md` only to discover the owning project's actionable work queue.
