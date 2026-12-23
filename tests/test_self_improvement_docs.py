@@ -71,14 +71,16 @@ def test_lab_docs_describe_private_operational_stores_and_public_data_boundary()
     assert "no public raw-URL fallback exists" in agents
 
 
-def test_lab_cross_evolution_uses_canonical_arena_target_contract():
+def test_siie_uses_canonical_four_lane_twin_contract():
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    assert "arena_target" in agents and "retired" in agents.lower()
+    assert "twin_genesis" in agents
+    assert "twin_revers" in agents
     workflow = (ROOT / ".github" / "workflows" / "arena.yml").read_text(encoding="utf-8")
-    monitor = (ROOT / "ops" / "continuity_monitor.py").read_text(encoding="utf-8")
-    assert workflow.count("sparse-checkout: arena_target") == 2
-    assert '--twin "$fam/arena_target"' in workflow
-    assert 'content(repo, "arena_target/APPLIED.json", token)' in monitor
-    assert 'content(repo, "twin/APPLIED.json", token)' not in monitor
-    assert '"target_twin": f"{cfg[\'target_repo\']}/arena_target"' in monitor
+    assert "workflow_dispatch" in workflow
+    assert "arena_target" not in workflow
+    arena = (ROOT / "docs" / "ARENA.md").read_text(encoding="utf-8")
+    assert "twin_genesis" in arena and "twin_revers" in arena
 
 
 def test_lab_has_one_execution_queue_and_ace_plans_are_archived() -> None:
