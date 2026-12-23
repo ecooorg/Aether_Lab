@@ -3,6 +3,9 @@ name: Retired legacy Arena (arena_target)
 # The legacy arena_target experiment is retired. SIIE uses the four canonical
 # lanes and Lab's dedicated independent candidate intake/evaluation workflow.
 on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/arena.yml"]
   workflow_dispatch:
 
 permissions:
