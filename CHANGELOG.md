@@ -1,3 +1,7 @@
+## 0.14.33 — Repair ACE package version synchronization checks
+
+Aligned ACE's version carrier matcher and regression test with the existing package metadata README heading. Updated ACE and Lab patch versions; evaluator neutrality and execution/promotion gates are unchanged.
+
 ## 0.14.32 — Consolidate Lab and ACE documentation authority
 
 Made root `NEXT.md` the sole Lab execution queue and removed the contradictory `docs/PLAN.md` instruction. Migrated ACE's open research requirements into a dedicated local backlog, archived the superseded ACE roadmap and original proposal in private Aether-data, retained the package README and technical contracts, and made `docs/CONTINUITY.md` the sole detailed 72-hour qualification contract. No evaluator, execution or promotion authority changed.

@@ -1,6 +1,6 @@
 # Aether Cognitive Engine (ACE)
 
-## ACE package version 0.34.1
+## ACE package version 0.34.2
 
 ACE is a CPU-oriented, symbolic-first research package for learning, verifying and reusing bounded skills. Its learning and evaluation loop does not require an external LLM. Candidate skills use a constrained DSL and deterministic interpreter; persistent state is managed by the evidence-backed ledger.
 

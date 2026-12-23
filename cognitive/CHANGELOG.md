@@ -1,4 +1,6 @@
-# Changelog
+## 0.34.2 - Align package version verification with current metadata README
+
+- Updated the version carrier matcher and regression fixture to the current `ACE package version` heading. The package README remains metadata required by `pyproject.toml`; no runtime or experiment authority changed.
 
 ## 0.34.1 - The experiment loop is switched on in Aether_Lab
 
