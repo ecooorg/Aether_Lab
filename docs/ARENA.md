@@ -14,7 +14,7 @@ Reverse and Genesis retain independent evolution mechanisms. Cross-evolution pro
 - Lab manifest validation: `ops/arena/runner.py::verify_manifest` requires `MANIFEST.json` inside the path passed as `--twin`.
 - Lab continuity monitor: `ops/continuity_monitor.py` reads `arena_target/APPLIED.json` from each receiving repository.
 
-## Blocking path-contract mismatch
+## Canonical path contract
 
 The canonical cross-evolution target is `arena_target/` in both agent repositories. Lab Arena checks out that directory for baseline evaluation; receiver workflows apply only there; the continuity monitor reads `arena_target/APPLIED.json`. `MANIFEST.json` and `APPLIED.json` are siblings inside this target. The legacy `twin/` path is not part of the Arena contract.
 
