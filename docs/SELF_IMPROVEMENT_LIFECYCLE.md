@@ -16,7 +16,7 @@ This conceptual contract maps to each repository's native state machine. Do not 
 | Stage | Inputs | Role | Output | Exit condition |
 |---|---|---|---|---|
 | Intake | Authorized request/queue, scope, constraints | Coordinator | Task ID, repository, authorization basis | Scope authorized |
-| Observe | Source, tests, CI, roadmap, prior evidence | Researcher | Reproducible observation and revisions | Facts separated from assumptions |
+| Observe | Current code, configuration, workflows, tests, exact-SHA CI/evidence, Aether cross-project roadmap, project-local NEXT queue, prior evidence | Researcher | Reproducible observation and revisions | Facts separated from assumptions; roadmap/queue are planning inputs, not runtime evidence |
 | Discover | Observations, gaps, outcomes | Researcher + Architect | Ranked opportunities and evidence gaps | Distinct from existing work |
 | Hypothesize | Opportunity and baseline | Architect | Falsifiable claim, metric, mechanism, disconfirming result | Measurable outcome |
 | Design | Hypothesis, architecture, constraints | Architect | Bounded design, alternatives, dependencies, risks, rollback, acceptance | Within current authority |
