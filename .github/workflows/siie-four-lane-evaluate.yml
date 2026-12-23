@@ -62,14 +62,14 @@ jobs:
         id: request
         env:
           EVENT_NAME: ${{ github.event_name }}
-          INPUT_GENESIS_TO_TWIN_GENESIS_RUN: ${{ steps.request.outputs.genesis_to_twin_genesis_run }}
-          INPUT_GENESIS_TO_TWIN_GENESIS_ARTIFACT: ${{ steps.request.outputs.genesis_to_twin_genesis_artifact }}
-          INPUT_GENESIS_TO_TWIN_REVERS_RUN: ${{ steps.request.outputs.genesis_to_twin_revers_run }}
-          INPUT_GENESIS_TO_TWIN_REVERS_ARTIFACT: ${{ steps.request.outputs.genesis_to_twin_revers_artifact }}
-          INPUT_REVERSE_TO_TWIN_GENESIS_RUN: ${{ steps.request.outputs.reverse_to_twin_genesis_run }}
-          INPUT_REVERSE_TO_TWIN_GENESIS_ARTIFACT: ${{ steps.request.outputs.reverse_to_twin_genesis_artifact }}
-          INPUT_REVERSE_TO_TWIN_REVERS_RUN: ${{ steps.request.outputs.reverse_to_twin_revers_run }}
-          INPUT_REVERSE_TO_TWIN_REVERS_ARTIFACT: ${{ steps.request.outputs.reverse_to_twin_revers_artifact }}
+          INPUT_GENESIS_TO_TWIN_GENESIS_RUN: ${{ inputs.genesis_to_twin_genesis_run }}
+          INPUT_GENESIS_TO_TWIN_GENESIS_ARTIFACT: ${{ inputs.genesis_to_twin_genesis_artifact }}
+          INPUT_GENESIS_TO_TWIN_REVERS_RUN: ${{ inputs.genesis_to_twin_revers_run }}
+          INPUT_GENESIS_TO_TWIN_REVERS_ARTIFACT: ${{ inputs.genesis_to_twin_revers_artifact }}
+          INPUT_REVERSE_TO_TWIN_GENESIS_RUN: ${{ inputs.reverse_to_twin_genesis_run }}
+          INPUT_REVERSE_TO_TWIN_GENESIS_ARTIFACT: ${{ inputs.reverse_to_twin_genesis_artifact }}
+          INPUT_REVERSE_TO_TWIN_REVERS_RUN: ${{ inputs.reverse_to_twin_revers_run }}
+          INPUT_REVERSE_TO_TWIN_REVERS_ARTIFACT: ${{ inputs.reverse_to_twin_revers_artifact }}
         run: |
           python - <<'PY'
           import json
@@ -105,7 +105,7 @@ jobs:
               ):
                   raise SystemExit(f"invalid artifact name: {key}")
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
-                  stream.write(f"{key}={value}\\n")
+                  stream.write(f"{key}={value}\n")
           PY
       - name: Download Genesis → twin_genesis candidate artifact (read-only)
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
