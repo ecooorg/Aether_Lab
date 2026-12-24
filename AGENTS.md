@@ -140,6 +140,8 @@ are updated, CI is green and the report is written.
 
 
 
+
+
 ## AI-only development and documentation contract
 
 This project is developed and operated by AI agents. No human programmer, maintainer, reviewer, operator or documentation author participates in repository engineering. The Owner does not directly edit code or operate repository internals; the Owner directs work through AI assistants and uses designated owner-facing artifacts, including `AETHER_EXECUTION_REGISTER.md` and the Control Center, to inspect project state.
