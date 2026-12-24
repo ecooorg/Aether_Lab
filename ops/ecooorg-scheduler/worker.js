@@ -19,12 +19,13 @@ export const PLAN = [
   [[48], [0, 6, 12, 18], 'Aether_Lab', 'arena.yml', { mode: 'round' }], // cross-arena: 4 rounds a day, skipped while config/arena.json is disabled (2026-12-20)
   [[18], [23, 5, 11, 17], 'Aether_Reverse', 'aether_arena_patch.yml', null], // cross-arena: Reverse writes patches for the Genesis twin, an hour before each round
   [[18], [23, 5, 11, 17], 'Aether_Genesis', 'arena-patch.yml', null], // cross-arena: Genesis writes patches for the Reverse twin
-  [[35], [12], 'Aether_Reverse', 'aether_arena_patch.yml', null], // one-off first run (remove after 2026-12-20)
-  [[35], [12], 'Aether_Genesis', 'arena-patch.yml', null], // one-off first run (remove after 2026-12-20)
+  [[0], [13], 'Aether_Reverse', 'aether_arena_patch.yml', null], // as deployed 2026-12-20: still fires daily although added as a one-off
+  [[0], [13], 'Aether_Genesis', 'arena-patch.yml', null], // as deployed 2026-12-20: still fires daily although added as a one-off
   [[15, 45], null, 'Aether_Reverse', 'aether_pulse.yml', null],
   [[20], EVERY_3H, 'Aether_Reverse', 'health-check.yml', null],
   [[20], EVERY_3H, 'Aether_Genesis', 'health-check.yml', null],
   [[20], EVERY_3H, 'Aether_Lab', 'health-check.yml', null],
+  [[23], null, 'Aether', 'sync-execution-register.yml', null], // hourly register reconciliation; its GitHub schedule did not fire
   [[50], [5], 'JobSprache', 'monitor.yml', null],
   // Mosaic (public repository, no Actions-minutes cost). Its own GitHub cron fired about once in five hours (2026-12-19).
   [EVERY_TICK, null, 'Mosaic', 'immogr-archive-collector.yml', null], // source collection, every 5 minutes (own queue)
