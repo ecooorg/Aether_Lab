@@ -9,6 +9,7 @@ This file is the package metadata README required by `cognitive/pyproject.toml`.
 ## Technical contracts
 
 - [ACE architecture](docs/ACE_ARCHITECTURE.md)
+- [Ledger protection](docs/ACE_LEDGER_PROTECTION.md)
 - [World model](docs/ACE_WORLD_MODEL.md)
 - [Learning protocol](docs/ACE_LEARNING_PROTOCOL.md)
 - [Benchmarks and data splits](docs/ACE_BENCHMARKS.md)
