@@ -5,3 +5,7 @@ either project's code. Projects submit candidates through a fixed contract and r
 anything into a project.
 """
 
+
+from pathlib import Path
+
+__version__ = (Path(__file__).resolve().parents[1] / "VERSION").read_text(encoding="utf-8").strip()
