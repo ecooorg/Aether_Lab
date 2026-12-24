@@ -1,6 +1,6 @@
 # Aether Lab — NEXT
 
-**Current Lab version:** 0.14.35
+**Current Lab version:** 0.14.36
 
 ## 1. Strategic alignment
 

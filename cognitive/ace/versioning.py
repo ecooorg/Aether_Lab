@@ -18,16 +18,12 @@ ROOT = Path(__file__).resolve().parents[1]
 CARRIERS: list[tuple[str, str]] = [
     ("README.md", r"## ACE package version (\d+\.\d+\.\d+)"),
 ]
-CHANGELOG = ("CHANGELOG.md", r"(?m)^## (\d+\.\d+\.\d+) - ")  # the newest entry names the current version
-
 
 def stated(root: Path = ROOT) -> dict[str, str | None]:
     found: dict[str, str | None] = {}
     for name, pattern in CARRIERS:
         match = re.search(pattern, (root / name).read_text(encoding="utf-8"))
         found[name] = match.group(1) if match else None
-    match = re.search(CHANGELOG[1], (root / CHANGELOG[0]).read_text(encoding="utf-8"))
-    found[CHANGELOG[0] + " (newest entry)"] = match.group(1) if match else None
     return found
 
 
@@ -36,7 +32,7 @@ def check(root: Path = ROOT) -> list[str]:
 
 
 def write(root: Path = ROOT) -> list[str]:
-    """Rewrite the documentation carriers; the changelog is history and is never rewritten."""
+    """Rewrite the versioned documentation carriers from the package version source."""
     changed = []
     for name, pattern in CARRIERS:
         path = root / name
