@@ -134,6 +134,8 @@ are updated, CI is green and the report is written.
 
 
 
+
+
 ## AI-only development and documentation contract
 
 This project is developed and operated exclusively by AI agents. No human programmer, maintainer, reviewer, operator or documentation author participates in the repository's engineering process. The Owner does not work directly in the codebase or use repository documents as an operating interface; the Owner evaluates project state and directs development only through conversations with AI assistants.
@@ -149,6 +151,8 @@ Historical material MUST NOT be linked as active instructions or imported into c
 The Owner communicates requirements and decisions only through AI chat. AI agents MUST NOT ask the Owner to edit files, run commands, inspect repository internals or act as a human developer. Ask only for a decision that genuinely requires Owner authority; otherwise derive the answer from current code and evidence, make a reversible change and report exact results in chat.
 
 ## Project rules — Aether Lab
+
+- The ecosystem execution register is canonically maintained in `ecooorg/Aether/AETHER_EXECUTION_REGISTER.json`. Root `execution-register.json` is a generated read-only view. Submit status proposals only as `.execution-register/updates/<unique-id>.json` records conforming to Aether's `schemas/execution-register-update.schema.json`; never edit the generated view. Lab may provide independent acceptance reports for Genesis/Reverse but MUST NOT self-certify its own tasks; a completed proposal requires a successful workflow run on the exact source SHA on `main` and a digest-verified report from another repository.
 
 - Shared self-improvement documents are canonically published from `ecooorg/Aether/docs`; this repository's `docs/` copies are mirrors. Submit shared normative changes to Aether and keep Lab evaluation tasks in root `NEXT.md`, the sole local execution queue. The sole cross-project strategic roadmap is the canonical Aether Roadmap; no Lab-local roadmap, ACE roadmap or secondary plan is permitted.
 - Implementation truth is current code, configuration, workflows, tests and exact-SHA CI evidence. Architecture and benchmark documents define contracts, not current implementation status.
