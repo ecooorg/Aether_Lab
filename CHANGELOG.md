@@ -1,3 +1,7 @@
+## 0.14.34 — Synchronize workflow log archiver copy
+
+Updated the root Actions log archiver to match the tested cognitive implementation, including robust handling of expired or unavailable log archives. Retention tiers and archive destinations are unchanged.
+
 ## 0.14.33 — Repair ACE package version synchronization checks
 
 Aligned ACE's version carrier matcher and regression test with the existing package metadata README heading. Updated ACE and Lab patch versions; evaluator neutrality and execution/promotion gates are unchanged.
