@@ -30,7 +30,7 @@ LIMIT_KIB = {
     "ecooorg/Aether_Reverse": 20 * 1024,
     "ecooorg/Aether_Genesis": 20 * 1024,
     "ecooorg/Aether_Lab": 20 * 1024,
-    "ecooorg/Aether-data": 200 * 1024,
+    "ecooorg/Aether-data": 500 * 1024,  # same limit as ops/store.py DATA_LIMIT_BYTES
 }
 # The cross-repository hygiene audit includes private Aether-data. Prefer its
 # dedicated read token when present; a same-repo GITHUB_TOKEN cannot inspect it.

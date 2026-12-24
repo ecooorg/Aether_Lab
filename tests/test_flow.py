@@ -114,3 +114,15 @@ def test_tasks_json_lists_properties_and_public_speed_examples():
             assert reference(list(example["input"])) == example["output"]
     assert published["count_distinct"]["examples"][1]["input"] == [5, 5, 1, 2, 5]
     assert tasks.get("count_distinct").digest() == "41e28d600a65f59bf966cd4267c0708ecf34d9059da2324f8100b8e1a19da528"
+
+
+def test_tasks_json_publishes_the_exact_syntax_allowlists():
+    import ast
+
+    from polygon import export, solve_tasks, tasks
+
+    for task_id, row in export.build()["tasks"].items():
+        solve = tasks.REGISTRY[task_id].kind == "solve"
+        allowed = solve_tasks.NODES if solve else tasks.BASE_NODES
+        assert {getattr(ast, name) for name in row["policy"]["nodes"]} == set(allowed)
+        assert set(row["policy"]["attributes"]) == (set(solve_tasks.METHODS) if solve else set())

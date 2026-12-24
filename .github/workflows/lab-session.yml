@@ -145,7 +145,7 @@ jobs:
       - name: ACE proposes candidates (a failure is reported, not hidden; participants' intake still goes on)
         id: ace
         continue-on-error: true
-        run: python -m polygon.ace_bridge --ledger ledger/evidence.jsonl --out intake
+        run: python -m polygon.ace_bridge --ledger ledger/evidence.jsonl --out intake --seen ledger/ace-search.json
       - name: Program-schema search proposes candidates (Genesis's schema library as a lab generator; a failure is reported)
         id: schema
         continue-on-error: true
@@ -254,6 +254,7 @@ jobs:
             mv merged.jsonl evidence.jsonl
             python -c "import json,sys; print(json.dumps(json.load(open('../proposals/session.json')), sort_keys=True))" >> sessions.jsonl
             python -m polygon.collect merge --intake intake.json --report ../intake/intake-report.json
+            python -m polygon.ace_bridge --remember ../intake/ace-report.json --seen ace-search.json
             python -m polygon.export --out tasks.json --ledger evidence.jsonl
             python -m polygon.status --ledger evidence.jsonl --out status.json
             python -m polygon.compare --ledger evidence.jsonl --out compare.json --cycles "$PYTHONPATH/config/cycles.json"

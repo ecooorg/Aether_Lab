@@ -11,6 +11,7 @@ DSL interpreter executes only DSL programs, never candidate Python.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import random
 import sys
@@ -162,7 +163,24 @@ def to_python(expr: Any, task: tasks.Task) -> str | None:
     return source
 
 
-def propose(ledger_path: Path, out: Path) -> dict[str, Any]:
+def search_key(task: tasks.Task) -> str:
+    """Everything the search result depends on: the task, the seeded examples, the limits and ACE's search code."""
+    digest = hashlib.sha256(f"{task.digest()} {MAX_SIZE} {MAX_CANDIDATES} {examples(task)}".encode())
+    for path in [Path(__file__), *sorted((COGNITIVE / "ace" / "program_learning").rglob("*.py"))]:
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def remember(report: Path, seen: Path) -> None:
+    """Keep the key of every finished search; runs with the publication, so a lost session is searched again."""
+    known = json.loads(seen.read_text(encoding="utf-8")) if seen.exists() else {}
+    if report.exists():
+        for task_id, row in json.loads(report.read_text(encoding="utf-8"))["tasks"].items():
+            known[task_id] = row["key"]
+    seen.write_text(json.dumps(known, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def propose(ledger_path: Path, out: Path, seen: dict[str, str] | None = None) -> dict[str, Any]:
     ace, synthesizer, _, _, to_text = _ace()
     judged: dict[str, set[str]] = {}
     if ledger_path.exists():
@@ -176,9 +194,13 @@ def propose(ledger_path: Path, out: Path) -> dict[str, Any]:
     for task in tasks.REGISTRY.values():
         if task.id not in offered:
             continue
+        key = search_key(task)
+        if (seen or {}).get(task.id) == key:  # deterministic: 4 minutes of every session repeated the same searches
+            report["tasks"][task.id] = {"key": key, "status": "unchanged"}
+            continue
         started = time.monotonic()
         found = synthesizer.synthesize(examples(task), max_size=MAX_SIZE, max_candidates=MAX_CANDIDATES)
-        row: dict[str, Any] = {"status": found.status, "candidates": found.candidates}
+        row: dict[str, Any] = {"key": key, "status": found.status, "candidates": found.candidates}
         if found.expr is not None:
             row["program"] = to_text(found.expr)
             source = to_python(found.expr, task)
@@ -212,10 +234,20 @@ def propose(ledger_path: Path, out: Path) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--ledger", type=Path, required=True)
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--ledger", type=Path)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--seen", type=Path, help="keys of finished searches (lab-ledger/ace-search.json)")
+    parser.add_argument("--remember", type=Path, metavar="REPORT", help="add this report's keys to --seen and stop")
     args = parser.parse_args(argv)
-    report = propose(args.ledger, args.out)
+    if args.remember:
+        if not args.seen:
+            parser.error("--remember needs --seen")
+        remember(args.remember, args.seen)
+        return 0
+    if not args.ledger or not args.out:
+        parser.error("--ledger and --out are required")
+    seen = json.loads(args.seen.read_text(encoding="utf-8")) if args.seen and args.seen.exists() else {}
+    report = propose(args.ledger, args.out, seen)
     print(json.dumps({k: v.get("outcome", v["status"]) for k, v in report["tasks"].items()}, sort_keys=True))
     return 0
 

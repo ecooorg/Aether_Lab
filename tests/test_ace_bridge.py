@@ -78,3 +78,17 @@ def test_ace_library_ab_drops_heldout_skills_and_their_dependants(tmp_path):
     )
     assert summary["arms"]["none"]["learned_per_run"] == 2.0
     assert SkillRegistry
+
+
+def test_an_unchanged_search_is_not_repeated(tmp_path, monkeypatch):
+    monkeypatch.setattr(ace_bridge, "MAX_CANDIDATES", 200)
+    ledger, seen = tmp_path / "missing.jsonl", tmp_path / "ace-search.json"
+    first = ace_bridge.propose(ledger, tmp_path / "a")
+    ace_bridge.remember(tmp_path / "a" / "ace-report.json", seen)
+    ace_bridge.remember(tmp_path / "absent.json", seen)  # a failed search step leaves the memory as it is
+    known = json.loads(seen.read_text())
+    assert set(known) == set(first["tasks"])
+    again = ace_bridge.propose(ledger, tmp_path / "b", known)
+    assert {row["status"] for row in again["tasks"].values()} == {"unchanged"}
+    monkeypatch.setattr(ace_bridge, "MAX_CANDIDATES", 201)  # another budget is another search
+    assert ace_bridge.search_key(tasks.get("unique_sorted")) != known["unique_sorted"]

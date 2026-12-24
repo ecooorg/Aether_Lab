@@ -58,10 +58,14 @@ def evaluate_red(runs: list[dict], ignore: set[str]) -> list[dict]:
             continue
         if run["name"].startswith("Graph Update:") and " /data/" in run["name"]:
             continue  # Dependabot scans of copied data folders (removed 2026-12-19, size budget): never rerun, never green
-        if run["name"] not in latest or run["created_at"] > latest[run["name"]]["created_at"]:
-            latest[run["name"]] = run
-    return [check(f"red: {name}", run["conclusion"] not in RED,
-                  f"latest run {run['id']} {run['conclusion']} at {run['created_at']}") for name, run in sorted(latest.items())]
+        # keyed by workflow, not by name: a renamed workflow or a numbered one-off ("Graph Update ... #123") would
+        # otherwise stay red although the same workflow has succeeded since
+        key = run.get("workflow_id") or run["name"]
+        if key not in latest or run["created_at"] > latest[key]["created_at"]:
+            latest[key] = run
+    return [check(f"red: {run['name']}", run["conclusion"] not in RED,
+                  f"latest run {run['id']} {run['conclusion']} at {run['created_at']}")
+            for run in sorted(latest.values(), key=lambda item: item["name"])]
 
 
 def evaluate_liveness(runs: list[dict], rules: list[dict], now: datetime) -> list[dict]:
@@ -158,8 +162,17 @@ def gh(args: list[str], stdin: str | None = None, token: str | None = None) -> s
 def read_runs(repo: str, since: str, workflow_file: str | None = None) -> list[dict]:
     path = f"repos/{repo}/actions/workflows/{workflow_file}/runs" if workflow_file else f"repos/{repo}/actions/runs"
     out = gh(["--paginate", f"{path}?per_page=100&status=completed&branch=main&created=%3E%3D{since}",
-              "--jq", ".workflow_runs[] | {id, name, conclusion, created_at, event}"])
+              "--jq", ".workflow_runs[] | {id, name, workflow_id, conclusion, created_at, event}"])
     return [json.loads(line) for line in out.splitlines() if line.strip()]
+
+
+def current_workflows(repo: str) -> set[int]:
+    """Ids of the workflows that exist now; empty when the list cannot be read (then every run is judged)."""
+    try:
+        out = gh(["--paginate", f"repos/{repo}/actions/workflows?per_page=100", "--jq", ".workflows[].id"])
+        return {int(line) for line in out.split()}
+    except (RuntimeError, ValueError):
+        return set()
 
 
 def commit_time(repo: str, branch: str, path: str | None = None, token: str | None = None) -> str | None:
@@ -233,7 +246,9 @@ def run(config: dict, now: datetime, extras: list[dict], dry: bool, fetch: Calla
         runs = read_runs(repo, since)
     except RuntimeError as exc:
         return [check("github: the run list of this repository", False, f"could not be read: {exc}")], "none"
-    checks += evaluate_red(runs, set(config.get("ignore_red", [])))
+    current = current_workflows(repo)  # a deleted workflow cannot turn green again
+    judged = [run for run in runs if not current or run.get("workflow_id") in current]
+    checks += evaluate_red(judged, set(config.get("ignore_red", [])))
     checks += evaluate_liveness(runs, config.get("liveness", []), now)
     notes = []
     for rule in config.get("branches", []):

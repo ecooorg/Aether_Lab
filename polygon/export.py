@@ -48,11 +48,23 @@ def build(records: list[dict[str, object]] | None = None) -> dict[str, object]:
                 "no_regression_sets": list(t.no_regression_sets),
                 "syntax": SPEED_SYNTAX,
                 "properties": list(metamorphic.properties(t.id)),
+                "policy": policy(t),
                 **_solve_fields(t),
             }
             for t in tasks.REGISTRY.values()
             if t.id in offered
         },
+    }
+
+
+def policy(task: tasks.Task) -> dict[str, list[str]]:
+    """The exact allowlists of ``tasks.check_source`` as data (additive, 2026-12-24): 246 of Reverse's 269 rejects
+    were syntax a project could have refused itself, but the published text names the rules only in prose."""
+    solve = task.kind == "solve"
+    nodes = solve_tasks.NODES if solve else tasks.BASE_NODES
+    return {
+        "nodes": sorted(node.__name__ for node in nodes),
+        "attributes": sorted(solve_tasks.METHODS) if solve else [],
     }
 
 
