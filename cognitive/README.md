@@ -16,6 +16,10 @@ This file is the package metadata README required by `cognitive/pyproject.toml`.
 - [GitHub workflow and ledger infrastructure](docs/ACE_GITHUB_INFRASTRUCTURE.md)
 - [Reuse boundary](docs/ACE_REUSE_BOUNDARY.md)
 
+## Historical experiment reports
+
+Versioned outputs from early learner and planner prototypes are preserved in private `ecooorg/Aether-data` under `archive/superseded-docs/Aether_Lab/cognitive/experiments/reports/`. They are historical evidence, not current benchmark baselines, runtime inputs or acceptance criteria. Active experiment configurations remain under `cognitive/experiments/configs/`.
+
 ## Verification
 
 Run from the `cognitive/` directory:
