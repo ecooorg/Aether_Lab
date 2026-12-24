@@ -1,0 +1,44 @@
+name: SIIE post-check watch
+
+# Looks once an hour whether a promoted twin still waits for its post-check and starts one exam run for it.
+# Candidate code runs only there, in siie-behavior-evaluate.yml.
+on:
+  workflow_run:
+    workflows: ["Lab session"]  # the hourly run that reliably starts
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # starts siie-behavior-evaluate.yml
+
+concurrency:
+  group: siie-post-check-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: ops/siie
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/Aether_Genesis
+          path: agents/genesis
+          sparse-checkout: twin_generations
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/Aether_Reverse
+          path: agents/reverse
+          sparse-checkout: twin_generations
+          persist-credentials: false
+      - name: Start the oldest missing post-check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ops/siie/post_check_watch.py agents

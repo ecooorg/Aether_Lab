@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -186,3 +188,70 @@ def test_a_broken_candidate_is_rejected_and_a_judged_one_gets_no_second_exam(tmp
     monkeypatch.setattr(sys, "argv", ["behavior.py", *arguments, "--out", str(out)])
     assert behavior.main() == 0
     assert json.loads(out.read_text())["status"] == "REFUSED"
+
+
+def git(root: Path, *args: str) -> None:
+    who = ["-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run(["git", "-C", str(root), *who, *args], check=True, capture_output=True)
+
+
+def commit_twin(root: Path, text: str) -> str:
+    folder = root / "twin_genesis"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "a.py").write_text(text)
+    row = {"path": "a.py", "sha256": hashlib.sha256(text.encode()).hexdigest()}
+    (folder / "MANIFEST.json").write_text(json.dumps({"files": [row]}))
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "twin")
+    return behavior.manifest_tree(folder)
+
+
+def promoted_twin(tmp_path: Path) -> tuple[Path, dict]:
+    root = tmp_path / "agent"
+    root.mkdir()
+    git(root, "init", "-q")
+    before, after = commit_twin(root, "x = 1\n"), commit_twin(root, "x = 2\n")
+    return root, {"twin": "twin_genesis", "parent_tree_sha256": before, "candidate_tree_sha256": after}
+
+
+@pytest.mark.parametrize(("change", "status"), [(0.0, "PASSED"), (0.2, "PASSED"), (-0.2, "FAILED")])
+def test_a_promoted_twin_must_not_be_worse_than_it_was(tmp_path: Path, change: float, status: str):
+    root, receipt = promoted_twin(tmp_path)
+    seen = []
+
+    def run(tree: Path, *_: object) -> dict:
+        text = (tree / "a.py").read_text()
+        seen.append(text)
+        return {"parents": [0.5 + (change if text == "x = 2\n" else 0.0)] * 40}
+
+    result = behavior.post_check(root, receipt, SEED, tmp_path / "old", None, run)
+    assert result["status"] == status and set(seen) == {"x = 1\n", "x = 2\n"}
+    assert result["gain_repeated"] is (change > 0)
+
+
+def test_the_post_check_answers_only_about_the_judged_files(tmp_path: Path):
+    root, receipt = promoted_twin(tmp_path)
+
+    def broken(tree: Path, *_: object) -> dict:
+        if tree.parent == root:
+            raise behavior.Broken("no_answer")
+        return {"parents": [0.5] * 40}
+
+    assert behavior.post_check(root, receipt, SEED, tmp_path / "o1", None, broken)["status"] == "FAILED"
+    with pytest.raises(ValueError, match="parent_tree_not_found"):
+        behavior.post_check(root, receipt | {"parent_tree_sha256": "0" * 64}, SEED, tmp_path / "o2")
+    (root / "twin_genesis/extra.py").write_text("")
+    assert behavior.post_check(root, receipt, SEED, tmp_path / "o3")["reason"] == "the twin is not the judged candidate"
+
+
+def test_the_watch_finds_pending_promotions_without_a_fresh_answer(tmp_path: Path):
+    import post_check_watch as watch
+
+    for name, state, day in (("a", "pending", "24"), ("b", "passed", "20"), ("c", "pending", "22")):
+        path = tmp_path / f"reverse/twin_generations/twin_revers/promotions/{name}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"post_check": state, "promoted_at": f"2026-12-{day}T10:00:00+00:00", "n": name}))
+    assert [(who, receipt["n"]) for who, receipt in watch.pending(tmp_path)] == [("reverse", "c"), ("reverse", "a")]
+    receipt = {"promoted_at": "2026-12-24T10:00:00+00:00"}
+    assert not watch.answered(receipt, [{"created_at": "2026-12-23T10:00:00Z"}])
+    assert watch.answered(receipt, [{"created_at": "2026-12-24T11:00:00Z"}])

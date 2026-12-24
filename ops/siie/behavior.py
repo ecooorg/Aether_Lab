@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import hashlib
+import io
 import json
 import math
 import os
@@ -19,6 +20,8 @@ import random
 import statistics
 import subprocess
 import sys
+import tarfile
+import tempfile
 import threading
 import uuid
 from collections.abc import Callable
@@ -351,6 +354,51 @@ def verdict(candidate: Path, proposal: Path, baseline: Path, seed: bytes, ledger
     return {"schema": "lab-siie-behavior-verdict@1", **{key: static[key] for key in keys}, **result}
 
 
+def before_promotion(repository: Path, twin: str, parent_tree: str, out: Path) -> Path:
+    """The twin as it was before the promotion: the newest version on main with the parent's tree digest."""
+    git = ["git", "-C", str(repository)]
+    log = subprocess.run([*git, "log", "--format=%H", "--", f"{twin}/MANIFEST.json"], check=True, capture_output=True)
+    for commit in log.stdout.decode().split():
+        shown = subprocess.run([*git, "show", f"{commit}:{twin}/MANIFEST.json"], check=False, capture_output=True)
+        if shown.returncode:
+            continue
+        rows = {row["path"]: row["sha256"] for row in json.loads(shown.stdout)["files"]}
+        if tree_digest(rows) == parent_tree:
+            packed = subprocess.run([*git, "archive", commit, twin], check=True, capture_output=True).stdout
+            with tarfile.open(fileobj=io.BytesIO(packed)) as archive:
+                archive.extractall(out, filter="data")
+            if manifest_tree(out / twin) != parent_tree:
+                raise ValueError("parent_files_do_not_match_their_manifest")
+            return out / twin
+    raise ValueError("parent_tree_not_found")
+
+
+def post_check(repository: Path, receipt: dict, seed: bytes, scratch: Path, ledger: tuple | None = None,
+               run: Callable[..., dict[str, list[float]]] = measure) -> dict:
+    """Is the promoted twin really the judged candidate, and is it, on new tasks, no worse than before?
+
+    A gain is not demanded twice: a real but small one often misses the threshold in a single repeat. An unfinished
+    check raises instead of answering, and the agent undoes a promotion that gets no answer in time.
+    """
+    twin, tree = receipt["twin"], receipt["candidate_tree_sha256"]
+    keys = ("twin", "parent_tree_sha256", "candidate_tree_sha256")
+    answer = {"schema": "lab-siie-post-check@1", **{key: receipt[key] for key in keys}}
+    folder = repository / twin
+    listed = {row["path"] for row in json.loads((folder / "MANIFEST.json").read_text(encoding="utf-8"))["files"]}
+    found = {path.relative_to(folder).as_posix() for path in folder.rglob("*") if path.is_file() or path.is_symlink()}
+    if found - {"MANIFEST.json", "README.md"} != listed - {"README.md"} or manifest_tree(folder) != tree:
+        return {**answer, "status": "FAILED", "reason": "the twin is not the judged candidate"}
+    baseline = before_promotion(repository, twin, receipt["parent_tree_sha256"], scratch)
+    result = compare(baseline, folder, FAMILIES[twin], seed, ledger, run)
+    if "baseline" in result.get("failed", {}):
+        raise RuntimeError(f"baseline_failed:{result['failed']['baseline']}")
+    worse = [name for name, row in result.get("components", {}).items() if row["verdict"] == "worse"]
+    failed = result["status"] == "REJECTED" or bool(worse)
+    reason = "worse than before: " + ", ".join(worse) if worse else result.get("reason") or "not worse than before"
+    return {**answer, **result, "status": "FAILED" if failed else "PASSED", "reason": reason,
+            "gain_repeated": result["status"] == "IMPROVED"}
+
+
 def read_ledger(folder: Path) -> tuple[dict, list[dict]]:
     """Open tasks and Reverse's own judged submissions, oldest first."""
     offered = json.loads((folder / "tasks.json").read_text(encoding="utf-8"))["tasks"]
@@ -361,8 +409,10 @@ def read_ledger(folder: Path) -> tuple[dict, list[dict]]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--baseline", type=Path, required=True)
-    parser.add_argument("--candidate", type=Path, required=True)
+    parser.add_argument("--baseline", type=Path)
+    parser.add_argument("--candidate", type=Path)
+    parser.add_argument("--repository", type=Path, help="agent checkout with history: check its promoted twin again")
+    parser.add_argument("--receipt", type=Path, help="pending promotion receipt, with --repository")
     parser.add_argument("--proposal", type=Path, help="omit to compare two trees, such as a parent and its twin")
     parser.add_argument("--family", choices=("genesis", "reverse"), help="needed without --proposal")
     parser.add_argument("--ledger", type=Path, help="lab-ledger folder with Reverse's real history")
@@ -372,10 +422,18 @@ def main() -> int:
     seed = os.urandom(32)  # drawn after the candidate was written; published in the verdict, never used again
     try:
         ledger = read_ledger(args.ledger) if args.ledger else None
-        probe(args.candidate)
-        if args.proposal:
+        if args.repository:
+            receipt = json.loads(args.receipt.read_text(encoding="utf-8"))
+            probe(args.repository / receipt["twin"])
+            with tempfile.TemporaryDirectory() as scratch:
+                os.chmod(scratch, 0o755)  # the container reads the old twin as another user
+                result = post_check(args.repository, receipt, seed, Path(scratch), ledger)
+            args.proposal = None
+        elif args.proposal:
+            probe(args.candidate)
             result = verdict(args.candidate, args.proposal, args.baseline, seed, ledger, judged=args.judged)
         else:
+            probe(args.candidate)
             result = compare(args.baseline, args.candidate, args.family, seed, ledger)
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, SyntaxError) as error:
         # a refused second exam is a correct answer, not a broken run; promotion accepts only IMPROVED
