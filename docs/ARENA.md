@@ -49,7 +49,16 @@ A component is *better* when a one-sided sign-flip permutation test on the per-t
 
 Entry points a twin must keep: Genesis `scripts/lab_submit.solve` and `evolution.ParentSelector`; Reverse `scripts/lab_submit.choose_task` and `forecast`, and `outcome_predictor.predict`. Everything else a candidate changes counts only through them. Not covered: anything that needs a model call (Reverse's generation and critic), because the containers have no network and no keys.
 
-Verdicts are kept in `lab/siie-verdicts/` of Aether-data, one per candidate tree. A tree that was judged once is refused a second exam: the run ends green with the status `REFUSED`, which promotes nothing.
+Verdicts are kept in `lab/siie-verdicts/` of Aether-data, one per candidate tree. The decision rule was adjusted once, after a trial on development seeds and before the first real candidate (`families` and `composed` were joined into `solving`). A tree that was judged once is refused a second exam: the run ends green with the status `REFUSED`, which promotes nothing.
+
+## The post-check of a promoted twin
+
+Owner decision 2026-12-24. `siie-post-check-watch.yml` looks hourly for promotion receipts that are `pending` in both agents' repositories and starts `siie-behavior-evaluate.yml` with `post_check`. The check takes the twin from the agent's `main` and the twin as it was before the promotion, and answers
+
+- `FAILED` when the files are not exactly the judged candidate, the twin does not answer, or any component is *worse* on newly drawn tasks;
+- `PASSED` otherwise. `gain_repeated` says whether the improvement showed again; it is not demanded, because a small real gain often misses the threshold in one repeat.
+
+An unfinished check gives no answer. The agent undoes a promotion without a pass after 48 hours. Answers are the artifact `siie-post-check-<tree>` and `<tree>-post-check-<run>.json` beside the verdicts. The post-check can only undo a promotion, so it is no second chance for a candidate.
 
 ## First controlled run
 

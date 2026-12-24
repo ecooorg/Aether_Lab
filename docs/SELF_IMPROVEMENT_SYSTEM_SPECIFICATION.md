@@ -7,6 +7,8 @@
 
 Define one unambiguous architecture connecting model selection, specialist roles, research, engineering, independent evaluation, capability measurement, durable learning and governed promotion. The objective is measurable, reproducible and safe capability growth—not maximum code churn or autonomous activity.
 
+The research subject is motivation and initiative inside the agents, and self-improvement is the means to test and develop them (Owner decision, 2026-12-24): agents originate questions, ideas and goals, external models may implement them, and independent evaluation decides what they are worth. Agents are objects of research, not competitors of external models. Contributions of external models and assistants MUST be attributed separately from the agent's own. Claims are limited to functional signs and MUST NOT assert subjective consciousness.
+
 ## 2. Normative language and precedence
 
 **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are requirements keywords.

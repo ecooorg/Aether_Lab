@@ -24,6 +24,8 @@ The four lane keys are `genesis_to_twin_genesis`, `genesis_to_twin_revers`, `rev
 - `REJECTED`: integrity, provenance, policy or static checks failed.
 - `VALIDATED_FOR_SANDBOX`: independent static validation passed; no claim of behavioral improvement.
 - `MEASURED`: a separate isolated evaluator completed baseline and candidate measurements with complete receipts.
+- `IMPROVED` / `NOT_IMPROVED`: the behavior exam's answer about one candidate tree; `REFUSED`: that tree was judged before.
+- `PASSED` / `FAILED`: the post-check of a twin after a promotion.
 - `INCONCLUSIVE`: evidence is missing, stale, resource-limited or statistically insufficient.
 
 Missing or unverifiable evidence is never GREEN. A successful author workflow is not a Lab verdict. A static verdict is not a behavioral acceptance. A measured improvement is not promotion authority.

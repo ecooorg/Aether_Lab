@@ -14,8 +14,8 @@
 
 Checked against code and live runs on 2026-12-24. The product version is in root `VERSION`.
 
-- Hourly sessions, intake (12 submissions per project), evidence chain, signed daily checkpoint and the ACE loop run. The ACE loop had stood still from 2026-12-21 to 2026-12-24 because of the old 200 MiB store limit.
-- The evolution exam `agent-exam-v2` (`ops/siie/`, `docs/ARENA.md`) compares a twin candidate with its parent through the agents' real entry points on tasks drawn anew for every run, in containers without network or secrets. This is a first whole-agent measurement for the parts that need no model call. Verdicts are kept in `lab/siie-verdicts/` of Aether-data.
+- Hourly sessions, intake (12 submissions per project, newest run first), evidence chain, signed daily checkpoint and the ACE loop run. The ACE loop had stood still from 2026-12-21 to 2026-12-24 because of the old 200 MiB store limit.
+- The evolution exam `agent-exam-v2` (`ops/siie/`, `docs/ARENA.md`) compares a twin candidate with its parent through the agents' real entry points on tasks drawn anew for every run, in containers without network or secrets. This is a first whole-agent measurement for the parts that need no model call. Verdicts are kept in `lab/siie-verdicts/` of Aether-data. Promoted twins are checked again (`docs/ARENA.md`).
 - `polygon/varied.py` adds eight task families with structures of their own; `tasks.json` publishes the exact syntax allowlists.
 - `polygon/agent_capability.py` defines the 20-category whole-agent contract. No adapter for it exists and ECI stays unavailable without independently validated calibration. `config/agent-capability-suite.json` is a public baseline, not a hidden holdout.
 - `ops/arena/receipt_continuity.py` verifies receipt chains of the retired Arena path; it does not establish an accepted round or a 72-hour qualification.
@@ -126,6 +126,7 @@ A Lab package is accepted only when:
 - Candidate isolation is a development boundary, not proof of hostile-code containment.
 - Fresh accepted rounds and both-direction post-check receipts are outstanding; 72-hour qualification remains false until proven.
 - Stage B remains NO-GO under the Genesis-specific trust policy.
+- The private store grows towards its 500 MiB ceiling; the plan for the oldest `days/` files is an open Owner decision (Aether-data `AGENTS.md`).
 - Lab has no promotion authority and cannot grant execution permissions.
 
 ## 9. Evidence and verification
