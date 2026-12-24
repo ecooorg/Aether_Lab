@@ -8,8 +8,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 const CORE_VERSION = 'v8';
-const CORE_SHA256 = '2a26cd3db0203d626d01411fb70c38fec1587cde5fc4af7deb93ed9e0fd2be36';
-const AI_ONLY_SHA256 = 'c0e9e00d08744df478a743ad8b00c38b90d779240decc31e253b5bb9ebcd5172';
+const CORE_SHA256 = '43eac8deb0ec3a08ed08c298a031ccadaab0402d4c450c05339c9d4861561297';
+const AI_ONLY_SHA256 = 'd5206067c6ad4c2db5b645faf679dd338c42c0074416492e043d7d770493364a';
 
 const file = process.argv[2] || 'AGENTS.md';
 const text = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
