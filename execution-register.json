@@ -22,14 +22,468 @@
     "Aether-data": "Private operational data and archive"
   },
   "counts": {
-    "queued": 9,
-    "in_progress": 17,
+    "queued": 13,
+    "in_progress": 27,
     "blocked": 0,
     "review_required": 0,
     "completed": 0,
-    "total": 26
+    "total": 40
   },
   "items": [
+    {
+      "number": 1,
+      "id": "ECO-EC-01",
+      "projectId": "ECO·EC-01",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
+      "task": "Confirm shared interfaces, schemas and traceability identifiers — Aether + all projects — Shared specifications and mirrors exist; end-to-end traceability enforcement is not complete.",
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration",
+      "initial_status_provenance": {
+        "kind": "legacy_snapshot",
+        "source_path": "AETHER_EXECUTION_REGISTER.md",
+        "source_blob_sha": "b952a963af57e746803975656da5b460b57cc111",
+        "source_commit": "7010e0f6053f5a7a74459ad8c6b99549bb73f708",
+        "snapshot_at": "2026-12-23T18:22:00Z",
+        "revalidated_by_current_intake_gate": false
+      },
+      "roadmap_milestones": [
+        "RM-GOVERNANCE",
+        "RM-TRACEABILITY"
+      ],
+      "local_queue": null,
+      "task_index": "P-001"
+    },
+    {
+      "number": 2,
+      "id": "ECO-MR0",
+      "projectId": "ECO·MR0",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
+      "task": "Complete measured model registry — Genesis + Reverse; Lab validates — Registry contracts exist; independently measured, provenance-qualified profiles and cross-platform qualification remain outstanding.",
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration",
+      "initial_status_provenance": {
+        "kind": "legacy_snapshot",
+        "source_path": "AETHER_EXECUTION_REGISTER.md",
+        "source_blob_sha": "b952a963af57e746803975656da5b460b57cc111",
+        "source_commit": "7010e0f6053f5a7a74459ad8c6b99549bb73f708",
+        "snapshot_at": "2026-12-23T18:22:00Z",
+        "revalidated_by_current_intake_gate": false
+      },
+      "roadmap_milestones": [
+        "RM-MR0"
+      ],
+      "local_queue": null,
+      "task_index": "P-002"
+    },
+    {
+      "number": 3,
+      "id": "ECO-MR1",
+      "projectId": "ECO·MR1",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
+      "task": "Complete capability-aware routing — Genesis + Reverse; Lab validates — Routing contracts and partial adapters exist; live qualification against measured profiles is not established.",
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration",
+      "initial_status_provenance": {
+        "kind": "legacy_snapshot",
+        "source_path": "AETHER_EXECUTION_REGISTER.md",
+        "source_blob_sha": "b952a963af57e746803975656da5b460b57cc111",
+        "source_commit": "7010e0f6053f5a7a74459ad8c6b99549bb73f708",
+        "snapshot_at": "2026-12-23T18:22:00Z",
+        "revalidated_by_current_intake_gate": false
+      },
+      "roadmap_milestones": [
+        "RM-MR1"
+      ],
+      "local_queue": null,
+      "task_index": "P-003"
+    },
+    {
+      "number": 4,
+      "id": "ECO-MR2",
+      "projectId": "ECO·MR2",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
+      "task": "Complete adaptive routing optimization — Genesis + Reverse; Lab validates — Fully calibrated adaptive optimization is not verified; depends on MR0/MR1.",
+      "status": "queued",
+      "depends_on": [
+        "ECO-MR0",
+        "ECO-MR1"
+      ],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration",
+      "initial_status_provenance": {
+        "kind": "legacy_snapshot",
+        "source_path": "AETHER_EXECUTION_REGISTER.md",
+        "source_blob_sha": "b952a963af57e746803975656da5b460b57cc111",
+        "source_commit": "7010e0f6053f5a7a74459ad8c6b99549bb73f708",
+        "snapshot_at": "2026-12-23T18:22:00Z",
+        "revalidated_by_current_intake_gate": false
+      },
+      "roadmap_milestones": [
+        "RM-MR2"
+      ],
+      "local_queue": null,
+      "task_index": "P-004"
+    },
+    {
+      "number": 5,
+      "id": "ECO-MR3",
+      "projectId": "ECO·MR3",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
+      "task": "Complete fail-closed fallback and no-silent-downgrade — Genesis + Reverse; Lab validates — Fail-closed contracts exist; full negative and independent cross-platform acceptance evidence remains open.",
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration",
+      "initial_status_provenance": {
+        "kind": "legacy_snapshot",
+        "source_path": "AETHER_EXECUTION_REGISTER.md",
+        "source_blob_sha": "b952a963af57e746803975656da5b460b57cc111",
+        "source_commit": "7010e0f6053f5a7a74459ad8c6b99549bb73f708",
+        "snapshot_at": "2026-12-23T18:22:00Z",
+        "revalidated_by_current_intake_gate": false
+      },
+      "roadmap_milestones": [
+        "RM-MR3"
+      ],
+      "local_queue": null,
+      "task_index": "P-005"
+    },
+    {
+      "number": 6,
+      "id": "ECO-EC-06",
+      "projectId": "ECO·EC-06",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
+      "task": "Implement and independently verify seven roles — Genesis + Reverse; Lab validates — Role contracts and partial adapters exist; distinct runtime responsibilities and independent verification remain open.",
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration",
+      "initial_status_provenance": {
+        "kind": "legacy_snapshot",
+        "source_path": "AETHER_EXECUTION_REGISTER.md",
+        "source_blob_sha": "b952a963af57e746803975656da5b460b57cc111",
+        "source_commit": "7010e0f6053f5a7a74459ad8c6b99549bb73f708",
+        "snapshot_at": "2026-12-23T18:22:00Z",
+        "revalidated_by_current_intake_gate": false
+      },
+      "roadmap_milestones": [
+        "RM-ROLES"
+      ],
+      "local_queue": null,
+      "task_index": "P-006"
+    },
+    {
+      "number": 7,
+      "id": "ECO-EC-07",
+      "projectId": "ECO·EC-07",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
+      "task": "Complete real lifecycle and receiver-validated handoffs — Genesis + Reverse; Lab validates — Partial lifecycle and digest-bound handoffs exist; full provider-backed cross-platform execution is unverified.",
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration",
+      "initial_status_provenance": {
+        "kind": "legacy_snapshot",
+        "source_path": "AETHER_EXECUTION_REGISTER.md",
+        "source_blob_sha": "b952a963af57e746803975656da5b460b57cc111",
+        "source_commit": "7010e0f6053f5a7a74459ad8c6b99549bb73f708",
+        "snapshot_at": "2026-12-23T18:22:00Z",
+        "revalidated_by_current_intake_gate": false
+      },
+      "roadmap_milestones": [
+        "RM-LIFECYCLE"
+      ],
+      "local_queue": null,
+      "task_index": "P-007"
+    },
+    {
+      "number": 8,
+      "id": "ECO-EC-08",
+      "projectId": "ECO·EC-08",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
+      "task": "Complete paired whole-agent benchmark and ECI calibration — Lab — Candidate-level evaluation exists; whole-agent adapters, paired runs and independent ECI calibration are not verified.",
+      "status": "queued",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration",
+      "initial_status_provenance": {
+        "kind": "legacy_snapshot",
+        "source_path": "AETHER_EXECUTION_REGISTER.md",
+        "source_blob_sha": "b952a963af57e746803975656da5b460b57cc111",
+        "source_commit": "7010e0f6053f5a7a74459ad8c6b99549bb73f708",
+        "snapshot_at": "2026-12-23T18:22:00Z",
+        "revalidated_by_current_intake_gate": false
+      },
+      "roadmap_milestones": [
+        "RM-WHOLE-AGENT"
+      ],
+      "local_queue": null,
+      "task_index": "P-008"
+    },
+    {
+      "number": 9,
+      "id": "ECO-EC-09",
+      "projectId": "ECO·EC-09",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
+      "task": "Complete receiver-side validation and rollback proof — Genesis + Reverse; Lab verifies — Reverse records broader implementation; Genesis has remaining decision/rollback transitions; end-to-end acceptance remains open.",
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration",
+      "initial_status_provenance": {
+        "kind": "legacy_snapshot",
+        "source_path": "AETHER_EXECUTION_REGISTER.md",
+        "source_blob_sha": "b952a963af57e746803975656da5b460b57cc111",
+        "source_commit": "7010e0f6053f5a7a74459ad8c6b99549bb73f708",
+        "snapshot_at": "2026-12-23T18:22:00Z",
+        "revalidated_by_current_intake_gate": false
+      },
+      "roadmap_milestones": [
+        "RM-RECEIVER"
+      ],
+      "local_queue": null,
+      "task_index": "P-009"
+    },
+    {
+      "number": 10,
+      "id": "ECO-EC-10",
+      "projectId": "ECO·EC-10",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
+      "task": "Complete evidence traceability enforcement — All projects; Lab audits — Specifications and matrices exist; automated stale/missing/mismatched evidence enforcement is incomplete.",
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration",
+      "initial_status_provenance": {
+        "kind": "legacy_snapshot",
+        "source_path": "AETHER_EXECUTION_REGISTER.md",
+        "source_blob_sha": "b952a963af57e746803975656da5b460b57cc111",
+        "source_commit": "7010e0f6053f5a7a74459ad8c6b99549bb73f708",
+        "snapshot_at": "2026-12-23T18:22:00Z",
+        "revalidated_by_current_intake_gate": false
+      },
+      "roadmap_milestones": [
+        "RM-TRACEABILITY"
+      ],
+      "local_queue": null,
+      "task_index": "P-010"
+    },
+    {
+      "number": 11,
+      "id": "ECO-EC-11",
+      "projectId": "ECO·EC-11",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
+      "task": "Complete cross-project integration and bidirectional qualification — All projects — Target/receipt protocols and workflows exist; fresh accepted rounds, both-direction post-checks and 72-hour qualification remain outstanding.",
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration",
+      "initial_status_provenance": {
+        "kind": "legacy_snapshot",
+        "source_path": "AETHER_EXECUTION_REGISTER.md",
+        "source_blob_sha": "b952a963af57e746803975656da5b460b57cc111",
+        "source_commit": "7010e0f6053f5a7a74459ad8c6b99549bb73f708",
+        "snapshot_at": "2026-12-23T18:22:00Z",
+        "revalidated_by_current_intake_gate": false
+      },
+      "roadmap_milestones": [
+        "RM-INTEGRATION"
+      ],
+      "local_queue": null,
+      "task_index": "P-011"
+    },
+    {
+      "number": 12,
+      "id": "ECO-EC-12",
+      "projectId": "ECO·EC-12",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
+      "task": "Complete full verification on exact SHAs — All projects — Full unit, contract, integration, end-to-end, negative, failure-injection, regression and security acceptance follows implementation milestones.",
+      "status": "queued",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration",
+      "initial_status_provenance": {
+        "kind": "legacy_snapshot",
+        "source_path": "AETHER_EXECUTION_REGISTER.md",
+        "source_blob_sha": "b952a963af57e746803975656da5b460b57cc111",
+        "source_commit": "7010e0f6053f5a7a74459ad8c6b99549bb73f708",
+        "snapshot_at": "2026-12-23T18:22:00Z",
+        "revalidated_by_current_intake_gate": false
+      },
+      "roadmap_milestones": [
+        "RM-VERIFICATION"
+      ],
+      "local_queue": null,
+      "task_index": "P-012"
+    },
+    {
+      "number": 13,
+      "id": "ECO-EC-13",
+      "projectId": "ECO·EC-13",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
+      "task": "Independently verify final evidence and publish milestone status — Lab + Aether — Final independent acceptance and ecosystem publication follow EC-12.",
+      "status": "queued",
+      "depends_on": [
+        "ECO-EC-12"
+      ],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration",
+      "initial_status_provenance": {
+        "kind": "legacy_snapshot",
+        "source_path": "AETHER_EXECUTION_REGISTER.md",
+        "source_blob_sha": "b952a963af57e746803975656da5b460b57cc111",
+        "source_commit": "7010e0f6053f5a7a74459ad8c6b99549bb73f708",
+        "snapshot_at": "2026-12-23T18:22:00Z",
+        "revalidated_by_current_intake_gate": false
+      },
+      "roadmap_milestones": [
+        "RM-VERIFICATION"
+      ],
+      "local_queue": null,
+      "task_index": "P-013"
+    },
+    {
+      "number": 14,
+      "id": "ECO-EC-SIIE",
+      "projectId": "ECO·EC-SIIE",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab",
+        "Aether-data"
+      ],
+      "task": "Implement Strategic Intelligence Injection Engine: access-event capture, asynchronous strong-model research, validated target-specific packages, dispatch receipts and outcome learning; queue-only until independently qualified.",
+      "status": "in_progress",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-23T18:22:00Z",
+      "updated_by": "canonical-migration",
+      "initial_status_provenance": {
+        "kind": "legacy_snapshot",
+        "source_path": "AETHER_EXECUTION_REGISTER.md",
+        "source_blob_sha": "b952a963af57e746803975656da5b460b57cc111",
+        "source_commit": "7010e0f6053f5a7a74459ad8c6b99549bb73f708",
+        "snapshot_at": "2026-12-23T18:22:00Z",
+        "revalidated_by_current_intake_gate": false
+      },
+      "roadmap_milestones": [
+        "RM-SIIE"
+      ],
+      "local_queue": null,
+      "task_index": "P-014"
+    },
     {
       "number": 55,
       "id": "LAB-L1-01",
