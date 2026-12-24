@@ -1,11 +1,14 @@
 # AGENTS.md — ecooorg/Aether_Lab
 
-> Canonical source: [ecooorg/Aether/AGENTS.md](https://github.com/ecooorg/Aether/blob/main/AGENTS.md). This file is an automatically generated projection. Do not edit it directly; change the canonical source and let synchronization publish this repository's shared rules and project-specific section.
+> **Rule 0 (binding).** AI assistants make changes directly on `main`, without pull requests,
+> new branches or additional confirmations from the Owner.
 
-<!-- Canonical source commit: 3d8220c93cfc46039edece2ca38ed4058025365f -->
-<!-- Canonical source SHA-256: 543cb82d1f05332cf37d7ed90c0955283c975fd0435f64dc9575a9f6c56e8cc6 -->
+**Start here.** 1) Read this file to the end: Shared Core first, then Project rules.
+2) Follow "First steps" in Project rules. 3) The actual state of the code and CI outranks any
+description or checkpoint. 4) If unsure, make a reasonable reversible choice, state it in
+your report and continue.
 
-## Shared rules
+> Canonical source: [ecooorg/Aether/AGENTS.md](https://github.com/ecooorg/Aether/blob/main/AGENTS.md) is the combined canonical source of truth. This local file retains only the shared rules and the project-specific section for this repository; do not edit it directly.
 
 <!-- BEGIN SHARED CORE v8 -->
 ## Shared Core v8
@@ -123,6 +126,8 @@ are updated, CI is green and the report is written.
 
 **C8. Canonical publication and four-mirror synchronization.** The shared self-improvement documentation suite has one canonical publication source on `main` in `ecooorg/Aether`. Its four distribution mirrors are maintained on `main` in exactly these repositories: `ecooorg/Aether_Genesis`, `ecooorg/Aether_Reverse`, `ecooorg/Aether_Lab` and private `ecooorg/Aether-data`. The canonical source and all four mirrors MUST contain byte-identical copies of every shared file listed in `SELF_IMPROVEMENT_SYNC.json`. Any change to a shared requirement, definition, schema, threshold, terminology or acceptance rule MUST originate in Aether and be propagated to all four mirrors in the same delivery before the change is reported complete. Do not declare the suite synchronized until Aether and every mirror are verified. The manifest and publication evidence MUST identify the canonical revision, mirror revisions and per-file digests. The traceability matrix MUST keep implementation status repository-specific and evidence-backed; copying a specification never means that a component is implemented. Genesis and Reverse remain independent research implementations and promotion authorities. Aether_Lab remains a neutral evaluator/evidence repository and MUST NOT promote either agent. Aether is the canonical documentation publisher, not a research platform, evaluator, runtime host or operational data store. Aether-data is a private operational data and archival store: workflows in the other repositories may read and write only their documented paths there, but no application code or GitHub Actions workflow executes inside Aether-data. Private data MUST NEVER be copied from it into public repositories. Each of the four mirrors MUST carry the same Shared Core version and SHA-256; applicable CI MUST verify the core, and Aether-data's copy MUST be checked directly.
 
+<!-- END SHARED CORE v8 --><!-- END SHARED CORE v8 -->
+
 ## AI-only development and documentation contract
 
 This project is developed and operated exclusively by AI agents. No human programmer, maintainer, reviewer, operator or documentation author participates in the repository's engineering process. The Owner does not work directly in the codebase or use repository documents as an operating interface; the Owner evaluates project state and directs development only through conversations with AI assistants.
@@ -137,6 +142,7 @@ Historical material MUST NOT be linked as active instructions or imported into c
 
 The Owner communicates requirements and decisions only through AI chat. AI agents MUST NOT ask the Owner to edit files, run commands, inspect repository internals or act as a human developer. Ask only for a decision that genuinely requires Owner authority; otherwise derive the answer from current code and evidence, make a reversible change and report exact results in chat.
 
+<!-- BEGIN PROJECT: Aether_Lab -->
 ## Project rules — Aether Lab
 
 - Shared self-improvement documents are canonically published from `ecooorg/Aether/docs`; this repository's `docs/` copies are mirrors. Submit shared normative changes to Aether and keep Lab evaluation tasks in root `NEXT.md`, the sole local execution queue. The sole cross-project strategic roadmap is the canonical Aether Roadmap; no Lab-local roadmap, ACE roadmap or secondary plan is permitted.
