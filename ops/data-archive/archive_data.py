@@ -80,7 +80,7 @@ def download(url: str, token: str) -> bytes:
 def store(objects: Path, data: bytes) -> str:
     digest = hashlib.sha256(data).hexdigest()
     path = objects / digest[:2] / digest
-    if not path.exists() and len(data) <= MAX_FILE_BYTES:
+    if not path.exists() and not path.with_name(f"{digest}.delta").exists() and len(data) <= MAX_FILE_BYTES:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
     return digest

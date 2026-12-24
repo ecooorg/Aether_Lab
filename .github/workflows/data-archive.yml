@@ -77,6 +77,8 @@ jobs:
         run: python ops/data-archive/population.py --target data/evolution/genesis
       - name: Prune old slices and logs
         run: python ops/data-archive/prune.py --root store
+      - name: Store repeating artifact content once (lossless; verified before anything is replaced)
+        run: python ops/data-archive/compact.py pack --root store
       - name: Push the collected data to Aether-data
         run: |
           cd aether-data

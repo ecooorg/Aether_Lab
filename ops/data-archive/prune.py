@@ -19,6 +19,7 @@ import zlib
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+import compact
 from slices import prune_slices
 
 LOG_NAME = re.compile(r"^\d+-a\d+-([a-z_]+)\.(log|summary|header)(\.gz)?$")
@@ -61,8 +62,10 @@ def prune_objects(root: Path, today=None) -> dict:
         path for path in base.rglob("*.json")
         if "objects" not in path.relative_to(base).parts and path.name != "index.json"
     )
-    for path in manifests:
-        meta = json.loads(path.read_text(encoding="utf-8"))
+    packed = sorted((base / compact.DAYS).rglob("*.jsonl"))
+    documents = [(path, json.loads(path.read_text(encoding="utf-8"))) for path in manifests]
+    documents += [(path, meta) for path in packed for meta in compact.day_rows(path).values()]
+    for path, meta in documents:
 
         def collect(value, manifest_path):
             if isinstance(value, dict):
@@ -84,8 +87,21 @@ def prune_objects(root: Path, today=None) -> dict:
         collect(meta, path)
 
     objects = base / "objects"
+    deltas = sorted(objects.rglob("*.delta"))
+    # A base stays for as long as a referenced delta is built on it.
+    referenced |= {
+        compact.delta_base(base, delta.name[:64]) for delta in deltas if delta.name[:64] in referenced
+    }
+    orphan_deltas = [delta for delta in deltas if delta.name[:64] not in referenced]
+    for delta in orphan_deltas:
+        compact.object_bytes(base, delta.name[:64])  # a delta that cannot be reproduced fails closed
     candidates = sorted(path for path in objects.rglob("*") if path.is_file())
     removed = freed = 0
+    for delta in orphan_deltas:
+        freed += delta.stat().st_size
+        delta.unlink()
+        removed += 1
+    candidates = [path for path in candidates if path.exists()]
     for obj in candidates:
         if len(obj.name) != 64:
             continue
@@ -107,7 +123,7 @@ def prune_objects(root: Path, today=None) -> dict:
         if sub.is_dir() and not any(sub.iterdir()):
             sub.rmdir()
     return {
-        "manifests_scanned": len(manifests),
+        "manifests_scanned": len(documents),
         "objects_scanned": len(candidates),
         "objects_referenced": len(referenced),
         "objects_removed": removed,
