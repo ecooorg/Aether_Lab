@@ -2,8 +2,8 @@
 
 > Canonical source: [ecooorg/Aether/AGENTS.md](https://github.com/ecooorg/Aether/blob/main/AGENTS.md). This file is an automatically generated projection. Do not edit it directly; change the canonical source and let synchronization publish this repository's shared rules and project-specific section.
 
-<!-- Canonical source commit: 30b0a8d33e16b00712cf94459437dd07ec53195e -->
-<!-- Canonical source SHA-256: b2892ae17b2d8f01e12e5bdf2c8842dc07ddfe4ee3644c4241c63b284c3283bc -->
+<!-- Canonical source commit: 3d8220c93cfc46039edece2ca38ed4058025365f -->
+<!-- Canonical source SHA-256: 543cb82d1f05332cf37d7ed90c0955283c975fd0435f64dc9575a9f6c56e8cc6 -->
 
 ## Shared rules
 
