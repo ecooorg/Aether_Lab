@@ -1,7 +1,7 @@
 import json
 import random
 
-from polygon import curriculum, generated, refill, tasks
+from polygon import curriculum, generated, refill, tasks, varied
 
 
 def test_catalogue_is_valid_pure_data():
@@ -25,7 +25,7 @@ def test_config_controls_how_many_families_are_active(tmp_path):
     path.write_text("{bad")
     assert generated.active_count(path) == 0
     assert generated.active_count(tmp_path / "missing.json") == 0
-    assert len(curriculum.FAMILIES) == 14 + generated.active_count()
+    assert len(curriculum.FAMILIES) == 14 + len(varied.FAMILIES) + generated.active_count()
 
 
 def test_refill_grows_only_when_a_participant_runs_short():
@@ -38,10 +38,11 @@ def test_refill_grows_only_when_a_participant_runs_short():
 
 def test_fresh_counts_ignore_other_projects_and_rejections():
     offered = sorted(tasks.open_ids([]))
+    fixed = [t for t in offered if not tasks.get(t).family]  # accepting one of these opens no further level
     recs = [
-        {"project": {"id": "a"}, "verdict": "accepted", "task": {"id": offered[0]}},
-        {"project": {"id": "a"}, "verdict": "rejected", "task": {"id": offered[1]}},
-        {"project": {"id": "b"}, "verdict": "accepted", "task": {"id": offered[2]}},
+        {"project": {"id": "a"}, "verdict": "accepted", "task": {"id": fixed[0]}},
+        {"project": {"id": "a"}, "verdict": "rejected", "task": {"id": fixed[1]}},
+        {"project": {"id": "b"}, "verdict": "accepted", "task": {"id": fixed[2]}},
     ]
     counts = refill.fresh_counts(recs, ["a", "b"])
     assert counts == {"a": len(offered) - 1, "b": len(offered) - 1}

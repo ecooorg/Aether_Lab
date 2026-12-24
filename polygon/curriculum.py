@@ -318,9 +318,9 @@ FAMILIES: tuple[
 )
 
 
-from . import generated  # noqa: E402  (after FAMILIES: the generated ones are appended to it)
+from . import generated, varied  # noqa: E402  (after FAMILIES: both are appended to it)
 
-FAMILIES = FAMILIES + generated.families()
+FAMILIES = FAMILIES + varied.FAMILIES + generated.families()
 
 
 def levels() -> list[Level]:

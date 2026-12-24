@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from polygon import evaluate, evidence, generated, publish, solve_tasks, submission, tasks
+from polygon import evaluate, evidence, generated, publish, solve_tasks, submission, tasks, varied
 
 SOLVE = sorted(t.id for t in tasks.REGISTRY.values() if t.kind == "solve")
 KADANE = (
@@ -99,5 +99,5 @@ def test_comparison_counts_per_project_generator_and_family(tmp_path):
     assert genesis["total"]["refused"] == 1 and genesis["by_family"]["solve"]["attempts"] == 2
     assert genesis["total"]["novel_per_attempt"] == 0.0
     assert (
-        result["solve_tasks"] == 6 + 56 + 4 * generated.active_count()
-    )  # six fixed, fourteen generated families x four levels
+        result["solve_tasks"] == 6 + 4 * (14 + len(varied.FAMILIES) + generated.active_count())
+    )  # six fixed, all others are families x four levels

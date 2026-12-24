@@ -19,6 +19,7 @@ from polygon import (
     propose,
     submission,
     tasks,
+    varied,
 )
 
 FAST = "def unique_sorted(values):\n    return sorted(set(values))\n"
@@ -103,7 +104,7 @@ def test_the_ladder_opens_the_next_level_after_an_acceptance():
     assert "kth_distinct_l1" not in curriculum.unlocked([])
     opened = curriculum.unlocked([{"task": {"id": "kth_distinct_l0"}, "verdict": "accepted"}])
     assert "kth_distinct_l1" in opened and "kth_distinct_l2" not in opened
-    assert len(curriculum.levels()) == 56 + 4 * generated.active_count() and all(
+    assert len(curriculum.levels()) == 4 * (14 + len(varied.FAMILIES) + generated.active_count()) and all(
         tasks.get(lv.task_id).kind == "solve" for lv in curriculum.levels()
     )
     assert set(export.build()["tasks"]) == tasks.open_ids([])

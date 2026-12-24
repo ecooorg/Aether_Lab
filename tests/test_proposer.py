@@ -169,10 +169,12 @@ def test_intake_takes_new_project_files_once_ignores_foreign_ones_and_caps(tmp_p
 
 
 def test_task_export_is_complete_data():
-    from polygon import export, generated, tasks
+    from polygon import export, generated, tasks, varied
 
     data = export.build()
-    assert set(data["tasks"]) == tasks.open_ids([]) and data["locked_levels"] == 42 + 3 * generated.active_count()
+    assert set(data["tasks"]) == tasks.open_ids([]) and data["locked_levels"] == 3 * (
+        14 + len(varied.FAMILIES) + generated.active_count()
+    )
     item = data["tasks"]["unique_sorted"]
     assert "def unique_sorted(" in item["baseline"] and ["result", "append"] in item["methods"]
 
