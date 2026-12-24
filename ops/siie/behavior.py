@@ -38,8 +38,10 @@ IMAGE = os.environ.get("BEHAVIOR_IMAGE", "python:3.12-slim")
 STAGES = ("screen", "confirm")
 FAMILIES = {"twin_genesis": "genesis", "twin_revers": "reverse"}
 # component -> (tasks per stage, smallest mean gain worth having, one-sided p for "better")
+# "solving" pools the two kinds of list problem, one ability; each kind alone can only veto (p 0 is never reached)
 COMPONENTS = {
-    "genesis": {"families": (40, 0.02, 0.02), "composed": (40, 0.02, 0.02), "parents": (200, 0.003, 0.02)},
+    "genesis": {"solving": (200, 0.02, 0.02), "families": (100, 0.02, 0.0), "composed": (100, 0.02, 0.0),
+                "parents": (200, 0.003, 0.02)},
     # the real history is not new in every run, so it must convince more clearly
     "reverse": {"choice": (40, 0.01, 0.02), "archives": (120, 0.002, 0.02), "history": (0, 0.005, 0.005)},
 }
@@ -250,11 +252,9 @@ def measure(tree: Path, family: str, seed: bytes, stage: str, ledger: tuple[dict
         agent.tell({"family": family})
         if family == "genesis":
             with open_session("judge_child.py") as judge:
-                return {
-                    "families": solve_values(agent, judge, seed, stage, "families", sizes["families"]),
-                    "composed": solve_values(agent, judge, seed, stage, "composed", sizes["composed"]),
-                    "parents": parent_values(agent, seed, stage, sizes["parents"]),
-                }
+                kinds = {k: solve_values(agent, judge, seed, stage, k, sizes[k]) for k in ("families", "composed")}
+                return {**kinds, "solving": kinds["families"] + kinds["composed"],
+                        "parents": parent_values(agent, seed, stage, sizes["parents"])}
         made = {
             "choice": choice_values(agent, seed, stage, sizes["choice"]),
             "archives": archive_values(agent, seed, stage, sizes["archives"]),

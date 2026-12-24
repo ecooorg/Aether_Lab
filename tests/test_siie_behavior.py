@@ -135,15 +135,17 @@ def test_the_decision_needs_a_clear_gain_and_no_clear_loss():
 
     def status(**gains: list[float]) -> str:
         return behavior.compare_values(
-            "genesis", values({"families": flat, "composed": flat, "parents": flat, **gains})
+            "genesis", values({"solving": flat, "families": flat, "composed": flat, "parents": flat, **gains})
         )["status"]
 
     assert status() == "NOT_IMPROVED"
-    assert status(composed=good) == "IMPROVED"
-    assert status(composed=good, parents=bad) == "NOT_IMPROVED"
-    assert status(composed=[0.5, 0.5, 0.5] + [0.0] * 7) == "NOT_IMPROVED"  # three lucky tasks prove nothing
+    assert status(solving=good) == "IMPROVED"
+    assert status(solving=good, parents=bad) == "NOT_IMPROVED"
+    assert status(solving=good, composed=bad) == "NOT_IMPROVED"  # better at known kinds, worse at new ones
+    assert status(families=good) == "NOT_IMPROVED"
+    assert status(solving=[0.5, 0.5, 0.5] + [0.0] * 7) == "NOT_IMPROVED"  # three lucky tasks prove nothing
     assert status(parents=[0.0001] * 200) == "NOT_IMPROVED"  # certain, but too small to matter
-    one_stage = {**values({"composed": good}), "confirm": ({"composed": flat}, {"composed": flat})}
+    one_stage = {**values({"solving": good}), "confirm": ({"solving": flat}, {"solving": flat})}
     assert behavior.compare_values("genesis", one_stage)["status"] == "NOT_IMPROVED"
 
 
