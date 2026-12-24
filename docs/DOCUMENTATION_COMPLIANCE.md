@@ -5,12 +5,12 @@
 
 ## 1. Purpose
 
-Keep documentation unambiguous, navigable, internally consistent, machine-checkable where practical and aligned with implementation. Documentation is machine-consumable operational context for AI agents only; no human programmer, maintainer, reviewer or operator participates in development.
+Keep documentation unambiguous, navigable, internally consistent, machine-checkable where practical and aligned with implementation. Documentation serves both AI agents and the Owner: normative contracts must be precise and testable, while owner-facing dashboards and summaries must be readable, navigable and derived from canonical data. No human programmer, maintainer, reviewer or operator participates in repository engineering.
 
 ## 2. Required checks
 
 A complete future gate MUST check:
-1. **Navigation:** every live Markdown document is registered in the repository map; local links resolve.
+1. **Navigation and owner usability:** every live Markdown document is registered in the repository map; local links resolve; owner-facing entry points expose the canonical Roadmap, execution register and relevant Control Center without requiring the Owner to inspect raw implementation files.
 2. **Size/structure:** each document stays within its declared budget and required metadata/headings exist.
 3. **Single source of truth:** each topic has one owner document; other documents link rather than copy competing rules/status.
 4. **Normative clarity:** roles, inputs, outputs, authority, transitions and failure behavior are explicit; MUST/SHOULD/MAY are defined.
@@ -20,6 +20,7 @@ A complete future gate MUST check:
 8. **Safety consistency:** no document weakens Shared Core, security, privacy, authorization, stage or promotion gates.
 9. **Language/hygiene:** repository language, formatting, secret scanning and link checks pass.
 10. **Exact revision:** checks identify the exact commit SHA.
+11. **Archive hygiene:** superseded plans, stale status snapshots, retired specifications and documents that no longer serve an owner, runtime, audit or evidence purpose are moved verbatim to private Aether-data; active tests and indexes are updated so they do not require archived paths.
 
 ## 3. Requirement registry
 
