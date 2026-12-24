@@ -89,7 +89,7 @@ def test_pull_submissions_reads_artifacts(tmp_path):
 
     def api(path):
         if path.startswith("repos/o/p/actions/workflows/s.yml/runs"):
-            return json.dumps({"workflow_runs": [{"id": 5}]}).encode()
+            return json.dumps({"workflow_runs": [{"id": 5, "created_at": "2026-12-24T04:10:26Z"}]}).encode()
         if path == "repos/o/p/actions/runs/5/artifacts":
             return json.dumps(
                 {"artifacts": [{"id": 9, "name": "lab-submissions"}, {"id": 8, "name": "other"}]}
@@ -99,7 +99,8 @@ def test_pull_submissions_reads_artifacts(tmp_path):
         raise AssertionError(path)
 
     assert pull_submissions.pull(config, tmp_path / "out", 5, api) == {"p": 1}
-    assert (tmp_path / "out" / "p" / "submissions" / "a.json").exists()
+    pulled = tmp_path / "out" / "p" / "submissions" / "a.json"
+    assert pulled.stat().st_mtime == 1798085426  # the run's time, which orders the intake
 
 
 def test_genesis_population_is_unpacked_once_per_artifact(tmp_path):

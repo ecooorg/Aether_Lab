@@ -2,6 +2,7 @@
 
 import io
 import json
+import os
 import random
 import urllib.error
 
@@ -157,6 +158,8 @@ def test_intake_takes_new_project_files_once_ignores_foreign_ones_and_caps(tmp_p
     (folder / "a.json").write_text(json.dumps(good))
     (folder / "b.json").write_text(json.dumps(dict(good, project="aether_reverse")))  # claims another project
     (folder / "c.json").write_text(json.dumps(dict(good, task="unique_sorted")))
+    for path in folder.iterdir():  # one run: taken in name order
+        os.utime(path, (1_000, 1_000))
     intake = tmp_path / "intake.json"
     report = collect.collect(tmp_path / "projects", intake, tmp_path / "out", cap=2, verify=lambda r, s: True)
     assert len(report["taken"]["aether_genesis"]) == 2 and report["ignored"]["aether_genesis"] == 1
@@ -166,6 +169,23 @@ def test_intake_takes_new_project_files_once_ignores_foreign_ones_and_caps(tmp_p
     files = list((tmp_path / "out").glob("project-*.json")) + list((tmp_path / "out2").glob("project-*.json"))
     assert len(files) == 2
     assert all(submission.parse(json.loads(f.read_text())).project == "aether_genesis" for f in files)
+
+
+def test_intake_takes_the_newest_run_first(tmp_path):
+    """With a backlog an agent otherwise gets every verdict many hours late, on behavior it no longer has."""
+    from polygon import collect
+
+    folder = tmp_path / "projects" / "aether_reverse" / "submissions"
+    folder.mkdir(parents=True)
+    for name, task, made in (("a", "count_distinct", 1_000), ("z", "unique_sorted", 2_000)):
+        source = f"def {task}(values):\n    return len(values)\n"
+        document = {"schema": submission.SCHEMA, "project": "aether_reverse", "project_sha": "b" * 40}
+        document |= {"task": task, "source": source, "generator": {"kind": "search"}}
+        (folder / f"{name}.json").write_text(json.dumps(document))
+        os.utime(folder / f"{name}.json", (made, made))
+    collect.collect(tmp_path / "projects", tmp_path / "i.json", tmp_path / "out", cap=1, verify=lambda r, s: True)
+    (taken,) = (tmp_path / "out").glob("project-*.json")
+    assert json.loads(taken.read_text())["task"] == "unique_sorted"
 
 
 def test_task_export_is_complete_data():

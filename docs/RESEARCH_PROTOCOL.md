@@ -26,7 +26,7 @@ Timing is taken by the parent from outside two processes (a trusted baseline pro
 
 ## Comparability
 
-All participants see the same tasks (`tasks.json`), the same judge and the same per-session intake cap (`intake_per_project`). Cost is reported per record (requests, tokens, seconds), and comparisons report novel per attempt with 95% Wilson intervals and novel per 1000 tokens or per search hour. A difference whose intervals overlap is not a result.
+All participants see the same tasks (`tasks.json`), the same judge and the same per-session intake cap (`intake_per_project`), taken from the newest submission run backwards. Cost is reported per record (requests, tokens, seconds), and comparisons report novel per attempt with 95% Wilson intervals and novel per 1000 tokens or per search hour. A difference whose intervals overlap is not a result.
 
 ## Descriptive signals
 

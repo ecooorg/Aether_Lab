@@ -15,9 +15,11 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import os
 import subprocess
 import sys
 import zipfile
+from datetime import datetime
 from pathlib import Path
 
 ARTIFACT = "lab-submissions"
@@ -73,6 +75,9 @@ def pull(
                         path = target / name
                         if not path.exists():
                             path.write_bytes(bundle.read(info))
+                            if run.get("created_at"):  # collect takes the newest run first
+                                made = datetime.fromisoformat(run["created_at"].replace("Z", "+00:00")).timestamp()
+                                os.utime(path, (made, made))
                             counts[key] += 1
     return counts
 

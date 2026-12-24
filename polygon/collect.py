@@ -75,7 +75,9 @@ def collect(
         ignored = 0
         reasons: list[str] = []
         written = 0
-        for path in sorted(folder.glob("*.json")):
+        # Newest run first (the file time is the run's time, set by ops/pull_submissions.py): an agent learns from
+        # verdicts on what it does now. Taken oldest first, a backlog kept every verdict 17 hours old (2026-12-24).
+        for path in sorted(folder.glob("*.json"), key=lambda p: (-int(p.stat().st_mtime), p.name)):
             if len(new) >= cap:
                 break
             if path.stat().st_size > MAX_FILE_BYTES:  # checked before the file is read
