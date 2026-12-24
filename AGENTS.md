@@ -8,7 +8,7 @@
 description or checkpoint. 4) If unsure, make a reasonable reversible choice, state it in
 your report and continue.
 
-> Canonical source: [ecooorg/Aether/AGENTS.md](https://github.com/ecooorg/Aether/blob/main/AGENTS.md) is the combined canonical source of truth. This local file retains only the shared rules and the project-specific section for this repository; do not edit it directly.
+> Generated from [ecooorg/Aether/agents](https://github.com/ecooorg/Aether/tree/main/agents) by the canonical publisher. This file holds the shared rules and this repository's project rules only; do not edit it directly.
 
 <!-- BEGIN SHARED CORE v8 -->
 ## Shared Core v8
@@ -133,40 +133,6 @@ green and the report is written.
 **C8. Canonical publication and four-mirror synchronization.** The shared self-improvement documentation suite has one canonical publication source on `main` in `ecooorg/Aether`. Its four distribution mirrors are maintained on `main` in exactly these repositories: `ecooorg/Aether_Genesis`, `ecooorg/Aether_Reverse`, `ecooorg/Aether_Lab` and private `ecooorg/Aether-data`. The canonical source and all four mirrors MUST contain byte-identical copies of every shared file listed in `SELF_IMPROVEMENT_SYNC.json`. Any change to a shared requirement, definition, schema, threshold, terminology or acceptance rule MUST originate in Aether and be propagated to all four mirrors in the same delivery before the change is reported complete. Do not declare the suite synchronized until Aether and every mirror are verified. The manifest and publication evidence MUST identify the canonical revision, mirror revisions and per-file digests. The traceability matrix MUST keep implementation status repository-specific and evidence-backed; copying a specification never means that a component is implemented. Genesis and Reverse remain independent research implementations and promotion authorities. Aether_Lab remains a neutral evaluator/evidence repository and MUST NOT promote either agent. Aether is the canonical documentation publisher, not a research platform, evaluator, runtime host or operational data store. Aether-data is a private operational data and archival store: workflows in the other repositories may read and write only their documented paths there, but no application code or GitHub Actions workflow executes inside Aether-data. Private data MUST NEVER be copied from it into public repositories. Each of the four mirrors MUST carry the same Shared Core version and SHA-256; applicable CI MUST verify the core, and Aether-data's copy MUST be checked directly.
 
 <!-- END SHARED CORE v8 -->
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ## AI-only development and documentation contract
 

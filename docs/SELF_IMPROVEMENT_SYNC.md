@@ -19,7 +19,7 @@ The canonical source in Aether is additional to these four mirrors. Every path l
 
 ## 3. Shared paths
 
-The shared set consists of the system specification, six specialized normative specifications, the machine-readable requirements registry, the requirement-to-implementation traceability matrix, this synchronization contract and `SELF_IMPROVEMENT_SYNC.json`.
+The shared set consists of the system specification, six specialized normative specifications, the machine-readable requirements registry, the requirement-to-implementation traceability matrix, this synchronization contract and `SELF_IMPROVEMENT_SYNC.json`. Generated `AGENTS.md` files, the shared classifier and the mirror checker are published by the same process.
 
 The traceability matrix keeps implementation status repository-specific and evidence-backed. Copying a specification never means that a component is implemented.
 
@@ -31,7 +31,7 @@ The provider-neutral fail-closed outcome classifier remains a separate shared ex
 - Lab: `polygon/self_improvement_outcomes.py`
 - Aether-data: canonical private classifier copy only; no runtime adapter, agent execution or promotion authority.
 
-Update the classifier source and every active runtime copy in the same code delivery. Local tests must prove each runtime copy equals its declared canonical source. This classifier normalizes evidence only; it does not authorize execution, writes, releases or promotion. This code contract is distinct from the documentation publication set in `shared_files`.
+The publisher copies the source to every declared runtime path. Local tests must prove each runtime copy equals it. This classifier normalizes evidence only; it does not authorize execution, writes, releases or promotion. This code contract is distinct from the documentation publication set in `shared_files`.
 
 ## 5. Responsibilities
 
@@ -43,15 +43,13 @@ Update the classifier source and every active runtime copy in the same code deli
 
 ## 6. Publication procedure
 
-1. Prepare and review one coherent change in Aether.
-2. Set manifest `status` to `publication_in_progress` before distribution.
-3. Publish identical shared-file contents to the four mirror `main` branches in the same logical delivery. A partial rollout remains unsynchronized.
-4. Run the Shared Core integrity check, structure, documentation and applicable CI checks in Genesis, Reverse and Lab. Aether-data may have no CI; verify its file presence, Shared Core and content digests directly.
-5. Compare SHA-256 for every shared path between Aether and all four mirrors. Verify no missing, extra or divergent shared file.
-6. Record the canonical source commit, all four mirror commit SHAs and per-file SHA-256 values in `docs/SYNC_EVIDENCE.json` in Aether.
-7. Only after all comparisons and applicable checks pass, change manifest `status` to `synchronized`, distribute that final manifest to all four mirrors and verify its equality again.
+1. Change the sources in Aether: `agents/`, `docs/`, `aether_shared_outcomes.py` or `mirror-assets/`. After editing `agents/`, run `python scripts/publish.py render`. A Shared Core or AI-only contract change needs Owner approval and the matching digest in the manifest.
+2. `publish-mirrors.yml` runs `scripts/publish.py`. It generates every managed file from canon, records their SHA-256 values in the mirror's `AETHER_SYNC_LOCK.json`, commits once per mirror and retries a rejected push on the new head. Publication across repositories is not atomic: a partial run is unsynchronized until a rerun succeeds.
+3. In each mirror, `.github/scripts/agents-core-check.mjs` compares the managed files with the lock. Aether-data runs no CI and is checked from Aether.
+4. `shared-docs-sync.yml` compares every mirror with canon. Only after that succeeds does it write `docs/SYNC_EVIDENCE.json` with the canonical revision, mirror revisions and per-file digests. Nobody edits that file by hand.
+5. `data-archive-integrity.yml` verifies the private archive independently, so archive drift and document drift never fail each other.
 
-Never report synchronized during a partial rollout. Never create long-lived branches for this process. Never copy private Aether-data contents into a public repository.
+Never report synchronized without that successful verification. Never create long-lived branches for this process. Never copy private Aether-data contents into a public repository.
 
 ## 7. Interpretation safeguards
 

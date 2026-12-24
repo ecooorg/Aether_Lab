@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -30,13 +31,14 @@ def test_self_improvement_mirror_is_complete_and_traceable() -> None:
         "ecooorg/Aether_Lab",
         "ecooorg/Aether-data",
     ]
-    assert manifest["schema_version"] == "1.1.0"
+    assert manifest["schema_version"] == "1.2.0"
     assert manifest["canonical_source"]["repository"] == "ecooorg/Aether"
     assert manifest["canonical_source"]["mirror_repositories"] == manifest["repositories"]
-    assert manifest["shared_core"]["version"] == "v8"
-    assert manifest["shared_core"]["sha256"] == (
-        "2464dfbdd8c65bb384f90728278bb1712d0a750bd7dbd77c2b45207cbd78ac82"
-    )
+    lock = json.loads((ROOT / "AETHER_SYNC_LOCK.json").read_text(encoding="utf-8"))
+    assert manifest["shared_core"] == lock["shared_core"]
+    assert manifest["ai_only_contract"] == lock["ai_only_contract"]
+    for relative, digest in lock["files"].items():
+        assert hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() == digest, relative
 
     matrix = (DOCS / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
     assert all(f"SIS-{number:03d}" in matrix for number in range(1, 18))

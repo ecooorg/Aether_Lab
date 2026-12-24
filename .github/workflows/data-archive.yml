@@ -136,5 +136,13 @@ jobs:
           git add -A chat MANIFEST.json
           if git diff --cached --quiet; then echo "Chat archive unchanged."; exit 0; fi
           git commit -q -m "chat: archive export [skip ci]"
-          for attempt in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          for attempt in 1 2 3; do
+            git pull -q --rebase
+            # The manifest must describe the tree being pushed, including other writers' rebased-in commits.
+            python ../ops/data-archive/manifest.py --root . --out MANIFEST.json --depth 1
+            git add MANIFEST.json
+            git diff --cached --quiet || git commit -q --amend --no-edit
+            git push -q && exit 0
+            sleep 5
+          done
           exit 1
