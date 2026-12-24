@@ -102,3 +102,7 @@ def test_lab_has_one_execution_queue_and_ace_plans_are_archived() -> None:
     assert "four lane" in continuity.lower()
     assert "ACE_ROADMAP.md" not in ace_readme
     assert "Project_Proposal" not in ace_readme
+
+def test_release_notes_are_not_active_documents() -> None:
+    assert not (ROOT / "CHANGELOG.md").exists()
+    assert not (ROOT / "cognitive" / "CHANGELOG.md").exists()
