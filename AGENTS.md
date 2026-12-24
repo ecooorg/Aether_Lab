@@ -120,13 +120,19 @@ Report failures and anything you did not do plainly.
 
 **C7. Delivery and definition of done.** One coherent commit to `main` per logical change, made
 only after all repository checks pass. Project rules may not ask for a series of small or atomic
-commits. Every product change raises the version and adds a
-CHANGELOG entry (format in Project rules). Done means code, tests, documentation and data backup
-are updated, CI is green and the report is written.
+commits. Product versions follow each project's explicit release policy. Git commit history,
+annotated tags and exact-SHA CI/evidence are the authoritative technical change history.
+`CHANGELOG.md` is not an active project document and MUST NOT be created, maintained or updated
+as part of normal development or releases. Release notes may be drafted only when the Owner
+explicitly requests them; no commit, release workflow, schedule or background process may
+generate them. Done means code, tests, required documentation and data backup are updated, CI is
+green and the report is written.
 
 **C8. Canonical publication and four-mirror synchronization.** The shared self-improvement documentation suite has one canonical publication source on `main` in `ecooorg/Aether`. Its four distribution mirrors are maintained on `main` in exactly these repositories: `ecooorg/Aether_Genesis`, `ecooorg/Aether_Reverse`, `ecooorg/Aether_Lab` and private `ecooorg/Aether-data`. The canonical source and all four mirrors MUST contain byte-identical copies of every shared file listed in `SELF_IMPROVEMENT_SYNC.json`. Any change to a shared requirement, definition, schema, threshold, terminology or acceptance rule MUST originate in Aether and be propagated to all four mirrors in the same delivery before the change is reported complete. Do not declare the suite synchronized until Aether and every mirror are verified. The manifest and publication evidence MUST identify the canonical revision, mirror revisions and per-file digests. The traceability matrix MUST keep implementation status repository-specific and evidence-backed; copying a specification never means that a component is implemented. Genesis and Reverse remain independent research implementations and promotion authorities. Aether_Lab remains a neutral evaluator/evidence repository and MUST NOT promote either agent. Aether is the canonical documentation publisher, not a research platform, evaluator, runtime host or operational data store. Aether-data is a private operational data and archival store: workflows in the other repositories may read and write only their documented paths there, but no application code or GitHub Actions workflow executes inside Aether-data. Private data MUST NEVER be copied from it into public repositories. Each of the four mirrors MUST carry the same Shared Core version and SHA-256; applicable CI MUST verify the core, and Aether-data's copy MUST be checked directly.
 
 <!-- END SHARED CORE v8 -->
+
+
 
 
 
@@ -179,7 +185,7 @@ Aether_Genesis and Aether_Reverse are independent, competing research platforms 
 2. Inspect current code, configuration, workflow definitions, schemas, tests and exact `main` SHA before making or describing changes.
 3. Use `docs/RESEARCH_PROTOCOL.md`, `docs/ARENA.md` and `docs/CONTINUITY.md` only for unique evaluator contracts; verify each claim against the implementation. `docs/INDEX.md` is navigation only.
 4. `docs/PLAN.md` is not present and MUST NOT be recreated or treated as an active plan. No historical plan or report may define current execution order.
-5. Every product change bumps `polygon/__version__`, adds one `CHANGELOG.md` entry and updates the version carrier as required by current CI.
+5. Product versions follow the Lab release policy; no changelog is maintained.
 6. CI (`.github/workflows/main.yml`) runs the Shared Core integrity check. Do not edit text between Shared Core markers without explicit Owner approval.
 
 ### Project notes on Core C2 and C3
@@ -189,7 +195,7 @@ Aether_Genesis and Aether_Reverse are independent, competing research platforms 
 
 ### Mission
 
-Last reviewed against lab version **0.14.34**.
+Last reviewed against lab version **0.14.35**.
 
 Aether Lab is the neutral proving ground for two independent, competing research platforms, `ecooorg/Aether_Genesis` and `ecooorg/Aether_Reverse`. Both pursue the same strategic objective: develop better mechanisms for AI-system self-improvement from different architectural foundations. Reverse's additional program/code-analysis capabilities are an attribute of its foundation, not a different mission. The lab owns common tasks, evaluator policy, candidate isolation and the evidence ledger. Both platforms are tested under comparable tasks, budgets, tools and criteria so comparative evidence can reveal not only a stronger current mechanism but also new research directions. Do not merge, prescribe or standardize the competitors' internal mechanisms. Lab remains neutral and has no authority to select, promote or terminate either platform. The Owner assesses comparative evidence through AI chat. Long-term ecosystem aspirations are not evidence of current capability; Lab supplies evidence, not claims.
 
@@ -208,7 +214,7 @@ Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`, frozen and arc
 ### Working rules
 
 - Work directly on `main`, one coherent forward-only commit per logical change (Core C7); check the current `main` SHA before writing; never force-push or rewrite history (the weekly `squash-history.yml` for `data/` is the only exception, Core C2).
-- Every change bumps `polygon/__version__` by one patch step (0.1.0 → 0.1.1 …; minor for a completed plan phase), adds one `CHANGELOG.md` entry (≤ 2500 characters) and updates "Last reviewed" above.
+- Every delivered Lab increment bumps `polygon/__version__` by one patch step (0.1.0 → 0.1.1 …; minor for a completed plan phase) and updates "Last reviewed" above. Git history is the change record; release notes are created only on explicit Owner request.
 - Checks: `python -m pytest -q` and `ruff check .`. CI (`.github/workflows/main.yml`) is authoritative for the pushed SHA.
 - Repository text, code, comments and commits are English; chat language and the exception for stored data are in Core C6.
 - Documentation is machine-consumable context for AI agents only. Keep it concise, exact and implementation-backed; no human-facing onboarding or duplicated summaries.
