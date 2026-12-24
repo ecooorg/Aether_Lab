@@ -16,11 +16,8 @@ export const PLAN = [
   [[10, 25, 40, 55], null, 'Aether_Reverse', 'aether_test_evolution.yml', null],
   [[12, 42], null, 'Aether_Genesis', 'stage-b-shadow.yml', null], // backstop of the self-chaining shadow cycle (2026-12-18)
   [[33], null, 'Aether_Lab', 'data-archive.yml', null], // permanent data archive into main and Aether-data (2026-12-19)
-  [[48], [0, 6, 12, 18], 'Aether_Lab', 'arena.yml', { mode: 'round' }], // cross-arena: 4 rounds a day, skipped while config/arena.json is disabled (2026-12-20)
-  [[18], [23, 5, 11, 17], 'Aether_Reverse', 'aether_arena_patch.yml', null], // cross-arena: Reverse writes patches for the Genesis twin, an hour before each round
-  [[18], [23, 5, 11, 17], 'Aether_Genesis', 'arena-patch.yml', null], // cross-arena: Genesis writes patches for the Reverse twin
-  [[0], [13], 'Aether_Reverse', 'aether_arena_patch.yml', null], // as deployed 2026-12-20: still fires daily although added as a one-off
-  [[0], [13], 'Aether_Genesis', 'arena-patch.yml', null], // as deployed 2026-12-20: still fires daily although added as a one-off
+  [[7], [3], 'Aether_Genesis', 'twin-pair-sync.yml', null], // daily due-check of the weekly twin generation (2026-12-24)
+  [[7], [3], 'Aether_Reverse', 'twin-pair-sync.yml', null],
   [[15, 45], null, 'Aether_Reverse', 'aether_pulse.yml', null],
   [[20], EVERY_3H, 'Aether_Reverse', 'health-check.yml', null],
   [[20], EVERY_3H, 'Aether_Genesis', 'health-check.yml', null],
