@@ -12,8 +12,8 @@ if not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\n", raw)
 project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
 if 'version = {file = ["VERSION"]}' not in project:
     raise SystemExit("Lab package metadata must read root VERSION directly")
-if "__version__" in (ROOT / "polygon/__init__.py").read_text(encoding="utf-8"):
-    raise SystemExit("polygon must not define a duplicate product version")
+if 'parents[1] / "VERSION"' not in (ROOT / "polygon/__init__.py").read_text(encoding="utf-8"):
+    raise SystemExit("polygon runtime version must read root VERSION directly")
 ace_init = (ROOT / "cognitive/ace/__init__.py").read_text(encoding="utf-8")
 if 'parents[2] / "VERSION"' not in ace_init:
     raise SystemExit("ACE runtime version must read repository root VERSION")
