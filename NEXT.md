@@ -131,7 +131,7 @@ A Lab package is accepted only when:
 ## 9. Evidence and verification
 
 - CI evidence is the newest `Lab CI` run on the exact SHA; it is not copied here. The exam's tests are in `tests/test_siie_behavior.py`.
-- Rehearsal of 2026-12-24: exam runs `51654648507` and `51655566645` (helpful, `IMPROVED`), `51655742287` and `51655885716` (harmful, `NOT_IMPROVED`), `51656383259` (second exam refused).
+- Rehearsal of 2026-12-24: exam runs `51654648507` and `51655566645` (helpful, `IMPROVED`), `51655742287` and `51655885716` (harmful, `NOT_IMPROVED`), `51656383259` (second exam refused; such a run was still red then).
 - Keep `qualified_72h=false`: no uninterrupted window has been shown. L1–L5 stay open until their acceptance criteria are met.
 - Earlier run-by-run entries are in private `ecooorg/Aether-data/archive/superseded-docs/Aether_Lab/NEXT_2026-12-24.md`. They are history, not instructions.
 

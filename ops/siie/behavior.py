@@ -328,6 +328,9 @@ def compare(baseline: Path, candidate: Path, family: str, seed: bytes, ledger: t
     return compare_values(family, done)
 
 
+ALREADY_JUDGED = "candidate_was_already_judged"
+
+
 def manifest_tree(twin: Path) -> str:
     """Tree digest of the files a twin manifest lists, as candidates bind to it."""
     manifest = json.loads((twin / "MANIFEST.json").read_text(encoding="utf-8"))
@@ -342,7 +345,7 @@ def verdict(candidate: Path, proposal: Path, baseline: Path, seed: bytes, ledger
     if manifest_tree(baseline) != static["parent_tree_sha256"]:
         raise ValueError("baseline_is_not_the_candidate_parent")
     if judged is not None and (judged / f"{static['candidate_tree_sha256']}.json").is_file():
-        raise ValueError("candidate_was_already_judged")  # a second exam would only be a second chance
+        raise ValueError(ALREADY_JUDGED)  # a second exam would only be a second chance
     result = compare(baseline, candidate, FAMILIES[static["twin"]], seed, ledger, run)
     keys = ("twin", "task_id", "package_id", "parent_tree_sha256", "candidate_tree_sha256")
     return {"schema": "lab-siie-behavior-verdict@1", **{key: static[key] for key in keys}, **result}
@@ -375,7 +378,9 @@ def main() -> int:
         else:
             result = compare(args.baseline, args.candidate, args.family, seed, ledger)
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, SyntaxError) as error:
-        result = {"schema": "lab-siie-behavior-verdict@1", "status": "REJECTED", "reason": str(error)[:400]}
+        # a refused second exam is a correct answer, not a broken run; promotion accepts only IMPROVED
+        status = "REFUSED" if str(error) == ALREADY_JUDGED else "REJECTED"
+        result = {"schema": "lab-siie-behavior-verdict@1", "status": status, "reason": str(error)[:400]}
     result["seed"] = seed.hex()
     result["judged_at"] = datetime.now(UTC).isoformat(timespec="seconds")
     args.out.parent.mkdir(parents=True, exist_ok=True)

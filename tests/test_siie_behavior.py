@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -177,3 +178,11 @@ def test_a_broken_candidate_is_rejected_and_a_judged_one_gets_no_second_exam(tmp
     (tmp_path / "c.json").write_text("{}")
     with pytest.raises(ValueError, match="already_judged"):
         behavior.verdict(Path("new"), Path("x"), Path("base"), SEED, None, run, tmp_path)
+
+    # The run ends green, because refusing is the right answer, and its verdict cannot promote anything.
+    monkeypatch.setattr(behavior, "probe", lambda _: None)
+    out = tmp_path / "out/behavior.json"
+    arguments = ["--baseline", "base", "--candidate", "new", "--proposal", "x", "--judged", str(tmp_path)]
+    monkeypatch.setattr(sys, "argv", ["behavior.py", *arguments, "--out", str(out)])
+    assert behavior.main() == 0
+    assert json.loads(out.read_text())["status"] == "REFUSED"

@@ -49,7 +49,7 @@ A component is *better* when a one-sided sign-flip permutation test on the per-t
 
 Entry points a twin must keep: Genesis `scripts/lab_submit.solve` and `evolution.ParentSelector`; Reverse `scripts/lab_submit.choose_task` and `forecast`, and `outcome_predictor.predict`. Everything else a candidate changes counts only through them. Not covered: anything that needs a model call (Reverse's generation and critic), because the containers have no network and no keys.
 
-Verdicts are kept in `lab/siie-verdicts/` of Aether-data, one per candidate tree. A tree that was judged once is refused a second exam.
+Verdicts are kept in `lab/siie-verdicts/` of Aether-data, one per candidate tree. A tree that was judged once is refused a second exam: the run ends green with the status `REFUSED`, which promotes nothing.
 
 ## First controlled run
 
