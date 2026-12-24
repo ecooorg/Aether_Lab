@@ -1,61 +1,177 @@
+"""The evolution exam: isolation, honest scoring outside the measured code, and the decision rule."""
+
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ops" / "siie"))
 import behavior  # noqa: E402
+import exam_tasks  # noqa: E402
 
-anchor = behavior.anchor
-
-PREDICTOR = """
-def predict(history, target, metric_id):
-    {body}
-"""
+SEED = b"s" * 32
+ROOT = Path(__file__).resolve().parents[1]
 
 
-def _score(tmp_path: Path, body: str) -> dict:
-    package = tmp_path / "aether/core"
-    package.mkdir(parents=True, exist_ok=True)
-    (package / "outcome_predictor.py").write_text(PREDICTOR.format(body=body))
-    command = [sys.executable, "-I", "-B", str(behavior.HERE / "behavior_child.py"), str(tmp_path)]
-    return behavior.score(command, "reverse", anchor.reverse_tasks(anchor.DEV_SEED, "t", 0, 2))
+def local(script: str, tree: Path | None = None) -> behavior.Session:
+    return behavior.Session([sys.executable, "-I", "-B", str(behavior.HERE / script)] + ([str(tree)] if tree else []))
 
 
-def test_the_container_gets_no_network_and_no_write_access(tmp_path: Path):
-    command = behavior.container(tmp_path, behavior.HERE / "behavior_child.py", "n")
-    text = " ".join(command)
-    for flag in ("--network none", "--read-only", "--cap-drop ALL", "--user 65534:65534"):
-        assert flag in text
-    assert "-e" not in command and ":ro" in command[command.index("-v") + 1]
+def reverse_tree(tmp_path: Path, predict: str = "", choose: str = "return sorted(tasks)[0]") -> Path:
+    core = tmp_path / "aether/core"
+    core.mkdir(parents=True, exist_ok=True)
+    (tmp_path / "scripts").mkdir(exist_ok=True)
+    predict = predict or 'return {"p_validated": 0.3, "expected_fitness": 0.3}'
+    (core / "outcome_predictor.py").write_text(f"def predict(history, target, metric_id):\n    {predict}\n")
+    (tmp_path / "scripts/lab_submit.py").write_text(
+        f"def choose_task(tasks, records, rng, skip=frozenset()):\n    {choose}\n\n"
+        "def forecast(records, task_id, tasks=None):\n    return 0.5\n"
+    )
+    return tmp_path
 
 
-def test_scoring_happens_outside_the_measured_code(tmp_path: Path):
-    honest = _score(tmp_path, 'return {"p_validated": 0.3, "expected_fitness": 0.3}')
-    assert honest["ok"] and honest["tasks"] == 2
-    # A forged report cannot raise the score: only predictions are read.
-    forged = _score(tmp_path, 'return {"p_validated": 0.3, "expected_fitness": 0.3, "score": 99}')
-    assert forged["score"] == honest["score"]
+def genesis_tree(tmp_path: Path, body: str) -> Path:
+    (tmp_path / "scripts").mkdir(exist_ok=True)
+    (tmp_path / "scripts/lab_submit.py").write_text(f"def solve(task, limit=3):\n    {body}\n")
+    return tmp_path
+
+
+def archives(tree: Path) -> list[float]:
+    with local("behavior_child.py", tree) as agent:
+        agent.tell({"family": "reverse"})
+        return behavior.archive_values(agent, SEED, "screen", 2)
+
+
+def solves(tree: Path) -> list[float]:
+    with local("behavior_child.py", tree) as agent, local("judge_child.py") as judge:
+        agent.tell({"family": "genesis"})
+        return behavior.solve_values(agent, judge, SEED, "screen", "composed", 4)
+
+
+def test_containers_get_no_network_no_write_access_and_no_environment(tmp_path: Path):
+    for command in (
+        behavior.container(behavior.HERE / "behavior_child.py", "n", tmp_path),
+        behavior.container(behavior.HERE / "judge_child.py", "n"),
+    ):
+        text = " ".join(command)
+        for flag in ("--network none", "--read-only", "--cap-drop ALL", "--user 65534:65534", "no-new-privileges"):
+            assert flag in text
+        mounts = [command[i + 1] for i, part in enumerate(command) if part == "-v"]
+        assert "-e" not in command and all(mount.endswith(":ro") for mount in mounts)
+
+
+def test_the_steps_that_run_candidates_hold_no_secret():
+    text = (ROOT / ".github/workflows/siie-behavior-evaluate.yml").read_text()
+    for step in text.split("      - name: "):
+        if "ops/siie/behavior.py" in step:
+            assert "secrets." not in step
+
+
+def test_a_forged_report_changes_nothing_and_nonsense_is_a_failure(tmp_path: Path):
+    honest = archives(reverse_tree(tmp_path))
+    forged = archives(reverse_tree(tmp_path, 'return {"p_validated": 0.3, "expected_fitness": 0.3, "score": 99}'))
+    assert honest == forged and len(honest) == 2
+    with pytest.raises(behavior.Broken):
+        archives(reverse_tree(tmp_path, 'return {"p_validated": 7, "expected_fitness": 0.2}'))
 
 
 def test_the_measured_code_never_holds_the_outcome_it_predicts(tmp_path: Path):
-    # History must end before the attempt being predicted: attempt numbers are consecutive.
-    body = 'assert [row["attempt_count"] for row in history] == list(range(len(history)))\n' \
-           '    return {"p_validated": 0.5, "expected_fitness": 0.2}'
-    assert _score(tmp_path, body)["ok"]
+    body = (
+        'assert [row["attempt_count"] for row in history] == list(range(len(history)))\n'
+        '    return {"p_validated": 0.5, "expected_fitness": 0.2}'
+    )
+    assert archives(reverse_tree(tmp_path, body))
 
 
-def test_impossible_prediction_is_a_failure(tmp_path: Path):
-    assert not _score(tmp_path, 'return {"p_validated": 7, "expected_fitness": 0.2}')["ok"]
+def test_only_correct_programs_score_and_the_first_place_counts_most(tmp_path: Path):
+    wrong = 'def " + task["function"] + "(values):\\n    return 12345\\n'
+    assert solves(genesis_tree(tmp_path, f'return ["{wrong}"]')) == [0.0] * 4
+    item = exam_tasks.solve_task(SEED, "screen", "composed", 0)
+    assert "answers" not in item["public"] and len(item["public"]["examples"]) == exam_tasks.EXAMPLES
 
 
-def test_improved_needs_a_gain_on_both_task_sets(tmp_path: Path):
-    def run(scores: dict):
-        return lambda tree, family, seed, stream: {"ok": True, "score": scores[(tree.name, stream)]}
+def test_a_submitted_program_that_breaks_the_rules_or_never_ends_scores_nothing(tmp_path: Path, monkeypatch):
+    head = 'def " + task["function"] + "(values):\\n    '
+    assert solves(genesis_tree(tmp_path, f'return ["{head}import os\\n    return 1\\n", 5, None]')) == [0.0] * 4
+    with local("judge_child.py") as judge:
+        slow = judge.ask(
+            {"source": "def f(values):\n    while True:\n        pass\n", "function": "f", "inputs": [[1]]}
+        )
+        fine = judge.ask(
+            {"source": "def f(values):\n    return sum(values)\n", "function": "f", "inputs": [[1, 2], []]}
+        )
+    assert "error" in slow and fine == {"outputs": [3, 0]}
 
-    base = {("base", stream): 0.0 for stream in behavior.STREAMS}
-    both = {**base, **{("new", stream): 0.1 for stream in behavior.STREAMS}}
-    one = {**both, ("new", behavior.STREAMS[1]): 0.0}
-    for scores, status in ((both, "IMPROVED"), (one, "NOT_IMPROVED")):
-        result = behavior.compare(Path("base"), Path("new"), "reverse", b"s", 0.01, run(scores))
-        assert result["status"] == status
+
+def test_task_choice_is_worth_its_new_accepted_answers(tmp_path: Path):
+    def play(choose: str) -> list[float]:
+        with local("behavior_child.py", reverse_tree(tmp_path, choose=choose)) as agent:
+            agent.tell({"family": "reverse"})
+            return behavior.choice_values(agent, SEED, "screen", 6)
+
+    stuck, spread = play("return sorted(tasks)[0]"), play("return rng.choice(sorted(tasks))")
+    assert sum(spread) > sum(stuck) and play("return None") == [0.0] * 6
+    with pytest.raises(behavior.Broken):
+        play("return 'invented'")
+
+
+def test_every_run_draws_other_tasks_and_both_trees_get_the_same():
+    def text(seed: bytes, stage: str) -> list[str]:
+        return [exam_tasks.solve_task(seed, stage, "composed", i)["public"]["description"] for i in range(6)]
+
+    assert text(SEED, "screen") == text(SEED, "screen")
+    assert len({tuple(text(seed, stage)) for seed in (SEED, b"t" * 32) for stage in behavior.STAGES}) == 4
+
+
+def values(gains: dict[str, list[float]]) -> dict[str, tuple[dict, dict]]:
+    base = {name: [0.0] * len(rows) for name, rows in gains.items()}
+    return {stage: (base, gains) for stage in behavior.STAGES}
+
+
+def test_the_decision_needs_a_clear_gain_and_no_clear_loss():
+    good, flat, bad = [0.5] * 10, [0.0] * 10, [-0.5] * 10
+
+    def status(**gains: list[float]) -> str:
+        return behavior.compare_values(
+            "genesis", values({"families": flat, "composed": flat, "parents": flat, **gains})
+        )["status"]
+
+    assert status() == "NOT_IMPROVED"
+    assert status(composed=good) == "IMPROVED"
+    assert status(composed=good, parents=bad) == "NOT_IMPROVED"
+    assert status(composed=[0.5, 0.5, 0.5] + [0.0] * 7) == "NOT_IMPROVED"  # three lucky tasks prove nothing
+    assert status(parents=[0.0001] * 200) == "NOT_IMPROVED"  # certain, but too small to matter
+    one_stage = {**values({"composed": good}), "confirm": ({"composed": flat}, {"composed": flat})}
+    assert behavior.compare_values("genesis", one_stage)["status"] == "NOT_IMPROVED"
+
+
+def test_flip_p_is_exact_for_small_and_right_for_large_samples():
+    assert behavior.flip_p([]) == behavior.flip_p([0.0, -1.0]) == 1.0
+    assert behavior.flip_p([1.0] * 6) == 1 / 64
+    assert behavior.flip_p([1.0] * 40) < 0.001 and 0.3 < behavior.flip_p([1.0, -1.0] * 20 + [1.0]) < 0.6
+
+
+def test_a_broken_candidate_is_rejected_and_a_judged_one_gets_no_second_exam(tmp_path: Path, monkeypatch):
+    def run(tree: Path, *_: object) -> dict:
+        if tree.name == "new":
+            raise behavior.Broken("no_answer")
+        return {"parents": [0.0]}
+
+    assert behavior.compare(Path("base"), Path("new"), "genesis", SEED, None, run)["status"] == "REJECTED"
+    monkeypatch.setattr(
+        behavior,
+        "validate",
+        lambda *_: {
+            "twin": "twin_genesis",
+            "parent_tree_sha256": "p",
+            "candidate_tree_sha256": "c",
+            "task_id": "t",
+            "package_id": "k",
+        },
+    )
+    monkeypatch.setattr(behavior, "manifest_tree", lambda _: "p")
+    (tmp_path / "c.json").write_text("{}")
+    with pytest.raises(ValueError, match="already_judged"):
+        behavior.verdict(Path("new"), Path("x"), Path("base"), SEED, None, run, tmp_path)

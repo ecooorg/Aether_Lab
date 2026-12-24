@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      BEHAVIOR_IMAGE: python:3.12-slim
+      BEHAVIOR_IMAGE: siie-exam
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -52,8 +52,16 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
-      - name: Fetch the container image
-        run: docker pull -q "$BEHAVIOR_IMAGE" && docker image inspect "$BEHAVIOR_IMAGE" --format '{{index .RepoDigests 0}}'
+      - name: Build the exam image (Python plus the parent's pinned packages, before any candidate is here)
+        run: |
+          printf 'FROM python:3.12-slim\nCOPY requirements.lock /requirements.lock\nRUN pip install --no-cache-dir -q -r /requirements.lock\n' \
+            | docker build -q -t "$BEHAVIOR_IMAGE" -f - reverse/aether
+      - name: Read Reverse's real history and the earlier verdicts (the only step with a data token)
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: |
+          python ops/store.py get lab-ledger ledger
+          python ops/store.py get siie-verdicts judged
       - name: Download the candidate artifact
         if: ${{ inputs.executor != '' }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -67,7 +75,6 @@ jobs:
         if: ${{ inputs.executor != '' }}
         env:
           EXECUTOR: ${{ inputs.executor }}
-          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
         run: |
           set -euo pipefail
           root=$(dirname "$(find intake -name MANIFEST.json -print -quit)")
@@ -76,25 +83,23 @@ jobs:
           case "$twin" in twin_genesis|twin_revers) ;; *) exit 1 ;; esac
           chmod -R a+rX "$root"
           python ops/siie/behavior.py --baseline "$EXECUTOR/$twin" --candidate "$root" \
-            --proposal "$proposal" --out verdicts/behavior.json
+            --proposal "$proposal" --ledger ledger --judged judged --out verdicts/behavior.json
       - name: Compare every twin with its parent
         if: ${{ inputs.executor == '' }}
-        env:
-          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
         run: |
           set -euo pipefail
           for executor in genesis reverse; do
             python ops/siie/behavior.py --family genesis --baseline genesis \
               --candidate "$executor/twin_genesis" --out "verdicts/${executor}__twin_genesis.json"
             python ops/siie/behavior.py --family reverse --baseline reverse \
-              --candidate "$executor/twin_revers" --out "verdicts/${executor}__twin_revers.json"
+              --candidate "$executor/twin_revers" --ledger ledger --out "verdicts/${executor}__twin_revers.json"
           done
       - name: Report the verdicts as annotations
         if: always()
         run: |
           for file in verdicts/*.json; do
             [ -f "$file" ] || continue
-            echo "::notice title=$(basename "$file" .json)::$(jq -c '{status, reason, threshold, gain: (.streams // {} | map_values(.gain))}' "$file")"
+            echo "::notice title=$(basename "$file" .json)::$(jq -c '{status, reason, failed, components: (.components // {} | map_values({verdict, gain: (.stages | map_values(.gain * 10000 | round / 10000))}))}' "$file")"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -102,3 +107,31 @@ jobs:
           path: verdicts/
           if-no-files-found: error
           retention-days: 90
+
+  record:
+    # never executes candidate code: keeps one verdict per candidate tree, so nobody gets a second chance
+    needs: evaluate
+    if: ${{ inputs.executor != '' && needs.evaluate.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: siie-behavior-${{ github.run_id }}
+          path: verdicts
+      - name: Store the verdict in Aether-data
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: |
+          tree=$(jq -r 'select(.status == "IMPROVED" or .status == "NOT_IMPROVED") | .candidate_tree_sha256' verdicts/behavior.json)
+          [[ "$tree" =~ ^[0-9a-f]{64}$ ]] || { echo "no verdict to keep"; exit 0; }
+          for attempt in 1 2 3 4; do
+            python ops/store.py get siie-verdicts store
+            jq --arg run "$GITHUB_RUN_ID" '. + {lab_run_id: $run}' verdicts/behavior.json > "store/$tree.json"
+            if python ops/store.py put siie-verdicts store "exam verdict ${GITHUB_RUN_ID}"; then exit 0; fi
+            sleep $((attempt * 5))
+          done
+          exit 1

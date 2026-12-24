@@ -31,6 +31,25 @@ A lane is identified by executor, target twin, package ID, task ID, parent tree 
 7. Behavioral evaluation must use an isolated environment with no secrets, no write access to agent repositories, bounded resources and a fresh hidden task stream. Candidate code MUST NOT run in the Lab control process.
 8. Lab records measurements, failures, baseline/candidate digests and verdict in private Aether-data. A rejected or inconclusive candidate is not applied.
 
+## The behavior exam (`agent-exam-v2`)
+
+`ops/siie/behavior.py`, workflow `siie-behavior-evaluate.yml`. The candidate and the twin it started from sit the same exam at the same time, each in its own container. The seed is drawn when the run starts and published in the verdict, so no task is ever used twice.
+
+| Agent | Component | What one task is worth |
+|---|---|---|
+| Genesis | `families`: list problems of the Lab's families with new parameters | 1, 1/2 or 1/3 for the place of the first correct program among three |
+| Genesis | `composed`: list problems composed at random from a small grammar | the same |
+| Genesis | `parents`: choosing a parent from a population | the hidden value of the chosen parent |
+| Reverse | `choice`: picking 60 tasks in a simulated Lab with late verdicts | share of submissions that were accepted and new |
+| Reverse | `archives`: predicting outcomes in synthetic archives | minus the forecast error |
+| Reverse | `history`: predicting Reverse's own real submissions in time order | minus the Brier score of ten consecutive records |
+
+A component is *better* when a one-sided sign-flip permutation test on the per-task differences passes, and the mean gain reaches the component's minimum, on two independent task sets (`screen`, then `confirm`). It is *worse* when the opposite test gives p <= 0.05 on either set. `IMPROVED` needs one better component and no worse one. Equal behavior gives exactly zero difference. The real history is the only material that repeats, so it needs p <= 0.005.
+
+Entry points a twin must keep: Genesis `scripts/lab_submit.solve` and `evolution.ParentSelector`; Reverse `scripts/lab_submit.choose_task` and `forecast`, and `outcome_predictor.predict`. Everything else a candidate changes counts only through them. Not covered: anything that needs a model call (Reverse's generation and critic), because the containers have no network and no keys.
+
+Verdicts are kept in `lab/siie-verdicts/` of Aether-data, one per candidate tree. A tree that was judged once is refused a second exam.
+
 ## First controlled run
 
 The first run is a four-lane canary, not a 200-task batch. Each lane must have one unique task ID and its own immutable artifact. The initial Lab gate is structural/static and does not execute candidate code. A lane with missing artifact, stale parent digest, mismatched twin identity, unsafe path, syntax/format failure or digest mismatch is rejected fail-closed.

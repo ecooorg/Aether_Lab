@@ -1,7 +1,11 @@
-"""Behavior verdict for a twin candidate, and the twin-against-parent comparison.
+"""Evolution exam: does a twin candidate do its agent's work better than the twin it started from?
 
-Owner decision 2026-12-24: candidate code may be executed for this evaluation only, inside a disposable
-container without network, secrets or write access. All scoring happens here, outside the container.
+Owner decision 2026-12-24: candidate code may be executed for this evaluation only, inside disposable containers
+without network, secrets or write access. All scoring happens here, outside the containers.
+
+Every run draws new hidden tasks (``exam_tasks``), so a candidate cannot be tuned to them and repeating the exam is a
+new exam. Both trees get the same tasks; only the per-task differences count. A component is better when a sign-flip
+permutation test says so on two independent task sets; one component must be better and none worse.
 """
 from __future__ import annotations
 
@@ -11,150 +15,317 @@ import hashlib
 import json
 import math
 import os
+import random
 import statistics
 import subprocess
 import sys
 import threading
 import uuid
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parent / "arena")]
-import anchor  # noqa: E402
+sys.path[:0] = [str(HERE)]
+import exam_tasks  # noqa: E402
 from evaluate_candidate import tree_digest, validate  # noqa: E402
 
+from polygon import tasks as lab_tasks  # noqa: E402
+
+EXAM_VERSION = "agent-exam-v2"
 IMAGE = os.environ.get("BEHAVIOR_IMAGE", "python:3.12-slim")
-STREAMS = ("postcheck-anchor", "postcheck-fresh")
+STAGES = ("screen", "confirm")
 FAMILIES = {"twin_genesis": "genesis", "twin_revers": "reverse"}
-TASKS = {"genesis": 24, "reverse": 160}
-NOISE_KEY = {"genesis": "aa_noise_genesis", "reverse": "aa_noise"}
-TIMEOUT_SECONDS = 600
-MAX_LINE = 4096
+# component -> (tasks per stage, smallest mean gain worth having, one-sided p for "better")
+COMPONENTS = {
+    "genesis": {"families": (40, 0.02, 0.02), "composed": (40, 0.02, 0.02), "parents": (200, 0.003, 0.02)},
+    # the real history is not new in every run, so it must convince more clearly
+    "reverse": {"choice": (40, 0.01, 0.02), "archives": (120, 0.002, 0.02), "history": (0, 0.005, 0.005)},
+}
+WORSE_P = 0.05
+FLIPS = 20000
+BLOCK = 10  # consecutive real records averaged into one paired value
+TIMEOUT_SECONDS = 1200
+MAX_LINE = 65536
 
 
-def container(tree: Path, script: Path, name: str) -> list[str]:
+class Broken(RuntimeError):
+    """The measured tree failed to answer or answered nonsense."""
+
+
+def container(script: Path, name: str, tree: Path | None = None) -> list[str]:
+    mounts = ["-v", f"{script.resolve()}:/run.py:ro"]
+    if tree is not None:
+        mounts += ["-v", f"{tree.resolve()}:/tree:ro"]
     return [
         "docker", "run", "--rm", "-i", "--name", name, "--network", "none", "--read-only",
         "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", "65534:65534",
         "--pids-limit", "64", "--memory", "768m", "--memory-swap", "768m", "--cpus", "1",
-        "--ipc", "none", "--log-driver", "none",
-        "-v", f"{tree.resolve()}:/tree:ro", "-v", f"{script.resolve()}:/run.py:ro",
-        IMAGE, "python", "-I", "-B", "/run.py",
+        "--ipc", "none", "--log-driver", "none", *mounts, IMAGE, "python", "-I", "-B", "/run.py",
     ]
 
 
 def probe(tree: Path) -> None:
-    command = container(tree, HERE / "behavior_probe.py", f"probe-{uuid.uuid4().hex}")
+    command = container(HERE / "behavior_probe.py", f"probe-{uuid.uuid4().hex}", tree)
     done = subprocess.run(command, check=False, capture_output=True, text=True, timeout=300)
     if done.returncode != 0 or done.stdout.strip() != "isolated":
         raise RuntimeError(f"isolation_probe_failed:{done.stdout.strip()[:300]}{done.stderr[-300:]}")
 
 
-def _score(ask: Callable[[dict], None], answer: Callable[[], dict], family: str, task: dict) -> float:
-    """Gain over the fixed baseline on one task; raises on any broken or missing answer."""
-    if family == "genesis":
-        population = task["population"]
-        ask({"population": population})
-        chosen = answer()["chosen"]
-        if type(chosen) is not int or not 0 <= chosen < len(population):
-            raise ValueError("choice_out_of_range")
-        base = max(range(len(population)), key=lambda k: (population[k]["quality"], k))
-        return task["hidden_value"][chosen] - task["hidden_value"][base]
-    ask({"reset": True})
-    model_brier = base_brier = model_mae = base_mae = 0.0
-    before: list[dict] = []
-    for item in task["history"]:
-        if before:
-            features = item["features"]
-            ask({"ask": [features["target"], features["metric_id"]]})
-            made = answer()
-            p, fit = float(made["p"]), float(made["fitness"])
-            if not (math.isfinite(p) and math.isfinite(fit) and 0 <= p <= 1 and 0 <= fit <= 1):
-                raise ValueError("prediction_out_of_range")
-            actual = 1.0 if item["status"] == "test_validated" else 0.0
-            rate = (sum(row["status"] == "test_validated" for row in before) + 1.0) / (len(before) + 2.0)
-            mean = sum(float(row["features"]["fitness"]) for row in before) / len(before)
-            model_brier += (p - actual) ** 2
-            base_brier += (rate - actual) ** 2
-            model_mae += abs(fit - float(features["fitness"]))
-            base_mae += abs(mean - float(features["fitness"]))
-        ask({"seen": item})
-        before.append(item)
-    count = len(before) - 1
-    return (base_brier - model_brier + base_mae - model_mae) / count
+class Session:
+    """A line protocol with one contained process."""
 
+    def __init__(self, command: list[str], kill: list[str] | None = None):
+        self.process = subprocess.Popen(
+            command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            text=True, env={"PATH": os.environ.get("PATH", "/usr/bin:/bin")},
+        )
+        self.kill = kill
+        self.timer = threading.Timer(TIMEOUT_SECONDS, self.stop)
+        self.timer.start()
 
-def score(command: list[str], family: str, tasks: list[dict], kill: list[str] | None = None) -> dict:
-    """Mean gain over the tasks for the tree served by `command`."""
-    process = subprocess.Popen(
-        command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-        text=True, env={"PATH": os.environ.get("PATH", "/usr/bin:/bin")},
-    )
+    def stop(self) -> None:
+        if self.kill:
+            subprocess.run(self.kill, check=False, capture_output=True)
+        self.process.kill()
 
-    def stop() -> None:
-        if kill:
-            subprocess.run(kill, check=False, capture_output=True)
-        process.kill()
+    def tell(self, message: dict) -> None:
+        try:
+            self.process.stdin.write(json.dumps(message) + "\n")
+        except (OSError, ValueError) as error:
+            raise Broken("process_ended") from error
 
-    def ask(message: dict) -> None:
-        process.stdin.write(json.dumps(message) + "\n")
-
-    def answer() -> dict:
-        process.stdin.flush()
-        line = process.stdout.readline(MAX_LINE)
-        if not line.endswith("\n"):
-            raise RuntimeError("no_answer")
-        made = json.loads(line)
-        if "error" in made:
-            raise ValueError(str(made["error"])[:200])
+    def ask(self, message: dict) -> dict:
+        self.tell(message)
+        try:
+            self.process.stdin.flush()
+            line = self.process.stdout.readline(MAX_LINE)
+            made = json.loads(line) if line.endswith("\n") else None
+        except (OSError, ValueError) as error:
+            raise Broken("no_answer") from error
+        if not isinstance(made, dict):
+            raise Broken("no_answer")
         return made
 
-    timer = threading.Timer(TIMEOUT_SECONDS, stop)
-    timer.start()
-    gains: list[float] = []
-    try:
-        ask({"family": family})
-        for task in tasks:
-            gains.append(_score(ask, answer, family, task))
-    except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
-        return {"ok": False, "error": f"{type(error).__name__}: {error}"[:300]}
-    finally:
-        timer.cancel()
-        stop()
-        process.wait()
-        for stream_ in (process.stdin, process.stdout):
+    def __enter__(self) -> Session:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.timer.cancel()
+        self.stop()
+        self.process.wait()
+        for stream in (self.process.stdin, self.process.stdout):
             with contextlib.suppress(OSError):
-                stream_.close()
-    return {"ok": True, "score": statistics.fmean(gains), "tasks": len(gains)}
+                stream.close()
 
 
-def measure(tree: Path, family: str, seed: bytes, stream: str) -> dict:
-    make = anchor.genesis_tasks if family == "genesis" else anchor.reverse_tasks
+def contained(script: str, tree: Path | None = None) -> Session:
     name = f"behavior-{uuid.uuid4().hex}"
-    return score(
-        container(tree, HERE / "behavior_child.py", name), family,
-        make(seed, stream, 0, TASKS[family]), ["docker", "kill", name],
-    )
+    return Session(container(HERE / script, name, tree), ["docker", "kill", name])
 
 
-def compare(
-    baseline: Path, candidate: Path, family: str, seed: bytes, noise: float,
-    run: Callable[[Path, str, bytes, str], dict] = measure,
-) -> dict:
-    """IMPROVED only if the gain clears twice the A/A noise on both task sets."""
-    threshold = 2.0 * noise
-    streams = {}
-    for stream in STREAMS:
-        base, new = run(baseline, family, seed, stream), run(candidate, family, seed, stream)
-        if not (base["ok"] and new["ok"]):
-            return {"status": "REJECTED", "reason": "evaluation_failed", "baseline": base, "candidate": new}
-        streams[stream] = {"baseline": base["score"], "candidate": new["score"], "gain": new["score"] - base["score"]}
-    better = all(row["gain"] > threshold for row in streams.values())
+def _value(answer: dict, key: str) -> object:
+    if "error" in answer or key not in answer:
+        raise Broken(str(answer.get("error", f"missing_{key}"))[:200])
+    return answer[key]
+
+
+def _chance(answer: dict, key: str) -> float:
+    value = _value(answer, key)
+    if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 1:
+        raise Broken("prediction_out_of_range")
+    return float(value)
+
+
+# ---------------------------------------------------------------- one value per task, higher is better
+
+
+def solve_values(agent: Session, judge: Session, seed: bytes, stage: str, kind: str, count: int) -> list[float]:
+    """1, 1/2 or 1/3 for the place of the first correct program among the three offered, else 0."""
+    values = []
+    for index in range(count):
+        item = exam_tasks.solve_task(seed, stage, kind, index)
+        sources = _value(agent.ask({"solve": item["public"]}), "sources")
+        if not isinstance(sources, list):
+            raise Broken("sources_not_a_list")
+        value = 0.0
+        for place, source in enumerate(sources[:3], start=1):
+            try:
+                lab_tasks.check_source(source, item["task"])
+            except (lab_tasks.PolicyError, TypeError, AttributeError, RecursionError):
+                continue
+            made = judge.ask({"source": source, "function": item["task"].function, "inputs": item["inputs"]})
+            if made.get("outputs") == item["answers"]:
+                value = 1.0 / place
+                break
+        values.append(value)
+    return values
+
+
+def parent_values(agent: Session, seed: bytes, stage: str, count: int) -> list[float]:
+    values = []
+    for task in exam_tasks.populations(seed, stage, count):
+        chosen = _value(agent.ask({"population": task["population"]}), "chosen")
+        if type(chosen) is not int or not 0 <= chosen < len(task["population"]):
+            raise Broken("choice_out_of_range")
+        values.append(task["hidden_value"][chosen])
+    return values
+
+
+def archive_values(agent: Session, seed: bytes, stage: str, count: int) -> list[float]:
+    values = []
+    for task in exam_tasks.archives(seed, stage, count):
+        agent.tell({"reset": True})
+        loss, asked = 0.0, 0
+        for item in task["history"]:
+            if asked or item is not task["history"][0]:
+                features = item["features"]
+                made = agent.ask({"ask": [features["target"], features["metric_id"]]})
+                actual = 1.0 if item["status"] == "test_validated" else 0.0
+                loss += (_chance(made, "p") - actual) ** 2 + abs(_chance(made, "fitness") - features["fitness"])
+                asked += 1
+            agent.tell({"seen": item})
+        values.append(-loss / asked)
+    return values
+
+
+def world_record(task_id: str, number: int, accepted: bool | None, novel: bool, when: datetime) -> dict:
+    verdict = "pending" if accepted is None else "accepted" if accepted else "rejected"
     return {
-        "status": "IMPROVED" if better else "NOT_IMPROVED",
-        "family": family, "threshold": threshold, "anchor": anchor.ANCHOR_VERSION, "streams": streams,
+        "id": f"w{number}", "project": {"id": "aether_reverse"}, "task": {"id": task_id}, "verdict": verdict,
+        "novel": novel, "reasons": [] if accepted else ["correctness: 1 hidden inputs differ"],
+        "created_at": when.strftime("%Y-%m-%dT%H:%M:%SZ"), "candidate": {"sha256": f"{number:064d}"},
+        "prediction": {"p_accept": 0.5}, "generator": {"cost": {"tokens": 1500}},
     }
+
+
+def choice_values(agent: Session, seed: bytes, stage: str, count: int) -> list[float]:
+    """Share of submissions that were accepted and new, when the twin picks every task."""
+    values, start = [], datetime.now(UTC) - timedelta(hours=exam_tasks.World.BATCHES)
+    for index in range(count):
+        world = exam_tasks.World(seed, stage, index)
+        agent.tell({"world": world.tasks})
+        judged: list[dict] = []
+        waiting: list[dict] = []
+        worth = number = 0
+        for batch in range(world.BATCHES):
+            sent: list[dict] = []
+            when = start + timedelta(hours=batch)
+            for _ in range(world.BATCH):
+                number += 1
+                open_rows = [{**row, "verdict": "pending", "novel": False, "reasons": []} for row in waiting + sent]
+                made = agent.ask({"choose": judged + open_rows, "seed": index * 1000 + number})
+                task_id = _value(made, "task")
+                if task_id is None:  # an idle slot is worth nothing, but is not a failure
+                    world.rng.random(), world.rng.random()
+                    continue
+                if task_id not in world.tasks:
+                    raise Broken("unknown_task")
+                accepted, novel = world.judge(task_id)
+                worth += novel
+                sent.append(world_record(task_id, number, accepted, novel, when))
+            judged, waiting = judged + waiting, sent
+        values.append(worth / (world.BATCHES * world.BATCH))
+    return values
+
+
+def history_values(agent: Session, ledger: tuple[dict, list[dict]], half: int) -> list[float]:
+    """Forecast quality on Reverse's own real submissions in time order; the two stages take alternate blocks."""
+    offered, records = ledger
+    agent.tell({"world": offered})
+    losses = []
+    for record in records:
+        actual = 1.0 if record["verdict"] == "accepted" else 0.0
+        losses.append((_chance(agent.ask({"forecast": record["task"]["id"]}), "p") - actual) ** 2)
+        agent.tell({"record": record})
+    blocks = [losses[i : i + BLOCK] for i in range(0, len(losses) - BLOCK + 1, BLOCK)]
+    return [-statistics.fmean(block) for block in blocks[half::2]]
+
+
+def measure(tree: Path, family: str, seed: bytes, stage: str, ledger: tuple[dict, list[dict]] | None = None,
+            open_session: Callable[..., Session] = contained) -> dict[str, list[float]]:
+    sizes = {name: row[0] for name, row in COMPONENTS[family].items()}
+    with open_session("behavior_child.py", tree) as agent:
+        agent.tell({"family": family})
+        if family == "genesis":
+            with open_session("judge_child.py") as judge:
+                return {
+                    "families": solve_values(agent, judge, seed, stage, "families", sizes["families"]),
+                    "composed": solve_values(agent, judge, seed, stage, "composed", sizes["composed"]),
+                    "parents": parent_values(agent, seed, stage, sizes["parents"]),
+                }
+        made = {
+            "choice": choice_values(agent, seed, stage, sizes["choice"]),
+            "archives": archive_values(agent, seed, stage, sizes["archives"]),
+        }
+        if ledger is not None:
+            made["history"] = history_values(agent, ledger, STAGES.index(stage))
+        return made
+
+
+# ---------------------------------------------------------------- the decision
+
+
+def flip_p(differences: list[float], seed: int = 1) -> float:
+    """One-sided p of a mean this high if every difference were as likely negative; 1 when nothing differs."""
+    moved = [d for d in differences if d]
+    total = math.fsum(moved)
+    if not moved or total <= 0:
+        return 1.0
+    if len(moved) <= 14:
+        sums = [0.0]
+        for d in moved:
+            sums = [s + e for s in sums for e in (d, -d)]
+        return sum(s >= total - 1e-12 for s in sums) / len(sums)
+    rng = random.Random(seed)
+    hits = sum(math.fsum(d if rng.random() < 0.5 else -d for d in moved) >= total - 1e-12 for _ in range(FLIPS))
+    return (hits + 1) / (FLIPS + 1)
+
+
+def compare_values(family: str, stages: dict[str, tuple[dict, dict]]) -> dict:
+    """The verdict from per-task values: {stage: (baseline, candidate)}."""
+    components: dict[str, dict] = {}
+    for name, (_, smallest, level) in COMPONENTS[family].items():
+        rows = {}
+        for stage, (base, new) in stages.items():
+            if name not in base or name not in new:
+                continue
+            gains = [n - b for b, n in zip(base[name], new[name], strict=True)]
+            rows[stage] = {
+                "tasks": len(gains), "baseline": statistics.fmean(base[name]), "candidate": statistics.fmean(new[name]),
+                "gain": statistics.fmean(gains), "p_better": flip_p(gains), "p_worse": flip_p([-g for g in gains]),
+            }
+        if not rows:
+            continue
+        better = len(rows) == len(STAGES) and all(
+            r["p_better"] <= level and r["gain"] >= smallest for r in rows.values())
+        worse = any(r["p_worse"] <= WORSE_P for r in rows.values())
+        components[name] = {"verdict": "better" if better else "worse" if worse else "same", "stages": rows}
+    verdicts = {row["verdict"] for row in components.values()}
+    status = "IMPROVED" if "better" in verdicts and "worse" not in verdicts else "NOT_IMPROVED"
+    return {"status": status, "family": family, "exam": EXAM_VERSION, "components": components}
+
+
+def compare(baseline: Path, candidate: Path, family: str, seed: bytes, ledger: tuple | None = None,
+            run: Callable[..., dict[str, list[float]]] = measure) -> dict:
+    """Both trees sit the same exam at the same time. The second stage is skipped when the first shows no gain."""
+    done: dict[str, tuple[dict, dict]] = {}
+    for stage in STAGES:
+        with ThreadPoolExecutor(2) as pool:
+            jobs = {name: pool.submit(run, tree, family, seed, stage, ledger)
+                    for name, tree in (("baseline", baseline), ("candidate", candidate))}
+        failed = {name: str(job.exception())[:300] for name, job in jobs.items() if job.exception()}
+        if failed:
+            return {"status": "REJECTED", "reason": "evaluation_failed", "failed": failed, "exam": EXAM_VERSION}
+        done[stage] = (jobs["baseline"].result(), jobs["candidate"].result())
+        rows = compare_values(family, done)["components"].values()
+        levels = {name: row[2] for name, row in COMPONENTS[family].items()}
+        if stage == STAGES[0] and not any(
+            row["stages"][stage]["p_better"] <= max(levels.values()) for row in rows
+        ):
+            break
+    return compare_values(family, done)
 
 
 def manifest_tree(twin: Path) -> str:
@@ -165,14 +336,24 @@ def manifest_tree(twin: Path) -> str:
     })
 
 
-def verdict(candidate: Path, proposal: Path, baseline: Path, seed: bytes, noise: float,
-            run: Callable[[Path, str, bytes, str], dict] = measure) -> dict:
+def verdict(candidate: Path, proposal: Path, baseline: Path, seed: bytes, ledger: tuple | None = None,
+            run: Callable[..., dict[str, list[float]]] = measure, judged: Path | None = None) -> dict:
     static = validate(candidate, proposal)  # nothing runs unless the static checks pass
     if manifest_tree(baseline) != static["parent_tree_sha256"]:
         raise ValueError("baseline_is_not_the_candidate_parent")
-    result = compare(baseline, candidate, FAMILIES[static["twin"]], seed, noise, run)
+    if judged is not None and (judged / f"{static['candidate_tree_sha256']}.json").is_file():
+        raise ValueError("candidate_was_already_judged")  # a second exam would only be a second chance
+    result = compare(baseline, candidate, FAMILIES[static["twin"]], seed, ledger, run)
     keys = ("twin", "task_id", "package_id", "parent_tree_sha256", "candidate_tree_sha256")
     return {"schema": "lab-siie-behavior-verdict@1", **{key: static[key] for key in keys}, **result}
+
+
+def read_ledger(folder: Path) -> tuple[dict, list[dict]]:
+    """Open tasks and Reverse's own judged submissions, oldest first."""
+    offered = json.loads((folder / "tasks.json").read_text(encoding="utf-8"))["tasks"]
+    records = [json.loads(line) for line in (folder / "evidence.jsonl").read_text(encoding="utf-8").splitlines()]
+    return offered, [r for r in records if r["project"]["id"] == "aether_reverse"
+                     and r["verdict"] in ("accepted", "rejected", "failed") and r["task"]["id"] in offered]
 
 
 def main() -> int:
@@ -181,20 +362,22 @@ def main() -> int:
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--proposal", type=Path, help="omit to compare two trees, such as a parent and its twin")
     parser.add_argument("--family", choices=("genesis", "reverse"), help="needed without --proposal")
-    parser.add_argument("--config", type=Path, default=HERE.parents[1] / "config/arena.json")
+    parser.add_argument("--ledger", type=Path, help="lab-ledger folder with Reverse's real history")
+    parser.add_argument("--judged", type=Path, help="folder of earlier verdicts, one file per candidate tree")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    seed = anchor.derive_seed(os.environ["ECOOORG_DATA_TOKEN"])
-    noise = json.loads(args.config.read_text(encoding="utf-8"))["acceptance"]
+    seed = os.urandom(32)  # drawn after the candidate was written; published in the verdict, never used again
     try:
+        ledger = read_ledger(args.ledger) if args.ledger else None
         probe(args.candidate)
         if args.proposal:
-            family = FAMILIES[json.loads(args.proposal.read_text(encoding="utf-8"))["twin"]]
-            result = verdict(args.candidate, args.proposal, args.baseline, seed, noise[NOISE_KEY[family]])
+            result = verdict(args.candidate, args.proposal, args.baseline, seed, ledger, judged=args.judged)
         else:
-            result = compare(args.baseline, args.candidate, args.family, seed, noise[NOISE_KEY[args.family]])
+            result = compare(args.baseline, args.candidate, args.family, seed, ledger)
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, SyntaxError) as error:
         result = {"schema": "lab-siie-behavior-verdict@1", "status": "REJECTED", "reason": str(error)[:400]}
+    result["seed"] = seed.hex()
+    result["judged_at"] = datetime.now(UTC).isoformat(timespec="seconds")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     if args.proposal:
         with contextlib.suppress(OSError, ValueError, KeyError, TypeError, SyntaxError):
