@@ -46,7 +46,7 @@ The publisher copies the source to every declared runtime path. Local tests must
 1. Change the sources in Aether: `agents/`, `docs/`, `aether_shared_outcomes.py` or `mirror-assets/`. After editing `agents/`, run `python scripts/publish.py render`. A Shared Core or AI-only contract change needs Owner approval and the matching digest in the manifest.
 2. `publish-mirrors.yml` runs `scripts/publish.py`. It generates every managed file from canon, records their SHA-256 values in the mirror's `AETHER_SYNC_LOCK.json`, commits once per mirror and retries a rejected push on the new head. Publication across repositories is not atomic: a partial run is unsynchronized until a rerun succeeds.
 3. In each mirror, `.github/scripts/agents-core-check.mjs` compares the managed files with the lock. Aether-data runs no CI and is checked from Aether.
-4. `shared-docs-sync.yml` compares every mirror with canon. Only after that succeeds does it write `docs/SYNC_EVIDENCE.json` with the canonical revision, mirror revisions and per-file digests. Nobody edits that file by hand.
+4. After publication, `shared-docs-sync.yml` compares every mirror with canon. Only after that succeeds does it write `docs/SYNC_EVIDENCE.json` with the canonical revision, mirror revisions and per-file digests. Nobody edits that file by hand.
 5. `data-archive-integrity.yml` verifies the private archive independently, so archive drift and document drift never fail each other.
 
 Never report synchronized without that successful verification. Never create long-lived branches for this process. Never copy private Aether-data contents into a public repository.
