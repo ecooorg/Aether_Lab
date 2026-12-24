@@ -136,11 +136,10 @@ def evaluator_provenance() -> dict[str, str]:
     revision = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=True
     ).stdout.strip()
-    version_source = (root / "polygon" / "__init__.py").read_text(encoding="utf-8")
-    match = re.search(r"""^__version__\s*=\s*['"]([^'"]+)['"]""", version_source, re.MULTILINE)
-    if match is None:
-        raise RuntimeError("Lab package version is not declared")
-    return {"evaluator_revision": revision, "evaluator_version": match.group(1)}
+    version = (root / "VERSION").read_text(encoding="utf-8").strip()
+    if not version:
+        raise RuntimeError("Root VERSION is empty")
+    return {"evaluator_revision": revision, "evaluator_version": version}
 
 
 def _tree_digest(root: Path) -> str:
