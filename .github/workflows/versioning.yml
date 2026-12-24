@@ -1,0 +1,25 @@
+name: Validate version metadata
+on:
+  push:
+    branches: [main]
+    paths:
+      - VERSION
+      - polygon/__init__.py
+      - pyproject.toml
+      - scripts/validate_version.py
+      - .github/workflows/versioning.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: version-validation
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/validate_version.py
