@@ -196,6 +196,12 @@ def main() -> int:
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, SyntaxError) as error:
         result = {"schema": "lab-siie-behavior-verdict@1", "status": "REJECTED", "reason": str(error)[:400]}
     args.out.parent.mkdir(parents=True, exist_ok=True)
+    if args.proposal:
+        with contextlib.suppress(OSError, ValueError, KeyError, TypeError, SyntaxError):
+            (args.out.parent / "static.json").write_text(
+                json.dumps(validate(args.candidate, args.proposal), indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
     args.out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(result, sort_keys=True))
     return 2 if result["status"] == "REJECTED" else 0
