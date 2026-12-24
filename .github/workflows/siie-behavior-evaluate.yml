@@ -1,0 +1,97 @@
+name: SIIE behavior evaluation (isolated execution)
+
+# Owner decision 2026-12-24: candidate code runs for this evaluation only, in a disposable container without
+# network, secrets or write access. The isolation probe runs before any candidate and fails closed.
+on:
+  push:
+    branches: [main]
+    paths: ["ops/siie/behavior*.py", ".github/workflows/siie-behavior-evaluate.yml"]
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      executor:
+        description: "Candidate to judge: executor repository (leave empty to compare twins with parents)"
+        required: false
+        type: choice
+        options: ["", "genesis", "reverse"]
+      run_id:
+        description: "Executor intake run ID"
+        required: false
+      artifact:
+        description: "Candidate artifact name"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siie-behavior-evaluation
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      BEHAVIOR_IMAGE: python:3.12-slim
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/Aether_Genesis
+          path: genesis
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/Aether_Reverse
+          path: reverse
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Fetch the container image
+        run: docker pull -q "$BEHAVIOR_IMAGE" && docker image inspect "$BEHAVIOR_IMAGE" --format '{{index .RepoDigests 0}}'
+      - name: Download the candidate artifact
+        if: ${{ inputs.executor != '' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          repository: ${{ inputs.executor == 'genesis' && 'ecooorg/Aether_Genesis' || 'ecooorg/Aether_Reverse' }}
+          run-id: ${{ inputs.run_id }}
+          name: ${{ inputs.artifact }}
+          github-token: ${{ secrets.ECOOORG_READ_TOKEN }}
+          path: intake
+      - name: Judge the candidate against the twin it started from
+        if: ${{ inputs.executor != '' }}
+        env:
+          EXECUTOR: ${{ inputs.executor }}
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: |
+          set -euo pipefail
+          root=$(dirname "$(find intake -name MANIFEST.json -print -quit)")
+          proposal=$(find intake -path '*sei-proposals/*.json' -print -quit)
+          twin=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["twin"])' "$proposal")
+          case "$twin" in twin_genesis|twin_revers) ;; *) exit 1 ;; esac
+          chmod -R a+rX "$root"
+          python ops/siie/behavior.py --baseline "$EXECUTOR/$twin" --candidate "$root" \
+            --proposal "$proposal" --out verdicts/behavior.json
+      - name: Compare every twin with its parent
+        if: ${{ inputs.executor == '' }}
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: |
+          set -euo pipefail
+          for executor in genesis reverse; do
+            python ops/siie/behavior.py --family genesis --baseline genesis \
+              --candidate "$executor/twin_genesis" --out "verdicts/${executor}__twin_genesis.json"
+            python ops/siie/behavior.py --family reverse --baseline reverse \
+              --candidate "$executor/twin_revers" --out "verdicts/${executor}__twin_revers.json"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: siie-behavior-${{ github.run_id }}
+          path: verdicts/
+          if-no-files-found: error
+          retention-days: 90
