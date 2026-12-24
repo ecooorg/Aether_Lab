@@ -56,8 +56,8 @@ def evaluate_red(runs: list[dict], ignore: set[str]) -> list[dict]:
     for run in runs:
         if run.get("conclusion") in IGNORED or run.get("name") in ignore:
             continue
-        if run["name"].startswith("Graph Update:") and " /data/" in run["name"]:
-            continue  # Dependabot scans of copied data folders (removed 2026-12-19, size budget): never rerun, never green
+        if run["name"].startswith("Graph Update:"):
+            continue  # GitHub's own dependency scan: not a tool of this project, and nobody here can rerun it
         # keyed by workflow, not by name: a renamed workflow or a numbered one-off ("Graph Update ... #123") would
         # otherwise stay red although the same workflow has succeeded since
         key = run.get("workflow_id") or run["name"]
