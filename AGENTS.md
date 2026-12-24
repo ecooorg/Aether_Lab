@@ -2,7 +2,8 @@
 
 > Canonical source: [ecooorg/Aether/AGENTS.md](https://github.com/ecooorg/Aether/blob/main/AGENTS.md). This file is an automatically generated projection. Do not edit it directly; change the canonical source and let synchronization publish this repository's shared rules and project-specific section.
 
-<!-- CANONICAL SOURCE SHA-256: pending synchronization metadata -->
+<!-- Canonical source commit: 30b0a8d33e16b00712cf94459437dd07ec53195e -->
+<!-- Canonical source SHA-256: b2892ae17b2d8f01e12e5bdf2c8842dc07ddfe4ee3644c4241c63b284c3283bc -->
 
 ## Shared rules
 
@@ -135,7 +136,6 @@ Code, tests, workflows, schemas and current runtime state outrank documentation 
 Historical material MUST NOT be linked as active instructions or imported into current task planning. Archived content is non-executable, non-normative evidence only. Tests MUST enforce current code contracts and MUST NOT require obsolete documents, old paths, retired workflows, historical status snapshots or removed mechanisms to exist.
 
 The Owner communicates requirements and decisions only through AI chat. AI agents MUST NOT ask the Owner to edit files, run commands, inspect repository internals or act as a human developer. Ask only for a decision that genuinely requires Owner authority; otherwise derive the answer from current code and evidence, make a reversible change and report exact results in chat.
-
 
 ## Project rules — Aether Lab
 
