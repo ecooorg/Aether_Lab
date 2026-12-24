@@ -89,6 +89,13 @@ jobs:
             python ops/siie/behavior.py --family reverse --baseline reverse \
               --candidate "$executor/twin_revers" --out "verdicts/${executor}__twin_revers.json"
           done
+      - name: Report the verdicts as annotations
+        if: always()
+        run: |
+          for file in verdicts/*.json; do
+            [ -f "$file" ] || continue
+            echo "::notice title=$(basename "$file" .json)::$(jq -c '{status, reason, threshold, gain: (.streams // {} | map_values(.gain))}' "$file")"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: siie-behavior-${{ github.run_id }}
