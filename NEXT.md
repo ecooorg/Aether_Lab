@@ -5,6 +5,8 @@
 ## 1. Strategic alignment
 
 - Cross-project milestone sequence: [AETHER_DEVELOPMENT_ROADMAP.md](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md).
+- Canonical ecosystem task/status ledger: [AETHER_EXECUTION_REGISTER.json](https://github.com/ecooorg/Aether/blob/main/AETHER_EXECUTION_REGISTER.json). This file owns stable task IDs, cross-project dependencies, accepted statuses and evidence references; this NEXT remains the project-owned execution queue.
+- Ownership and traceability contract: [EXECUTION_ARCHITECTURE.md](https://github.com/ecooorg/Aether/blob/main/docs/EXECUTION_ARCHITECTURE.md).
 - Lab mission, neutrality, safety and authority boundaries: this repository's `AGENTS.md`.
 - Genesis and Reverse are independent competitors pursuing the same self-improvement objective from different architectural foundations. Lab applies comparable external evaluation; it does not prescribe, merge, standardize, select, promote or terminate either mechanism.
 - `docs/PLAN.md` is intentionally absent and MUST NOT be recreated. Shared cross-project milestones belong in the central Aether Roadmap; this file contains only Lab's local execution queue.
