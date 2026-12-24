@@ -33,7 +33,7 @@ but wrong on the evaluation split), skill reuse, candidates searched, oracle que
 
 ## Historical baseline result (learner 0.1.0; 5 seeds)
 
-The original artifact records config digest `47bd79807cc2acf820b604ed01fbc8a685059e6f0265aea855d6d86946d1de88`. Its source commit and evaluator commit were not captured, so this is historical benchmark evidence only—not current package status, a release claim or proof of general capability. The narrative is in [`baseline_v0.1.md`](../experiments/reports/baseline_v0.1.md); raw per-seed values are in [`baseline_v0.1.json`](../experiments/reports/baseline_v0.1.json). ACE recorded 1.000 task success and 0.000 false acceptance; without the library 0.833; without counterexample refinement 0.600; random search 0.667; the others 0.000.
+The original artifact records config digest `47bd79807cc2acf820b604ed01fbc8a685059e6f0265aea855d6d86946d1de88`. Its source commit and evaluator commit were not captured, so this is historical benchmark evidence only—not current package status, a release claim or proof of general capability. The narrative and raw per-seed values are preserved in private `ecooorg/Aether-data` under `archive/superseded-docs/Aether_Lab/cognitive/experiments/reports/baseline_v0.1.{md,json}`. ACE recorded 1.000 task success and 0.000 false acceptance; without the library 0.833; without counterexample refinement 0.600; random search 0.667; the others 0.000.
 
 ## What the numbers do not show
 
