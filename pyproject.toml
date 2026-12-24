@@ -16,7 +16,7 @@ build-backend = "setuptools.build_meta"
 packages = ["polygon", "polygon.baselines"]
 
 [tool.setuptools.dynamic]
-version = {attr = "polygon.__version__"}
+version = {file = ["VERSION"]}
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
