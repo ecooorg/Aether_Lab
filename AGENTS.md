@@ -217,13 +217,15 @@ Successor of `ecooorg/Evolution_Lab` and `ecooorg/Cognitive_Lab`, frozen and arc
 - `polygon/solve_tasks.py` — task family `solve` (correctness only, wider syntax policy, hidden inputs drawn per run); novelty there is the first acceptance per project.
 - `polygon/compare.py` — `compare.json` in `data/lab-ledger`: per project, generator and task family; `config/cycles.json` names comparison windows, each published as `compare-<cycle>.json` (C5.1).
 - `polygon/ace_ab.py`, `.github/workflows/ace-library-ab.yml` — ACE library A/B on the fixed held-out set.
+- `ops/siie/` — the evolution exam for twin candidates (`docs/ARENA.md`).
+- `polygon/varied.py`, `polygon/generated.py` — further task families of the ladder.
 - `polygon/curriculum.py` — generated solve-task families with a four-level ladder; a level opens after any acceptance on the previous one. `polygon/niches.py` — structural niches (MAP-Elites) for parents and inspirations.
-- Operations (ported from the old labs): `polygon/conductor.py` stop rules (failure streak, daily limit, one chain); `scripts/health_check.py` + `.github/health-check.json` hourly health issue mentioning the owner; `archive_workflow_logs.yml` keeps the workflow logs of all three repositories in `data/logs/` (compact per Core C2; pruned by the size budget).
-- `polygon/report.py` — `data/lab-ledger/REPORT.md`, readable in the GitHub app.
+- Operations (ported from the old labs): `polygon/conductor.py` stop rules (failure streak, daily limit, one chain); `scripts/health_check.py` + `.github/health-check.json` three-hourly health issue mentioning the owner (the script is published from Aether `mirror-assets/`); `archive_workflow_logs.yml` keeps the workflow logs of all three repositories in private Aether-data `logs/`.
+- `polygon/report.py` — `REPORT.md` in the private store `lab/lab-ledger/` of Aether-data.
 - `polygon/flowguard.py`, `.github/workflows/lab-flowguard.yml` — hourly proof of real flow during a comparison window: every participant needs a fresh judged record; one owner issue while it fails. Green runs alone never count as flow.
 - `polygon/metamorphic.py` — per-task properties (permutation, duplication, reversal) checked on transformed hidden inputs; declared only where the reference satisfies them (tested), outside task digests.
-- `polygon/checkpoint.py`, `.github/workflows/lab-checkpoint.yml` — daily signed checkpoint of the evidence-chain head in `data/lab-ledger/checkpoints/`; each checks that earlier checkpoints' heads are still in place.
-- ACE loop (`ace_conductor.yml`, `ace_experiment.yml`, `ace_finalize_ledger.yml`, `ace_watchdog.yml`) runs from the root with `cognitive/` as working directory and the store `data/ace-ledger`; running since 2026-12-15 (ledger seeded from Cognitive_Lab's `ace-ledger`).
+- `polygon/checkpoint.py`, `.github/workflows/lab-checkpoint.yml` — daily signed checkpoint of the evidence-chain head in `lab/lab-ledger/checkpoints/` of Aether-data; each checks that earlier checkpoints' heads are still in place.
+- ACE loop (`ace_conductor.yml`, `ace_experiment.yml`, `ace_finalize_ledger.yml`, `ace_watchdog.yml`) runs from the root with `cognitive/` as working directory and the store `lab/ace-ledger/` of Aether-data.
 - `ops/data-archive/`, `.github/workflows/data-archive.yml`, `data/` — hourly size-bounded copy of the run artifacts of the three repositories (`data/README.md`); chat export to `ecooorg/Aether-data`; `ops/store.py` data stores; `retire-branches.yml` (manual) deletes a copied former branch only if it still points at the copied commit.
 - `examples/` — lab-owned reference submissions used as pipeline smoke tests.
 - `docs/ARCHITECTURE.md` (component boundaries), `docs/RESEARCH_PROTOCOL.md` (evaluation contract), `docs/ARENA.md` and `docs/CONTINUITY.md` (cross-evolution path and qualification contracts).
