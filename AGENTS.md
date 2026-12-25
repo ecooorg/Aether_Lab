@@ -171,7 +171,7 @@ Aether_Genesis and Aether_Reverse are independent, competing research platforms 
 
 1. Read this `AGENTS.md` first; it is the sole agent instruction entry point.
 2. Inspect current code, workflows, tests and exact `main` SHA before making or describing changes.
-3. Work from root `NEXT.md`, the sole local execution queue. `docs/PLAN.md` is absent and MUST NOT be recreated. `docs/ARENA.md` describes the twin exam.
+3. Work from root `NEXT.md`, the sole local execution queue; cross-project steps are in the central Aether Roadmap. `docs/PLAN.md` is absent and MUST NOT be recreated. `docs/ARENA.md` describes the twin exam.
 4. CI (`.github/workflows/main.yml`) runs the Shared Core check. Do not edit text between Shared Core markers without explicit Owner approval.
 
 ### Role
