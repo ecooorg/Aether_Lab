@@ -223,7 +223,7 @@ of both request files before or alongside its answer:
 - `https://raw.githubusercontent.com/ecooorg/Aether_Reverse/main/twin_generations/outside.json`
 
 A missing file or a `request.status` other than `open` means there is nothing to do; say nothing about it. When it
-is `open`, read `twin_generations/outside_brief.md` of that repository, append up to 3 ideas to `ideas` (`id` new and
+is `open`, read the brief next to it (file outside_brief.md), append up to 3 ideas to `ideas` (`id` new and
 unique, `component` from the brief, `text` in plain words, `from` the assistant's name), set `request.status` to
 `answered`, commit only that file to `main` with the message `outside: ideas from <assistant> [skip ci]`, and tell the
 Owner in one line. Write ideas only: no code, no change to twins, exams or evidence. Without write access, give the
