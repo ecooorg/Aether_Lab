@@ -221,7 +221,8 @@ that improve their code, up to meaningful autonomy under the Owner's control. Wh
 build mechanisms into their twins and idea generators; help aims at that goal, the agents can change what was built
 in, their own results are counted apart and help shrinks as those grow. The goal is to be reached frugally, by local
 algorithms without huge language models. Before an injection, open sources are checked for the best current methods.
-The full text is in
+For now, telling a right solution from a lucky one is delegated to strong outside models; self-directed improvement
+returns once working mechanisms exist inside the agents. The full text is in
 `docs/TWIN_EXPERIMENT.md` of `ecooorg/Aether`, section "Goal and approach"; read it before planning further work.
 
 ## Outside ideas for the twins (Owner decision 2026-12-25)
