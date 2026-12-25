@@ -4,12 +4,10 @@ import gzip
 import importlib.util
 import io
 import json
-import re
 import zipfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / ".github" / "scripts" / "archive_workflow_logs.py"

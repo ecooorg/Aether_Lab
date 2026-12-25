@@ -1,7 +1,6 @@
 """The hourly health check: rules are tested with fabricated run lists (no GitHub access)."""
 
 import importlib.util
-import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
