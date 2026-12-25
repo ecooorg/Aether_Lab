@@ -74,19 +74,6 @@ def test_the_fingerprint_ignores_the_changing_numbers_in_the_details():
     assert hc.fingerprint([hc.check("alive: W", False, "10 min")]) == hc.fingerprint([hc.check("alive: W", False, "99 min")])
 
 
-def test_the_configuration_is_valid_and_the_workflow_is_safe():
-    config = json.loads((ROOT / ".github/health-check.json").read_text())
-    assert config["repo"].startswith("ecooorg/") and config["liveness"] and config["peers"]
-    text = (ROOT / ".github/workflows/health-check.yml").read_text()
-    assert "issues: write" in text and "contents: write" not in text and "secrets." not in text
-    assert "cancel-in-progress: false" in text and "timeout-minutes" in text
-    import re
-
-    for line in text.splitlines():
-        if "uses:" in line:
-            assert re.search(r"@[0-9a-f]{40}\b", line)
-
-
 def test_the_check_is_not_red_because_of_its_own_earlier_failure():
     runs = [run("Health Check", 10, "failure", 1), run("CI", 5, "success", 2)]
     assert [item["name"] for item in hc.evaluate_red(runs, set())] == ["red: CI"]

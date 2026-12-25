@@ -22,9 +22,9 @@ project → `lab-submission@1` (project, commit, task, source, generator kind, p
 
 `model` (LLM-written), `deterministic_mutation`, `search` (enumerative or learned search, e.g. ACE), `reference` (lab-owned known solutions). The kind decides whether the lab may execute the candidate for a given project (`config/projects.json`).
 
-## Inert files
+## Retired processes
 
-`cognitive/.github/workflows/` are Cognitive_Lab's workflows kept with its history; GitHub runs only root workflows, so they are inert. The ACE loop runs from the root copies (`.github/workflows/ace_*.yml`).
+The research rounds and the ACE loop described here are retired (Owner decision, 2026-12-25): their workflows are archived in `ecooorg/Aether-data`; the code stays.
 
 ## Known limits
 

@@ -1,10 +1,7 @@
+# PAUSED 2026-12-25 (Owner decision): started by hand only until the twin experiment runs.
 name: Repository hygiene
 
 on:
-  push:
-    paths:
-      - "ops/repository_hygiene.py"
-      - ".github/workflows/repository-hygiene.yml"
   workflow_dispatch:
     inputs:
       prune_merged_dependabot_branches:
@@ -12,8 +9,6 @@ on:
         required: true
         type: boolean
         default: false
-  schedule:
-    - cron: "23 4 * * *"
 
 permissions:
   contents: write

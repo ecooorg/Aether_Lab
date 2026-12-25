@@ -1,3 +1,4 @@
+# PAUSED 2026-12-25 (Owner decision): started by hand only until the twin experiment runs.
 # Copies the logs of every completed workflow run of Aether_Reverse, Aether_Genesis and Aether_Lab into
 # logs/<repository>/workflow-logs/<workflow>/<day>/ of the private ecooorg/Aether-data (owner decision 2026-12-20: the
 # three repositories stay light, everything collected lives there), compact per the owner decision of 2026-12-19:
@@ -6,13 +7,6 @@
 name: Archive workflow logs
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/archive_workflow_logs.yml"
-      - ".github/scripts/archive_workflow_logs.py"
-  schedule:
-    - cron: "41 */3 * * *"
   workflow_dispatch:
     inputs:
       max_runs:

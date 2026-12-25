@@ -1,3 +1,4 @@
+# PAUSED 2026-12-25 (Owner decision): started by hand only until the twin experiment runs.
 name: Health Check
 
 # Hourly check that the lab's tools work (not of experiment results), ported from Cognitive_Lab: scripts/health_check.py reads
@@ -6,9 +7,6 @@ name: Health Check
 # It never changes code; it may start the log archive when that is stale. The session chain also starts it when it is old.
 
 on:
-  schedule:
-    - cron: "17 */3 * * *"
-  # not on push: it would judge the previous CI run while the CI of the same push is still going, and turn a fix red
   workflow_dispatch:
 
 permissions:

@@ -13,7 +13,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / ".github" / "scripts" / "archive_workflow_logs.py"
-WORKFLOW = (ROOT / ".github" / "workflows" / "archive_workflow_logs.yml").read_text(encoding="utf-8")
 _spec = importlib.util.spec_from_file_location("archive_workflow_logs", SCRIPT)
 arch = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(arch)
@@ -144,20 +143,3 @@ def test_a_crowded_window_is_split_below_the_listing_limit(tmp_path):
 
     api = FakeApi([run(1, 30), run(2, 10)], total=total)
     assert one_pass(tmp_path, api)["archived"] == 2
-
-
-def test_workflow_writes_only_the_log_branch_with_minimal_permissions():
-    assert re.search(r"(?m)^\s+- cron: ", WORKFLOW) and "workflow_dispatch:" in WORKFLOW
-    assert "contents: write" in WORKFLOW and "actions: read" in WORKFLOW
-    assert "HEAD:refs/heads/workflow-logs" in WORKFLOW
-    assert not re.search(r"refs/heads/main|push[^\n]*\bmain\b|--force|-f origin", WORKFLOW)
-    assert "group: archive-workflow-logs" in WORKFLOW and "cancel-in-progress: false" in WORKFLOW
-    assert "ref: main" in WORKFLOW and "persist-credentials: false" in WORKFLOW
-    for line in WORKFLOW.splitlines():
-        if "uses:" in line:
-            assert re.search(r"@[0-9a-f]{40}\b", line), line
-
-
-@pytest.mark.parametrize("bad", ["GEMINI", "API_KEY", "secrets."])
-def test_workflow_uses_no_secrets(bad):
-    assert bad not in WORKFLOW

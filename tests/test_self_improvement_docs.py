@@ -78,32 +78,25 @@ def test_siie_uses_canonical_four_lane_twin_contract():
     assert "arena_target" in agents and "retired" in agents.lower()
     assert "twin_genesis" in agents
     assert "twin_revers" in agents
-    workflow = (ROOT / ".github" / "workflows" / "arena.yml").read_text(encoding="utf-8")
-    assert "workflow_dispatch" in workflow
-    assert "sparse-checkout" not in workflow
-    assert "retired" in workflow.lower()
+    assert not (ROOT / ".github" / "workflows" / "arena.yml").exists()
     arena = (ROOT / "docs" / "ARENA.md").read_text(encoding="utf-8")
     assert "twin_genesis" in arena and "twin_revers" in arena
 
 
-def test_lab_has_one_execution_queue_and_ace_plans_are_archived() -> None:
+def test_lab_has_one_execution_queue_with_only_the_twin_experiment() -> None:
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     next_doc = (ROOT / "NEXT.md").read_text(encoding="utf-8")
     arena = (ROOT / "docs" / "ARENA.md").read_text(encoding="utf-8")
-    continuity = (ROOT / "docs" / "CONTINUITY.md").read_text(encoding="utf-8")
     ace_readme = (ROOT / "cognitive" / "README.md").read_text(encoding="utf-8")
     assert not (ROOT / "docs" / "PLAN.md").exists()
-    assert not (ROOT / "cognitive" / "docs" / "ACE_ROADMAP.md").exists()
+    assert not (ROOT / "docs" / "CONTINUITY.md").exists()
+    assert not list((ROOT / "cognitive").glob("docs/ACE_*.md"))
     assert not (ROOT / "cognitive" / "Aether_Cognitive_Engine_Project_Proposal.md").exists()
-    assert "Root `NEXT.md` is the sole local execution queue" in agents
+    assert "the sole local execution queue" in agents
     assert "The ordered plan is `docs/PLAN.md`" not in agents
-    assert "Package L6" in next_doc and "cumulative held-out improvement" in next_doc
-    assert "[CONTINUITY.md](CONTINUITY.md)" in arena
-    assert "72-hour GREEN interval" not in arena
-    assert "four independent" in arena
-    assert "four lane" in continuity.lower()
-    assert "ACE_ROADMAP.md" not in ace_readme
-    assert "Project_Proposal" not in ace_readme
+    assert "TWIN-04" in next_doc and "Package L6" not in next_doc
+    assert "four independent" in arena.lower()
+    assert "ACE research is retired" in ace_readme
 
 def test_release_notes_are_not_active_documents() -> None:
     assert not (ROOT / "CHANGELOG.md").exists()

@@ -78,11 +78,8 @@ def test_empty_round_end_to_end(tmp_path):
     assert data["schema"] == "arena-result@1" and data["baseline"]["round"]["ok"]
 
 
-def test_legacy_arena_workflow_is_retired_and_siie_paths_are_canonical():
-    workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "arena.yml").read_text(encoding="utf-8")
-    assert "workflow_dispatch" in workflow
-    assert "arena_target evaluation is retired" in workflow
-    assert "sparse-checkout" not in workflow
+def test_legacy_arena_workflow_is_archived_and_siie_paths_are_canonical():
+    assert not (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "arena.yml").exists()
     config = json.loads((Path(__file__).resolve().parents[1] / "config" / "arena.json").read_text())
     assert config["enabled"] is False
     assert config["twins"]["aether_reverse"]["path"] == "twin_revers/"

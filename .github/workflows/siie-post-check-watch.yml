@@ -1,12 +1,8 @@
 name: SIIE post-check watch
 
-# Looks once an hour whether a promoted twin still waits for its post-check and starts one exam run for it.
+# Started by hand or by the twin experiment (no timer since 2026-12-25): looks whether a promoted twin still waits for its post-check and starts one exam run for it.
 # Candidate code runs only there, in siie-behavior-evaluate.yml.
 on:
-  workflow_run:
-    workflows: ["Lab session"]  # the hourly run that reliably starts
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
 
 permissions:

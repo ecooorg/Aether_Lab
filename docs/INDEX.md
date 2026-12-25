@@ -16,10 +16,12 @@ Read `AGENTS.md` first. Shared Core v8 defines the four-repository synchronizati
 | Requirement-to-code/test matrix | [SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md](SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md) |
 | Four-repository synchronization | [SELF_IMPROVEMENT_SYNC.md](SELF_IMPROVEMENT_SYNC.md), [SELF_IMPROVEMENT_SYNC.json](SELF_IMPROVEMENT_SYNC.json) |
 
-| Lab architecture and neutral evaluation protocol | [ARCHITECTURE.md](ARCHITECTURE.md), [RESEARCH_PROTOCOL.md](RESEARCH_PROTOCOL.md) |
-| SIIE four-lane independent evaluation and evidence continuity | [ARENA.md](ARENA.md), [CONTINUITY.md](CONTINUITY.md) |
+| Lab architecture and neutral evaluation protocol | [ARCHITECTURE.md](ARCHITECTURE.md),  |
+| SIIE four-lane independent evaluation and evidence continuity | [ARENA.md](ARENA.md),  |
 | Owner-requested strategic proposals (non-normative) | [STRATEGIC_EVOLUTION_INJECTIONS.md](STRATEGIC_EVOLUTION_INJECTIONS.md) |
 
 Aether-data is the private operational data and archival store; Lab's public repository contains only explicitly approved public documentation and fixtures.
 
 Shared normative documents define cross-project target behavior. Project-specific documents in this index define only the bounded local contracts they own. Implementation status is repository-specific and requires exact code, tests and exact-SHA CI evidence. Historical Lab phase plans and dated findings are preserved only in private Aether-data/archive/superseded-docs/Aether_Lab/; do not use them as current status or instructions.
+
+**Current program (Owner decision, 2026-12-25):** only the [twin experiment](https://github.com/ecooorg/Aether/blob/main/docs/TWIN_EXPERIMENT.md) is active; other research topics in this index describe code that stays but is not run.

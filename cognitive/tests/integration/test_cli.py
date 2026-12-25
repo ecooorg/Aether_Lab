@@ -75,8 +75,3 @@ def test_an_experiment_superseded_by_another_one_is_dropped_without_an_error(lea
     assert main(["finalize", "--delta", str(delta), "--ledger-dir", str(moved_on), "--run-id", "1001"]) == 3
     assert [item["run_id"] for item in Ledger(moved_on).entries()] == ["5"]  # nothing was written
     assert main(["finalize", "--delta", str(delta), "--ledger-dir", str(moved_on), "--run-id", "999"]) == 2  # a real refusal stays an error
-
-
-def test_the_finalizer_treats_exit_code_3_as_a_notice_not_a_failure():
-    text = (ROOT / ".github/workflows/ace_finalize_ledger.yml").read_text()
-    assert 'rc=$?' in text and '"$rc" = "3"' in text and "::notice::Superseded" in text

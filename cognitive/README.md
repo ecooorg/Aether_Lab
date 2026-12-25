@@ -8,15 +8,10 @@ ACE is a CPU-oriented, symbolic-first research package for learning, verifying a
 
 This file is the package metadata README required by `cognitive/pyproject.toml`. It is not an implementation-status report or task plan. Current implementation is determined from source, tests, workflow runs and exact-SHA evidence. Local execution tasks are maintained only in the repository-root `NEXT.md`.
 
-## Technical contracts
+## Status
 
-- [ACE architecture](docs/ACE_ARCHITECTURE.md)
-- [Ledger protection](docs/ACE_LEDGER_PROTECTION.md)
-- [World model](docs/ACE_WORLD_MODEL.md)
-- [Learning protocol](docs/ACE_LEARNING_PROTOCOL.md)
-- [Benchmarks and data splits](docs/ACE_BENCHMARKS.md)
-- [GitHub workflow and ledger infrastructure](docs/ACE_GITHUB_INFRASTRUCTURE.md)
-- [Reuse boundary](docs/ACE_REUSE_BOUNDARY.md)
+ACE research is retired (Owner decision, 2026-12-25). The package code and its tests stay; its technical
+contracts are archived in `ecooorg/Aether-data` under `archive/superseded-docs/Aether_Lab/`.
 
 ## Historical experiment reports
 

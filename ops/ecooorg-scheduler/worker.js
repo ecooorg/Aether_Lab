@@ -1,27 +1,16 @@
 // ecooorg-scheduler (Cloudflare Worker): dispatches GitHub workflows on time, because GitHub's own schedule
 // triggers mostly do not fire (C5.0: 1 of 96; Reverse pulse 5 of 48 a day). One cron trigger, every 5 minutes;
-// PLAN decides by UTC minute and hour. Chains get trigger=external and then neither self-chain nor idle-wait.
+// PLAN decides by UTC minute and hour.
 // Secret GITHUB_TOKEN: fine-grained token with Actions read/write on the listed repositories (set by the owner).
 // Deployed through the Cloudflare API; this file is the reviewed source.
-const EXT = { trigger: 'external' };
-const EVERY_3H = [0, 3, 6, 9, 12, 15, 18, 21];
 const EVERY_TICK = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
 const EVERY_10 = [0, 10, 20, 30, 40, 50];
 export const PLAN = [
   // [minutes, hours (null = every hour), repository, workflow, inputs]
-  [[7], null, 'Aether_Genesis', 'lab-submission.yml', EXT],
-  [[7], null, 'Aether_Reverse', 'aether_lab_submit.yml', EXT],
-  [[7], null, 'Aether_Lab', 'lab-session.yml', EXT],
-  [[0, 30], null, 'Aether_Lab', 'ace_watchdog.yml', EXT],
-  [[10, 25, 40, 55], null, 'Aether_Reverse', 'aether_test_evolution.yml', null],
-  [[12, 42], null, 'Aether_Genesis', 'stage-b-shadow.yml', null], // backstop of the self-chaining shadow cycle (2026-12-18)
-  [[33], null, 'Aether_Lab', 'data-archive.yml', null], // permanent data archive into main and Aether-data (2026-12-19)
-  [[7], [3], 'Aether_Genesis', 'twin-pair-sync.yml', null], // daily due-check of the weekly twin generation (2026-12-24)
+  // Owner decision 2026-12-25: the old Aether_Genesis, Aether_Reverse and Aether_Lab processes are retired.
+  // Only the due-check of the weekly twin generation stays, as part of the twin experiment.
+  [[7], [3], 'Aether_Genesis', 'twin-pair-sync.yml', null],
   [[7], [3], 'Aether_Reverse', 'twin-pair-sync.yml', null],
-  [[15, 45], null, 'Aether_Reverse', 'aether_pulse.yml', null],
-  [[20], EVERY_3H, 'Aether_Reverse', 'health-check.yml', null],
-  [[20], EVERY_3H, 'Aether_Genesis', 'health-check.yml', null],
-  [[20], EVERY_3H, 'Aether_Lab', 'health-check.yml', null],
   [[23], null, 'Aether', 'sync-execution-register.yml', null], // hourly register reconciliation; its GitHub schedule did not fire
   [[50], [5], 'JobSprache', 'monitor.yml', null],
   // Mosaic (public repository, no Actions-minutes cost). Its own GitHub cron fired about once in five hours (2026-12-19).
