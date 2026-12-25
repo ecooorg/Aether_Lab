@@ -1,4 +1,5 @@
 name: SIIE behavior evaluation (isolated execution)
+run-name: "${{ inputs.post_check && format('post-check {0} {1}', inputs.executor, inputs.post_check) || inputs.executor && format('exam {0} {1}', inputs.executor, inputs.run_id) || 'compare' }}"
 
 # Owner decision 2026-12-24: candidate code runs for this evaluation only, in a disposable container without
 # network, secrets or write access. The isolation probe runs before any candidate and fails closed.

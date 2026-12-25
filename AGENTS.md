@@ -188,7 +188,7 @@ Aether Lab is the neutral judge of the twin experiment. It runs candidate code i
 ### Project notes on Core C2 and C3
 
 - C2: the private stores (`lab-ledger`, `ace-ledger`, `ace-history`, exam verdicts, archives) live in `ecooorg/Aether-data`; workflows reach them through `ops/store.py` with `ECOOORG_DATA_TOKEN`. A file in a store is not a public raw URL: agents read the private store only from `AETHER_LAB_LEDGER_DIR`, and no public raw-URL fallback exists. The data and log archive workflows are kept and started by hand until the automatic loop of the experiment runs.
-- C3: Lab CI runs on push; the slow ACE tests run when what they exercise changed (`.github/scripts/ci_scope.py`). The `ecooorg-scheduler` Cloudflare Worker no longer starts any Lab workflow.
+- C3: Lab CI runs on push; the slow ACE tests run when what they exercise changed (`.github/scripts/ci_scope.py`). The `ecooorg-scheduler` Cloudflare Worker starts Lab workflows only through the twin experiment loop, after the Owner presses a button in the Control Center.
 
 ### Working rules
 
