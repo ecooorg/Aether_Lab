@@ -213,3 +213,18 @@ Connectors the AI assistant should have enabled for this project:
 ## Strategic evolution injections
 
 - When the Owner requests a high-quality strategic injection batch, follow [`docs/STRATEGIC_EVOLUTION_INJECTIONS.md`](docs/STRATEGIC_EVOLUTION_INJECTIONS.md). The default is 100 distinct, evidence-backed task specifications per manually requested package; there is no schedule. Preserve provenance and outcomes, keep Lab neutral, and never bypass either agent's gates.
+
+## Outside ideas for the twins (Owner decision 2026-12-25)
+
+After every new message from the Owner in a chat, an assistant that can read this repository makes one short check
+of both request files before or alongside its answer:
+
+- `https://raw.githubusercontent.com/ecooorg/Aether_Genesis/main/twin_generations/outside.json`
+- `https://raw.githubusercontent.com/ecooorg/Aether_Reverse/main/twin_generations/outside.json`
+
+A missing file or a `request.status` other than `open` means there is nothing to do; say nothing about it. When it
+is `open`, read `twin_generations/outside_brief.md` of that repository, append up to 3 ideas to `ideas` (`id` new and
+unique, `component` from the brief, `text` in plain words, `from` the assistant's name), set `request.status` to
+`answered`, commit only that file to `main` with the message `outside: ideas from <assistant> [skip ci]`, and tell the
+Owner in one line. Write ideas only: no code, no change to twins, exams or evidence. Without write access, give the
+ideas to the Owner to paste into the Control Center.
