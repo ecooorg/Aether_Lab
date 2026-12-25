@@ -214,6 +214,14 @@ Connectors the AI assistant should have enabled for this project:
 
 - When the Owner requests a high-quality strategic injection batch, follow [`docs/STRATEGIC_EVOLUTION_INJECTIONS.md`](docs/STRATEGIC_EVOLUTION_INJECTIONS.md). The default is 100 distinct, evidence-backed task specifications per manually requested package; there is no schedule. Preserve provenance and outcomes, keep Lab neutral, and never bypass either agent's gates.
 
+## Goal and approach (Owner, 2026-12-25)
+
+Genesis and Reverse are to develop, in competition, initiative and motivation and through them ideas of their own
+that improve their code, up to meaningful autonomy under the Owner's control. While they are weak, outside models
+build mechanisms into their twins and idea generators; help aims at that goal, the agents can change what was built
+in, their own results are counted apart and help shrinks as those grow. The full text is in
+`docs/TWIN_EXPERIMENT.md` of `ecooorg/Aether`, section "Goal and approach"; read it before planning further work.
+
 ## Outside ideas for the twins (Owner decision 2026-12-25)
 
 After every new message from the Owner in a chat, an assistant that can read this repository makes one short check
