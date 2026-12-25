@@ -226,5 +226,10 @@ A missing file or a `request.status` other than `open` means there is nothing to
 is `open`, read the brief next to it (file outside_brief.md), append up to 3 ideas to `ideas` (`id` new and
 unique, `component` from the brief, `text` in plain words, `from` the assistant's name), set `request.status` to
 `answered`, commit only that file to `main` with the message `outside: ideas from <assistant> [skip ci]`, and tell the
-Owner in one line. Write ideas only: no code, no change to twins, exams or evidence. Without write access, give the
+Owner in one line. Answer a request with ideas only: no code, no change to twins, exams or evidence. Without write access, give the
 ideas to the Owner to paste into the Control Center.
+
+Ready-made code (injection) is a separate path, used only when the Owner asks for it (first decision 2026-12-25).
+It goes to `twin_generations/injections/<id>.json` of the agent repository and into the same queue, reaches only a
+twin, and only through the same exam, promotion and post-check. Its author does not read the exam tasks or exam
+code.
