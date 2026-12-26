@@ -441,7 +441,9 @@ full:
 void table_facts(const Table *t, int64_t *out) {
     out[0] = t->count; out[1] = t->hit_count; out[2] = t->steps; out[3] = t->done_cost; out[4] = t->body_count;
 }
-void table_hits(const Table *t, int32_t *out) { if (t->hit_count) memcpy(out, t->hits, sizeof(int32_t) * 2 * (size_t)t->hit_count); }
+void table_hits(const Table *t, int32_t *out) {
+    if (t->hit_count) memcpy(out, t->hits, sizeof(int32_t) * 2 * (size_t)t->hit_count);
+}
 void table_entry(const Table *t, int id, int32_t *out) {
     for (int k = 0; k < 3; k++) out[k] = t->entries[id].part[k];
     out[3] = t->entries[id].op; out[4] = t->entries[id].cost;
@@ -463,7 +465,7 @@ void table_free(Table *t) {
  *
  * a(n) = p a(n-1) + q a(n-2) + r n + s with small whole p and q. For every sequence and every pair p, q the rest
  * must be a straight line with whole r and s. Writes rows of six numbers: sequence, p, q, r, s, first position
- * from which the rule holds (1 without q, otherwise 2). Returns the number of rows; steps[0] counts the work.
+ * from which the rule holds (1 or 2). Returns the number of rows; steps[0] counts the work.
  */
 int recurrences(const int64_t *terms, int sequences, int shown, int reach, int64_t most_rest, int per_sequence,
                 int64_t budget, int64_t *out, int room, int64_t *steps) {
@@ -472,12 +474,12 @@ int recurrences(const int64_t *terms, int sequences, int shown, int reach, int64
     for (int k = 0; k < sequences; k++) {
         const int64_t *a = terms + (int64_t)k * shown;
         int kept = 0;
-        for (int weight = 1; weight <= 2 * reach && kept < per_sequence; weight++)
+        for (int weight = 0; weight <= 2 * reach && kept < per_sequence; weight++)
             for (int p = -weight; p <= weight && kept < per_sequence; p++) {
                 if (p < -reach || p > reach) continue;
                 int left = weight - abs(p);
-                for (int side = 0; side < (left ? 2 : 1) && kept < per_sequence; side++) {
-                    int q = side ? -left : left, from = q ? 2 : 1;
+                for (int side = 0; side < 2 && kept < per_sequence; side++) {
+                    int q = side ? -left : left, from = q || side ? 2 : 1; /* without q the start may be free */
                     if (q < -reach || q > reach) continue;
                     if (steps[0] + 6 * shown > budget) return rows;
                     __int128 first = 0, slope = 0;
@@ -490,6 +492,8 @@ int recurrences(const int64_t *terms, int sequences, int shown, int reach, int64
                         else good = rest == first + slope * (n - from);
                     }
                     __int128 s = first - slope * from;
+                    const int64_t *last = out + 6 * (int64_t)(rows - 1);
+                    if (left == 0 && side && kept && last[1] == p && last[2] == 0) continue; /* found from position 1 */
                     if (!good || slope > most_rest || slope < -most_rest || s > most_rest || s < -most_rest) continue;
                     if (rows == room) return rows;
                     int64_t *row = out + 6 * (int64_t)rows++;

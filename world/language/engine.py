@@ -96,7 +96,7 @@ def evaluate(program: Program, count: int, terms: Sequence[int] = (), pieces: di
 
 
 @functools.cache
-def _numbers(most: int = 400, largest_size: int = 9) -> dict[int, Program]:
+def _numbers(most: int = 400, largest_size: int = 15) -> dict[int, Program]:
     """The shortest way to write small whole numbers with 0, 1 and 2."""
     best: dict[int, Program] = {}
     by_size: dict[int, list[int]] = {1: [0, 1, 2]}
