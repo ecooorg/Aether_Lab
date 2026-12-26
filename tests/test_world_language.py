@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import random
 
 import pytest
@@ -257,3 +258,23 @@ def test_meeting_takes_single_chosen_operations_on_further_programs():
     assert not without[0] and engine.evaluate(found[0][0], 12).values == starts[0]
     with pytest.raises(ValueError):
         engine.meet(starts, library, small, budget=10**6, extra=extra, chosen=[(1, minus, 1)])
+
+
+def test_a_small_network_is_scored_and_paid_per_multiply_add():
+    # one name vector and one number per row; one hidden unit that adds both, weighted twice
+    net = engine.Net(vocabulary=2, width=1, features=1, hidden=1, vectors=[1.0, 3.0], first=[1.0, 1.0],
+                     first_bias=[0.0], second=[2.0], second_bias=0.5)
+    out, steps = engine.score(net, [[0], [1, 0], []], [[0.0], [1.0], [0.0]])
+    gelu = [0.5 * x * (1 + math.erf(x / math.sqrt(2))) for x in (1.0, 5.0, 0.0)]
+    assert out == pytest.approx([2 * g + 0.5 for g in gelu], rel=1e-5)
+    assert steps == 1  # 3 names and 3 rows of 3 multiply-adds are less than 32
+    with pytest.raises(ValueError):
+        engine.score(net, [[0]], [[0.0, 1.0]])
+
+
+def test_the_best_pairs_are_those_with_the_largest_sums():
+    first, second = [0.0, 5.0, 2.0], [1.0, 10.0, -1.0, 4.0]
+    every = sorted(((a + b, i, j) for i, a in enumerate(first) for j, b in enumerate(second)),
+                   key=lambda row: (-row[0], row[1], row[2]))
+    for keep in (1, 5, 12, 99):
+        assert engine.best_pairs(first, second, keep) == [(i, j) for _, i, j in every[:keep]]

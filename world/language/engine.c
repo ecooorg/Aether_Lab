@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 #define LARGEST 1000000000000LL
 #define MOST_LOOP_STEPS 10000
@@ -809,4 +810,96 @@ int64_t meet_search(const Meet *m, const int64_t *terms, int sequences, const in
         }
     }
     return steps;
+}
+
+/* A small network's arithmetic, so that a half can carry weights of its own. Every row is the sum of the vectors of
+ * its names (an index of `vocabulary` means none) beside its numbers, then one hidden layer with GELU and one output.
+ * Returns the number of multiply-adds, which the caller pays. */
+int64_t net_score(const int32_t *names, int rows, int most, const float *vectors, int vocabulary, int width,
+                  const float *numbers, int features, const float *first, const float *first_bias, int hidden,
+                  const float *second, float second_bias, float *out) {
+    int inputs = width + features;
+    int64_t done = 0;
+    float *x = malloc(sizeof(float) * (size_t)inputs);
+    if (!x) return -1;
+    for (int r = 0; r < rows; r++) {
+        memset(x, 0, sizeof(float) * (size_t)width);
+        for (int k = 0; k < most; k++) {
+            int32_t name = names[(int64_t)r * most + k];
+            if (name < 0 || name >= vocabulary) continue;
+            for (int d = 0; d < width; d++) x[d] += vectors[(int64_t)name * width + d];
+            done += width;
+        }
+        memcpy(x + width, numbers + (int64_t)r * features, sizeof(float) * (size_t)features);
+        float total = second_bias;
+        for (int h = 0; h < hidden; h++) {
+            float sum = first_bias[h];
+            for (int i = 0; i < inputs; i++) sum += first[(int64_t)h * inputs + i] * x[i];
+            total += second[h] * 0.5f * sum * (1.0f + erff(sum * 0.70710678f));
+        }
+        done += (int64_t)hidden * inputs + hidden;
+        out[r] = total;
+    }
+    free(x);
+    return done;
+}
+
+typedef struct {
+    float sum;
+    int32_t first, second;
+} Sum;
+
+static int larger_sum(const void *a, const void *b) {
+    const Sum *x = a, *y = b;
+    if (x->sum != y->sum) return x->sum > y->sum ? -1 : 1;
+    if (x->first != y->first) return x->first - y->first;
+    return x->second - y->second;
+}
+
+/* The `keep` pairs with the largest a[i] + b[j], largest first. Returns how many were written. */
+int64_t top_sums(const float *a, int n, const float *b, int m, int64_t keep, int32_t *pairs) {
+    if (n <= 0 || m <= 0 || keep <= 0) return 0;
+    float *sorted = malloc(sizeof(float) * (size_t)m);
+    if (!sorted) return -1;
+    memcpy(sorted, b, sizeof(float) * (size_t)m);
+    float least_a = a[0], most_a = a[0], least_b = b[0], most_b = b[0];
+    for (int i = 0; i < n; i++) least_a = a[i] < least_a ? a[i] : least_a, most_a = a[i] > most_a ? a[i] : most_a;
+    for (int j = 0; j < m; j++) least_b = b[j] < least_b ? b[j] : least_b, most_b = b[j] > most_b ? b[j] : most_b;
+    for (int j = 1; j < m; j++) { /* insertion sort, largest first; m is small */
+        float v = sorted[j];
+        int k = j - 1;
+        while (k >= 0 && sorted[k] < v) sorted[k + 1] = sorted[k], k--;
+        sorted[k + 1] = v;
+    }
+    float low = least_a + least_b, high = most_a + most_b;
+    for (int turn = 0; turn < 40; turn++) { /* the largest threshold that still leaves `keep` pairs */
+        float t = low + (high - low) / 2;
+        int64_t count = 0;
+        for (int i = 0; i < n && count < keep; i++) {
+            int from = 0, to = m;
+            while (from < to) {
+                int mid = (from + to) / 2;
+                if (a[i] + sorted[mid] >= t) from = mid + 1;
+                else to = mid;
+            }
+            count += from;
+        }
+        if (count >= keep) low = t;
+        else high = t;
+    }
+    int64_t many = 0;
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < m; j++) many += a[i] + b[j] >= low;
+    Sum *found = malloc(sizeof(Sum) * (size_t)(many ? many : 1));
+    if (!found) { free(sorted); return -1; }
+    int64_t k = 0;
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < m; j++)
+            if (a[i] + b[j] >= low) found[k++] = (Sum){a[i] + b[j], i, j};
+    qsort(found, (size_t)many, sizeof(Sum), larger_sum);
+    int64_t written = many < keep ? many : keep;
+    for (int64_t w = 0; w < written; w++) pairs[2 * w] = found[w].first, pairs[2 * w + 1] = found[w].second;
+    free(found);
+    free(sorted);
+    return written;
 }

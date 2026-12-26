@@ -75,6 +75,23 @@ class Tools:
         self.pay(steps)
         return found
 
+    def score(
+        self, net: engine.Net, names: Sequence[Sequence[int]], numbers: Sequence[Sequence[float]],
+    ) -> list[float] | None:
+        """A network's output for every row, paid per multiply-add; None when the budget does not reach."""
+        most = max((len(row) for row in names), default=0)
+        if -(-net.madds(len(names), most) // engine.MADDS_PER_STEP) > self.left:
+            return None
+        out, steps = engine.score(net, names, numbers)
+        self.pay(steps)
+        return out
+
+    def best_pairs(self, first: Sequence[float], second: Sequence[float], keep: int) -> list[tuple[int, int]]:
+        """The pairs with the largest sums, largest first; one step for every pair kept."""
+        made = engine.best_pairs(first, second, min(keep, self.left))
+        self.pay(len(made))
+        return made
+
     def evaluate(
         self, program: Program, count: int, terms: Sequence[int] = (), pieces: Mapping[str, Program] | None = None
     ) -> Outcome:

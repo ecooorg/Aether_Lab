@@ -54,7 +54,7 @@ def library() -> ctypes.CDLL:
     target = folder / f"engine-{hashlib.sha256(text).hexdigest()[:16]}.so"
     if not target.is_file():
         made = target.with_suffix(f".{os.getpid()}")
-        subprocess.run(["gcc", "-O2", "-shared", "-fPIC", "-o", str(made), str(SOURCE)], check=True)
+        subprocess.run(["gcc", "-O2", "-shared", "-fPIC", "-o", str(made), str(SOURCE), "-lm"], check=True)
         made.replace(target)
     lib = ctypes.CDLL(str(target))
     lib.evaluate.argtypes = [Int32, ctypes.c_int, ctypes.c_int, Int64, ctypes.c_int, Int64]
@@ -79,6 +79,14 @@ def library() -> ctypes.CDLL:
         ctypes.c_int, ctypes.c_int64, Int32, Int32,
     ]
     lib.simplify.restype = ctypes.c_int64
+    floats = ctypes.POINTER(ctypes.c_float)
+    lib.net_score.argtypes = [
+        Int32, ctypes.c_int, ctypes.c_int, floats, ctypes.c_int, ctypes.c_int, floats, ctypes.c_int, floats, floats,
+        ctypes.c_int, floats, ctypes.c_float, floats,
+    ]
+    lib.net_score.restype = ctypes.c_int64
+    lib.top_sums.argtypes = [floats, ctypes.c_int, floats, ctypes.c_int, ctypes.c_int64, Int32]
+    lib.top_sums.restype = ctypes.c_int64
     lib.meet_build.argtypes = [
         Int64, ctypes.c_int, Int64, ctypes.c_int, ctypes.c_int, ctypes.POINTER(ctypes.c_uint64), ctypes.c_int64,
         ctypes.c_int64,
@@ -495,3 +503,69 @@ def meet(
             mine.append(rest if kind < 0 else undo(((MOVES[kind], away),), programs, rest, 0))
         answers.append(mine)
     return answers, steps
+
+
+MADDS_PER_STEP = 32  # the price of a network's arithmetic (development plan, phase 3)
+
+
+@dataclass(frozen=True)
+class Net:
+    """Weights of a small network: a vector for every name, one hidden layer, one output; all as flat rows."""
+
+    vocabulary: int
+    width: int
+    features: int
+    hidden: int
+    vectors: Sequence[float]
+    first: Sequence[float]
+    first_bias: Sequence[float]
+    second: Sequence[float]
+    second_bias: float
+
+    def madds(self, rows: int, most: int) -> int:
+        """At most so many multiply-adds for ``rows`` rows with up to ``most`` names each."""
+        return rows * (most * self.width + self.hidden * (self.width + self.features + 1))
+
+
+def score(net: Net, names: Sequence[Sequence[int]], numbers: Sequence[Sequence[float]]) -> tuple[list[float], int]:
+    """The network's output for every row, and the steps the arithmetic costs."""
+    rows = len(names)
+    if not rows:
+        return [], 0
+    most = max(1, max(len(row) for row in names))
+    if len(numbers) != rows or any(len(row) != net.features for row in numbers):
+        raise ValueError("every row needs its numbers, as many as the network takes")
+    inputs = net.width + net.features
+    sizes = (len(net.vectors), len(net.first), len(net.first_bias), len(net.second))
+    if sizes != (net.vocabulary * net.width, net.hidden * inputs, net.hidden, net.hidden):
+        raise ValueError("the weights do not fit the sizes of the network")
+
+    def floats(values: Sequence[float], count: int) -> ctypes.Array:
+        return (ctypes.c_float * count)(*values)
+
+    flat = (ctypes.c_int32 * (rows * most))(*(x for row in names for x in (*row, *[-1] * (most - len(row)))))
+    out = (ctypes.c_float * rows)()
+    done = library().net_score(
+        flat, rows, most, floats(net.vectors, sizes[0]), net.vocabulary, net.width,
+        floats([x for row in numbers for x in row], rows * net.features), net.features, floats(net.first, sizes[1]),
+        floats(net.first_bias, net.hidden), net.hidden, floats(net.second, net.hidden), net.second_bias, out,
+    )
+    if done < 0:
+        raise MemoryError("no room for the network")
+    return list(out), -(-done // MADDS_PER_STEP)
+
+
+def best_pairs(first: Sequence[float], second: Sequence[float], keep: int) -> list[tuple[int, int]]:
+    """The ``keep`` pairs (i, j) with the largest first[i] + second[j], largest first."""
+    keep = min(keep, len(first) * len(second))
+    if keep <= 0:
+        return []
+    pairs = (ctypes.c_int32 * (2 * keep))()
+    made = library().top_sums(
+        (ctypes.c_float * len(first))(*first), len(first), (ctypes.c_float * len(second))(*second), len(second),
+        keep, pairs,
+    )
+    if made < 0:
+        raise MemoryError("no room for the pairs")
+    flat = pairs[: 2 * made]
+    return list(zip(flat[0::2], flat[1::2], strict=True))
