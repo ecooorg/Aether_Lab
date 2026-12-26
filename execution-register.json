@@ -3,7 +3,7 @@
   "title": "Aether Ecosystem Execution Register",
   "canonicalRepository": "ecooorg/Aether",
   "canonicalPath": "AETHER_EXECUTION_REGISTER.json",
-  "canonicalRevision": "40f1c5d0cfb8e80c09278f134739d22896328702",
+  "canonicalRevision": "8d3ca526fd1f2aa2fa3259f5b62dc2425f493e9b",
   "viewRepository": "ecooorg/Aether_Lab",
   "viewScope": "project-and-shared",
   "snapshotDate": "2026-12-26",
@@ -23,11 +23,11 @@
     "Aether-data": "Private operational data and archive"
   },
   "counts": {
-    "queued": 8,
-    "in_progress": 0,
+    "queued": 6,
+    "in_progress": 1,
     "blocked": 0,
     "review_required": 0,
-    "completed": 0,
+    "completed": 1,
     "retired": 44,
     "total": 52
   },
@@ -1470,11 +1470,16 @@
         "Aether_Lab"
       ],
       "task": "Foundation: data pack, split, interpreter, checker, message format, new folders, baseline.",
-      "status": "queued",
+      "status": "completed",
       "depends_on": [],
-      "evidence": [],
-      "updated_at": "2026-12-26T04:45:00Z",
-      "updated_by": "owner-decision-2026-12-26",
+      "evidence": [
+        "ecooorg/Aether_Lab actions run 51906140075 (session 2: prepare, run, verify, archive)",
+        "ecooorg/Aether_Genesis actions run 51906271660 (record)",
+        "ecooorg/Aether_Reverse actions run 51906318937 (record)",
+        "ecooorg/Aether_Lab world/baseline/results-1.json"
+      ],
+      "updated_at": "2026-12-26T06:05:00Z",
+      "updated_by": "assistant-2026-12-26",
       "initial_status_provenance": {
         "kind": "owner_decision",
         "decided_at": "2026-12-26",
@@ -1498,13 +1503,13 @@
         "Aether_Lab"
       ],
       "task": "Solver and Explorer on real sequences, sessions with memory.",
-      "status": "queued",
+      "status": "in_progress",
       "depends_on": [
         "WORLD-00"
       ],
       "evidence": [],
-      "updated_at": "2026-12-26T04:45:00Z",
-      "updated_by": "owner-decision-2026-12-26",
+      "updated_at": "2026-12-26T06:05:00Z",
+      "updated_by": "assistant-2026-12-26",
       "initial_status_provenance": {
         "kind": "owner_decision",
         "decided_at": "2026-12-26",
