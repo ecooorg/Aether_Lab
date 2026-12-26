@@ -3,7 +3,7 @@
   "title": "Aether Ecosystem Execution Register",
   "canonicalRepository": "ecooorg/Aether",
   "canonicalPath": "AETHER_EXECUTION_REGISTER.json",
-  "canonicalRevision": "8d3ca526fd1f2aa2fa3259f5b62dc2425f493e9b",
+  "canonicalRevision": "f624b6a383642ebb1cf0d5e850102a87b1ca941f",
   "viewRepository": "ecooorg/Aether_Lab",
   "viewScope": "project-and-shared",
   "snapshotDate": "2026-12-26",
@@ -24,10 +24,10 @@
   },
   "counts": {
     "queued": 6,
-    "in_progress": 1,
+    "in_progress": 0,
     "blocked": 0,
     "review_required": 0,
-    "completed": 1,
+    "completed": 2,
     "retired": 44,
     "total": 52
   },
@@ -1503,12 +1503,18 @@
         "Aether_Lab"
       ],
       "task": "Solver and Explorer on real sequences, sessions with memory.",
-      "status": "in_progress",
+      "status": "completed",
       "depends_on": [
         "WORLD-00"
       ],
-      "evidence": [],
-      "updated_at": "2026-12-26T06:05:00Z",
+      "evidence": [
+        "ecooorg/Aether_Genesis journal/cmp-0001.json, confirmed by cmp-0002 (new Solver against plain search)",
+        "ecooorg/Aether_Reverse journal/cmp-0003.json, confirmed by cmp-0004 (forecast skill of the Explorer)",
+        "ecooorg/Aether_Genesis journal/cmp-0005.json to cmp-0008.json (own questions, learned habits)",
+        "ecooorg/Aether_Reverse journal/cmp-0009.json, confirmed by cmp-0010 (picture of the Solver)",
+        "ecooorg/Aether_Lab actions run 51917115174 (stopped from the Control Center)"
+      ],
+      "updated_at": "2026-12-26T07:54:00Z",
       "updated_by": "assistant-2026-12-26",
       "initial_status_provenance": {
         "kind": "owner_decision",
