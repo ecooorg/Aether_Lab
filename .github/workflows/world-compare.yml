@@ -137,6 +137,8 @@ jobs:
       - name: Teach and examine both versions without network and without the environment of the job
         env:
           HALF: ${{ inputs.half }}
+          # with something switched off, both sides are the same version
+          TESTED: ${{ needs.prepare.outputs.champion == needs.prepare.outputs.challenger && 'champion/champion' || 'challenger/challenger' }}
           SEED: ${{ matrix.seed }}
           MEMORY: ${{ inputs.memory }}
         run: |
@@ -148,7 +150,7 @@ jobs:
           fi
           if [ "$HALF" = genesis ]; then other=reverse; else other=genesis; fi
           alone "$python" -m world.compare.versions run --bundle bundle --half "$HALF" --seed "$SEED" --memory "$MEMORY" --out sheets \
-            "--champion-$HALF" champion/champion "--challenger-$HALF" challenger/challenger \
+            "--champion-$HALF" champion/champion "--challenger-$HALF" "$TESTED" \
             "--champion-$other" other/champion "--challenger-$other" other/champion
           rm -rf sheets/work
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
