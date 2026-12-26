@@ -33,7 +33,8 @@ def promise(**more) -> dict:
     return {
         "schema": "world-comparison@1", "id": "cmp-0001", "question": "q", "change": "c", "source": "outside",
         "champion": SHA, "challenger": SHA, "other_half": SHA, "lab": SHA, "world": WORLD_VERSIONS,
-        "measure": "matches", "threshold": "protocol", "set": "tuning-a", "seeds": [1, 2, 3, 4, 5], "budget": 3_000_000, "sessions": 1,
+        "measure": "matches", "threshold": "protocol", "set": "tuning-a", "seeds": [1, 2, 3, 4, 5],
+        "budget": 3_000_000, "sessions": 1,
         "pairs": [], "confirmation": None, "verdict": None, "lesson": "", **more}
 
 
