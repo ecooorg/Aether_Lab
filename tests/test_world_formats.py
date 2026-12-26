@@ -32,6 +32,9 @@ MESSAGES = [
     message("link", "dreamer", {"sequences": ["A000045", "A000032"], "difference": "start", "expected": "same rule"}),
     message("drive", "homeostat", {"boredom": 0.2, "tension": 0.1, "energy": 1, "curiosity": {"f01": 0.5},
                                    "from": "last"}),
+    message("check", "world", {"source": "A000045", "target": "A000032", "program": "(sum x)", "stride": 1, "offset": 0,
+                               "holds": True}),
+    message("task", "world", {"program": "(mul n n)", "first": [], "solved": False, "answer": None}),
     message("idea", "dreamer", {"change": "a", "predicts": "b"}),
 ]
 JOURNAL = {

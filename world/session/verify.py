@@ -20,6 +20,7 @@ from world.language import read
 from world.language.reader import read_with
 from world.pack.load import EXTRA, SHOWN, Entry, load
 from world.session import board as boards
+from world.session import experiments
 
 MOST_MEMORY = 10 * 1024 * 1024
 HALVES = ("genesis", "reverse")
@@ -80,10 +81,24 @@ def check_board(messages: list[dict], task: dict, entries: dict[str, Entry], pie
             totals["by_the_way"] += answer["by_the_way"] and true.verdict == "match"
             totals["guesses"] += message["to"] in guesses
             totals["guesses_right"] += message["to"] in guesses and true.verdict == "match"
+        elif kind == "check":
+            program = read_with(body["program"], experiments.LINK_NAMES)
+            link = experiments.Link(body["source"], body["target"], program, body["stride"], body["offset"])
+            demand(experiments.check_link(link, entries) == body["holds"], f"{message['id']}: wrong word about a link")
+            totals["checks"] += 1
+            totals["links"] += body["holds"]
+        elif kind == "task":
+            terms = experiments.pose(experiments.Task(read(body["program"]), tuple(body["first"])))
+            right = body["answer"] is not None and experiments.solves(read(body["answer"]), terms, pieces)
+            demand(right == body["solved"], f"{message['id']}: wrong word about an own task")
+            totals["own_tasks"] += 1
+            totals["own_solved"] += body["solved"]
+    demand(totals["checks"] <= experiments.MOST_CHECKS, "too many checks")
+    demand(totals["own_tasks"] <= experiments.MOST_TASKS, "too many own tasks")
     demand(not pending, f"{len(pending)} answers have no result")
     return {name: totals[name]
             for name in ("goals", "answers", "matches", "refuted", "failed", "questions", "by_the_way", "guesses",
-                         "guesses_right")}
+                         "guesses_right", "checks", "links", "own_tasks", "own_solved")}
 
 
 def check_memory(folder: Path, entries: dict[str, Entry]) -> None:

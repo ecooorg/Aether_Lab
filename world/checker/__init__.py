@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 from world.language import Failure, Program, ProgramError, engine, read, reference
 from world.pack.load import EXTRA, SHOWN, Entry
+from world.session import experiments
 
 
 class Refused(ValueError):
@@ -88,6 +89,12 @@ class Checker:
         self.count["answers"] += 1
         self.count[verdict.verdict] += 1
         return verdict if self._open else None
+
+    def check_link(self, link: experiments.Link) -> bool:
+        """Whether a claimed link holds; for practice only."""
+        if not self._open:
+            raise Refused("links are checked in practice only")
+        return experiments.check_link(link, self._entries)
 
     def totals(self) -> dict[str, int]:
         names = ("answers", "match", "refuted", "failed", "questions")

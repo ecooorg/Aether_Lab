@@ -14,9 +14,10 @@ from typing import Any
 
 from world.checker import Checker
 from world.formats import BOARD_VERSION, check
-from world.language import LANGUAGE_VERSION, write
+from world.language import LANGUAGE_VERSION, ProgramError, write
 from world.pack.load import EXTRA, SHOWN, Entry
 from world.session import board as boards
+from world.session import experiments
 from world.session.halves import Answer, Goal, Result, View, load
 from world.session.tools import Meter, Tools
 
@@ -118,10 +119,14 @@ def session(
         answers.setdefault(goal.id, Answer(goal.id, None))
     for name, answer in sorted(answers.items()):
         results.append(settle(name, answer, goal_of, doubted, desk, board, checker, genesis.pieces, exam))
+    told: dict[str, int] = {}
     if not exam:
         genesis.learn(results)
         reverse.learn(results)
-        dreaming = Tools(meter, "dreamer", int(budget * shares["dreamer"]) + solving.left)  # and what the Solver left
+        before = meter.total
+        told = experiment(genesis, checker, board, meter, solving)
+        spare = max(0, solving.left - (meter.total - before))  # what the Solver left is for the Dreamer
+        dreaming = Tools(meter, "dreamer", int(budget * shares["dreamer"]) + spare)
         for sender, kind, body, source in genesis.dream(dreaming).messages:
             board.post(sender, kind, body, source=source)
         for sender, kind, body, source in reverse.feel(meter.left / budget).messages:
@@ -143,10 +148,56 @@ def session(
             "by_the_way": sum(r.answer.by_the_way and r.verdict == "match" for r in results),
             "guesses": sum(r.answer.program is not None and not r.answer.sure for r in results),
             "guesses_right": sum(not r.answer.sure and r.verdict == "match" for r in results),
+            **told,
         },
         round(sum(errors) / len(errors), 6) if errors else None,
         results,
     )
+
+
+def experiment(genesis: Any, checker: Checker, board: boards.Board, meter: Meter, spare: Tools) -> dict[str, int]:
+    """What the agent asks for by itself after a session. Both kinds are optional for a version."""
+    count = dict.fromkeys(("checks", "links", "own_tasks", "own_solved"), 0)
+    if hasattr(genesis, "claim"):
+        held = []
+        for link in genesis.claim()[: experiments.MOST_CHECKS]:
+            try:
+                holds = checker.check_link(link)
+            except experiments.NotAllowed:
+                continue
+            count["checks"] += 1
+            count["links"] += holds
+            held.append((link, holds))
+            body = {"source": link.source, "target": link.target, "program": write(link.program),
+                    "stride": link.stride, "offset": link.offset, "holds": holds}
+            board.post("world", "check", body)
+        genesis.learn_links(held)
+    if hasattr(genesis, "invent"):
+        posed: dict[str, tuple[experiments.Task, tuple[int, ...]]] = {}
+        seen = set()
+        for task in genesis.invent():
+            try:
+                terms = experiments.pose(task)
+            except (experiments.NotAllowed, ProgramError):
+                continue
+            if terms not in seen and len(posed) < experiments.MOST_TASKS:
+                seen.add(terms)
+                posed[f"T{len(posed) + 1:06d}"] = task, terms
+        views = [View(name, "own", terms[:SHOWN]) for name, (_, terms) in posed.items()]
+        tools = Tools(meter, "dreamer", min(spare.left, int(meter.budget * experiments.TASK_SHARE)))
+        given = {answer.id: answer for answer in genesis.solve_own(views, tools)}
+        results = []
+        for name, (task, terms) in posed.items():
+            answer = given.get(name, Answer(name, None))
+            right = answer.program is not None and experiments.solves(answer.program, terms, genesis.pieces)
+            count["own_tasks"] += 1
+            count["own_solved"] += right
+            results.append((answer, right))
+            body = {"program": write(task.program), "first": list(task.first), "solved": right,
+                    "answer": None if answer.program is None else write(answer.program)}
+            board.post("world", "task", body)
+        genesis.learn_own(results)
+    return count
 
 
 def settle(name: str, answer: Answer, goal_of: Mapping, doubted: Mapping, desk: Desk, board: boards.Board,

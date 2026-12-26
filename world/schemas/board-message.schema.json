@@ -779,6 +779,167 @@
      }
     }
    }
+  },
+  {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "at_step",
+    "body",
+    "from",
+    "id",
+    "kind",
+    "session",
+    "source"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "session": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "from": {
+     "enum": [
+      "world"
+     ]
+    },
+    "kind": {
+     "const": "check"
+    },
+    "at_step": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "source": {
+     "enum": [
+      "own",
+      "outside"
+     ]
+    },
+    "body": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "holds",
+      "offset",
+      "program",
+      "source",
+      "stride",
+      "target"
+     ],
+     "properties": {
+      "source": {
+       "type": "string",
+       "pattern": "^A[0-9]{6}$"
+      },
+      "target": {
+       "type": "string",
+       "pattern": "^A[0-9]{6}$"
+      },
+      "program": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4000
+      },
+      "stride": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 3
+      },
+      "offset": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 3
+      },
+      "holds": {
+       "type": "boolean"
+      }
+     }
+    }
+   }
+  },
+  {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "at_step",
+    "body",
+    "from",
+    "id",
+    "kind",
+    "session",
+    "source"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "session": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "from": {
+     "enum": [
+      "world"
+     ]
+    },
+    "kind": {
+     "const": "task"
+    },
+    "at_step": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "source": {
+     "enum": [
+      "own",
+      "outside"
+     ]
+    },
+    "body": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "answer",
+      "first",
+      "program",
+      "solved"
+     ],
+     "properties": {
+      "program": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4000
+      },
+      "first": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "maxItems": 2
+      },
+      "solved": {
+       "type": "boolean"
+      },
+      "answer": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 4000
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    }
+   }
   }
  ]
 }
