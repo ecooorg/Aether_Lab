@@ -79,6 +79,15 @@ def library() -> ctypes.CDLL:
         ctypes.c_int, ctypes.c_int64, Int32, Int32,
     ]
     lib.simplify.restype = ctypes.c_int64
+    lib.meet_build.argtypes = [Int64, ctypes.c_int, Int64, ctypes.c_int, ctypes.c_int, ctypes.c_int64]
+    lib.meet_build.restype = ctypes.c_void_p
+    lib.meet_facts.argtypes = [ctypes.c_void_p, Int64]
+    lib.meet_free.argtypes = [ctypes.c_void_p]
+    lib.meet_search.argtypes = [
+        ctypes.c_void_p, Int64, ctypes.c_int, Int64, ctypes.c_int, Int32, Int64, ctypes.c_int, Int32, ctypes.c_int,
+        ctypes.c_int, ctypes.c_int64, Int32,
+    ]
+    lib.meet_search.restype = ctypes.c_int64
     return lib
 
 
@@ -400,3 +409,67 @@ def simplify(
         mine = [found[4 * (k * keep + j) : 4 * (k * keep + j) + 4] for j in range(keep)]
         finds.append([Found(*row) for row in mine if row[0] >= 0])
     return finds, list(tried), steps
+
+
+# the order of the forms in engine.c: the program itself, its sum, its product, then binary operations
+FORWARD = (
+    *((None, False), ("sum", False), ("prod", False)),
+    *((name, False) for name in ("add", "sub", "mul", "div", "mod")),
+    *((name, True) for name in ("sub", "div", "mod")),
+)
+
+
+@dataclass(frozen=True)
+class Pieces:
+    """Programs without earlier terms with their first values and prices, simplest first."""
+
+    programs: Sequence[Program]
+    values: Sequence[Sequence[int]]
+    prices: Sequence[int]
+
+
+def meet(
+    starts: Sequence[Sequence[int]], library_: Pieces, small: Pieces, *, budget: int, keep: int = 8
+) -> tuple[list[list[Program]], int]:
+    """Programs for the starts that are one operation on a library program, plus at most one move.
+
+    The move takes a small operand or another library program away. Returns the programs of every start,
+    cheapest first, and the steps used. Building the meeting point is paid from the same budget.
+    """
+    if not starts or not library_.programs or not small.programs:
+        return [[] for _ in starts], 0
+    shown, lib = len(starts[0]), library()
+
+    def flat(rows: Sequence[Sequence[int]]) -> ctypes.Array:
+        return (ctypes.c_int64 * (shown * len(rows)))(*(x for row in rows for x in row[:shown]))
+
+    bases, operands = len(library_.programs), len(small.programs)
+    pieces, short = flat(library_.values), flat(small.values)
+    made = lib.meet_build(pieces, bases, short, operands, shown, budget)
+    try:
+        facts = (ctypes.c_int64 * 2)()
+        lib.meet_facts(made, facts)
+        found = (ctypes.c_int32 * (6 * keep * len(starts)))()
+        steps = facts[1] + lib.meet_search(
+            made, flat(starts), len(starts), pieces, bases, (ctypes.c_int32 * bases)(*library_.prices), short,
+            operands, (ctypes.c_int32 * operands)(*small.prices), shown, keep, budget - facts[1], found)
+    finally:
+        lib.meet_free(made)
+    programs = [*small.programs, *library_.programs]
+    answers = []
+    for k in range(len(starts)):
+        mine = []
+        for j in range(keep):
+            price, kind, away, base, form, operand = found[6 * (k * keep + j) : 6 * (k * keep + j) + 6]
+            if price < 0:
+                break
+            name, flipped = FORWARD[form]
+            rest = library_.programs[base]
+            if name in ("sum", "prod"):
+                rest = (name, rest)
+            elif name:
+                other = small.programs[operand]
+                rest = (name, other, rest) if flipped else (name, rest, other)
+            mine.append(rest if kind < 0 else undo(((MOVES[kind], away),), programs, rest, 0))
+        answers.append(mine)
+    return answers, steps

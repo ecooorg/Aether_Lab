@@ -65,6 +65,15 @@ class Tools:
         self.pay(steps)
         return found, tried
 
+    def meet(
+        self, starts: Sequence[Sequence[int]], library: engine.Pieces, small: engine.Pieces, *,
+        budget: int | None = None, keep: int = 8,
+    ) -> list[list[Program]]:
+        limit = self.left if budget is None else min(budget, self.left)
+        found, steps = engine.meet(starts, library, small, budget=limit, keep=keep)
+        self.pay(steps)
+        return found
+
     def evaluate(
         self, program: Program, count: int, terms: Sequence[int] = (), pieces: Mapping[str, Program] | None = None
     ) -> Outcome:

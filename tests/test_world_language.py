@@ -221,3 +221,24 @@ def test_pieces_enter_the_table_as_one_value():
     with engine.Table([wanted], budget=500_000, pieces=pieces) as table:
         assert table.hits[0]
         assert table.pieces_in(table.hits[0][0]) == [0, 1]
+
+
+def test_meeting_around_library_programs_finds_what_is_two_operations_away():
+    def pieces(programs):
+        values = [engine.evaluate(p, 12).values for p in programs]
+        return engine.Pieces(programs, values, [size(p) for p in programs])
+
+    squares, halves = ("add", ("mul", "n", "n"), 1), ("div", ("add", "n", 1), 2)  # never zero: division is exact
+    library, small = pieces([squares, halves]), pieces([1, 2, "n"])
+    wanted = [
+        ("add", ("sum", squares), "n"),  # one operation on a piece, then one move with a small operand
+        ("mul", ("sub", 2, halves), squares),  # one operation, then a move with another piece
+        ("mod", squares, 2),
+    ]
+    starts = [engine.evaluate(p, 12).values for p in wanted]
+    found, steps = engine.meet(starts, library, small, budget=10**7)
+    for start, programs in zip(starts, found, strict=True):
+        assert programs and engine.evaluate(programs[0], 12).values == start
+    assert 0 < steps <= 10**7
+    nothing, cheap = engine.meet(starts, library, small, budget=60)
+    assert cheap <= 60 + 12 * len(starts) and not any(nothing[:2])

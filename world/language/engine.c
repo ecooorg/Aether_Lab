@@ -673,3 +673,130 @@ int64_t simplify(const Table *t, const Finder *f, const int64_t *terms, int sequ
     free(fixed); free(own); free(uses); free(ready);
     return steps;
 }
+
+/* ---------------------------------------------------------------- meeting in the middle around found programs
+ *
+ * Forward: one operation on a program of the library: the program itself, its sum, its product, or a binary
+ * operation with a small operand. Backward: one move takes a small operand or another library program away from
+ * the sequence. Where the two meet, the moves give a program for the sequence. Values are those of the first
+ * ``n`` positions; only programs without earlier terms take part, so values do not depend on the sequence.
+ * Every computed row of values costs n steps.
+ */
+enum { SELF, AS_SUM, AS_PROD, PIECE_FIRST };
+enum { FORMS = PIECE_FIRST + 8 };
+static const int FORM_OP[8] = {ADD, SUB, MUL, DIV, MOD, SUB, DIV, MOD};
+static const int FORM_FLIP[8] = {0, 0, 0, 0, 0, 1, 1, 1}; /* flipped: the small operand stands first */
+
+typedef struct {
+    uint64_t *keys, *codes; /* code: base << 24 | operand << 4 | form */
+    int64_t mask, count, steps;
+} Meet;
+
+static int forward(int form, const int64_t *base, const int64_t *with, int n, int64_t *out) {
+    int64_t total = form == AS_PROD ? 1 : 0;
+    for (int k = 0; k < n; k++) {
+        int64_t z;
+        if (form == SELF) z = base[k];
+        else if (form < PIECE_FIRST) z = total = two(form == AS_SUM ? ADD : MUL, total, base[k]);
+        else {
+            int f = form - PIECE_FIRST;
+            z = two(FORM_OP[f], FORM_FLIP[f] ? with[k] : base[k], FORM_FLIP[f] ? base[k] : with[k]);
+        }
+        if (BAD(z)) return 0;
+        out[k] = z;
+    }
+    return 1;
+}
+
+static void meet_put(Meet *m, uint64_t key, uint64_t code) {
+    int64_t at = (int64_t)(key & (uint64_t)m->mask);
+    while (m->codes[at] != UINT64_MAX) {
+        if (m->keys[at] == key) return; /* the first, simplest way stays */
+        at = (at + 1) & m->mask;
+    }
+    m->keys[at] = key;
+    m->codes[at] = code;
+    m->count++;
+}
+
+/* ``library`` and ``small`` hold n values a row, simplest first. Stops when the budget is spent. */
+Meet *meet_build(const int64_t *library, int bases, const int64_t *small, int operands, int n, int64_t budget) {
+    Meet *m = calloc(1, sizeof(Meet));
+    int64_t most = (int64_t)bases * (3 + 8 * (int64_t)operands), room = 1024;
+    if (most > budget / n + 1) most = budget / n + 1;
+    while (room < most + most / 2) room *= 2;
+    m->mask = room - 1;
+    m->keys = malloc(sizeof(uint64_t) * (size_t)room);
+    m->codes = malloc(sizeof(uint64_t) * (size_t)room);
+    memset(m->codes, 255, sizeof(uint64_t) * (size_t)room);
+    int64_t out[WIDTH];
+    /* all programs themselves first, then sums and products, then one operand after another */
+    for (int form = SELF; form < PIECE_FIRST; form++)
+        for (int b = 0; b < bases && m->steps + n <= budget; b++) {
+            m->steps += n;
+            if (forward(form, library + (int64_t)b * n, 0, n, out))
+                meet_put(m, mix(out, n), (uint64_t)b << 24 | (uint64_t)form);
+        }
+    for (int j = 0; j < operands; j++)
+        for (int b = 0; b < bases; b++)
+            for (int form = PIECE_FIRST; form < FORMS && m->steps + n <= budget; form++) {
+                m->steps += n;
+                if (forward(form, library + (int64_t)b * n, small + (int64_t)j * n, n, out))
+                    meet_put(m, mix(out, n), (uint64_t)b << 24 | (uint64_t)j << 4 | (uint64_t)form);
+            }
+    return m;
+}
+
+void meet_facts(const Meet *m, int64_t *out) { out[0] = m->count; out[1] = m->steps; }
+
+void meet_free(Meet *m) {
+    free(m->keys);
+    free(m->codes);
+    free(m);
+}
+
+/* For every sequence keeps up to ``keep`` finds, cheapest first, as rows of six: price, move (-1: none),
+ * what was taken away (operand j, or operands + library row), base, form, operand of the forward step.
+ * Moves with small operands come first, then moves with library programs. Returns the steps used. */
+int64_t meet_search(const Meet *m, const int64_t *terms, int sequences, const int64_t *library, int bases,
+                    const int32_t *library_price, const int64_t *small, int operands, const int32_t *small_price,
+                    int n, int keep, int64_t budget, int32_t *found) {
+    int64_t steps = 0, rest[WIDTH], check[WIDTH];
+    for (int k = 0; k < sequences * keep * 6; k++) found[k] = -1;
+    for (int s = 0; s < sequences; s++) {
+        const int64_t *a = terms + (int64_t)s * n;
+        int32_t *mine = found + (int64_t)s * keep * 6;
+        int64_t limit = steps + (budget - steps) / (sequences - s);
+        for (int j = -1; j < operands + bases && steps < limit; j++) {
+            const int64_t *with = j < 0 ? 0 : j < operands ? small + (int64_t)j * n : library + (int64_t)(j - operands) * n;
+            int price = j < 0 ? 0 : j < operands ? small_price[j] : library_price[j - operands];
+            for (int kind = 0; kind < (j < 0 ? 1 : TIMES + 1) && steps < limit; kind++) {
+                const int64_t *now = a;
+                steps += n;
+                if (j >= 0) {
+                    if (move(kind, a, with, n, 0, rest) != 0) continue;
+                    now = rest;
+                }
+                uint64_t key = mix(now, n);
+                int64_t at = (int64_t)(key & (uint64_t)m->mask);
+                while (m->codes[at] != UINT64_MAX && m->keys[at] != key) at = (at + 1) & m->mask;
+                if (m->codes[at] == UINT64_MAX) continue;
+                uint64_t code = m->codes[at];
+                int b = (int)(code >> 24), o = (int)(code >> 4 & 0xFFFFF), form = (int)(code & 15);
+                if (!forward(form, library + (int64_t)b * n, small + (int64_t)o * n, n, check) ||
+                    memcmp(check, now, sizeof(int64_t) * (size_t)n))
+                    continue;
+                int total = price + library_price[b] + (form >= PIECE_FIRST ? small_price[o] + 1 : form != SELF);
+                if (mine[6 * keep - 6] >= 0 && mine[6 * keep - 6] <= total) continue;
+                int place = keep - 1;
+                while (place > 0 && (mine[6 * place - 6] < 0 || mine[6 * place - 6] > total)) {
+                    memcpy(mine + 6 * place, mine + 6 * place - 6, 6 * sizeof(int32_t));
+                    place--;
+                }
+                int32_t *row = mine + 6 * place;
+                row[0] = total; row[1] = j < 0 ? -1 : kind; row[2] = j; row[3] = b; row[4] = form; row[5] = o;
+            }
+        }
+    }
+    return steps;
+}
