@@ -18,11 +18,12 @@ Ask = Callable[[str, int], int | None]  # None when no question is left
 
 @dataclass(frozen=True)
 class View:
-    """What the agent sees of a sequence: its family and the terms known so far."""
+    """What the agent sees of a sequence: its family, the terms known without a gap, and all that it asked for."""
 
     id: str
     family: str
     terms: tuple[int, ...]
+    asked: Mapping[int, int] = field(default_factory=dict)  # position: term
 
 
 @dataclass(frozen=True)
@@ -34,7 +35,11 @@ class Goal:
 
 @dataclass
 class Answer:
-    """A proposed program, or None; ``closeness`` is the share of shown terms reproduced from the start."""
+    """A proposed program, or None; ``closeness`` is the share of shown terms reproduced from the start.
+
+    ``rivals`` counts other programs that fit but go on differently. An answer that is not ``sure`` is a guess: the
+    agent learns from its verdict, but it is no claim and counts neither for nor against it in an exam.
+    """
 
     id: str
     program: Program | None
@@ -43,13 +48,18 @@ class Answer:
     steps: int = 0
     closeness: float = 0.0
     by_the_way: bool = False
+    rivals: int = 0
+    sure: bool = True
 
 
 @dataclass(frozen=True)
 class Doubt:
+    """``doubted``: the chance of being wrong is above what is usual for answers."""
+
     id: str
     chance_wrong: float
     rival: Program | None = None
+    doubted: bool = False
 
 
 @dataclass(frozen=True)

@@ -20,6 +20,7 @@ from world.session import board as boards
 from world.session.halves import Answer, Goal, Result, View, load
 from world.session.tools import Meter, Tools
 
+ROUNDS = 20  # of talk between Critic and Solver
 MARGIN = 1.02  # chains stop at their limits; a single calculation may overrun a little
 
 
@@ -56,7 +57,7 @@ class Desk:
         terms = list(view.terms)
         while len(terms) in asked:
             terms.append(asked[len(terms)])
-        self.views[sequence] = View(view.id, view.family, tuple(terms))
+        self.views[sequence] = View(view.id, view.family, tuple(terms), dict(asked))
         return term
 
 
@@ -98,10 +99,14 @@ def session(
     others = [] if exam else [view for view in views if view.id not in goal_of]
     solving = tools("solver")
     answers = {a.id: a for a in genesis.solve([desk.views[g.id] for g in chosen], others, desk.ask, solving)}
-    doubts = reverse.criticise([a for a in answers.values() if a.program is not None], desk.views, tools("critic"))
-    if doubts:
-        for changed in genesis.reconsider(doubts, desk.ask, solving):
-            answers[changed.id] = changed
+    doubting = tools("critic")
+    doubts = reverse.criticise([a for a in answers.values() if a.program is not None], desk.views, doubting)
+    for _ in range(ROUNDS):  # the Solver asks, corrects or withdraws; the Critic looks again
+        changed = genesis.reconsider(doubts, desk.ask, solving)
+        answers.update({answer.id: answer for answer in changed})
+        if not doubts or not changed:
+            break
+        doubts = reverse.criticise([a for a in answers.values() if a.program is not None], desk.views, doubting)
     doubted = {doubt.id: doubt for doubt in doubts}
 
     results = []
@@ -132,6 +137,8 @@ def session(
             "failed": totals["failed"],
             "questions": totals["questions"],
             "by_the_way": sum(r.answer.by_the_way and r.verdict == "match" for r in results),
+            "guesses": sum(r.answer.program is not None and not r.answer.sure for r in results),
+            "guesses_right": sum(not r.answer.sure and r.verdict == "match" for r in results),
         },
         round(sum(errors) / len(errors), 6) if errors else None,
         results,
@@ -153,6 +160,8 @@ def settle(name: str, answer: Answer, goal_of: Mapping, doubted: Mapping, desk: 
         doubt = doubted[name]
         rival = None if doubt.rival is None else write(doubt.rival)
         board.post("critic", "doubt", {"chance_wrong": round(doubt.chance_wrong, 4), "rival": rival}, to=message)
+    if text is not None and not answer.sure:
+        board.post("critic", "opinion", {"trust": "doubtful"}, to=message)
     verdict = None
     if text is not None:
         judged = checker.answer(name, text, pieces)

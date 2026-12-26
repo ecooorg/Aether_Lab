@@ -99,20 +99,28 @@ def pairs(champion, challenger, false=(0.5, 0.5), kind="empty", steps=100):
 )
 def test_the_rules_of_winning(change, error, verdict):
     errors = {"empty": error, "champion": error}
-    assert versions.judge_pairs(promise(), change, errors, dict.fromkeys(errors, 0)) == verdict
+    kept, matches = dict.fromkeys(errors, 0), dict.fromkeys(errors, 100)
+    assert versions.judge_pairs(promise(), change, errors, kept, matches) == verdict
 
 
 def test_fewer_false_answers_must_not_cost_matches():
     less = pairs([0.6] * 5, [0.5] * 5, (0.6, 0.5))
     wanted = promise(measure="false_share")
-    assert versions.judge_pairs(wanted, less, {"empty": 1.0}, {"empty": 0.0}) == "won"
-    assert versions.judge_pairs(wanted, less, {"empty": 1.0}, {"empty": -0.2}) == "lost"
+    assert versions.judge_pairs(wanted, less, {"empty": 1.0}, {"empty": 0.0}, {"empty": 100}) == "won"
+    assert versions.judge_pairs(wanted, less, {"empty": 1.0}, {"empty": -0.2}, {"empty": 100}) == "lost"
+
+
+def test_withholding_may_cost_what_was_promised():
+    less, all_ = pairs([0.6] * 5, [0.3] * 5, (0.6, 0.3)), {"empty": 200}
+    wanted = promise(measure="false_share", may_lose=0.05)
+    assert versions.judge_pairs(wanted, less, {"empty": 1.0}, {"empty": -10}, all_) == "won"
+    assert versions.judge_pairs(wanted, less, {"empty": 1.0}, {"empty": -10.2}, all_) == "lost"
 
 
 def test_forecasts_may_cost_no_more_matches_than_chance():
     skill, wanted = pairs([0.0] * 5, [0.4] * 5), promise(measure="forecast_skill")
-    assert versions.judge_pairs(wanted, skill, {"empty": 2.0}, {"empty": -1.0}) == "won"
-    assert versions.judge_pairs(wanted, skill, {"empty": 2.0}, {"empty": -2.5}) == "lost"
+    assert versions.judge_pairs(wanted, skill, {"empty": 2.0}, {"empty": -1.0}, {"empty": 100}) == "won"
+    assert versions.judge_pairs(wanted, skill, {"empty": 2.0}, {"empty": -2.5}, {"empty": 100}) == "lost"
 
 
 def test_a_switch_belongs_to_one_version(tmp_path):

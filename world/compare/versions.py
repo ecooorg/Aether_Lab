@@ -104,17 +104,20 @@ def value(outcome: Mapping[str, Any], measure: str) -> float:
 
 
 def judge_pairs(promise: Mapping[str, Any], pairs: Sequence[Mapping[str, Any]], errors: Mapping[str, float],
-                kept: Mapping[str, float]) -> str:
+                kept: Mapping[str, float], matches: Mapping[str, float]) -> str:
     """``won`` or ``lost`` by the fixed rules.
 
-    For every kind of memory ``errors`` holds the mean paired error and ``kept`` the mean change in matches.
+    For every kind of memory ``errors`` holds the mean paired error, ``kept`` the mean change in matches
+    and ``matches`` the mean number of the champion's.
     """
     better = -1 if promise["measure"] == "false_share" else 1
     kinds = sorted({pair["memory"] for pair in pairs})
     gains = {kind: [better * (p["challenger"] - p["champion"]) for p in pairs if p["memory"] == kind] for kind in kinds}
     false = sum(p["challenger_false_share"] - p["champion_false_share"] for p in pairs) / len(pairs)
-    # better forecasts cost steps: a loss of matches below the paired error cannot be told from chance
-    allowed = errors if promise["measure"] == "forecast_skill" else dict.fromkeys(kinds, 0)
+    # better forecasts cost steps: a loss of matches below the paired error cannot be told from chance;
+    # who withholds doubtful answers loses some right ones, as many as were promised beforehand
+    allowed = errors if promise["measure"] == "forecast_skill" else {
+        kind: promise.get("may_lose", 0) * matches[kind] for kind in kinds}
     lost = any(kept[kind] < -allowed[kind] for kind in kinds)
     if any(sum(gain) < 0 for gain in gains.values()) or lost or false > MOST_FALSE:
         return "lost"
@@ -135,7 +138,7 @@ def finish(promise: dict, sheets: Mapping[int, Mapping[str, Any]], entries: Sequ
     """The filled-in record and more numbers for the reader."""
     if sorted(sheets) != sorted(promise["seeds"]):
         raise SystemExit("not every promised seed has a result")
-    pairs, details, apart, change = [], [], {}, {}
+    pairs, details, apart, change, before = [], [], {}, {}, {}
     for seed in promise["seeds"]:
         for kind in ("champion", "empty"):
             if f"{kind}/champion" not in sheets[seed]:
@@ -150,9 +153,11 @@ def finish(promise: dict, sheets: Mapping[int, Mapping[str, Any]], entries: Sequ
             one, two = (marks[side].pop("matched") for side in SIDES)
             apart.setdefault(kind, []).append(math.sqrt(sum(one[name] != two[name] for name in one)))
             change.setdefault(kind, []).append(marks["challenger"]["matches"] - marks["champion"]["matches"])
+            before.setdefault(kind, []).append(marks["champion"]["matches"])
             details.append({"seed": seed, "memory": kind, **marks})
-    errors, kept = ({kind: sum(all_) / len(all_) for kind, all_ in one.items()} for one in (apart, change))
-    record = {**promise, "pairs": pairs, "verdict": judge_pairs(promise, pairs, errors, kept)}
+    errors, kept, matches = (
+        {kind: sum(all_) / len(all_) for kind, all_ in one.items()} for one in (apart, change, before))
+    record = {**promise, "pairs": pairs, "verdict": judge_pairs(promise, pairs, errors, kept, matches)}
     check(record, "comparison")
     return record, {"paired_error": errors, "more_matches": kept, "marks": details}
 

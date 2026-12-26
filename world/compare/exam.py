@@ -33,9 +33,9 @@ def sit(genesis: Any, reverse: Any, entries: Sequence[Entry], *, budget: int, qu
     open_part = [replace(entry, terms=entry.terms[: SHOWN + EXTRA]) for entry in entries]
     done = session(
         genesis, reverse, open_part, number=0, budget=budget, goals=len(entries), questions=questions, exam=True)
-    return {
-        "answers": {r.view.id: None if r.answer.program is None else write(expand(r.answer.program, genesis.pieces))
-                    for r in done.results},
+    return {  # a guess is no claim
+        "answers": {r.view.id: write(expand(r.answer.program, genesis.pieces))
+                    if r.answer.program is not None and r.answer.sure else None for r in done.results},
         "forecasts": {r.view.id: round(r.goal.forecast, 5) for r in done.results},
         "questions": done.totals["questions"],
         "steps": done.meter.total,

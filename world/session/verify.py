@@ -42,6 +42,7 @@ def check_board(messages: list[dict], task: dict, entries: dict[str, Entry], pie
     asked: set[tuple[str, int]] = set()
     answered: set[str] = set()
     pending: dict[str, str] = {}
+    guesses: set[str] = set()
     steps = 0
     for place, message in enumerate(messages, start=1):
         check(message, "board-message")
@@ -66,6 +67,9 @@ def check_board(messages: list[dict], task: dict, entries: dict[str, Entry], pie
                 answered.add(body["sequence"])
                 pending[message["id"]] = body["sequence"]
                 totals["answers"] += 1
+        elif kind == "opinion" and body["trust"] == "doubtful":
+            demand(message["to"] in pending, f"{message['id']}: opinion without an answer")
+            guesses.add(message["to"])
         elif kind == "result":
             demand(message["to"] in pending, f"{message['id']}: result without an answer")
             sequence, answer = pending.pop(message["to"]), by_id[message["to"]]["body"]
@@ -74,9 +78,12 @@ def check_board(messages: list[dict], task: dict, entries: dict[str, Entry], pie
             demand(claimed == (true.verdict, true.first_wrong, true.reason), f"{sequence}: {claimed} is not {true}")
             totals[{"match": "matches"}.get(true.verdict, true.verdict)] += 1
             totals["by_the_way"] += answer["by_the_way"] and true.verdict == "match"
+            totals["guesses"] += message["to"] in guesses
+            totals["guesses_right"] += message["to"] in guesses and true.verdict == "match"
     demand(not pending, f"{len(pending)} answers have no result")
     return {name: totals[name]
-            for name in ("goals", "answers", "matches", "refuted", "failed", "questions", "by_the_way")}
+            for name in ("goals", "answers", "matches", "refuted", "failed", "questions", "by_the_way", "guesses",
+                         "guesses_right")}
 
 
 def check_memory(folder: Path, entries: dict[str, Entry]) -> None:
@@ -101,7 +108,8 @@ def load_pieces(folder: Path) -> dict:
     if not path.is_file():
         return {}
     rows = json.loads(path.read_text(encoding="utf-8"))["pieces"]
-    return {name: read_with(row["program"], PIECE_NAMES) for name, row in rows.items()}
+    # a piece of which only the written-out form is used needs no name of its own
+    return {name: read_with(row["program"], PIECE_NAMES) for name, row in rows.items() if "program" in row}
 
 
 def verify(entries: dict[str, Entry], bundle: Path, result: Path, out: Path) -> dict:
