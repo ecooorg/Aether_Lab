@@ -103,6 +103,8 @@ def session(
 
     others = [] if exam else [view for view in views if view.id not in goal_of]
     solving = tools("solver")
+    if not exam and hasattr(genesis, "invent"):  # steps for own tasks are kept back in practice
+        solving = Tools(meter, "solver", int(budget * max(0.0, shares["solver"] - experiments.TASK_SHARE)))
     answers = {a.id: a for a in genesis.solve([desk.views[g.id] for g in chosen], others, desk.ask, solving)}
     doubting = tools("critic")
     doubts = reverse.criticise([a for a in answers.values() if a.program is not None], desk.views, doubting)
@@ -124,8 +126,9 @@ def session(
         genesis.learn(results)
         reverse.learn(results)
         before = meter.total
-        told = experiment(genesis, checker, board, meter, solving)
-        spare = max(0, solving.left - (meter.total - before))  # what the Solver left is for the Dreamer
+        whole = Tools(meter, "solver", int(budget * shares["solver"]) - solving.spent)
+        told = experiment(genesis, checker, board, meter, whole)
+        spare = max(0, whole.left - (meter.total - before))  # what the Solver left is for the Dreamer
         dreaming = Tools(meter, "dreamer", int(budget * shares["dreamer"]) + spare)
         for sender, kind, body, source in genesis.dream(dreaming).messages:
             board.post(sender, kind, body, source=source)
