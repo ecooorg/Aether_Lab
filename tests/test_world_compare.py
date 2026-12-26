@@ -98,7 +98,7 @@ def pairs(champion, challenger, false=(0.5, 0.5), kind="empty", steps=100):
     ],
 )
 def test_the_rules_of_winning(change, error, verdict):
-    assert versions.judge_pairs(promise(), change, {"empty": error, "champion": error}, {"empty": 0}) == verdict
+    assert versions.judge_pairs(promise(), change, {"empty": error, "champion": error}, {"empty": 0, "champion": 0}) == verdict
 
 
 def test_fewer_false_answers_must_not_cost_matches():
