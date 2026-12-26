@@ -24,6 +24,7 @@ class View:
     family: str
     terms: tuple[int, ...]
     asked: Mapping[int, int] = field(default_factory=dict)  # position: term
+    forecast: float | None = None  # of the Explorer, told to the Solver with its goals
 
 
 @dataclass(frozen=True)

@@ -105,7 +105,8 @@ def session(
     solving = tools("solver")
     if not exam and hasattr(genesis, "invent"):  # steps for own tasks are kept back in practice
         solving = Tools(meter, "solver", int(budget * max(0.0, shares["solver"] - experiments.TASK_SHARE)))
-    answers = {a.id: a for a in genesis.solve([desk.views[g.id] for g in chosen], others, desk.ask, solving)}
+    answers = {a.id: a for a in genesis.solve(
+        [replace(desk.views[g.id], forecast=g.forecast) for g in chosen], others, desk.ask, solving)}
     doubting = tools("critic")
     doubts = reverse.criticise([a for a in answers.values() if a.program is not None], desk.views, doubting)
     for _ in range(ROUNDS):  # the Solver asks, corrects or withdraws; the Critic looks again
