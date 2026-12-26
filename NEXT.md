@@ -14,7 +14,7 @@ The steps of every item (00.1, 00.2, ...) with their proof are in the
 [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md).
 
 - [x] WORLD-00: foundation. Here: data pack with licence note, split, interpreter, checker.
-- [ ] WORLD-01: Solver and Explorer on real sequences. Here: baseline and session reports.
+- [x] WORLD-01: Solver and Explorer on real sequences. Here: baseline and session reports.
 - [ ] WORLD-02: Dreamer, Critic, the board and the first comparison. Here: comparison of champion and challenger, planted false matches.
 - [ ] WORLD-03: homeostat decides what to do. Here: comparison of every drive with and without.
 - [ ] WORLD-04: seven days alone and the switch-off test. Here: weekly report and switch-off test.
