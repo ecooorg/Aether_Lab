@@ -43,7 +43,7 @@ def fetch(path: Path) -> list[Entry]:
 
 def cases_of(planted: Path | None, pack: Path) -> list[dict[str, Any]]:
     """The planted cases, in a fixed order. They are sequences of the encyclopedia; the ladder has none."""
-    if planted is None or version_of(pack) == "3":
+    if planted is None or version_of(pack) in ("3", "4"):
         return []
     return sorted(frozen(planted), key=lambda case: (case["sequence"], case["program"]))
 
