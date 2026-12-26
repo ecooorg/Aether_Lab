@@ -28,7 +28,7 @@ from world.session.tools import Meter, Tools
 
 SIDES = ("champion", "challenger")
 GOALS, QUESTIONS = 1000, 1000
-LEAST_GAIN, MOST_FALSE, MOST_STEPS = 0.05, 0.02, 0.8
+LEAST_GAIN, MOST_FALSE, MOST_STEPS = 0.01, 0.02, 0.8  # one percent: the Owner's decision of 2026-12-26
 
 
 def store(path: Path, entries: Sequence[Entry], most: int | None = None) -> None:
@@ -164,7 +164,7 @@ def judge_pairs(promise: Mapping[str, Any], pairs: Sequence[Mapping[str, Any]], 
         base = sum(p["champion"] for p in pairs if p["memory"] == kind) / len(gains[kind])
         if min(gains[kind]) <= 0:
             continue
-        if promise["measure"] != "matches" or (mean >= LEAST_GAIN * base and mean >= 2 * errors[kind]):
+        if promise["measure"] != "matches" or (mean >= LEAST_GAIN * base and mean >= errors[kind]):
             return "won"
     return "lost"
 

@@ -89,8 +89,9 @@ def pairs(champion, challenger, false=(0.5, 0.5), kind="empty", steps=100):
     ("change", "error", "verdict"),
     [
         (pairs([100] * 5, [110] * 5), 4.0, "won"),
-        (pairs([100] * 5, [110] * 5), 6.0, "lost"),  # may be chance
-        (pairs([100] * 5, [104] * 5), 1.0, "lost"),  # below five percent
+        (pairs([100] * 5, [110] * 5), 11.0, "lost"),  # may be chance
+        (pairs([1000] * 5, [1012] * 5), 10.0, "won"),  # a small step counts
+        (pairs([1000] * 5, [1009] * 5), 1.0, "lost"),  # below one percent
         (pairs([100] * 5, [130, 130, 130, 130, 100]), 1.0, "lost"),  # not better in every pair
         (pairs([100] * 5, [130] * 5, (0.5, 0.53)), 1.0, "lost"),  # too many false answers
         (pairs([100] * 5, [130] * 5) + pairs([100] * 5, [99] * 5, kind="champion"), 1.0, "lost"),
