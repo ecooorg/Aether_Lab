@@ -67,10 +67,11 @@ class Tools:
 
     def meet(
         self, starts: Sequence[Sequence[int]], library: engine.Pieces, small: engine.Pieces, *,
-        budget: int | None = None, keep: int = 8,
+        budget: int | None = None, keep: int = 8, extra: engine.Pieces | None = None,
+        chosen: Sequence[tuple[int, int, int]] = (),
     ) -> list[list[Program]]:
         limit = self.left if budget is None else min(budget, self.left)
-        found, steps = engine.meet(starts, library, small, budget=limit, keep=keep)
+        found, steps = engine.meet(starts, library, small, budget=limit, keep=keep, extra=extra, chosen=chosen)
         self.pay(steps)
         return found
 

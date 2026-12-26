@@ -242,3 +242,18 @@ def test_meeting_around_library_programs_finds_what_is_two_operations_away():
     assert 0 < steps <= 10**7
     nothing, cheap = engine.meet(starts, library, small, budget=60)
     assert cheap <= 60 + 12 * len(starts) and not any(nothing[:2])
+
+
+def test_meeting_takes_single_chosen_operations_on_further_programs():
+    def pieces(programs):
+        return engine.Pieces(programs, [engine.evaluate(p, 12).values for p in programs], [size(p) for p in programs])
+
+    factorials = ("add", ("prod", ("add", "n", 1)), 1)
+    library, small, extra = pieces([("mul", "n", "n")]), pieces([1, 2, "n"]), pieces([factorials])
+    minus = engine.FORWARD.index(("sub", False))
+    starts = [engine.evaluate(("sub", factorials, "n"), 12).values]
+    without, _ = engine.meet(starts, library, small, budget=10**6, extra=extra)
+    found, _ = engine.meet(starts, library, small, budget=10**6, extra=extra, chosen=[(0, minus, 2)])
+    assert not without[0] and engine.evaluate(found[0][0], 12).values == starts[0]
+    with pytest.raises(ValueError):
+        engine.meet(starts, library, small, budget=10**6, extra=extra, chosen=[(1, minus, 1)])

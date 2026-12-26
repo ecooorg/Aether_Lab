@@ -719,10 +719,14 @@ static void meet_put(Meet *m, uint64_t key, uint64_t code) {
     m->count++;
 }
 
-/* ``library`` and ``small`` hold n values a row, simplest first. Stops when the budget is spent. */
-Meet *meet_build(const int64_t *library, int bases, const int64_t *small, int operands, int n, int64_t budget) {
+/* ``library`` and ``small`` hold n values a row, simplest first. The first ``bases`` rows take part with every
+ * operation; ``chosen`` then names further single entries (base << 24 | operand << 4 | form), best first, whose base
+ * may be any row. Stops when the budget is spent. */
+Meet *meet_build(const int64_t *library, int bases, const int64_t *small, int operands, int n, const uint64_t *chosen,
+                 int64_t chosen_count, int64_t budget) {
     Meet *m = calloc(1, sizeof(Meet));
     int64_t most = (int64_t)bases * (3 + 8 * (int64_t)operands), room = 1024;
+    most += chosen_count;
     if (most > budget / n + 1) most = budget / n + 1;
     while (room < most + most / 2) room *= 2;
     m->mask = room - 1;
@@ -744,6 +748,11 @@ Meet *meet_build(const int64_t *library, int bases, const int64_t *small, int op
                 if (forward(form, library + (int64_t)b * n, small + (int64_t)j * n, n, out))
                     meet_put(m, mix(out, n), (uint64_t)b << 24 | (uint64_t)j << 4 | (uint64_t)form);
             }
+    for (int64_t i = 0; i < chosen_count && m->steps + n <= budget; i++) {
+        int b = (int)(chosen[i] >> 24), o = (int)(chosen[i] >> 4 & 0xFFFFF), form = (int)(chosen[i] & 15);
+        m->steps += n;
+        if (forward(form, library + (int64_t)b * n, small + (int64_t)o * n, n, out)) meet_put(m, mix(out, n), chosen[i]);
+    }
     return m;
 }
 
@@ -756,20 +765,21 @@ void meet_free(Meet *m) {
 }
 
 /* For every sequence keeps up to ``keep`` finds, cheapest first, as rows of six: price, move (-1: none),
- * what was taken away (operand j, or operands + library row), base, form, operand of the forward step.
- * Moves with small operands come first, then moves with library programs. Returns the steps used. */
-int64_t meet_search(const Meet *m, const int64_t *terms, int sequences, const int64_t *library, int bases,
-                    const int32_t *library_price, const int64_t *small, int operands, const int32_t *small_price,
-                    int n, int keep, int64_t budget, int32_t *found) {
+ * what was taken away (operand j, or operands + row of ``taken``), base, form, operand of the forward step.
+ * Moves with small operands come first, then moves with the programs in ``taken``. Returns the steps used. */
+int64_t meet_search(const Meet *m, const int64_t *terms, int sequences, const int64_t *library,
+                    const int32_t *library_price, const int64_t *taken, int taken_count, const int32_t *taken_price,
+                    const int64_t *small, int operands, const int32_t *small_price, int n, int keep, int64_t budget,
+                    int32_t *found) {
     int64_t steps = 0, rest[WIDTH], check[WIDTH];
     for (int k = 0; k < sequences * keep * 6; k++) found[k] = -1;
     for (int s = 0; s < sequences; s++) {
         const int64_t *a = terms + (int64_t)s * n;
         int32_t *mine = found + (int64_t)s * keep * 6;
         int64_t limit = steps + (budget - steps) / (sequences - s);
-        for (int j = -1; j < operands + bases && steps < limit; j++) {
-            const int64_t *with = j < 0 ? 0 : j < operands ? small + (int64_t)j * n : library + (int64_t)(j - operands) * n;
-            int price = j < 0 ? 0 : j < operands ? small_price[j] : library_price[j - operands];
+        for (int j = -1; j < operands + taken_count && steps < limit; j++) {
+            const int64_t *with = j < 0 ? 0 : j < operands ? small + (int64_t)j * n : taken + (int64_t)(j - operands) * n;
+            int price = j < 0 ? 0 : j < operands ? small_price[j] : taken_price[j - operands];
             for (int kind = 0; kind < (j < 0 ? 1 : TIMES + 1) && steps < limit; kind++) {
                 const int64_t *now = a;
                 steps += n;

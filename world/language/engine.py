@@ -79,13 +79,16 @@ def library() -> ctypes.CDLL:
         ctypes.c_int, ctypes.c_int64, Int32, Int32,
     ]
     lib.simplify.restype = ctypes.c_int64
-    lib.meet_build.argtypes = [Int64, ctypes.c_int, Int64, ctypes.c_int, ctypes.c_int, ctypes.c_int64]
+    lib.meet_build.argtypes = [
+        Int64, ctypes.c_int, Int64, ctypes.c_int, ctypes.c_int, ctypes.POINTER(ctypes.c_uint64), ctypes.c_int64,
+        ctypes.c_int64,
+    ]
     lib.meet_build.restype = ctypes.c_void_p
     lib.meet_facts.argtypes = [ctypes.c_void_p, Int64]
     lib.meet_free.argtypes = [ctypes.c_void_p]
     lib.meet_search.argtypes = [
-        ctypes.c_void_p, Int64, ctypes.c_int, Int64, ctypes.c_int, Int32, Int64, ctypes.c_int, Int32, ctypes.c_int,
-        ctypes.c_int, ctypes.c_int64, Int32,
+        ctypes.c_void_p, Int64, ctypes.c_int, Int64, Int32, Int64, ctypes.c_int, Int32, Int64, ctypes.c_int, Int32,
+        ctypes.c_int, ctypes.c_int, ctypes.c_int64, Int32,
     ]
     lib.meet_search.restype = ctypes.c_int64
     return lib
@@ -429,12 +432,17 @@ class Pieces:
 
 
 def meet(
-    starts: Sequence[Sequence[int]], library_: Pieces, small: Pieces, *, budget: int, keep: int = 8
+    starts: Sequence[Sequence[int]], library_: Pieces, small: Pieces, *, budget: int, keep: int = 8,
+    taken: Pieces | None = None, forward_operands: int | None = None, extra: Pieces | None = None,
+    chosen: Sequence[tuple[int, int, int]] = (),
 ) -> tuple[list[list[Program]], int]:
     """Programs for the starts that are one operation on a library program, plus at most one move.
 
-    The move takes a small operand or another library program away. Returns the programs of every start,
-    cheapest first, and the steps used. Building the meeting point is paid from the same budget.
+    The move takes a small operand or a program of ``taken`` (by default the library itself) away, and the
+    forward operation may be limited to the first ``forward_operands`` small operands. ``chosen`` names
+    further single forward operations on ``extra`` programs, best first: (row, number in ``FORWARD``, small
+    operand). Returns the programs of every start, cheapest first, and the steps used. Building the meeting
+    point is paid from the same budget.
     """
     if not starts or not library_.programs or not small.programs:
         return [[] for _ in starts], 0
@@ -444,18 +452,32 @@ def meet(
         return (ctypes.c_int64 * (shown * len(rows)))(*(x for row in rows for x in row[:shown]))
 
     bases, operands = len(library_.programs), len(small.programs)
-    pieces, short = flat(library_.values), flat(small.values)
-    made = lib.meet_build(pieces, bases, short, operands, shown, budget)
+    taken = library_ if taken is None else taken
+    others = len(taken.programs)
+    pieces, short, moved = flat(library_.values), flat(small.values), flat(taken.values)
+    every = [*library_.programs, *(extra.programs if extra else ())]
+    cost = [*library_.prices, *(extra.prices if extra else ())]
+    if extra:
+        pieces = flat([*library_.values, *extra.values])
+    if any(not (0 <= row < len(every) - bases and 0 <= form < len(FORWARD) and 0 <= operand < operands)
+           for row, form, operand in chosen):
+        raise ValueError("a chosen entry is out of range")
+    codes = (ctypes.c_uint64 * len(chosen))(*((bases + row) << 24 | operand << 4 | form
+                                              for row, form, operand in chosen))
+    made = lib.meet_build(pieces, bases, short, min(operands, forward_operands or operands), shown, codes,
+                          len(chosen), budget)
     try:
         facts = (ctypes.c_int64 * 2)()
         lib.meet_facts(made, facts)
         found = (ctypes.c_int32 * (6 * keep * len(starts)))()
+        prices = (ctypes.c_int32 * len(cost))(*cost)
         steps = facts[1] + lib.meet_search(
-            made, flat(starts), len(starts), pieces, bases, (ctypes.c_int32 * bases)(*library_.prices), short,
-            operands, (ctypes.c_int32 * operands)(*small.prices), shown, keep, budget - facts[1], found)
+            made, flat(starts), len(starts), pieces, prices, moved, others,
+            (ctypes.c_int32 * others)(*taken.prices), short, operands, (ctypes.c_int32 * operands)(*small.prices),
+            shown, keep, budget - facts[1], found)
     finally:
         lib.meet_free(made)
-    programs = [*small.programs, *library_.programs]
+    programs = [*small.programs, *taken.programs]
     answers = []
     for k in range(len(starts)):
         mine = []
@@ -464,7 +486,7 @@ def meet(
             if price < 0:
                 break
             name, flipped = FORWARD[form]
-            rest = library_.programs[base]
+            rest = every[base]
             if name in ("sum", "prod"):
                 rest = (name, rest)
             elif name:
