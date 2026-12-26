@@ -83,7 +83,7 @@ def test_siie_uses_canonical_four_lane_twin_contract():
     assert "twin_genesis" in arena and "twin_revers" in arena
 
 
-def test_lab_has_one_execution_queue_with_only_the_twin_experiment() -> None:
+def test_lab_has_one_execution_queue_with_only_the_strategy() -> None:
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     next_doc = (ROOT / "NEXT.md").read_text(encoding="utf-8")
     arena = (ROOT / "docs" / "ARENA.md").read_text(encoding="utf-8")
@@ -94,7 +94,7 @@ def test_lab_has_one_execution_queue_with_only_the_twin_experiment() -> None:
     assert not (ROOT / "cognitive" / "Aether_Cognitive_Engine_Project_Proposal.md").exists()
     assert "the sole local execution queue" in agents
     assert "The ordered plan is `docs/PLAN.md`" not in agents
-    assert "TWIN-04" in next_doc and "Package L6" not in next_doc
+    assert "WORLD-07" in next_doc and "Package L6" not in next_doc
     assert "four independent" in arena.lower()
     assert "ACE research is retired" in ace_readme
 

@@ -1,21 +1,26 @@
 # Aether Lab — work queue
 
-Owner decision 2026-12-25: the only active program is the twin experiment, described in
-[TWIN_EXPERIMENT.md](https://github.com/ecooorg/Aether/blob/main/docs/TWIN_EXPERIMENT.md). Every earlier package
-of this queue is retired; the old queue is in `ecooorg/Aether-data` under `archive/superseded-docs/`.
+Owner decision 2026-12-26: the only active program is the agent development strategy,
+[AGENT_DEVELOPMENT_STRATEGY.md](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md). The twin
+experiment was its preparatory stage and is closed. Older packages are in `ecooorg/Aether-data` under
+`archive/superseded-docs/`.
 
-Central plan: [Roadmap](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md) (`RM-TWIN`) and
+Central plan: [Roadmap](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md) (`RM-WORLD`) and
 [execution register](https://github.com/ecooorg/Aether/blob/main/AETHER_EXECUTION_REGISTER.json).
 
-## Twin experiment
+## Agent development strategy
 
-- [ ] TWIN-01: build the automatic loop (candidate, exam, promotion, post-check) for both agents on their twins.
-- [ ] TWIN-02: run one full round of the loop.
-- [ ] TWIN-03: fix the baseline (tag, needs the Owner's authorization) and refresh the four twins.
-- [ ] TWIN-04: run 72 hours and compare the twins with the baseline.
+- [ ] WORLD-00: foundation. Here: data pack with licence note, split, interpreter, checker.
+- [ ] WORLD-01: Solver and Explorer on real sequences. Here: baseline and session reports.
+- [ ] WORLD-02: Dreamer, Critic, the board and the first comparison. Here: comparison of champion and challenger, planted false matches.
+- [ ] WORLD-03: homeostat decides what to do. Here: comparison of every drive with and without.
+- [ ] WORLD-04: seven days alone and the switch-off test. Here: weekly report and switch-off test.
+- [ ] WORLD-05: challengers proposed by the agent itself. Here: isolated run of challengers written by the agent.
+- [ ] WORLD-06: second world: small open-source functions with tests.
+- [ ] WORLD-07: Owner decision on the frozen originals.
 
 ## Gates that stay
 
-- Live agent sources are not changed by the experiment.
-- Candidate code runs only in Aether_Lab's `siie-behavior-evaluate.yml`.
+- The frozen originals are not changed.
+- Code of a candidate or challenger runs only in Aether_Lab's isolation.
 - `evolution_enabled: false` and `test_evolution_enabled: false` stay; Stage B stays NO-GO.
