@@ -13,6 +13,7 @@ from world.session.halves import Answer, Ask, Goal, View
 from world.session.tools import Tools
 
 MOST_FITS = 8
+MOST_PROGRAMS = 4_000_000  # room of the table; about 200 bytes each
 RECURRENCES = 0.25  # largest share of the steps for recurrences; the table gets the rest
 
 
@@ -44,7 +45,7 @@ def search(views: Sequence[View], tools: Tools) -> tuple[dict[str, list[Fit]], d
     rules = tools.recurrences(starts, budget=int(tools.left * RECURRENCES))
     fits: dict[str, list[Fit]] = {}
     reserve = 40 * (SHOWN + EXTRA) * len(views)  # for measuring what was found
-    with tools.table(starts, budget=max(0, tools.left - reserve)) as table:
+    with tools.table(starts, budget=max(0, tools.left - reserve), most=MOST_PROGRAMS) as table:
         closeness = {view.id: reach / SHOWN for view, reach in zip(views, table.reach, strict=True)}
         for k, view in enumerate(views):
             programs = [table.program(entry) for entry in table.hits[k]] + rules[k]

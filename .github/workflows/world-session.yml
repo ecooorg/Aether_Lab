@@ -8,7 +8,7 @@ on:
     inputs:
       budget:
         description: "Steps of the session"
-        default: "1000000000"
+        default: "1000000000"  # fixed in step 00.7
       goals:
         description: "Goals of the session"
         default: "1000"
@@ -166,3 +166,37 @@ jobs:
           path: sealed/
           if-no-files-found: error
           retention-days: 30
+
+  archive:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            world
+            ops
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: sealed-session
+          path: sealed
+      - name: Keep the full board in the private store and read it back
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            python ops/store.py get world-boards boards
+            python -m world.session.archive add --sealed sealed --store boards
+            code=0; python ops/store.py put world-boards boards "world: board of a session" || code=$?
+            [ "$code" = 3 ] || break
+          done
+          [ "$code" = 0 ]
+          python ops/store.py get world-boards again
+          python -m world.session.archive check --store again --journal sealed/genesis/row.json

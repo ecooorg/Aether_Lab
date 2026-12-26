@@ -12,10 +12,11 @@ from pathlib import Path
 import pytest
 
 from world.checker import Refused
+from world.compare.exam import exam, spread
 from world.language import engine, read
 from world.pack.load import Entry
+from world.session import archive, prepare, verify
 from world.session import board as boards
-from world.session import prepare, verify
 from world.session.halves import Doubt, Goal, load
 from world.session.run import session
 from world.session.tools import Meter, Tools
@@ -198,3 +199,28 @@ def test_the_next_session_needs_equal_records(tmp_path):
     (tmp_path / "genesis" / "journal" / "sessions.jsonl").write_text('{"session": 1}\n')
     assert prepare.next_session(tmp_path / "genesis", tmp_path / "reverse") == 2
     assert prepare.next_session(tmp_path / "none", tmp_path / "none") == 1
+
+
+def test_boards_are_archived_once_and_read_back(run_once):
+    where, entries = run_once
+    verify.verify(entries, where / "bundle", where / "result", where / "out")
+    store, journal = where / "store", where / "sessions.jsonl"
+    journal.write_text((where / "out" / "genesis" / "row.json").read_text())
+    with pytest.raises(SystemExit):
+        archive.check(store, journal, 50)
+    assert archive.add(where / "out", store) == "archived"
+    assert archive.add(where / "out", store) == "already archived"
+    assert archive.check(store, journal, 50) == 1
+    messages = boards.fetch(archive.place(store, 1))
+    boards.store(archive.place(store, 1), messages[:-1])
+    for action in (lambda: archive.check(store, journal, 50), lambda: archive.add(where / "out", store)):
+        with pytest.raises(SystemExit):
+            action()
+
+
+def test_an_exam_counts_like_the_checker():
+    entries = world(use="tuning-a")
+    outcome = exam(*halves(), entries, budget=8_000_000, questions=10)
+    assert outcome["matches"] == sum(outcome["matched"].values()) > 50
+    assert 0 < outcome["false_share"] < 1 and outcome["reference_error"] > 0
+    assert spread(outcome["matched"]) > 0
