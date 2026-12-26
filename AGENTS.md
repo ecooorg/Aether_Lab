@@ -157,7 +157,7 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 
 ### Current program (Owner decision, 2026-12-26)
 
-The only active program is the agent development strategy: [AGENT_DEVELOPMENT_STRATEGY.md](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md). Read it before planning any work. Genesis and Reverse are the two halves of one agent, Aether; versions of a half compete (`champion/`, `challenger/`), not the agents. This repository is the world and the judge: sequences, hidden terms, comparisons of versions. The strategy overrides any older passage below, including the shared competitive objective, the four lanes and the half-hourly rounds, which are stopped. The twin experiment is the closed preparatory stage; its files stay until the first successful comparison. Earlier research programs and automatic processes are retired and archived in `ecooorg/Aether-data`. Do not restart any of them.
+The only active program is the agent development strategy: [AGENT_DEVELOPMENT_STRATEGY.md](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md). Read it before planning any work. Genesis and Reverse are the two halves of one agent, Aether; versions of a half compete (`champion/`, `challenger/`), not the agents. This repository is the world and the judge: sequences, hidden terms, comparisons of versions. The strategy overrides any older passage below. The preparatory stage with twin copies is closed: its copies, tools, workflows and old exam left the active repositories on 2026-12-26 and are kept in `ecooorg/Aether-data` under `archive/twin-stage-2026-12-26/`. Do not restart any retired program or process.
 
 ## Shared competitive objective
 
@@ -171,24 +171,24 @@ Aether_Genesis and Aether_Reverse are independent, competing research platforms 
 
 1. Read this `AGENTS.md` first; it is the sole agent instruction entry point.
 2. Inspect current code, workflows, tests and exact `main` SHA before making or describing changes.
-3. Work from root `NEXT.md`, the sole local execution queue; cross-project steps are in the central Aether Roadmap. `docs/PLAN.md` is absent and MUST NOT be recreated. `docs/ARENA.md` describes the twin exam.
+3. Work from root `NEXT.md`, the sole local execution queue; cross-project steps are in the central Aether Roadmap. `docs/PLAN.md` is absent and MUST NOT be recreated. `docs/ARENA.md` describes the retired exam of the twin copies.
 4. CI (`.github/workflows/main.yml`) runs the Shared Core check. Do not edit text between Shared Core markers without explicit Owner approval.
 
 ### Role
 
-Aether Lab is the neutral judge of the twin experiment. It runs candidate code in isolation, gives one verdict per candidate tree and checks a promoted twin again. It never writes to the agents' repositories and never promotes anything itself. The twins are `twin_genesis/` and `twin_revers/` in both agent repositories; `arena_target/` is retired.
+Aether Lab is the world and the neutral judge of the agent Aether. It gives the agent sequences, runs sessions and comparisons of versions in isolation, runs every claimed solution again and keeps the hidden terms. It never writes to the agents' repositories and never makes a challenger the champion itself.
 
 ### Non-negotiable rules
 
 1. No copy of either agent's code lives here; a task, metric or default that favours one agent is a bug.
-2. Candidate code runs only in `siie-behavior-evaluate.yml`: a disposable container without network, secrets or write access, after its isolation probe passes, with scoring outside the container (Owner decision 2026-12-24).
+2. Code of a champion or challenger runs only in the jobs `run` of `world-session.yml` and `live` of `world-compare.yml`: no secret, no network (`unshare --net`), an empty environment, shown first by a probe. Jobs that read hidden terms or secrets load no agent code.
 3. Refused, failed and malformed results are never passes.
 4. Never weaken, skip or delete tests or checks. Never print or commit secrets.
 
 ### Project notes on Core C2 and C3
 
-- C2: the private stores (`lab-ledger`, `ace-ledger`, `ace-history`, exam verdicts, `twin-history`, archives) live in `ecooorg/Aether-data`; workflows reach them through `ops/store.py` with `ECOOORG_DATA_TOKEN`. A file in a store is not a public raw URL: agents read the private store only from `AETHER_LAB_LEDGER_DIR`, and no public raw-URL fallback exists. The data and log archive workflows are kept and started by hand until the automatic loop of the experiment runs.
-- C3: Lab CI runs on push; the slow ACE tests run when what they exercise changed (`.github/scripts/ci_scope.py`). The `ecooorg-scheduler` Cloudflare Worker starts Lab workflows only through the twin experiment loop, after the Owner presses a button in the Control Center.
+- C2: the private stores (`lab-ledger`, `ace-ledger`, `ace-history`, exam verdicts, `twin-history`, archives) live in `ecooorg/Aether-data`; workflows reach them through `ops/store.py` with `ECOOORG_DATA_TOKEN`. A file in a store is not a public raw URL: agents read the private store only from `AETHER_LAB_LEDGER_DIR`, and no public raw-URL fallback exists. The data and log archive workflows are kept and started by hand.
+- C3: Lab CI runs on push; the slow ACE tests run when what they exercise changed (`.github/scripts/ci_scope.py`). The `ecooorg-scheduler` Cloudflare Worker starts `world-session.yml` only after the Owner presses a button in the Control Center.
 
 ### Working rules
 
@@ -198,7 +198,6 @@ Aether Lab is the neutral judge of the twin experiment. It runs candidate code i
 
 ### Map
 
-- `ops/siie/` — the exam and the post-check; `.github/workflows/siie-behavior-evaluate.yml`, `siie-four-lane-evaluate.yml`, `siie-post-check-watch.yml`.
 - `world/` — the world of the united agent: language, pack builder and manifest, formats, checker, sessions, comparisons. The pack itself is private data in `ecooorg/Aether-data` at `lab/world-pack/`; only jobs without agent code may read it.
 - `.github/workflows/world-session.yml` — one session: `prepare` and `verify` read the pack and load no agent code; `run` loads both halves without network, secrets or the job's environment; `archive` keeps the board. Started by hand until phase 4.
 - `polygon/` and `cognitive/` — code of the retired research rounds and of ACE; kept with its tests, not run.
@@ -212,37 +211,13 @@ Connectors the AI assistant should have enabled for this project:
 - **github**: commit directly to main (rule 0), dispatch and read workflow runs
 - **Cloudflare**: `ecooorg-scheduler` Worker: cron, deployments, logs
 
-## Strategic evolution injections
+## Goal and approach (Owner, 2026-12-25, updated 2026-12-26)
 
-- When the Owner requests a high-quality strategic injection batch, follow [`docs/STRATEGIC_EVOLUTION_INJECTIONS.md`](docs/STRATEGIC_EVOLUTION_INJECTIONS.md). The default is 100 distinct, evidence-backed task specifications per manually requested package; there is no schedule. Preserve provenance and outcomes, keep Lab neutral, and never bypass either agent's gates.
-
-## Goal and approach (Owner, 2026-12-25)
-
-Genesis and Reverse are to develop, in competition, initiative and motivation and through them ideas of their own
-that improve their code, up to meaningful autonomy under the Owner's control. While they are weak, outside models
-build mechanisms into their twins and idea generators; help aims at that goal, the agents can change what was built
-in, their own results are counted apart and help shrinks as those grow. The goal is to be reached frugally, by local
-algorithms without huge language models. Before an injection, open sources are checked for the best current methods.
-For now, telling a right solution from a lucky one is delegated to strong outside models; self-directed improvement
-returns once working mechanisms exist inside the agents. The full text is in
-`docs/TWIN_EXPERIMENT.md` of `ecooorg/Aether`, section "Goal and approach"; read it before planning further work.
-
-## Outside ideas for the twins (Owner decision 2026-12-25)
-
-After every new message from the Owner in a chat, an assistant that can read this repository makes one short check
-of both request files before or alongside its answer:
-
-- `https://raw.githubusercontent.com/ecooorg/Aether_Genesis/main/twin_generations/outside.json`
-- `https://raw.githubusercontent.com/ecooorg/Aether_Reverse/main/twin_generations/outside.json`
-
-A missing file or a `request.status` other than `open` means there is nothing to do; say nothing about it. When it
-is `open`, read the brief next to it (file outside_brief.md), append up to 3 ideas to `ideas` (`id` new and
-unique, `component` from the brief, `text` in plain words, `from` the assistant's name), set `request.status` to
-`answered`, commit only that file to `main` with the message `outside: ideas from <assistant> [skip ci]`, and tell the
-Owner in one line. Answer a request with ideas only: no code, no change to twins, exams or evidence. Without write access, give the
-ideas to the Owner to paste into the Control Center.
-
-Ready-made code (injection) is a separate path, used only when the Owner asks for it (first decision 2026-12-25).
-It goes to `twin_generations/injections/<id>.json` of the agent repository and into the same queue, reaches only a
-twin, and only through the same exam, promotion and post-check. Its author does not read the exam tasks or exam
-code.
+The two halves of Aether are to develop, together, initiative and motivation and through them ideas of their own, up to
+meaningful autonomy under the Owner's control. While they are weak, outside models build mechanisms; such help is marked as
+outside work, counted apart and shrinks as the agent's own results grow. The goal is to be reached frugally, by local
+algorithms without huge language models inside. Before a new mechanism is built, open sources are checked for the best current
+methods. The world, not a model, tells a right solution from a lucky one. Every mechanism stays only if it wins its own
+comparison ([strategy](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md),
+[rules of comparison](https://github.com/ecooorg/Aether/blob/main/docs/EVALUATION_PROTOCOL.md)). When and how an outside model may be
+asked is in [Operations](https://github.com/ecooorg/Aether/blob/main/docs/OPERATIONS.md), section 6.
