@@ -32,7 +32,7 @@ class Half(Plain):
 def promise(**more) -> dict:
     return {
         "schema": "world-comparison@1", "id": "cmp-0001", "question": "q", "change": "c", "source": "outside",
-        "champion": SHA, "challenger": SHA, "other_half": SHA, "lab": SHA, "world": WORLD_VERSIONS,
+        "champion": SHA, "challenger": "b" * 40, "other_half": SHA, "lab": SHA, "world": WORLD_VERSIONS,
         "measure": "matches", "threshold": "protocol", "set": "tuning-a", "seeds": [1, 2, 3, 4, 5],
         "budget": 3_000_000, "sessions": 1,
         "pairs": [], "confirmation": None, "verdict": None, "lesson": "", **more}
@@ -57,7 +57,7 @@ def arena(tmp_path):
         for seed in range(1, 6):
             out = tmp_path / f"out-{champion}-{challenger}-{seed}"
             out.mkdir()
-            versions.run(bundle, folders, seed, ["empty"], out)
+            versions.run(bundle, folders, seed, ["empty"], out, "genesis")
             sheets[seed] = json.loads((out / f"sheets-{seed}.json").read_text())
             shutil.rmtree(out / "work")
         return versions.finish(promise(), sheets, exam)
@@ -77,9 +77,9 @@ def test_a_copy_loses_and_a_planted_improvement_wins(arena):
     assert all(len(row["terms"]) == 15 for row in rows)
 
 
-def pairs(champion, challenger, false=(0.5, 0.5), kind="empty"):
+def pairs(champion, challenger, false=(0.5, 0.5), kind="empty", steps=100):
     return [{"seed": k, "memory": kind, "champion": a, "challenger": b, "champion_false_share": false[0],
-             "challenger_false_share": false[1], "champion_steps": 1, "challenger_steps": 1}
+             "challenger_false_share": false[1], "champion_steps": 100, "challenger_steps": steps}
             for k, (a, b) in enumerate(zip(champion, challenger, strict=True))]
 
 
@@ -93,10 +93,25 @@ def pairs(champion, challenger, false=(0.5, 0.5), kind="empty"):
         (pairs([100] * 5, [130] * 5, (0.5, 0.53)), 1.0, "lost"),  # too many false answers
         (pairs([100] * 5, [130] * 5) + pairs([100] * 5, [99] * 5, kind="champion"), 1.0, "lost"),
         (pairs([100] * 5, [130] * 5) + pairs([100] * 5, [100] * 5, kind="champion"), 1.0, "won"),
+        (pairs([100] * 5, [100] * 5, steps=80), 1.0, "won"),  # as good for a fifth less
+        (pairs([100] * 5, [99] * 5, steps=50), 1.0, "lost"),
     ],
 )
 def test_the_rules_of_winning(change, error, verdict):
-    assert versions.judge_pairs(promise(), change, {"empty": error, "champion": error}) == verdict
+    assert versions.judge_pairs(promise(), change, {"empty": error, "champion": error}, {"empty": 0}) == verdict
+
+
+def test_fewer_false_answers_must_not_cost_matches():
+    less = pairs([0.6] * 5, [0.5] * 5, (0.6, 0.5))
+    wanted = promise(measure="false_share")
+    assert versions.judge_pairs(wanted, less, {"empty": 1.0}, {"empty": 0.0}) == "won"
+    assert versions.judge_pairs(wanted, less, {"empty": 1.0}, {"empty": -0.2}) == "lost"
+
+
+def test_a_switch_belongs_to_one_version(tmp_path):
+    for wrong in (promise(without=["habits"]), promise(challenger=SHA)):
+        with pytest.raises(SystemExit):
+            versions.prepare(wrong, tmp_path, tmp_path / "out")
 
 
 def test_a_comparison_is_run_once_and_completely(tmp_path):

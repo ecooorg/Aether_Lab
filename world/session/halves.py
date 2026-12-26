@@ -92,11 +92,9 @@ class Reverse(Protocol):
 def load(half: str, folder: Path, memory: Path | None, seed: int, without: Sequence[str] = ()) -> Any:
     """``folder`` is ``champion/`` or ``challenger/``; its package offers ``Half``.
 
-    ``memory`` None starts empty. ``without`` names chains to be replaced by their stand-ins.
+    ``memory`` None starts empty. ``without`` names chains to be replaced by their stand-ins, or mechanisms the
+    version itself lists in ``Half.SWITCHES``.
     """
-    unknown = set(without) - set(CHAINS[half])
-    if unknown:
-        raise ValueError(f"{half} has no {sorted(unknown)}")
     name = f"aether_{half}_{abs(hash(str(folder.resolve()))):x}"
     if name not in sys.modules:
         spec = importlib.util.spec_from_file_location(
@@ -106,4 +104,8 @@ def load(half: str, folder: Path, memory: Path | None, seed: int, without: Seque
         module = importlib.util.module_from_spec(spec)
         sys.modules[name] = module
         spec.loader.exec_module(module)
-    return sys.modules[name].Half(memory=memory, seed=seed, without=frozenset(without))
+    version = sys.modules[name].Half
+    unknown = set(without) - set(CHAINS[half]) - set(getattr(version, "SWITCHES", ()))
+    if unknown:
+        raise ValueError(f"{half} has no {sorted(unknown)}")
+    return version(memory=memory, seed=seed, without=frozenset(without))

@@ -24,7 +24,7 @@ from world.session.run import session
 
 SIDES = ("champion", "challenger")
 GOALS, QUESTIONS = 1000, 1000
-LEAST_GAIN, MOST_FALSE = 0.05, 0.02
+LEAST_GAIN, MOST_FALSE, MOST_STEPS = 0.05, 0.02, 0.8
 
 
 def store(path: Path, entries: Sequence[Entry], most: int | None = None) -> None:
@@ -39,6 +39,8 @@ def fetch(path: Path) -> list[Entry]:
 
 def prepare(promise: dict, pack: Path, out: Path) -> None:
     check(promise, "comparison")
+    if ("without" in promise) != (promise["champion"] == promise["challenger"]):
+        raise SystemExit("a comparison is either of two versions or of one version with something switched off")
     if promise["pairs"] or promise["verdict"] is not None:
         raise SystemExit("this comparison was run already")
     out.mkdir(parents=True)
@@ -49,13 +51,15 @@ def prepare(promise: dict, pack: Path, out: Path) -> None:
 
 
 def live(genesis: Path, reverse: Path, memories: tuple[Path | None, Path | None], practice: Sequence[Entry],
-         examined: Sequence[Entry], *, seed: int, sessions: int, budget: int, work: Path) -> dict[str, Any]:
+         examined: Sequence[Entry], *, seed: int, sessions: int, budget: int, work: Path,
+         without: Mapping[str, Sequence[str]]) -> dict[str, Any]:
     """One version of the whole agent: learns for some sessions, saving its memory in between, then sits the exam."""
     folders = dict(zip(("genesis", "reverse"), (genesis, reverse), strict=True))
     now = dict(zip(("genesis", "reverse"), memories, strict=True))
     totals = []
     for number in range(1, sessions + 1):
-        halves = {half: load_half(half, folder, now[half], 1000 * seed + number) for half, folder in folders.items()}
+        halves = {half: load_half(half, folder, now[half], 1000 * seed + number, without.get(half, ()))
+                  for half, folder in folders.items()}
         done = session(halves["genesis"], halves["reverse"], practice, number=number, budget=budget, goals=GOALS,
                        questions=QUESTIONS)
         totals.append(done.totals)
@@ -63,12 +67,14 @@ def live(genesis: Path, reverse: Path, memories: tuple[Path | None, Path | None]
             now[half] = work / f"{half}-{number}"
             now[half].mkdir(parents=True)
             one.save(now[half])
-    halves = [load_half(half, folder, now[half], 1000 * seed) for half, folder in folders.items()]
+    halves = [load_half(half, folder, now[half], 1000 * seed, without.get(half, ()))
+              for half, folder in folders.items()]
     return {"sheet": sit(*halves, examined, budget=budget, questions=QUESTIONS), "sessions": totals}
 
 
-def run(bundle: Path, folders: Mapping[str, Mapping[str, Path]], seed: int, kinds: Sequence[str], out: Path) -> None:
-    """``folders[side][half]`` is the version to use; memory lies inside it."""
+def run(bundle: Path, folders: Mapping[str, Mapping[str, Path]], seed: int, kinds: Sequence[str], out: Path,
+        half: str) -> None:
+    """``folders[side][half]`` is the version to use; memory lies inside it. ``half`` is the one that is tested."""
     promise = json.loads((bundle / "promise.json").read_text(encoding="utf-8"))
     if seed not in promise["seeds"]:
         raise SystemExit(f"seed {seed} was not promised")
@@ -82,7 +88,8 @@ def run(bundle: Path, folders: Mapping[str, Mapping[str, Path]], seed: int, kind
             memories = (None, None) if kind == "empty" else (old[0], old[1])
             sheets[f"{kind}/{side}"] = live(
                 *pair, memories, practice, examined, seed=seed, sessions=promise["sessions"], budget=promise["budget"],
-                work=out / "work" / kind / side)
+                work=out / "work" / kind / side,
+                without={half: promise.get("without", ())} if side == "champion" else {})
     (out / f"sheets-{seed}.json").write_text(json.dumps(sheets, sort_keys=True), encoding="utf-8")
 
 
@@ -96,14 +103,21 @@ def value(outcome: Mapping[str, Any], measure: str) -> float:
     raise SystemExit(f"{measure} cannot be measured by an exam")
 
 
-def judge_pairs(promise: Mapping[str, Any], pairs: Sequence[Mapping[str, Any]], errors: Mapping[str, float]) -> str:
-    """``won`` or ``lost`` by the fixed rules; ``errors`` holds the mean paired error for every kind of memory."""
+def judge_pairs(promise: Mapping[str, Any], pairs: Sequence[Mapping[str, Any]], errors: Mapping[str, float],
+                kept: Mapping[str, float]) -> str:
+    """``won`` or ``lost`` by the fixed rules.
+
+    For every kind of memory ``errors`` holds the mean paired error and ``kept`` the mean change in matches.
+    """
     better = -1 if promise["measure"] == "false_share" else 1
     kinds = sorted({pair["memory"] for pair in pairs})
     gains = {kind: [better * (p["challenger"] - p["champion"]) for p in pairs if p["memory"] == kind] for kind in kinds}
     false = sum(p["challenger_false_share"] - p["champion_false_share"] for p in pairs) / len(pairs)
-    if any(sum(gain) < 0 for gain in gains.values()) or false > MOST_FALSE:
+    if any(sum(gain) < 0 for gain in gains.values()) or min(kept.values()) < 0 or false > MOST_FALSE:
         return "lost"
+    steps = [sum(p[f"{side}_steps"] for p in pairs) for side in SIDES]
+    if steps[1] <= MOST_STEPS * steps[0]:
+        return "won"
     for kind in kinds:
         mean = sum(gains[kind]) / len(gains[kind])
         base = sum(p["champion"] for p in pairs if p["memory"] == kind) / len(gains[kind])
@@ -118,7 +132,7 @@ def finish(promise: dict, sheets: Mapping[int, Mapping[str, Any]], entries: Sequ
     """The filled-in record and more numbers for the reader."""
     if sorted(sheets) != sorted(promise["seeds"]):
         raise SystemExit("not every promised seed has a result")
-    pairs, details, apart = [], [], {}
+    pairs, details, apart, change = [], [], {}, {}
     for seed in promise["seeds"]:
         for kind in ("champion", "empty"):
             if f"{kind}/champion" not in sheets[seed]:
@@ -132,11 +146,12 @@ def finish(promise: dict, sheets: Mapping[int, Mapping[str, Any]], entries: Sequ
             })
             one, two = (marks[side].pop("matched") for side in SIDES)
             apart.setdefault(kind, []).append(math.sqrt(sum(one[name] != two[name] for name in one)))
+            change.setdefault(kind, []).append(marks["challenger"]["matches"] - marks["champion"]["matches"])
             details.append({"seed": seed, "memory": kind, **marks})
-    errors = {kind: sum(all_) / len(all_) for kind, all_ in apart.items()}
-    record = {**promise, "pairs": pairs, "verdict": judge_pairs(promise, pairs, errors)}
+    errors, kept = ({kind: sum(all_) / len(all_) for kind, all_ in one.items()} for one in (apart, change))
+    record = {**promise, "pairs": pairs, "verdict": judge_pairs(promise, pairs, errors, kept)}
     check(record, "comparison")
-    return record, {"paired_error": errors, "marks": details}
+    return record, {"paired_error": errors, "more_matches": kept, "marks": details}
 
 
 def main() -> int:
@@ -146,13 +161,14 @@ def main() -> int:
                  "challenger-reverse"):
         parser.add_argument(f"--{name}", type=Path)
     parser.add_argument("--seed", type=int)
+    parser.add_argument("--half", choices=("genesis", "reverse"), help="the half that is tested")
     parser.add_argument("--memory", default="champion,empty", help="kinds of memory to start from")
     args = parser.parse_args()
     if args.action == "prepare":
         prepare(json.loads(args.promise.read_text(encoding="utf-8")), args.pack, args.out)
     elif args.action == "run":
         folders = {side: {half: getattr(args, f"{side}_{half}") for half in ("genesis", "reverse")} for side in SIDES}
-        run(args.bundle, folders, args.seed, args.memory.split(","), args.out)
+        run(args.bundle, folders, args.seed, args.memory.split(","), args.out, args.half)
     else:
         promise = json.loads((args.bundle / "promise.json").read_text(encoding="utf-8"))
         sheets = {int(path.stem.split("-")[1]): json.loads(path.read_text(encoding="utf-8"))

@@ -145,7 +145,7 @@ jobs:
             echo "::error::the comparison has network access"; exit 1
           fi
           if [ "$HALF" = genesis ]; then other=reverse; else other=genesis; fi
-          alone "$python" -m world.compare.versions run --bundle bundle --seed "$SEED" --memory "$MEMORY" --out sheets \
+          alone "$python" -m world.compare.versions run --bundle bundle --half "$HALF" --seed "$SEED" --memory "$MEMORY" --out sheets \
             "--champion-$HALF" champion/champion "--challenger-$HALF" challenger/challenger \
             "--champion-$other" other/champion "--challenger-$other" other/champion
           rm -rf sheets/work

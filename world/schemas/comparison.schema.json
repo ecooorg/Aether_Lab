@@ -214,6 +214,15 @@
   "lesson": {
    "type": "string",
    "maxLength": 400
+  },
+  "without": {
+   "description": "Mechanisms switched off on the champion's side. Then champion and challenger name the same commit.",
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z]+$"
+   },
+   "minItems": 1
   }
  }
 }
