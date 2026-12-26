@@ -20,7 +20,7 @@ from world.language.reference import Failure, Outcome
 
 SOURCE = Path(__file__).with_name("engine.c")
 OPERATIONS = (
-    ("const", "n", "s", "i", "a", "first", "add", "sub", "mul", "div", "mod", "if", "sum", "prod", "loop")
+    ("const", "n", "s", "i", "a", "first", "add", "sub", "mul", "div", "mod", "if", "sum", "prod", "loop", "piece")
 )
 CODE = {name: number for number, name in enumerate(OPERATIONS)}
 LOWEST = -(2**63)
@@ -40,6 +40,9 @@ class _Settings(ctypes.Structure):
         ("room", Int32),
         ("price", Int32),
         ("edge", Int32),
+        ("pieces", Int64),
+        ("piece_price", Int32),
+        ("piece_count", ctypes.c_int),
     ]
 
 
@@ -182,6 +185,9 @@ class Table:
 
     ``first[k]`` (0, 1 or 2) says from which position on ``starts[k]`` counts; what stands before is ignored. In this
     way a rest of a sequence that is defined only later can be looked up as well.
+
+    ``pieces`` are programs without earlier terms that enter the table as if they were one value of the price given
+    beside each. Larger programs are built from them; ``program`` writes them out again.
     """
 
     def __init__(
@@ -198,6 +204,7 @@ class Table:
         body_cost: int = 5,
         price: Sequence[int] | None = None,
         edge: Sequence[int] | None = None,
+        pieces: Sequence[tuple[Program, int]] = (),
     ) -> None:
         shown = len(starts[0]) if starts else 0
         if any(len(start) != shown for start in starts):
@@ -215,9 +222,17 @@ class Table:
         self._first = (ctypes.c_int32 * rows)(*(first or ()))
         self._room = (ctypes.c_int32 * rows)(*room)
         close = len(starts) if close_rows is None else min(close_rows, len(starts))
+        self._pieces = [program for program, _ in pieces]
+        made = [evaluate(program, positions) for program in self._pieces]
+        raw = {reason: value for value, reason in FAILURES.items()}
+        numbers = [raw.get(value, value) for one in made for value in one.values]
+        self._piece_values = (ctypes.c_int64 * max(1, len(numbers)))(*numbers)
+        self._piece_price = (ctypes.c_int32 * max(1, len(pieces)))(*(cost for _, cost in pieces))
+        learned = sum(one.steps for one in made)
         settings = _Settings(
-            positions, most, shown, len(starts), close, most_cost, body_cost, 4000, budget,
-            self._terms, self._first, self._room, self._price, self._edge,
+            positions, most, shown, len(starts), close, most_cost, body_cost, 4000, max(0, budget - learned),
+            self._terms, self._first, self._room, self._price, self._edge, self._piece_values, self._piece_price,
+            len(pieces),
         )
         self.positions = positions
         self._lib = library()
@@ -226,6 +241,7 @@ class Table:
         facts = (ctypes.c_int64 * 5)()
         self._lib.table_facts(self._table, facts)
         self.count, found, self.steps, self.finished_cost, self.bodies = facts
+        self.steps += learned
         pairs = (ctypes.c_int32 * (2 * max(1, found)))()
         self._lib.table_hits(self._table, pairs)
         reach = (ctypes.c_int32 * max(1, len(starts)))()
@@ -270,6 +286,24 @@ class Table:
         self._lib.table_values(self._table, entry, out)
         return tuple(FAILURES.get(value, value) for value in out)
 
+    def pieces_in(self, entry: int) -> list[int]:
+        """Numbers of the pieces an entry is built from."""
+        found, waiting = set(), [entry]
+        while waiting and self._pieces:
+            a, b, c, code, _ = self._numbers(waiting.pop())
+            name = OPERATIONS[code]
+            if name == "piece":
+                found.add(a)
+            elif name in ("sum", "prod"):
+                waiting.append(a)
+            elif name == "loop":
+                waiting += [b, c]
+            elif name == "if":
+                waiting += [a, b, c]
+            elif name not in ("const", "n"):
+                waiting += [a, b]
+        return sorted(found)
+
     def _body(self, number: int) -> Program:
         out = (ctypes.c_int32 * 4)()
         self._lib.table_body(self._table, number, out)
@@ -286,6 +320,8 @@ class Table:
             return a
         if name == "n":
             return name
+        if name == "piece":
+            return self._pieces[a]
         if name in ("sum", "prod"):
             return (name, self.program(a))
         if name == "if":

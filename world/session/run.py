@@ -112,7 +112,8 @@ def session(
     if not exam:
         genesis.learn(results)
         reverse.learn(results)
-        for sender, kind, body, source in genesis.dream(tools("dreamer")).messages:
+        dreaming = Tools(meter, "dreamer", int(budget * shares["dreamer"]) + solving.left)  # and what the Solver left
+        for sender, kind, body, source in genesis.dream(dreaming).messages:
             board.post(sender, kind, body, source=source)
         for sender, kind, body, source in reverse.feel(meter.left / budget).messages:
             board.post(sender, kind, body, source=source)

@@ -15,7 +15,7 @@
 #define ZERO_DIVISION (INT64_MIN + 4)
 #define BAD(x) ((x) < -LARGEST)
 
-enum { CONST, POS, STATE, ROUND, TERM, FIRST, ADD, SUB, MUL, DIV, MOD, IF, SUM, PROD, LOOP, OPS };
+enum { CONST, POS, STATE, ROUND, TERM, FIRST, ADD, SUB, MUL, DIV, MOD, IF, SUM, PROD, LOOP, PIECE, OPS };
 enum { STACK = 256, WIDTH = 64, OFFSETS = 3, INDEXES = 5 };
 
 static inline int64_t limited(__int128 x) { return x > LARGEST || x < -LARGEST ? TOO_BIG : (int64_t)x; }
@@ -302,6 +302,9 @@ typedef struct {
     const int32_t *room;       /* hits to keep */
     const int32_t *price;      /* OPS */
     const int32_t *edge;       /* OPS x 3 x OPS */
+    const int64_t *pieces;     /* values of learned pieces, pieces x positions */
+    const int32_t *piece_price;
+    int piece_count;
 } Settings;
 
 static int from_to(Table *t, int op, int cost, int *from) {
@@ -370,7 +373,9 @@ Table *table_build(const Settings *s) {
                 for (int k = 0; k < n; k++) v[k] = c;
                 if (!offer(t, v, CONST, c, 0, 0, cost)) goto full;
             }
-        for (int op = ADD; op < OPS; op++) {
+        for (int p = 0; p < s->piece_count; p++)
+            if (s->piece_price[p] == cost && !offer(t, s->pieces + (int64_t)p * n, PIECE, p, 0, 0, cost)) goto full;
+        for (int op = ADD; op <= LOOP; op++) {
             int left = cost - s->price[op], parts = op <= MOD ? 2 : op == IF ? 3 : op == LOOP ? 2 : 1, i0, i1, i2;
             for (int ka = 0; ka < OPS; ka++) {
                 int la = left - EDGE(op, 0, ka);

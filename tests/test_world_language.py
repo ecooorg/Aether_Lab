@@ -202,3 +202,22 @@ def test_simplifying_finds_what_the_table_alone_cannot():
                 assert made.first_wrong(start) is None, write(program)
         again, _, half = engine.simplify(table, starts, operands, plans, prices=prices, budget=steps // 3)
         assert half <= steps // 3 + 200 and sum(map(len, again)) < sum(map(len, finds))
+
+
+def test_pieces_enter_the_table_as_one_value():
+    pieces = [(read("(sum (mul n n))"), 2), (read("(prod (add n 1))"), 2)]
+    with engine.Table([], budget=2_000_000, pieces=pieces) as table:
+        kept = random.Random(1).sample(range(table.count), 1500)
+        for entry in kept:
+            program = table.program(entry)
+            assert engine.evaluate(program, 24).values == table.values(entry)
+        built = [entry for entry in range(table.count) if table.pieces_in(entry)]
+        assert len(built) > 100 and table.steps <= 2_100_000
+        first = next(entry for entry in built if table.program(entry) == pieces[0][0])
+        assert table.cost(first) == 2 and table.pieces_in(first) == [0]
+    wanted = engine.evaluate(read("(add (sum (mul n n)) (prod (add n 1)))"), 12).values
+    with engine.Table([wanted], budget=500_000) as plain:
+        assert not plain.hits[0]
+    with engine.Table([wanted], budget=500_000, pieces=pieces) as table:
+        assert table.hits[0]
+        assert table.pieces_in(table.hits[0][0]) == [0, 1]
