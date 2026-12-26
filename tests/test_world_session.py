@@ -24,6 +24,7 @@ from world.session.tools import Meter, Tools
 ROOT = Path(__file__).resolve().parents[1]
 PLAIN = ROOT / "world" / "baseline"
 SHA = "a" * 40
+WORLD_VERSIONS = {"pack": "1", "language": "1", "board": "1"}
 SHAPES = ["(mul n {})", "(sum (mul n {}))", "(add {} (mod n {}))", "(if n (add (a 1) {}) (first 0))", "(prod {})",
           "(sub (mul n n) {})"]
 

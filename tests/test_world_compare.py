@@ -1,0 +1,105 @@
+"""Comparisons: a plain copy does not win, a planted improvement does, and the exam set stays hidden."""
+
+from __future__ import annotations
+
+import json
+import shutil
+
+import pytest
+
+from tests.test_world_session import PLAIN, SHA, WORLD_VERSIONS, world
+from world.compare import versions
+
+BETTER = '''
+from world.baseline.genesis import Half as Plain
+
+
+class Half(Plain):
+    """A planted improvement: it uses its whole budget. The other one throws most of it away."""
+'''
+WORSE = '''
+from world.baseline import plain
+from world.baseline.genesis import Half as Plain
+
+
+class Half(Plain):
+    def solve(self, goals, others, ask, tools):
+        tools.pay(int(tools.limit * 0.9995))
+        return plain.solve(goals, [], ask, tools, None)
+'''
+
+
+def promise(**more) -> dict:
+    return {
+        "schema": "world-comparison@1", "id": "cmp-0001", "question": "q", "change": "c", "source": "outside",
+        "champion": SHA, "challenger": SHA, "other_half": SHA, "lab": SHA, "world": WORLD_VERSIONS,
+        "measure": "matches", "threshold": "protocol", "set": "tuning-a", "seeds": [1, 2, 3, 4, 5], "budget": 3_000_000, "sessions": 1,
+        "pairs": [], "confirmation": None, "verdict": None, "lesson": "", **more}
+
+
+@pytest.fixture
+def arena(tmp_path):
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    exam = [entry for entry in world(180, use="tuning-a") if int(entry.id[1:]) % 3]  # none leaves its rule later
+    versions.store(bundle / "practice.jsonl", world(120))
+    versions.store(bundle / "exam.jsonl", exam, 15)
+    for name, text in (("better", BETTER), ("worse", WORSE), ("copy", WORSE)):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "__init__.py").write_text(text)
+
+    def play(champion: str, challenger: str) -> tuple[dict, dict]:
+        (bundle / "promise.json").write_text(json.dumps(promise()))
+        folders = {side: {"genesis": tmp_path / name, "reverse": PLAIN / "reverse"}
+                   for side, name in (("champion", champion), ("challenger", challenger))}
+        sheets = {}
+        for seed in range(1, 6):
+            out = tmp_path / f"out-{champion}-{challenger}-{seed}"
+            out.mkdir()
+            versions.run(bundle, folders, seed, ["empty"], out)
+            sheets[seed] = json.loads((out / f"sheets-{seed}.json").read_text())
+            shutil.rmtree(out / "work")
+        return versions.finish(promise(), sheets, exam)
+
+    return play, bundle
+
+
+def test_a_copy_loses_and_a_planted_improvement_wins(arena):
+    play, bundle = arena
+    record, _ = play("worse", "copy")
+    assert record["verdict"] == "lost" and all(p["champion"] == p["challenger"] for p in record["pairs"])
+    record, more = play("worse", "better")
+    assert record["verdict"] == "won" and more["paired_error"]["empty"] > 0
+    record, _ = play("better", "worse")
+    assert record["verdict"] == "lost"
+    rows = [json.loads(line) for line in (bundle / "exam.jsonl").read_text().splitlines()]
+    assert all(len(row["terms"]) == 15 for row in rows)
+
+
+def pairs(champion, challenger, false=(0.5, 0.5), kind="empty"):
+    return [{"seed": k, "memory": kind, "champion": a, "challenger": b, "champion_false_share": false[0],
+             "challenger_false_share": false[1], "champion_steps": 1, "challenger_steps": 1}
+            for k, (a, b) in enumerate(zip(champion, challenger, strict=True))]
+
+
+@pytest.mark.parametrize(
+    ("change", "error", "verdict"),
+    [
+        (pairs([100] * 5, [110] * 5), 4.0, "won"),
+        (pairs([100] * 5, [110] * 5), 6.0, "lost"),  # may be chance
+        (pairs([100] * 5, [104] * 5), 1.0, "lost"),  # below five percent
+        (pairs([100] * 5, [130, 130, 130, 130, 100]), 1.0, "lost"),  # not better in every pair
+        (pairs([100] * 5, [130] * 5, (0.5, 0.53)), 1.0, "lost"),  # too many false answers
+        (pairs([100] * 5, [130] * 5) + pairs([100] * 5, [99] * 5, kind="champion"), 1.0, "lost"),
+        (pairs([100] * 5, [130] * 5) + pairs([100] * 5, [100] * 5, kind="champion"), 1.0, "won"),
+    ],
+)
+def test_the_rules_of_winning(change, error, verdict):
+    assert versions.judge_pairs(promise(), change, {"empty": error, "champion": error}) == verdict
+
+
+def test_a_comparison_is_run_once_and_completely(tmp_path):
+    with pytest.raises(SystemExit):
+        versions.prepare(promise(verdict="won"), tmp_path, tmp_path / "out")
+    with pytest.raises(SystemExit):
+        versions.finish(promise(), {1: {}}, [])

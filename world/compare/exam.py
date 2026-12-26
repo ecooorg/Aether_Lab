@@ -10,11 +10,13 @@ import json
 import random
 import statistics
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 from world.checker import judge
-from world.pack.load import Entry, load
+from world.language import expand, read, write
+from world.pack.load import EXTRA, SHOWN, Entry, load
 from world.session.halves import load as load_half
 from world.session.run import session
 
@@ -26,28 +28,46 @@ def entries_of(pack: Path, name: str) -> list[Entry]:
     return list(load(pack, PART[name], uses=[name]).values())
 
 
-def exam(genesis: Any, reverse: Any, entries: Sequence[Entry], *, budget: int, questions: int) -> dict[str, Any]:
-    """Totals of one exam. ``matched`` marks each sequence, for paired statistics inside the Lab only."""
+def sit(genesis: Any, reverse: Any, entries: Sequence[Entry], *, budget: int, questions: int) -> dict[str, Any]:
+    """The agent's side of an exam: its answers and forecasts. Needs only the terms that may be told."""
+    open_part = [replace(entry, terms=entry.terms[: SHOWN + EXTRA]) for entry in entries]
     done = session(
-        genesis, reverse, entries, number=0, budget=budget, goals=len(entries), questions=questions, exam=True)
-    terms = {entry.id: entry.terms for entry in entries}
-    # the closed checker does not tell which ones matched, so the exam judges once more by itself
-    matched = {r.view.id: r.answer.program is not None
-               and judge(r.answer.program, terms[r.view.id], genesis.pieces).verdict == "match" for r in done.results}
-    if sum(matched.values()) != done.totals["matches"]:
-        raise RuntimeError("two ways of counting matches disagree")
-    chances = [(r.goal.forecast, matched[r.view.id]) for r in done.results]
-    answers = done.totals["answers"]
+        genesis, reverse, open_part, number=0, budget=budget, goals=len(entries), questions=questions, exam=True)
     return {
-        "matches": done.totals["matches"],
-        "answers": answers,
-        "false_share": round(1 - done.totals["matches"] / answers, 4) if answers else 0.0,
+        "answers": {r.view.id: None if r.answer.program is None else write(expand(r.answer.program, genesis.pieces))
+                    for r in done.results},
+        "forecasts": {r.view.id: round(r.goal.forecast, 5) for r in done.results},
         "questions": done.totals["questions"],
         "steps": done.meter.total,
-        "forecast_error": round(sum((p - y) ** 2 for p, y in chances) / len(chances), 6),
-        "reference_error": round((q := sum(y for _, y in chances) / len(chances)) * (1 - q), 6),
+    }
+
+
+def mark(sheet: Mapping[str, Any], entries: Sequence[Entry]) -> dict[str, Any]:
+    """The judge's side: runs every answer on all known terms. ``matched`` stays inside the Lab."""
+    if set(sheet["answers"]) != {entry.id for entry in entries}:
+        raise ValueError("the sheet does not belong to this set")
+    matched, answers = {}, 0
+    for entry in entries:
+        text = sheet["answers"][entry.id]
+        answers += text is not None
+        matched[entry.id] = text is not None and judge(read(text), entry.terms).verdict == "match"
+    right = sum(matched.values())
+    errors = [(sheet["forecasts"][name] - got) ** 2 for name, got in matched.items()]
+    share = right / len(entries)
+    return {
+        "matches": right,
+        "answers": answers,
+        "false_share": round(1 - right / answers, 4) if answers else 0.0,
+        "questions": sheet["questions"],
+        "steps": sheet["steps"],
+        "forecast_error": round(sum(errors) / len(errors), 6),
+        "reference_error": round(share * (1 - share), 6),
         "matched": matched,
     }
+
+
+def exam(genesis: Any, reverse: Any, entries: Sequence[Entry], *, budget: int, questions: int) -> dict[str, Any]:
+    return mark(sit(genesis, reverse, entries, budget=budget, questions=questions), entries)
 
 
 def spread(marks: Mapping[str, bool], draws: int = 2000, seed: int = 1) -> float:

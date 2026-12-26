@@ -1,0 +1,187 @@
+name: World comparison
+run-name: world-compare ${{ inputs.id }}
+
+# Champion against challenger (EVALUATION_PROTOCOL.md in ecooorg/Aether, section 4). The promise is a file that was committed
+# to the half's journal before this run. prepare and mark read private data and load no agent code; live loads agent code and
+# has no secret, no network and no term that the exam hides.
+on:
+  workflow_dispatch:
+    inputs:
+      half:
+        description: "Half whose version is tested"
+        required: true
+        type: choice
+        options: [genesis, reverse]
+      id:
+        description: "Comparison, such as cmp-0001"
+        required: true
+      memory:
+        description: "Kinds of memory to start from"
+        default: "champion,empty"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: world-compare
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      champion: ${{ steps.promise.outputs.champion }}
+      challenger: ${{ steps.promise.outputs.challenger }}
+      other: ${{ steps.promise.outputs.other }}
+      seeds: ${{ steps.promise.outputs.seeds }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            world
+            ops
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/${{ inputs.half == 'genesis' && 'Aether_Genesis' || 'Aether_Reverse' }}
+          path: half
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: journal
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Read the promise
+        id: promise
+        env:
+          ID: ${{ inputs.id }}
+        run: |
+          set -euo pipefail
+          [[ "$ID" =~ ^cmp-[0-9]{4}$ ]]
+          python - "half/journal/$ID.json" >> "$GITHUB_OUTPUT" <<'EOF'
+          import json, sys
+          promise = json.load(open(sys.argv[1]))
+          for name, key in (("champion", "champion"), ("challenger", "challenger"), ("other", "other_half")):
+              print(f"{name}={promise[key]}")
+          print("seeds=" + json.dumps(promise["seeds"]))
+          EOF
+      - name: Read the pack
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: python ops/store.py get world-pack pack
+      - run: python -m world.compare.versions prepare --promise "half/journal/$ID.json" --pack pack/1 --out bundle
+        env:
+          ID: ${{ inputs.id }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: bundle
+          path: bundle/
+          if-no-files-found: error
+          retention-days: 1
+
+  live:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        seed: ${{ fromJSON(needs.prepare.outputs.seeds) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            world
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/${{ inputs.half == 'genesis' && 'Aether_Genesis' || 'Aether_Reverse' }}
+          ref: ${{ needs.prepare.outputs.champion }}
+          path: champion
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            champion
+            challenger
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/${{ inputs.half == 'genesis' && 'Aether_Genesis' || 'Aether_Reverse' }}
+          ref: ${{ needs.prepare.outputs.challenger }}
+          path: challenger
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            champion
+            challenger
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/${{ inputs.half == 'genesis' && 'Aether_Reverse' || 'Aether_Genesis' }}
+          ref: ${{ needs.prepare.outputs.other }}
+          path: other
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            champion
+            challenger
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: bundle
+          path: bundle
+      - name: Teach and examine both versions without network and without the environment of the job
+        env:
+          HALF: ${{ inputs.half }}
+          SEED: ${{ matrix.seed }}
+          MEMORY: ${{ inputs.memory }}
+        run: |
+          set -euo pipefail
+          python=$(command -v python)
+          alone() { sudo unshare --net -- sudo -u "$USER" env -i PATH=/usr/bin:/bin HOME=/tmp PYTHONDONTWRITEBYTECODE=1 "$@"; }
+          if alone "$python" -c "import socket; socket.create_connection(('1.1.1.1', 443), 5)" 2>/dev/null; then
+            echo "::error::the comparison has network access"; exit 1
+          fi
+          if [ "$HALF" = genesis ]; then other=reverse; else other=genesis; fi
+          alone "$python" -m world.compare.versions run --bundle bundle --seed "$SEED" --memory "$MEMORY" --out sheets \
+            "--champion-$HALF" champion/champion "--challenger-$HALF" challenger/challenger \
+            "--champion-$other" other/champion "--challenger-$other" other/champion
+          rm -rf sheets/work
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: sheets-${{ matrix.seed }}
+          path: sheets/
+          if-no-files-found: error
+          retention-days: 7
+
+  mark:
+    needs: live
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            world
+            ops
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Read the pack
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: python ops/store.py get world-pack pack
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          path: parts
+      - name: Judge all sheets
+        run: python -m world.compare.versions mark --bundle parts/bundle --pack pack/1 --out parts | tee outcome.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: outcome
+          path: outcome.txt
+          retention-days: 90
