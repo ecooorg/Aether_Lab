@@ -1,0 +1,187 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/ecooorg/Aether/blob/main/schemas/world/journal-row.schema.json",
+ "title": "One session in the journal of a half",
+ "description": "Holds no times: two runs with the same seed must give the same row.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "board_sha256",
+  "budget",
+  "commits",
+  "forecast_error",
+  "half",
+  "kind",
+  "note",
+  "schema",
+  "seed",
+  "session",
+  "steps",
+  "totals",
+  "world"
+ ],
+ "properties": {
+  "schema": {
+   "const": "world-journal@1"
+  },
+  "kind": {
+   "const": "session"
+  },
+  "session": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "half": {
+   "enum": [
+    "genesis",
+    "reverse"
+   ]
+  },
+  "commits": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "genesis",
+    "lab",
+    "reverse"
+   ],
+   "properties": {
+    "genesis": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{40}$"
+    },
+    "reverse": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{40}$"
+    },
+    "lab": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{40}$"
+    }
+   }
+  },
+  "world": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "board",
+    "language",
+    "pack"
+   ],
+   "properties": {
+    "pack": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "language": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "board": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    }
+   }
+  },
+  "seed": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "budget": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "steps": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "critic",
+    "dreamer",
+    "explorer",
+    "solver"
+   ],
+   "properties": {
+    "explorer": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "solver": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "critic": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "dreamer": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "totals": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "answers",
+    "by_the_way",
+    "failed",
+    "goals",
+    "matches",
+    "questions",
+    "refuted"
+   ],
+   "properties": {
+    "goals": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "answers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "matches": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "refuted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "failed": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "questions": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "by_the_way": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "forecast_error": {
+   "anyOf": [
+    {
+     "type": "number"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "board_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "note": {
+   "type": "string",
+   "maxLength": 400
+  }
+ }
+}

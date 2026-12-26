@@ -1,0 +1,219 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/ecooorg/Aether/blob/main/schemas/world/comparison.schema.json",
+ "title": "One comparison of two versions",
+ "description": "Written in two commits: the promise before the run, the outcome after it. Contract: docs/EVALUATION_PROTOCOL.md, section 7.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "budget",
+  "challenger",
+  "champion",
+  "change",
+  "confirmation",
+  "id",
+  "lab",
+  "lesson",
+  "measure",
+  "other_half",
+  "pairs",
+  "question",
+  "schema",
+  "seeds",
+  "sessions",
+  "set",
+  "source",
+  "threshold",
+  "verdict",
+  "world"
+ ],
+ "properties": {
+  "schema": {
+   "const": "world-comparison@1"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^cmp-[0-9]{4}$"
+  },
+  "question": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400
+  },
+  "change": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400
+  },
+  "source": {
+   "enum": [
+    "own",
+    "outside"
+   ]
+  },
+  "champion": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{40}$"
+  },
+  "challenger": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{40}$"
+  },
+  "other_half": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{40}$"
+  },
+  "lab": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{40}$"
+  },
+  "world": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "board",
+    "language",
+    "pack"
+   ],
+   "properties": {
+    "pack": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "language": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "board": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    }
+   }
+  },
+  "measure": {
+   "enum": [
+    "matches",
+    "learning_per_step",
+    "forecast_skill",
+    "false_share",
+    "question_value"
+   ]
+  },
+  "threshold": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200
+  },
+  "set": {
+   "enum": [
+    "tuning-a",
+    "tuning-b",
+    "tuning-c",
+    "probe",
+    "final"
+   ]
+  },
+  "seeds": {
+   "type": "array",
+   "items": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "minItems": 5,
+   "maxItems": 20
+  },
+  "budget": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "sessions": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "pairs": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "challenger",
+     "challenger_false_share",
+     "challenger_steps",
+     "champion",
+     "champion_false_share",
+     "champion_steps",
+     "memory",
+     "seed"
+    ],
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "memory": {
+      "enum": [
+       "champion",
+       "empty"
+      ]
+     },
+     "champion": {
+      "type": "number"
+     },
+     "challenger": {
+      "type": "number"
+     },
+     "champion_false_share": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "challenger_false_share": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "champion_steps": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "challenger_steps": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   }
+  },
+  "confirmation": {
+   "anyOf": [
+    {
+     "type": "string",
+     "pattern": "^cmp-[0-9]{4}$"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "verdict": {
+   "anyOf": [
+    {
+     "enum": [
+      "won",
+      "lost",
+      "inconclusive"
+     ]
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "lesson": {
+   "type": "string",
+   "maxLength": 400
+  }
+ }
+}

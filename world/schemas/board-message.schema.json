@@ -1,0 +1,779 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/ecooorg/Aether/blob/main/schemas/world/board-message.schema.json",
+ "title": "One message on the board of the united agent Aether",
+ "description": "Version 1. Contract: docs/UNITED_AGENT_ARCHITECTURE.md, section 3.",
+ "oneOf": [
+  {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "at_step",
+    "body",
+    "from",
+    "id",
+    "kind",
+    "session",
+    "source"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "session": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "from": {
+     "enum": [
+      "explorer"
+     ]
+    },
+    "kind": {
+     "const": "goal"
+    },
+    "to": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "at_step": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "source": {
+     "enum": [
+      "own",
+      "outside"
+     ]
+    },
+    "body": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "family",
+      "forecast",
+      "reason",
+      "sequence"
+     ],
+     "properties": {
+      "sequence": {
+       "type": "string",
+       "pattern": "^A[0-9]{6}$"
+      },
+      "family": {
+       "type": "string",
+       "pattern": "^f[0-9]{2}$"
+      },
+      "forecast": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "reason": {
+       "enum": [
+        "progress",
+        "new_family",
+        "recheck",
+        "random"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "at_step",
+    "body",
+    "from",
+    "id",
+    "kind",
+    "session",
+    "source"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "session": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "from": {
+     "enum": [
+      "critic",
+      "solver"
+     ]
+    },
+    "kind": {
+     "const": "question"
+    },
+    "to": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "at_step": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "source": {
+     "enum": [
+      "own",
+      "outside"
+     ]
+    },
+    "body": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "disagreeing",
+      "position",
+      "sequence"
+     ],
+     "properties": {
+      "sequence": {
+       "type": "string",
+       "pattern": "^A[0-9]{6}$"
+      },
+      "position": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "disagreeing": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "at_step",
+    "body",
+    "from",
+    "id",
+    "kind",
+    "session",
+    "source",
+    "to"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "session": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "from": {
+     "enum": [
+      "solver"
+     ]
+    },
+    "kind": {
+     "const": "answer"
+    },
+    "to": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "at_step": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "source": {
+     "enum": [
+      "own",
+      "outside"
+     ]
+    },
+    "body": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "by_the_way",
+      "closeness",
+      "cost",
+      "program",
+      "sequence",
+      "size",
+      "steps"
+     ],
+     "properties": {
+      "sequence": {
+       "type": "string",
+       "pattern": "^A[0-9]{6}$"
+      },
+      "program": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 4000
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "size": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "cost": {
+       "type": "number"
+      },
+      "steps": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "closeness": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "by_the_way": {
+       "type": "boolean"
+      }
+     }
+    }
+   }
+  },
+  {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "at_step",
+    "body",
+    "from",
+    "id",
+    "kind",
+    "session",
+    "source",
+    "to"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "session": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "from": {
+     "enum": [
+      "critic"
+     ]
+    },
+    "kind": {
+     "const": "doubt"
+    },
+    "to": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "at_step": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "source": {
+     "enum": [
+      "own",
+      "outside"
+     ]
+    },
+    "body": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "chance_wrong",
+      "rival"
+     ],
+     "properties": {
+      "chance_wrong": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "rival": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 4000
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "at_step",
+    "body",
+    "from",
+    "id",
+    "kind",
+    "session",
+    "source",
+    "to"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "session": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "from": {
+     "enum": [
+      "critic"
+     ]
+    },
+    "kind": {
+     "const": "opinion"
+    },
+    "to": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "at_step": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "source": {
+     "enum": [
+      "own",
+      "outside"
+     ]
+    },
+    "body": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "trust"
+     ],
+     "properties": {
+      "trust": {
+       "enum": [
+        "trusted",
+        "doubtful"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "at_step",
+    "body",
+    "from",
+    "id",
+    "kind",
+    "session",
+    "source",
+    "to"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "session": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "from": {
+     "enum": [
+      "world"
+     ]
+    },
+    "kind": {
+     "const": "result"
+    },
+    "to": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "at_step": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "source": {
+     "enum": [
+      "own",
+      "outside"
+     ]
+    },
+    "body": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "first_wrong",
+      "reason",
+      "verdict"
+     ],
+     "properties": {
+      "verdict": {
+       "enum": [
+        "match",
+        "refuted",
+        "failed"
+       ]
+      },
+      "first_wrong": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "minimum": 0
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "reason": {
+       "anyOf": [
+        {
+         "enum": [
+          "too_big",
+          "too_long",
+          "no_term",
+          "zero_division"
+         ]
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "at_step",
+    "body",
+    "from",
+    "id",
+    "kind",
+    "session",
+    "source"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "session": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "from": {
+     "enum": [
+      "dreamer"
+     ]
+    },
+    "kind": {
+     "const": "piece"
+    },
+    "to": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "at_step": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "source": {
+     "enum": [
+      "own",
+      "outside"
+     ]
+    },
+    "body": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "name",
+      "program",
+      "size_saved",
+      "solutions"
+     ],
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80
+      },
+      "program": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4000
+      },
+      "solutions": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^A[0-9]{6}$"
+       },
+       "minItems": 1,
+       "maxItems": 200
+      },
+      "size_saved": {
+       "type": "number"
+      }
+     }
+    }
+   }
+  },
+  {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "at_step",
+    "body",
+    "from",
+    "id",
+    "kind",
+    "session",
+    "source"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "session": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "from": {
+     "enum": [
+      "dreamer"
+     ]
+    },
+    "kind": {
+     "const": "link"
+    },
+    "to": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "at_step": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "source": {
+     "enum": [
+      "own",
+      "outside"
+     ]
+    },
+    "body": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "difference",
+      "expected",
+      "sequences"
+     ],
+     "properties": {
+      "sequences": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^A[0-9]{6}$"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "difference": {
+       "type": "string",
+       "maxLength": 400
+      },
+      "expected": {
+       "type": "string",
+       "maxLength": 400
+      }
+     }
+    }
+   }
+  },
+  {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "at_step",
+    "body",
+    "from",
+    "id",
+    "kind",
+    "session",
+    "source"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "session": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "from": {
+     "enum": [
+      "homeostat"
+     ]
+    },
+    "kind": {
+     "const": "drive"
+    },
+    "to": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "at_step": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "source": {
+     "enum": [
+      "own",
+      "outside"
+     ]
+    },
+    "body": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "boredom",
+      "curiosity",
+      "energy",
+      "from",
+      "tension"
+     ],
+     "properties": {
+      "boredom": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "tension": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "energy": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "curiosity": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       }
+      },
+      "from": {
+       "type": "string",
+       "maxLength": 400
+      }
+     }
+    }
+   }
+  },
+  {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "at_step",
+    "body",
+    "from",
+    "id",
+    "kind",
+    "session",
+    "source"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "session": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "from": {
+     "enum": [
+      "critic",
+      "dreamer",
+      "explorer",
+      "homeostat",
+      "solver"
+     ]
+    },
+    "kind": {
+     "const": "idea"
+    },
+    "to": {
+     "type": "string",
+     "pattern": "^m-[0-9]{7}$"
+    },
+    "at_step": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "source": {
+     "enum": [
+      "own",
+      "outside"
+     ]
+    },
+    "body": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "change",
+      "predicts"
+     ],
+     "properties": {
+      "change": {
+       "type": "string",
+       "maxLength": 400
+      },
+      "predicts": {
+       "type": "string",
+       "maxLength": 400
+      }
+     }
+    }
+   }
+  }
+ ]
+}
