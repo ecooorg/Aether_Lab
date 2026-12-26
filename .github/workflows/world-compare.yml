@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: world-compare
+  group: world-compare-${{ inputs.id }}  # a question and its confirmation may run side by side
   cancel-in-progress: false
 
 jobs:
