@@ -3,10 +3,10 @@
   "title": "Aether Ecosystem Execution Register",
   "canonicalRepository": "ecooorg/Aether",
   "canonicalPath": "AETHER_EXECUTION_REGISTER.json",
-  "canonicalRevision": "377d62fb41357eed952e46c89bf5c9df417e6b3e",
+  "canonicalRevision": "40f1c5d0cfb8e80c09278f134739d22896328702",
   "viewRepository": "ecooorg/Aether_Lab",
   "viewScope": "project-and-shared",
-  "snapshotDate": "2026-12-25",
+  "snapshotDate": "2026-12-26",
   "statuses": {
     "queued": "Queued",
     "in_progress": "In progress",
@@ -17,19 +17,19 @@
   },
   "projects": {
     "Aether": "Ecosystem governance and canonical publication",
-    "Aether_Genesis": "Independent research platform",
-    "Aether_Reverse": "Independent research platform",
-    "Aether_Lab": "Neutral evaluator",
+    "Aether_Genesis": "Half of Aether: Solver and Dreamer",
+    "Aether_Reverse": "Half of Aether: Explorer and Critic",
+    "Aether_Lab": "The world and the judge",
     "Aether-data": "Private operational data and archive"
   },
   "counts": {
-    "queued": 4,
+    "queued": 8,
     "in_progress": 0,
     "blocked": 0,
     "review_required": 0,
     "completed": 0,
-    "retired": 40,
-    "total": 44
+    "retired": 44,
+    "total": 52
   },
   "items": [
     {
@@ -1356,11 +1356,11 @@
         "Aether_Lab"
       ],
       "task": "Build the automatic loop (candidate, exam, promotion, post-check) for both agents on their twins.",
-      "status": "queued",
+      "status": "retired",
       "depends_on": [],
       "evidence": [],
-      "updated_at": "2026-12-25T00:00:00Z",
-      "updated_by": "owner-decision-2026-12-25",
+      "updated_at": "2026-12-26T04:45:00Z",
+      "updated_by": "owner-decision-2026-12-26",
       "initial_status_provenance": {
         "kind": "owner_decision",
         "decided_at": "2026-12-25"
@@ -1383,13 +1383,13 @@
         "Aether_Lab"
       ],
       "task": "Run one full round of the automatic loop.",
-      "status": "queued",
+      "status": "retired",
       "depends_on": [
         "TWIN-01"
       ],
       "evidence": [],
-      "updated_at": "2026-12-25T00:00:00Z",
-      "updated_by": "owner-decision-2026-12-25",
+      "updated_at": "2026-12-26T04:45:00Z",
+      "updated_by": "owner-decision-2026-12-26",
       "initial_status_provenance": {
         "kind": "owner_decision",
         "decided_at": "2026-12-25"
@@ -1412,13 +1412,13 @@
         "Aether_Lab"
       ],
       "task": "Fix the baseline tag (Owner authorization) and refresh the four twins.",
-      "status": "queued",
+      "status": "retired",
       "depends_on": [
         "TWIN-02"
       ],
       "evidence": [],
-      "updated_at": "2026-12-25T00:00:00Z",
-      "updated_by": "owner-decision-2026-12-25",
+      "updated_at": "2026-12-26T04:45:00Z",
+      "updated_by": "owner-decision-2026-12-26",
       "initial_status_provenance": {
         "kind": "owner_decision",
         "decided_at": "2026-12-25"
@@ -1441,13 +1441,13 @@
         "Aether_Lab"
       ],
       "task": "Run 72 hours of twin evolution by both agents and compare the twins with the baseline.",
-      "status": "queued",
+      "status": "retired",
       "depends_on": [
         "TWIN-03"
       ],
       "evidence": [],
-      "updated_at": "2026-12-25T00:00:00Z",
-      "updated_by": "owner-decision-2026-12-25",
+      "updated_at": "2026-12-26T04:45:00Z",
+      "updated_by": "owner-decision-2026-12-26",
       "initial_status_provenance": {
         "kind": "owner_decision",
         "decided_at": "2026-12-25"
@@ -1457,6 +1457,244 @@
       ],
       "local_queue": null,
       "task_index": "P-018"
+    },
+    {
+      "number": 90,
+      "id": "WORLD-00",
+      "projectId": "ECO·WORLD-00",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab"
+      ],
+      "task": "Foundation: data pack, split, interpreter, checker, message format, new folders, baseline.",
+      "status": "queued",
+      "depends_on": [],
+      "evidence": [],
+      "updated_at": "2026-12-26T04:45:00Z",
+      "updated_by": "owner-decision-2026-12-26",
+      "initial_status_provenance": {
+        "kind": "owner_decision",
+        "decided_at": "2026-12-26",
+        "source_path": "docs/AGENT_DEVELOPMENT_STRATEGY.md"
+      },
+      "roadmap_milestones": [
+        "RM-WORLD"
+      ],
+      "local_queue": null,
+      "task_index": "P-019"
+    },
+    {
+      "number": 91,
+      "id": "WORLD-01",
+      "projectId": "ECO·WORLD-01",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab"
+      ],
+      "task": "Solver and Explorer on real sequences, sessions with memory.",
+      "status": "queued",
+      "depends_on": [
+        "WORLD-00"
+      ],
+      "evidence": [],
+      "updated_at": "2026-12-26T04:45:00Z",
+      "updated_by": "owner-decision-2026-12-26",
+      "initial_status_provenance": {
+        "kind": "owner_decision",
+        "decided_at": "2026-12-26",
+        "source_path": "docs/AGENT_DEVELOPMENT_STRATEGY.md"
+      },
+      "roadmap_milestones": [
+        "RM-WORLD"
+      ],
+      "local_queue": null,
+      "task_index": "P-020"
+    },
+    {
+      "number": 92,
+      "id": "WORLD-02",
+      "projectId": "ECO·WORLD-02",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab"
+      ],
+      "task": "Dreamer and Critic, the board, first comparison; then the old copies are taken out.",
+      "status": "queued",
+      "depends_on": [
+        "WORLD-01"
+      ],
+      "evidence": [],
+      "updated_at": "2026-12-26T04:45:00Z",
+      "updated_by": "owner-decision-2026-12-26",
+      "initial_status_provenance": {
+        "kind": "owner_decision",
+        "decided_at": "2026-12-26",
+        "source_path": "docs/AGENT_DEVELOPMENT_STRATEGY.md"
+      },
+      "roadmap_milestones": [
+        "RM-WORLD"
+      ],
+      "local_queue": null,
+      "task_index": "P-021"
+    },
+    {
+      "number": 93,
+      "id": "WORLD-03",
+      "projectId": "ECO·WORLD-03",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab"
+      ],
+      "task": "Homeostat decides what to do; every drive compared with and without.",
+      "status": "queued",
+      "depends_on": [
+        "WORLD-02"
+      ],
+      "evidence": [],
+      "updated_at": "2026-12-26T04:45:00Z",
+      "updated_by": "owner-decision-2026-12-26",
+      "initial_status_provenance": {
+        "kind": "owner_decision",
+        "decided_at": "2026-12-26",
+        "source_path": "docs/AGENT_DEVELOPMENT_STRATEGY.md"
+      },
+      "roadmap_milestones": [
+        "RM-WORLD"
+      ],
+      "local_queue": null,
+      "task_index": "P-022"
+    },
+    {
+      "number": 94,
+      "id": "WORLD-04",
+      "projectId": "ECO·WORLD-04",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab"
+      ],
+      "task": "Seven days alone, then the switch-off test.",
+      "status": "queued",
+      "depends_on": [
+        "WORLD-03"
+      ],
+      "evidence": [],
+      "updated_at": "2026-12-26T04:45:00Z",
+      "updated_by": "owner-decision-2026-12-26",
+      "initial_status_provenance": {
+        "kind": "owner_decision",
+        "decided_at": "2026-12-26",
+        "source_path": "docs/AGENT_DEVELOPMENT_STRATEGY.md"
+      },
+      "roadmap_milestones": [
+        "RM-WORLD"
+      ],
+      "local_queue": null,
+      "task_index": "P-023"
+    },
+    {
+      "number": 95,
+      "id": "WORLD-05",
+      "projectId": "ECO·WORLD-05",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab"
+      ],
+      "task": "The agent proposes its own challengers.",
+      "status": "queued",
+      "depends_on": [
+        "WORLD-04"
+      ],
+      "evidence": [],
+      "updated_at": "2026-12-26T04:45:00Z",
+      "updated_by": "owner-decision-2026-12-26",
+      "initial_status_provenance": {
+        "kind": "owner_decision",
+        "decided_at": "2026-12-26",
+        "source_path": "docs/AGENT_DEVELOPMENT_STRATEGY.md"
+      },
+      "roadmap_milestones": [
+        "RM-WORLD"
+      ],
+      "local_queue": null,
+      "task_index": "P-024"
+    },
+    {
+      "number": 96,
+      "id": "WORLD-06",
+      "projectId": "ECO·WORLD-06",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab"
+      ],
+      "task": "Second world: small open-source functions with tests.",
+      "status": "queued",
+      "depends_on": [
+        "WORLD-04"
+      ],
+      "evidence": [],
+      "updated_at": "2026-12-26T04:45:00Z",
+      "updated_by": "owner-decision-2026-12-26",
+      "initial_status_provenance": {
+        "kind": "owner_decision",
+        "decided_at": "2026-12-26",
+        "source_path": "docs/AGENT_DEVELOPMENT_STRATEGY.md"
+      },
+      "roadmap_milestones": [
+        "RM-WORLD"
+      ],
+      "local_queue": null,
+      "task_index": "P-025"
+    },
+    {
+      "number": 97,
+      "id": "WORLD-07",
+      "projectId": "ECO·WORLD-07",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Genesis",
+        "Aether_Reverse",
+        "Aether_Lab"
+      ],
+      "task": "Owner decision: the new Aether in place of the frozen originals.",
+      "status": "queued",
+      "depends_on": [
+        "WORLD-05"
+      ],
+      "evidence": [],
+      "updated_at": "2026-12-26T04:45:00Z",
+      "updated_by": "owner-decision-2026-12-26",
+      "initial_status_provenance": {
+        "kind": "owner_decision",
+        "decided_at": "2026-12-26",
+        "source_path": "docs/AGENT_DEVELOPMENT_STRATEGY.md"
+      },
+      "roadmap_milestones": [
+        "RM-WORLD"
+      ],
+      "local_queue": null,
+      "task_index": "P-026"
     }
   ]
 }
