@@ -1,0 +1,168 @@
+name: World session
+run-name: world-session ${{ inputs.note }}
+
+# One session of the united agent Aether (WORLD-00.5). Contract: docs/UNITED_AGENT_ARCHITECTURE.md in ecooorg/Aether, section 7.
+# prepare and verify may read private data and load no agent code; run loads agent code and has no secret and no network.
+on:
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: "Steps of the session"
+        default: "1000000000"
+      goals:
+        description: "Goals of the session"
+        default: "1000"
+      questions:
+        description: "Questions of the session"
+        default: "1000"
+      note:
+        description: "Short note for the journal"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: world-session
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      genesis: ${{ steps.bundle.outputs.genesis }}
+      reverse: ${{ steps.bundle.outputs.reverse }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            world
+            ops
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/Aether_Genesis
+          path: genesis
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: journal
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/Aether_Reverse
+          path: reverse
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: journal
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Read the pack and the planted cases
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: |
+          python ops/store.py get world-pack pack
+          python ops/store.py get world-planted planted
+      - name: Test the judge and write the bundle
+        id: bundle
+        env:
+          BUDGET: ${{ inputs.budget }}
+          GOALS: ${{ inputs.goals }}
+          QUESTIONS: ${{ inputs.questions }}
+          NOTE: ${{ inputs.note }}
+        run: |
+          python -m world.session.prepare --pack pack/1 --planted planted --genesis genesis --reverse reverse \
+            --lab-commit "$GITHUB_SHA" --budget "$BUDGET" --goals "$GOALS" --questions "$QUESTIONS" --note "$NOTE" --out bundle
+          for half in genesis reverse; do echo "$half=$(git -C "$half" rev-parse HEAD)" >> "$GITHUB_OUTPUT"; done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: bundle
+          path: bundle/
+          if-no-files-found: error
+          retention-days: 1
+
+  run:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: world
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/Aether_Genesis
+          ref: ${{ needs.prepare.outputs.genesis }}
+          path: genesis
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: champion
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ecooorg/Aether_Reverse
+          ref: ${{ needs.prepare.outputs.reverse }}
+          path: reverse
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: champion
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: bundle
+          path: bundle
+      - name: Run the session without network and without the environment of the job
+        run: |
+          set -euo pipefail
+          python=$(command -v python)
+          alone() { sudo unshare --net -- sudo -u "$USER" env -i PATH=/usr/bin:/bin HOME=/tmp PYTHONDONTWRITEBYTECODE=1 "$@"; }
+          # proof that nothing can leave: a connection must fail, and no name of a secret or token may be present
+          if alone "$python" -c "import socket; socket.create_connection(('1.1.1.1', 443), 5)" 2>/dev/null; then
+            echo "::error::the session has network access"; exit 1
+          fi
+          if alone env | grep -iE 'token|secret|github|actions'; then echo "::error::the session sees the job"; exit 1; fi
+          alone "$python" -m world.session.run --input bundle --genesis genesis/champion --reverse reverse/champion --out result
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: result
+          path: result/
+          if-no-files-found: error
+          retention-days: 1
+
+  verify:
+    needs: [prepare, run]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            world
+            ops
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Read the pack
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: python ops/store.py get world-pack pack
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          path: parts
+      - name: Run every claimed solution again and seal the result
+        run: |
+          python -m world.session.verify --pack pack/1 --bundle parts/bundle --result parts/result --out sealed \
+            | tee verified.txt
+          echo "::notice title=session::$(cat verified.txt)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: sealed-session
+          path: sealed/
+          if-no-files-found: error
+          retention-days: 30

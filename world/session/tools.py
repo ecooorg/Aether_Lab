@@ -1,0 +1,64 @@
+"""What a chain may use. Every calculation goes through here and is paid from the chain's step budget."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any
+
+from world.language import Outcome, Program, engine
+
+
+@dataclass
+class Meter:
+    """Steps of one session, by chain."""
+
+    budget: int
+    used: dict[str, int] = field(default_factory=dict)
+
+    @property
+    def total(self) -> int:
+        return sum(self.used.values())
+
+    @property
+    def left(self) -> int:
+        return max(0, self.budget - self.total)
+
+
+class Tools:
+    """The calculating tools of one chain, with a limit of its own."""
+
+    def __init__(self, meter: Meter, chain: str, limit: int) -> None:
+        self._meter, self._chain = meter, chain
+        self.limit = min(limit, meter.left)
+        self.spent = 0
+
+    @property
+    def left(self) -> int:
+        return max(0, self.limit - self.spent)
+
+    def pay(self, steps: int) -> None:
+        self.spent += steps
+        self._meter.used[self._chain] = self._meter.used.get(self._chain, 0) + steps
+
+    def table(
+        self, starts: Sequence[Sequence[int]] = (), *, budget: int | None = None, **settings: Any
+    ) -> engine.Table:
+        made = engine.Table(starts, budget=self.left if budget is None else min(budget, self.left), **settings)
+        self.pay(made.steps)
+        return made
+
+    def recurrences(
+        self, starts: Sequence[Sequence[int]], *, budget: int | None = None, **settings: Any
+    ) -> list[list[Program]]:
+        limit = self.left if budget is None else min(budget, self.left)
+        found, steps = engine.recurrences(starts, budget=limit, **settings)
+        self.pay(steps)
+        return found
+
+    def evaluate(
+        self, program: Program, count: int, terms: Sequence[int] = (), pieces: Mapping[str, Program] | None = None
+    ) -> Outcome:
+        made = engine.evaluate(program, count, terms, dict(pieces or {}))
+        self.pay(made.steps)
+        return made

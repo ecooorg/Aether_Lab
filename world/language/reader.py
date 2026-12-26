@@ -29,6 +29,11 @@ class ProgramError(ValueError):
 
 def read(text: str) -> Program:
     """The tree of a program text; raises ``ProgramError`` for anything else."""
+    return read_with(text, frozenset({"n"}))
+
+
+def read_with(text: str, names: frozenset[str]) -> Program:
+    """Like ``read``, for texts that may also use other names, such as ``p`` and ``q`` in a piece."""
     if len(text) > 20_000:
         raise ProgramError("text too long")
     tokens = TOKEN.findall(text)
@@ -59,7 +64,7 @@ def read(text: str) -> Program:
     program = item(0)
     if place != len(tokens):
         raise ProgramError("more than one program")
-    check(program, pieces_allowed=True)
+    check(program, names=names, pieces_allowed=True)
     return program
 
 

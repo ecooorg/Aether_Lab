@@ -16,7 +16,7 @@
 #define BAD(x) ((x) < -LARGEST)
 
 enum { CONST, POS, STATE, ROUND, TERM, FIRST, ADD, SUB, MUL, DIV, MOD, IF, SUM, PROD, LOOP, OPS };
-enum { STACK = 256, WIDTH = 64 };
+enum { STACK = 256, WIDTH = 64, LEVELS = 3 };
 
 static inline int64_t limited(__int128 x) { return x > LARGEST || x < -LARGEST ? TOO_BIG : (int64_t)x; }
 
@@ -155,9 +155,11 @@ typedef struct {
     int64_t steps, budget;
     int shown, sequences, per_sequence;
     const int64_t *terms;
-    int32_t *seen_slots;       /* first sequence with this start */
-    int32_t *seen_next;
+    int32_t *seen_slots[LEVELS]; /* first sequence with this start, for starts of three lengths */
+    int32_t *seen_next[LEVELS];
+    int length[LEVELS];
     int64_t seen_mask;
+    int32_t *reach;            /* longest of the three starts met by any program */
     int32_t *kept;
     int done_cost;
 } Table;
@@ -204,17 +206,22 @@ static int offer(Table *t, const int64_t *v, int op, int a, int b, int c, int co
         t->bucket[op] = realloc(t->bucket[op], sizeof(int32_t) * (size_t)t->bucket_room[op]);
     }
     t->bucket[op][t->bucket_size[op]++] = id;
-    if (t->sequences) {
-        int64_t at = (int64_t)(mix(v, t->shown) & (uint64_t)t->seen_mask);
-        while (t->seen_slots[at] >= 0) {
-            int s = t->seen_slots[at];
-            if (!memcmp(t->terms + (int64_t)s * t->shown, v, sizeof(int64_t) * (size_t)t->shown)) {
-                for (; s >= 0; s = t->seen_next[s])
-                    if (t->kept[s] < t->per_sequence) { t->kept[s]++; add_hit(t, s, id); }
+    for (int level = 0; t->sequences && level < LEVELS; level++) {
+        int length = t->length[level];
+        int32_t *slots = t->seen_slots[level], *next = t->seen_next[level];
+        int64_t at = (int64_t)(mix(v, length) & (uint64_t)t->seen_mask);
+        while (slots[at] >= 0) {
+            int s = slots[at];
+            if (!memcmp(t->terms + (int64_t)s * t->shown, v, sizeof(int64_t) * (size_t)length)) {
+                for (; s >= 0; s = next[s]) {
+                    if (t->reach[s] < length) t->reach[s] = length;
+                    if (length == t->shown && t->kept[s] < t->per_sequence) { t->kept[s]++; add_hit(t, s, id); }
+                }
                 break;
             }
             at = (at + 1) & t->seen_mask;
         }
+        if (slots[at] < 0) break; /* no sequence begins like this, so none has a longer start in common */
     }
     return 1;
 }
@@ -313,19 +320,22 @@ Table *table_build(const Settings *s) {
         room = 1024;
         while (room < 4LL * s->sequences) room *= 2;
         t->seen_mask = room - 1;
-        t->seen_slots = malloc(sizeof(int32_t) * (size_t)room);
-        memset(t->seen_slots, 255, sizeof(int32_t) * (size_t)room);
-        t->seen_next = malloc(sizeof(int32_t) * (size_t)s->sequences);
         t->kept = calloc((size_t)s->sequences, sizeof(int32_t));
-        for (int k = 0; k < s->sequences; k++) {
-            const int64_t *v = s->terms + (int64_t)k * s->shown;
-            int64_t at = (int64_t)(mix(v, s->shown) & (uint64_t)t->seen_mask);
-            t->seen_next[k] = -1;
-            while (t->seen_slots[at] >= 0 &&
-                   memcmp(s->terms + (int64_t)t->seen_slots[at] * s->shown, v, sizeof(int64_t) * (size_t)s->shown))
-                at = (at + 1) & t->seen_mask;
-            t->seen_next[k] = t->seen_slots[at];
-            t->seen_slots[at] = k;
+        t->reach = calloc((size_t)s->sequences, sizeof(int32_t));
+        for (int level = 0; level < LEVELS; level++) {
+            int length = t->length[level] = level == 2 ? s->shown : s->shown * (level + 2) / 4;
+            int32_t *slots = t->seen_slots[level] = malloc(sizeof(int32_t) * (size_t)room);
+            int32_t *next = t->seen_next[level] = malloc(sizeof(int32_t) * (size_t)s->sequences);
+            memset(slots, 255, sizeof(int32_t) * (size_t)room);
+            for (int k = 0; k < s->sequences; k++) {
+                const int64_t *v = s->terms + (int64_t)k * s->shown;
+                int64_t at = (int64_t)(mix(v, length) & (uint64_t)t->seen_mask);
+                while (slots[at] >= 0 &&
+                       memcmp(s->terms + (int64_t)slots[at] * s->shown, v, sizeof(int64_t) * (size_t)length))
+                    at = (at + 1) & t->seen_mask;
+                next[k] = slots[at];
+                slots[at] = k;
+            }
         }
     }
     for (int op = 0; op < OPS; op++) t->start[op] = calloc((size_t)s->most_cost + 3, sizeof(int));
@@ -444,6 +454,9 @@ void table_facts(const Table *t, int64_t *out) {
 void table_hits(const Table *t, int32_t *out) {
     if (t->hit_count) memcpy(out, t->hits, sizeof(int32_t) * 2 * (size_t)t->hit_count);
 }
+void table_reach(const Table *t, int32_t *out) {
+    if (t->sequences) memcpy(out, t->reach, sizeof(int32_t) * (size_t)t->sequences);
+}
 void table_entry(const Table *t, int id, int32_t *out) {
     for (int k = 0; k < 3; k++) out[k] = t->entries[id].part[k];
     out[3] = t->entries[id].op; out[4] = t->entries[id].cost;
@@ -458,7 +471,8 @@ void table_values(const Table *t, int id, int64_t *out) {
 void table_free(Table *t) {
     for (int op = 0; op < OPS; op++) { free(t->bucket[op]); free(t->start[op]); }
     free(t->values); free(t->entries); free(t->slots); free(t->bodies); free(t->hits);
-    free(t->seen_slots); free(t->seen_next); free(t->kept); free(t);
+    for (int level = 0; level < LEVELS; level++) { free(t->seen_slots[level]); free(t->seen_next[level]); }
+    free(t->reach); free(t->kept); free(t);
 }
 
 /* ---------------------------------------------------------------- short linear recurrences

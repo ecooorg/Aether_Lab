@@ -55,7 +55,7 @@ def library() -> ctypes.CDLL:
     lib.evaluate.restype = ctypes.c_int64
     lib.table_build.argtypes = [ctypes.POINTER(_Settings)]
     lib.table_build.restype = ctypes.c_void_p
-    for name, kind in (("facts", Int64), ("hits", Int32)):
+    for name, kind in (("facts", Int64), ("hits", Int32), ("reach", Int32)):
         getattr(lib, f"table_{name}").argtypes = [ctypes.c_void_p, kind]
     for name, kind in (("entry", Int32), ("body", Int32), ("values", Int64)):
         getattr(lib, f"table_{name}").argtypes = [ctypes.c_void_p, ctypes.c_int, kind]
@@ -166,7 +166,8 @@ class Table:
     """All short programs without earlier terms, cheapest first, equal results kept once.
 
     ``starts`` are the shown terms of sequences. ``hits[k]`` lists the entries that begin
-    like ``starts[k]``, cheapest first.
+    like ``starts[k]``, cheapest first. ``reach[k]`` is how many first terms some entry has in common with it, counted
+    in steps of a quarter from one half of the start upwards.
     """
 
     def __init__(
@@ -201,6 +202,9 @@ class Table:
         self.count, found, self.steps, self.finished_cost, self.bodies = facts
         pairs = (ctypes.c_int32 * (2 * max(1, found)))()
         self._lib.table_hits(self._table, pairs)
+        reach = (ctypes.c_int32 * max(1, len(starts)))()
+        self._lib.table_reach(self._table, reach)
+        self.reach = list(reach[: len(starts)])
         self.hits: list[list[int]] = [[] for _ in starts]
         for k in range(found):
             self.hits[pairs[2 * k]].append(pairs[2 * k + 1])
