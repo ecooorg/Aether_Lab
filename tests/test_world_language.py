@@ -155,3 +155,50 @@ def test_the_table_is_the_same_every_time():
             return table.count, table.steps, table.hits, [table.program(e) for e in table.hits[0]]
 
     assert facts() == facts()
+
+
+def test_a_rest_that_starts_later_is_found():
+    squares = [n * n for n in range(12)]
+    starts = [squares, [999, *squares[1:]], [7, -8, *squares[2:]], [999, *squares[1:]]]
+    with engine.Table(starts, budget=2_000_000, first=[0, 1, 2, 0], per_sequence=[8, 1, 3, 8], close_rows=1) as table:
+        assert len(table.hits[1]) == 1 and len(table.hits[2]) == 3 and table.hits[0] and not table.hits[3]
+        assert table.reach[0] == 12
+        for row, begin in ((0, 0), (1, 1), (2, 2)):
+            for entry in table.hits[row]:
+                assert list(table.values(entry)[begin:12]) == squares[begin:]
+    for wrong in ({"first": [0]}, {"first": [3, 0, 0, 0]}, {"per_sequence": [1]}):
+        with pytest.raises(ValueError):
+            engine.Table(starts, budget=1000, **wrong)
+
+
+def test_simplifying_finds_what_the_table_alone_cannot():
+    """Every kind of move, chains of two, operands with earlier terms, and rests that start later."""
+    operands = [read(text) for text in ("n", "(a 1)", "(mul n n)", "(prod 2)", "(a 2)", "(div 2 n)", "(add n 1)")]
+    kinds = engine.MOVES
+    plans = [((kind, k),) for k in range(len(operands)) for kind in kinds]
+    pairs = [(kind, k) for kind in ("minus", "over") for k in range(7)]
+    plans += [(one, two) for one in pairs for two in pairs]
+    rng, starts = random.Random(9), []
+    rules = ["(sub (prod 2) (mul n n))", "(mul (prod 2) (mod n (add 1 2)))",
+             "(if n (add (mul n (a 1)) n) (first 0))",
+             "(if n (if (sub n 1) (sub (add (a 1) (a 2)) n) (first 1)) (first 0))",
+             "(if n (add (div 2 n) n) (first 0))",
+             "(if n (mul (a 1) (add n 2)) (first 0))"]
+    for text in rules:
+        first = [rng.randint(1, 4) for _ in range(2 if "(first 1)" in text else 1)]
+        made = engine.evaluate(read(text), 20, first).values
+        whole = [v for v in made if not isinstance(v, Failure)]
+        starts.append(whole[:12])
+    starts.append([rng.randint(-999, 999) for _ in range(12)])
+    prices = [size(p) + 1 for p in operands]
+    with engine.Table([], budget=3_000_000) as table:
+        finds, tried, steps = engine.simplify(table, starts, operands, plans, prices=prices, budget=10**8)
+        assert all(finds[:-1]) and finds[-1] == [] and tried == [7] * len(plans)
+        for start, mine in zip(starts, finds, strict=True):
+            assert [f.price for f in mine] == sorted(f.price for f in mine)
+            for f in mine:
+                program = engine.undo(plans[f.plan], operands, table.program(f.entry), f.first)
+                made = reference.evaluate(read(write(program)), 12, start)
+                assert made.first_wrong(start) is None, write(program)
+        again, _, half = engine.simplify(table, starts, operands, plans, prices=prices, budget=steps // 3)
+        assert half <= steps // 3 + 200 and sum(map(len, again)) < sum(map(len, finds))

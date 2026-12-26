@@ -56,6 +56,15 @@ class Tools:
         self.pay(steps)
         return found
 
+    def simplify(
+        self, table: engine.Table, starts: Sequence[Sequence[int]], operands: Sequence[Program],
+        plans: Sequence[engine.Plan], *, prices: Sequence[int], budget: int | None = None, keep: int = 8,
+    ) -> tuple[list[list[engine.Found]], list[int]]:
+        limit = self.left if budget is None else min(budget, self.left)
+        found, tried, steps = engine.simplify(table, starts, operands, plans, prices=prices, budget=limit, keep=keep)
+        self.pay(steps)
+        return found, tried
+
     def evaluate(
         self, program: Program, count: int, terms: Sequence[int] = (), pieces: Mapping[str, Program] | None = None
     ) -> Outcome:

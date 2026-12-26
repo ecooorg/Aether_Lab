@@ -16,7 +16,7 @@
 #define BAD(x) ((x) < -LARGEST)
 
 enum { CONST, POS, STATE, ROUND, TERM, FIRST, ADD, SUB, MUL, DIV, MOD, IF, SUM, PROD, LOOP, OPS };
-enum { STACK = 256, WIDTH = 64, LEVELS = 3 };
+enum { STACK = 256, WIDTH = 64, OFFSETS = 3, INDEXES = 5 };
 
 static inline int64_t limited(__int128 x) { return x > LARGEST || x < -LARGEST ? TOO_BIG : (int64_t)x; }
 
@@ -140,6 +140,12 @@ typedef struct {
 } Body;
 
 typedef struct {
+    int32_t *slots, *next;     /* first row with these values, and the next equal one */
+    int64_t mask;
+    int from, length, rows;
+} Index;
+
+typedef struct {
     int positions, most, count;
     int64_t *values;
     Entry *entries;
@@ -153,14 +159,12 @@ typedef struct {
     int32_t *hits;             /* pairs: sequence, entry */
     int hit_count, hit_room;
     int64_t steps, budget;
-    int shown, sequences, per_sequence;
+    int shown, sequences;
     const int64_t *terms;
-    int32_t *seen_slots[LEVELS]; /* first sequence with this start, for starts of three lengths */
-    int32_t *seen_next[LEVELS];
-    int length[LEVELS];
-    int64_t seen_mask;
-    int32_t *reach;            /* longest of the three starts met by any program */
+    Index index[INDEXES];      /* wanted values by their first position, then two shorter starts for closeness */
+    int32_t *reach;            /* longest start met by any program, for wanted values from position 0 */
     int32_t *kept;
+    const int32_t *room;       /* how many hits are kept for each wanted row */
     int done_cost;
 } Table;
 
@@ -206,22 +210,21 @@ static int offer(Table *t, const int64_t *v, int op, int a, int b, int c, int co
         t->bucket[op] = realloc(t->bucket[op], sizeof(int32_t) * (size_t)t->bucket_room[op]);
     }
     t->bucket[op][t->bucket_size[op]++] = id;
-    for (int level = 0; t->sequences && level < LEVELS; level++) {
-        int length = t->length[level];
-        int32_t *slots = t->seen_slots[level], *next = t->seen_next[level];
-        int64_t at = (int64_t)(mix(v, length) & (uint64_t)t->seen_mask);
-        while (slots[at] >= 0) {
-            int s = slots[at];
-            if (!memcmp(t->terms + (int64_t)s * t->shown, v, sizeof(int64_t) * (size_t)length)) {
-                for (; s >= 0; s = next[s]) {
-                    if (t->reach[s] < length) t->reach[s] = length;
-                    if (length == t->shown && t->kept[s] < t->per_sequence) { t->kept[s]++; add_hit(t, s, id); }
+    for (int j = 0; j < INDEXES; j++) {
+        const Index *x = t->index + j;
+        if (!x->rows) continue;
+        int64_t at = (int64_t)(mix(v + x->from, x->length) & (uint64_t)x->mask);
+        while (x->slots[at] >= 0) {
+            int s = x->slots[at];
+            if (!memcmp(t->terms + (int64_t)s * t->shown + x->from, v + x->from, sizeof(int64_t) * (size_t)x->length)) {
+                for (; s >= 0; s = x->next[s]) {
+                    if (x->from == 0 && t->reach[s] < x->length) t->reach[s] = x->length;
+                    if (j < OFFSETS && t->kept[s] < t->room[s]) { t->kept[s]++; add_hit(t, s, id); }
                 }
                 break;
             }
-            at = (at + 1) & t->seen_mask;
+            at = (at + 1) & x->mask;
         }
-        if (slots[at] < 0) break; /* no sequence begins like this, so none has a longer start in common */
     }
     return 1;
 }
@@ -292,9 +295,11 @@ end:
 }
 
 typedef struct {
-    int positions, most, shown, sequences, per_sequence, most_cost, body_cost, body_room;
+    int positions, most, shown, sequences, close_rows, most_cost, body_cost, body_room;
     int64_t budget;
     const int64_t *terms;      /* sequences x shown */
+    const int32_t *from;       /* first position that counts, 0 to 2 */
+    const int32_t *room;       /* hits to keep */
     const int32_t *price;      /* OPS */
     const int32_t *edge;       /* OPS x 3 x OPS */
 } Settings;
@@ -305,10 +310,33 @@ static int from_to(Table *t, int op, int cost, int *from) {
     return t->start[op][cost + 1] - *from;
 }
 
+static void make_index(Table *t, Index *x, const Settings *s, int from, int length, int rows) {
+    int count = 0;
+    for (int k = 0; k < rows; k++) count += s->from[k] == from;
+    x->from = from; x->length = length; x->rows = count;
+    if (!count) return;
+    int64_t room = 1024;
+    while (room < 4LL * count) room *= 2;
+    x->mask = room - 1;
+    x->slots = malloc(sizeof(int32_t) * (size_t)room);
+    x->next = malloc(sizeof(int32_t) * (size_t)rows);
+    memset(x->slots, 255, sizeof(int32_t) * (size_t)room);
+    for (int k = 0; k < rows; k++) {
+        if (s->from[k] != from) continue;
+        const int64_t *v = t->terms + (int64_t)k * t->shown + from;
+        int64_t at = (int64_t)(mix(v, length) & (uint64_t)x->mask);
+        while (x->slots[at] >= 0 &&
+               memcmp(t->terms + (int64_t)x->slots[at] * t->shown + from, v, sizeof(int64_t) * (size_t)length))
+            at = (at + 1) & x->mask;
+        x->next[k] = x->slots[at];
+        x->slots[at] = k;
+    }
+}
+
 Table *table_build(const Settings *s) {
     Table *t = calloc(1, sizeof(Table));
     t->positions = s->positions; t->most = s->most; t->budget = s->budget;
-    t->shown = s->shown; t->sequences = s->sequences; t->per_sequence = s->per_sequence; t->terms = s->terms;
+    t->shown = s->shown; t->sequences = s->sequences; t->terms = s->terms; t->room = s->room;
     t->values = malloc(sizeof(int64_t) * (size_t)s->positions * (size_t)s->most);
     t->entries = malloc(sizeof(Entry) * (size_t)s->most);
     int64_t room = 1024;
@@ -317,26 +345,12 @@ Table *table_build(const Settings *s) {
     t->slots = malloc(sizeof(int32_t) * (size_t)room);
     memset(t->slots, 255, sizeof(int32_t) * (size_t)room);
     if (s->sequences) {
-        room = 1024;
-        while (room < 4LL * s->sequences) room *= 2;
-        t->seen_mask = room - 1;
         t->kept = calloc((size_t)s->sequences, sizeof(int32_t));
         t->reach = calloc((size_t)s->sequences, sizeof(int32_t));
-        for (int level = 0; level < LEVELS; level++) {
-            int length = t->length[level] = level == 2 ? s->shown : s->shown * (level + 2) / 4;
-            int32_t *slots = t->seen_slots[level] = malloc(sizeof(int32_t) * (size_t)room);
-            int32_t *next = t->seen_next[level] = malloc(sizeof(int32_t) * (size_t)s->sequences);
-            memset(slots, 255, sizeof(int32_t) * (size_t)room);
-            for (int k = 0; k < s->sequences; k++) {
-                const int64_t *v = s->terms + (int64_t)k * s->shown;
-                int64_t at = (int64_t)(mix(v, length) & (uint64_t)t->seen_mask);
-                while (slots[at] >= 0 &&
-                       memcmp(s->terms + (int64_t)slots[at] * s->shown, v, sizeof(int64_t) * (size_t)length))
-                    at = (at + 1) & t->seen_mask;
-                next[k] = slots[at];
-                slots[at] = k;
-            }
-        }
+        for (int from = 0; from < OFFSETS; from++)
+            make_index(t, t->index + from, s, from, s->shown - from, s->sequences);
+        for (int k = 0; k < INDEXES - OFFSETS; k++)
+            make_index(t, t->index + OFFSETS + k, s, 0, s->shown * (k + 2) / 4, s->close_rows);
     }
     for (int op = 0; op < OPS; op++) t->start[op] = calloc((size_t)s->most_cost + 3, sizeof(int));
     if (s->body_cost) make_bodies(t, s->body_cost, s->body_room);
@@ -471,7 +485,7 @@ void table_values(const Table *t, int id, int64_t *out) {
 void table_free(Table *t) {
     for (int op = 0; op < OPS; op++) { free(t->bucket[op]); free(t->start[op]); }
     free(t->values); free(t->entries); free(t->slots); free(t->bodies); free(t->hits);
-    for (int level = 0; level < LEVELS; level++) { free(t->seen_slots[level]); free(t->seen_next[level]); }
+    for (int j = 0; j < INDEXES; j++) { free(t->index[j].slots); free(t->index[j].next); }
     free(t->reach); free(t->kept); free(t);
 }
 
@@ -517,4 +531,140 @@ int recurrences(const int64_t *terms, int sequences, int shown, int reach, int64
             }
     }
     return rows;
+}
+
+/* ---------------------------------------------------------------- simplifying a sequence before looking it up
+ *
+ * A move takes something simple away from a sequence: with an operand s it turns a into a - s, s - a, a + s, a / s
+ * (only when it divides without rest) or a * s. A plan is one or two moves. If the rest is found in the table, the
+ * moves are undone around the found program. Operands are programs of their own and may use earlier terms.
+ */
+enum { MINUS, FROM, PLUS, OVER, TIMES };
+enum { NEAR = 3 };
+
+typedef struct {
+    int32_t *slots[OFFSETS], *next[OFFSETS];
+    int64_t mask;
+    int length;
+} Finder;
+
+Finder *finder_build(const Table *t, int length) {
+    Finder *f = calloc(1, sizeof(Finder));
+    int64_t room = 1024;
+    while (room < 2LL * t->count) room *= 2;
+    f->mask = room - 1;
+    f->length = length;
+    for (int from = 0; from < OFFSETS; from++) {
+        int32_t *slots = f->slots[from] = malloc(sizeof(int32_t) * (size_t)room);
+        int32_t *next = f->next[from] = malloc(sizeof(int32_t) * (size_t)(t->count + 1));
+        int32_t *last = malloc(sizeof(int32_t) * (size_t)room);
+        memset(slots, 255, sizeof(int32_t) * (size_t)room);
+        for (int k = 0; k < t->count; k++) {
+            const int64_t *v = t->values + (int64_t)k * t->positions + from;
+            int64_t at = (int64_t)(mix(v, length - from) & (uint64_t)f->mask);
+            while (slots[at] >= 0 && memcmp(t->values + (int64_t)slots[at] * t->positions + from, v,
+                                            sizeof(int64_t) * (size_t)(length - from)))
+                at = (at + 1) & f->mask;
+            next[k] = -1;
+            if (slots[at] < 0) slots[at] = k;
+            else next[last[at]] = k;   /* cheapest first */
+            last[at] = k;
+        }
+        free(last);
+    }
+    return f;
+}
+
+void finder_free(Finder *f) {
+    for (int from = 0; from < OFFSETS; from++) { free(f->slots[from]); free(f->next[from]); }
+    free(f);
+}
+
+static int find(const Finder *f, const Table *t, const int64_t *v, int from) {
+    int64_t at = (int64_t)(mix(v + from, f->length - from) & (uint64_t)f->mask);
+    for (int k; (k = f->slots[from][at]) >= 0; at = (at + 1) & f->mask)
+        if (!memcmp(t->values + (int64_t)k * t->positions + from, v + from,
+                    sizeof(int64_t) * (size_t)(f->length - from))) return k;
+    return -1;
+}
+
+/* One move; returns the first position from which the rest exists, or -1 when there is none in time. */
+static int move(int kind, const int64_t *a, const int64_t *s, int count, int from, int64_t *rest) {
+    while (from < count && BAD(s[from])) from++;
+    if (from >= OFFSETS) return -1;
+    for (int k = from; k < count; k++) {
+        int64_t x = a[k], y = s[k], z;
+        if (BAD(y) || (kind == TIMES && y == 0)) return -1;
+        if (kind == OVER) {
+            if (y == 0 ? x != 0 : x % y != 0) return -1;
+            z = y == 0 ? 0 : x / y;
+        } else z = two(kind == PLUS ? ADD : kind == TIMES ? MUL : SUB, kind == FROM ? y : x, kind == FROM ? x : y);
+        if (BAD(z)) return -1;
+        rest[k] = z;
+    }
+    return from;
+}
+
+/* Tries plans on every sequence. Operand j has its code at start[j]..start[j + 1] and the price price[j]; plan p is
+ * four numbers: kind and operand of the first move, the same for the second (kind -1: none). For every sequence the
+ * cheapest ``keep`` finds are kept as rows of four: price, plan, entry, first position. Plans are tried in the given
+ * order until the budget is spent; tried[p] counts the sequences that plan p was tried on. */
+int64_t simplify(const Table *t, const Finder *f, const int64_t *terms, int sequences, const int32_t *code,
+                 const int32_t *start, const int32_t *price, int operands, const int32_t *plans, int plan_count,
+                 int keep, int64_t budget, int32_t *found, int32_t *tried) {
+    int n = f->length;
+    int64_t steps = 0, *fixed = malloc(sizeof(int64_t) * (size_t)n * (size_t)(operands + 1));
+    int64_t *own = malloc(sizeof(int64_t) * (size_t)n * (size_t)(operands + 1));
+    char *uses = calloc((size_t)operands + 1, 1), *ready = malloc((size_t)operands + 1);
+    for (int j = 0; j < operands; j++) {
+        for (int k = start[j]; k < start[j + 1]; k += 2) {
+            uses[j] |= code[k] == TERM || code[k] == FIRST;
+            if (code[k] == LOOP) k += 2 + code[k + 1];
+        }
+        if (!uses[j]) steps += evaluate(code + start[j], start[j + 1] - start[j], n, terms, n, fixed + (int64_t)j * n);
+    }
+    for (int k = 0; k < sequences * keep * 4; k++) found[k] = -1;
+    for (int s = 0; s < sequences; s++) {
+        const int64_t *a = terms + (int64_t)s * n;
+        int32_t *mine = found + (int64_t)s * keep * 4;
+        int64_t limit = steps + (budget - steps) / (sequences - s); /* every sequence gets an equal part of what is left */
+        memset(ready, 0, (size_t)operands);
+        for (int p = 0; p < plan_count && steps < limit; p++) {
+            const int32_t *plan = plans + 4 * (int64_t)p;
+            int64_t rest[2][WIDTH];
+            const int64_t *now = a;
+            int from = 0, cost = 0;
+            for (int m = 0; m < 2 && plan[2 * m] >= 0 && from >= 0; m++) {
+                int j = plan[2 * m + 1];
+                const int64_t *with = fixed + (int64_t)j * n;
+                if (uses[j]) {
+                    int64_t *mine_values = own + (int64_t)j * n;
+                    if (!ready[j]) {
+                        steps += evaluate(code + start[j], start[j + 1] - start[j], n, a, n, mine_values);
+                        ready[j] = 1;
+                    }
+                    with = mine_values;
+                }
+                from = move(plan[2 * m], now, with, n, from, rest[m]);
+                steps += n;
+                now = rest[m];
+                cost += price[j];
+            }
+            tried[p]++;
+            if (from < 0) continue;
+            int entry = find(f, t, now, from);
+            for (int near = 0; entry >= 0 && near < NEAR; near++, entry = f->next[from][entry]) {
+                int total = cost + t->entries[entry].cost;
+                if (mine[4 * keep - 4] >= 0 && mine[4 * keep - 4] <= total) break;
+                int place = keep - 1;
+                while (place > 0 && (mine[4 * place - 4] < 0 || mine[4 * place - 4] > total)) {
+                    memcpy(mine + 4 * place, mine + 4 * place - 4, 4 * sizeof(int32_t));
+                    place--;
+                }
+                mine[4 * place] = total; mine[4 * place + 1] = p; mine[4 * place + 2] = entry; mine[4 * place + 3] = from;
+            }
+        }
+    }
+    free(fixed); free(own); free(uses); free(ready);
+    return steps;
 }

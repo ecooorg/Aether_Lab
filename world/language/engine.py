@@ -12,6 +12,7 @@ import os
 import subprocess
 import tempfile
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 from world.language.reader import Program, expand
@@ -32,9 +33,11 @@ Int32 = ctypes.POINTER(ctypes.c_int32)
 class _Settings(ctypes.Structure):
     _fields_ = [
         *((name, ctypes.c_int) for name in (
-            "positions", "most", "shown", "sequences", "per_sequence", "most_cost", "body_cost", "body_room")),
+            "positions", "most", "shown", "sequences", "close_rows", "most_cost", "body_cost", "body_room")),
         ("budget", ctypes.c_int64),
         ("terms", Int64),
+        ("from", Int32),
+        ("room", Int32),
         ("price", Int32),
         ("edge", Int32),
     ]
@@ -65,6 +68,14 @@ def library() -> ctypes.CDLL:
         ctypes.c_int, Int64,
     ]
     lib.recurrences.restype = ctypes.c_int
+    lib.finder_build.argtypes = [ctypes.c_void_p, ctypes.c_int]
+    lib.finder_build.restype = ctypes.c_void_p
+    lib.finder_free.argtypes = [ctypes.c_void_p]
+    lib.simplify.argtypes = [
+        ctypes.c_void_p, ctypes.c_void_p, Int64, ctypes.c_int, Int32, Int32, Int32, ctypes.c_int, Int32, ctypes.c_int,
+        ctypes.c_int, ctypes.c_int64, Int32, Int32,
+    ]
+    lib.simplify.restype = ctypes.c_int64
     return lib
 
 
@@ -167,7 +178,10 @@ class Table:
 
     ``starts`` are the shown terms of sequences. ``hits[k]`` lists the entries that begin
     like ``starts[k]``, cheapest first. ``reach[k]`` is how many first terms some entry has in common with it, counted
-    in steps of a quarter from one half of the start upwards.
+    in steps of a quarter from one half of the start upwards; it is counted for the first ``close_rows`` starts.
+
+    ``first[k]`` (0, 1 or 2) says from which position on ``starts[k]`` counts; what stands before is ignored. In this
+    way a rest of a sequence that is defined only later can be looked up as well.
     """
 
     def __init__(
@@ -177,7 +191,9 @@ class Table:
         budget: int,
         most: int = 1_000_000,
         positions: int = 24,
-        per_sequence: int = 8,
+        per_sequence: int | Sequence[int] = 8,
+        first: Sequence[int] | None = None,
+        close_rows: int | None = None,
         most_cost: int = 60,
         body_cost: int = 5,
         price: Sequence[int] | None = None,
@@ -190,12 +206,22 @@ class Table:
         self._terms = (ctypes.c_int64 * max(1, shown * len(starts)))(*(x for start in starts for x in start))
         self._price = (ctypes.c_int32 * many)(*(price or even_prices()))
         self._edge = (ctypes.c_int32 * (3 * many * many))(*(edge or ()))
+        rows = max(1, len(starts))
+        room = [per_sequence] * rows if isinstance(per_sequence, int) else per_sequence
+        if len(room) < len(starts) or (first is not None and len(first) != len(starts)):
+            raise ValueError("first and per_sequence need one entry for every start")
+        if first is not None and not set(first) <= {0, 1, 2}:
+            raise ValueError("starts may begin to count at position 0, 1 or 2")
+        self._first = (ctypes.c_int32 * rows)(*(first or ()))
+        self._room = (ctypes.c_int32 * rows)(*room)
+        close = len(starts) if close_rows is None else min(close_rows, len(starts))
         settings = _Settings(
-            positions, most, shown, len(starts), per_sequence, most_cost, body_cost, 4000, budget,
-            self._terms, self._price, self._edge,
+            positions, most, shown, len(starts), close, most_cost, body_cost, 4000, budget,
+            self._terms, self._first, self._room, self._price, self._edge,
         )
         self.positions = positions
         self._lib = library()
+        self._finder: tuple[int, int] | None = None
         self._table = self._lib.table_build(ctypes.byref(settings))
         facts = (ctypes.c_int64 * 5)()
         self._lib.table_facts(self._table, facts)
@@ -209,7 +235,18 @@ class Table:
         for k in range(found):
             self.hits[pairs[2 * k]].append(pairs[2 * k + 1])
 
+    def finder(self, shown: int) -> int:
+        """An index of all entries by their first values, made once; needed by ``simplify``."""
+        if self._finder is None:
+            self._finder = shown, self._lib.finder_build(self._table, shown)
+        if self._finder[0] != shown:
+            raise ValueError("a table serves one number of shown terms")
+        return self._finder[1]
+
     def close(self) -> None:
+        if self._finder is not None:
+            self._lib.finder_free(self._finder[1])
+            self._finder = None
         if self._table:
             self._lib.table_free(self._table)
             self._table = None
@@ -256,3 +293,74 @@ class Table:
         if name == "loop":
             return (name, self._body(a), self.program(b), self.program(c))
         return (name, self.program(a), self.program(b))
+
+
+MOVES = ("minus", "from", "plus", "over", "times")
+Move = tuple[str, int]  # kind and number of the operand
+Plan = tuple[Move, ...]  # one or two moves
+
+
+@dataclass(frozen=True)
+class Found:
+    """A rest that is in the table: undoing the plan around the entry gives a program for the sequence."""
+
+    price: int
+    plan: int
+    entry: int
+    first: int
+
+
+def undo(plan: Plan, operands: Sequence[Program], rest: Program, first: int) -> Program:
+    """The program for the whole sequence, given one for the rest."""
+    for kind, number_ in reversed(plan):
+        s = operands[number_]
+        if kind == "minus":
+            rest = ("add", rest, s)
+        elif kind == "from":
+            rest = ("sub", s, rest)
+        elif kind == "plus":
+            rest = ("sub", rest, s)
+        else:
+            rest = ("mul" if kind == "over" else "div", rest, s)
+    if first == 2:
+        rest = ("if", ("sub", "n", 1), rest, ("first", 1))
+    return ("if", "n", rest, ("first", 0)) if first else rest
+
+
+def simplify(
+    table: Table,
+    starts: Sequence[Sequence[int]],
+    operands: Sequence[Program],
+    plans: Sequence[Plan],
+    *,
+    prices: Sequence[int],
+    budget: int,
+    keep: int = 8,
+) -> tuple[list[list[Found]], list[int], int]:
+    """Tries the plans, in their order, on every start.
+
+    Returns the finds of every start, cheapest first, how often each plan was tried, and the steps used.
+    """
+    if not starts or not plans:
+        return [[] for _ in starts], [0] * len(plans), 0
+    shown, lib = len(starts[0]), library()
+    codes = [encode(program) for program in operands]
+    begin = [0]
+    for code in codes:
+        begin.append(begin[-1] + len(code))
+    flat = [x for code in codes for x in code]
+    rows = [x for plan in plans for x in (
+        *(y for kind, number_ in plan for y in (MOVES.index(kind), number_)), *((-1, 0) if len(plan) == 1 else ()))]
+    found = (ctypes.c_int32 * (4 * keep * len(starts)))()
+    tried = (ctypes.c_int32 * len(plans))()
+    steps = lib.simplify(
+        table._table, table.finder(shown),
+        (ctypes.c_int64 * (shown * len(starts)))(*(x for start in starts for x in start)),
+        len(starts), (ctypes.c_int32 * len(flat))(*flat), (ctypes.c_int32 * len(begin))(*begin),
+        (ctypes.c_int32 * len(prices))(*prices), len(operands), (ctypes.c_int32 * len(rows))(*rows), len(plans),
+        keep, budget, found, tried)
+    finds = []
+    for k in range(len(starts)):
+        mine = [found[4 * (k * keep + j) : 4 * (k * keep + j) + 4] for j in range(keep)]
+        finds.append([Found(*row) for row in mine if row[0] >= 0])
+    return finds, list(tried), steps
