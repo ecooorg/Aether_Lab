@@ -41,6 +41,13 @@ def fetch(path: Path) -> list[Entry]:
     return [Entry(row["id"], row["use"], row["family"], tuple(row["terms"])) for row in rows]
 
 
+def cases_of(planted: Path | None, pack: Path) -> list[dict[str, Any]]:
+    """The planted cases, in a fixed order. They are sequences of the encyclopedia; the ladder has none."""
+    if planted is None or version_of(pack) == "3":
+        return []
+    return sorted(frozen(planted), key=lambda case: (case["sequence"], case["program"]))
+
+
 def doubts(reverse: Any, cases: Sequence[Mapping[str, Any]], budget: int) -> list[bool]:
     """Which of the planted answers the Critic doubts. It is not told that they are planted."""
     views = {row["id"]: View(row["id"], row["family"], tuple(row["terms"])) for row in cases}
@@ -65,7 +72,7 @@ def prepare(promise: dict, pack: Path, out: Path, planted: Path | None = None) -
     if version_of(pack) != promise["world"]["pack"]:
         raise SystemExit("the promise names another pack")
     known = load(pack, "practice", uses=["practice", "probe"])
-    cases = [] if planted is None else sorted(frozen(planted), key=lambda case: (case["sequence"], case["program"]))
+    cases = cases_of(planted, pack)
     held = {case["sequence"] for case in cases}  # a planted sequence is not practised before
     store(out / "practice.jsonl", [e for e in known.values() if e.use == "practice" and e.id not in held])
     rows = [{"id": c["sequence"], "family": known[c["sequence"]].family, "program": c["program"],
@@ -217,7 +224,7 @@ def main() -> int:
         sheets = {int(path.stem.split("-")[1]): json.loads(path.read_text(encoding="utf-8"))
                   for path in args.out.rglob("sheets-*.json")}
         assert promise["set"] in PART
-        cases = frozen(args.planted) if args.planted else ()
+        cases = cases_of(args.planted, args.pack)
         record, more = finish(promise, sheets, entries_of(args.pack, promise["set"]), cases)
         print("RECORD " + json.dumps(record, sort_keys=True))
         print("DETAILS " + json.dumps(more, sort_keys=True))
