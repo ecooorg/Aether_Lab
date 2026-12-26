@@ -15,7 +15,7 @@ The steps of every item (00.1, 00.2, ...) with their proof are in the
 
 - [x] WORLD-00: foundation. Here: data pack with licence note, split, interpreter, checker.
 - [x] WORLD-01: Solver and Explorer on real sequences. Here: baseline and session reports.
-- [ ] WORLD-02: Dreamer, Critic, the board and the first comparison. Here: checks of links, own tasks kept apart from real results, comparisons with and without.
+- [x] WORLD-02: Dreamer, Critic, the board and the first comparison. Here: checks of links, own tasks kept apart from real results, comparisons with and without.
 - [ ] WORLD-03: homeostat decides what to do. Here: larger pack with new baselines; comparison of every drive with and without.
 - [ ] WORLD-04: seven days alone and the switch-off test. Here: weekly report and switch-off test.
 - [ ] WORLD-05: challengers proposed by the agent itself. Here: isolated run of challengers written by the agent.
