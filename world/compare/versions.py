@@ -16,11 +16,15 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from world.checker.planted import frozen
 from world.compare.exam import PART, entries_of, mark, sit
 from world.formats import check
+from world.language import read, size
 from world.pack.load import EXTRA, SHOWN, Entry, load
+from world.session.halves import Answer, View
 from world.session.halves import load as load_half
 from world.session.run import session
+from world.session.tools import Meter, Tools
 
 SIDES = ("champion", "challenger")
 GOALS, QUESTIONS = 1000, 1000
@@ -37,7 +41,19 @@ def fetch(path: Path) -> list[Entry]:
     return [Entry(row["id"], row["use"], row["family"], tuple(row["terms"])) for row in rows]
 
 
-def prepare(promise: dict, pack: Path, out: Path) -> None:
+def doubts(reverse: Any, cases: Sequence[Mapping[str, Any]], budget: int) -> list[bool]:
+    """Which of the planted answers the Critic doubts. It is not told that they are planted."""
+    views = {row["id"]: View(row["id"], row["family"], tuple(row["terms"])) for row in cases}
+    reverse.forecast(list(views.values()), Tools(Meter(budget), "explorer", budget // 20))
+    tools, told = Tools(Meter(budget), "critic", 0), []
+    for row in cases:  # one by one, as a sequence may have two planted programs
+        program = read(row["program"])
+        doubt = reverse.criticise([Answer(row["id"], program, size(program))], views, tools)
+        told.append(bool(doubt) and doubt[0].doubted)
+    return told
+
+
+def prepare(promise: dict, pack: Path, out: Path, planted: Path | None = None) -> None:
     check(promise, "comparison")
     if ("without" in promise) != (promise["champion"] == promise["challenger"]):
         raise SystemExit("a comparison is either of two versions or of one version with something switched off")
@@ -46,13 +62,19 @@ def prepare(promise: dict, pack: Path, out: Path) -> None:
     out.mkdir(parents=True)
     (out / "promise.json").write_text(json.dumps(promise, sort_keys=True), encoding="utf-8")
     (out / "NOTICE.txt").write_bytes((pack / "NOTICE.txt").read_bytes())
-    store(out / "practice.jsonl", list(load(pack, "practice", uses=["practice"]).values()))
+    known = load(pack, "practice", uses=["practice", "probe"])
+    cases = [] if planted is None else sorted(frozen(planted), key=lambda case: (case["sequence"], case["program"]))
+    held = {case["sequence"] for case in cases}  # a planted sequence is not practised before
+    store(out / "practice.jsonl", [e for e in known.values() if e.use == "practice" and e.id not in held])
+    rows = [{"id": c["sequence"], "family": known[c["sequence"]].family, "program": c["program"],
+             "terms": known[c["sequence"]].terms[:SHOWN]} for c in cases]
+    (out / "planted.json").write_text(json.dumps(rows), encoding="utf-8")
     store(out / "exam.jsonl", entries_of(pack, promise["set"]), SHOWN + EXTRA)
 
 
 def live(genesis: Path, reverse: Path, memories: tuple[Path | None, Path | None], practice: Sequence[Entry],
          examined: Sequence[Entry], *, seed: int, sessions: int, budget: int, work: Path,
-         without: Mapping[str, Sequence[str]]) -> dict[str, Any]:
+         without: Mapping[str, Sequence[str]], planted: Sequence[Mapping[str, Any]] = ()) -> dict[str, Any]:
     """One version of the whole agent: learns for some sessions, saving its memory in between, then sits the exam."""
     folders = dict(zip(("genesis", "reverse"), (genesis, reverse), strict=True))
     now = dict(zip(("genesis", "reverse"), memories, strict=True))
@@ -69,7 +91,9 @@ def live(genesis: Path, reverse: Path, memories: tuple[Path | None, Path | None]
             one.save(now[half])
     halves = [load_half(half, folder, now[half], 1000 * seed, without.get(half, ()))
               for half, folder in folders.items()]
-    return {"sheet": sit(*halves, examined, budget=budget, questions=QUESTIONS), "sessions": totals}
+    sheet = sit(*halves, examined, budget=budget, questions=QUESTIONS)
+    critic = load_half("reverse", reverse, now["reverse"], 1000 * seed, without.get("reverse", ()))
+    return {"sheet": sheet, "sessions": totals, "doubted": doubts(critic, planted, budget) if planted else []}
 
 
 def run(bundle: Path, folders: Mapping[str, Mapping[str, Path]], seed: int, kinds: Sequence[str], out: Path,
@@ -79,6 +103,7 @@ def run(bundle: Path, folders: Mapping[str, Mapping[str, Path]], seed: int, kind
     if seed not in promise["seeds"]:
         raise SystemExit(f"seed {seed} was not promised")
     practice, examined = fetch(bundle / "practice.jsonl"), fetch(bundle / "exam.jsonl")
+    planted = json.loads((bundle / "planted.json").read_text(encoding="utf-8"))
     sheets = {}
     for kind in kinds:
         for side in SIDES:
@@ -89,7 +114,8 @@ def run(bundle: Path, folders: Mapping[str, Mapping[str, Path]], seed: int, kind
             sheets[f"{kind}/{side}"] = live(
                 *pair, memories, practice, examined, seed=seed, sessions=promise["sessions"], budget=promise["budget"],
                 work=out / "work" / kind / side,
-                without={half: promise.get("without", ())} if side == "champion" else {})
+                without={half: promise.get("without", ())} if side == "champion" else {},
+                planted=planted)
     (out / f"sheets-{seed}.json").write_text(json.dumps(sheets, sort_keys=True), encoding="utf-8")
 
 
@@ -134,7 +160,8 @@ def judge_pairs(promise: Mapping[str, Any], pairs: Sequence[Mapping[str, Any]], 
     return "lost"
 
 
-def finish(promise: dict, sheets: Mapping[int, Mapping[str, Any]], entries: Sequence[Entry]) -> tuple[dict, dict]:
+def finish(promise: dict, sheets: Mapping[int, Mapping[str, Any]], entries: Sequence[Entry],
+           planted: Sequence[Mapping[str, Any]] = ()) -> tuple[dict, dict]:
     """The filled-in record and more numbers for the reader."""
     if sorted(sheets) != sorted(promise["seeds"]):
         raise SystemExit("not every promised seed has a result")
@@ -144,6 +171,12 @@ def finish(promise: dict, sheets: Mapping[int, Mapping[str, Any]], entries: Sequ
             if f"{kind}/champion" not in sheets[seed]:
                 continue
             marks = {side: mark(sheets[seed][f"{kind}/{side}"]["sheet"], entries) for side in SIDES}
+            for side in SIDES if planted else ():
+                order = sorted(planted, key=lambda case: (case["sequence"], case["program"]))  # as in prepare
+                told = list(zip(order, sheets[seed][f"{kind}/{side}"]["doubted"], strict=True))
+                for name, wrong in (("doubted_wrong", True), ("doubted_right", False)):
+                    group = [doubted for case, doubted in told if (case["first_wrong"] is not None) == wrong]
+                    marks[side][name] = round(sum(group) / len(group), 4)
             pairs.append({
                 "seed": seed, "memory": kind,
                 **{side: value(marks[side], promise["measure"]) for side in SIDES},
@@ -165,15 +198,15 @@ def finish(promise: dict, sheets: Mapping[int, Mapping[str, Any]], entries: Sequ
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("action", choices=("prepare", "run", "mark"))
-    for name in ("promise", "pack", "bundle", "out", "champion-genesis", "champion-reverse", "challenger-genesis",
-                 "challenger-reverse"):
+    for name in ("promise", "pack", "planted", "bundle", "out", "champion-genesis", "champion-reverse",
+                 "challenger-genesis", "challenger-reverse"):
         parser.add_argument(f"--{name}", type=Path)
     parser.add_argument("--seed", type=int)
     parser.add_argument("--half", choices=("genesis", "reverse"), help="the half that is tested")
     parser.add_argument("--memory", default="champion,empty", help="kinds of memory to start from")
     args = parser.parse_args()
     if args.action == "prepare":
-        prepare(json.loads(args.promise.read_text(encoding="utf-8")), args.pack, args.out)
+        prepare(json.loads(args.promise.read_text(encoding="utf-8")), args.pack, args.out, args.planted)
     elif args.action == "run":
         folders = {side: {half: getattr(args, f"{side}_{half}") for half in ("genesis", "reverse")} for side in SIDES}
         run(args.bundle, folders, args.seed, args.memory.split(","), args.out, args.half)
@@ -182,7 +215,8 @@ def main() -> int:
         sheets = {int(path.stem.split("-")[1]): json.loads(path.read_text(encoding="utf-8"))
                   for path in args.out.rglob("sheets-*.json")}
         assert promise["set"] in PART
-        record, more = finish(promise, sheets, entries_of(args.pack, promise["set"]))
+        cases = frozen(args.planted) if args.planted else ()
+        record, more = finish(promise, sheets, entries_of(args.pack, promise["set"]), cases)
         print("RECORD " + json.dumps(record, sort_keys=True))
         print("DETAILS " + json.dumps(more, sort_keys=True))
     return 0

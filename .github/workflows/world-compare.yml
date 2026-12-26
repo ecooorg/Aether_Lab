@@ -71,8 +71,10 @@ jobs:
       - name: Read the pack
         env:
           ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
-        run: python ops/store.py get world-pack pack
-      - run: python -m world.compare.versions prepare --promise "half/journal/$ID.json" --pack pack/1 --out bundle
+        run: |
+          python ops/store.py get world-pack pack
+          python ops/store.py get world-planted planted
+      - run: python -m world.compare.versions prepare --promise "half/journal/$ID.json" --pack pack/1 --planted planted --out bundle
         env:
           ID: ${{ inputs.id }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -179,12 +181,14 @@ jobs:
       - name: Read the pack
         env:
           ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
-        run: python ops/store.py get world-pack pack
+        run: |
+          python ops/store.py get world-pack pack
+          python ops/store.py get world-planted planted
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           path: parts
       - name: Judge all sheets
-        run: python -m world.compare.versions mark --bundle parts/bundle --pack pack/1 --out parts | tee outcome.txt
+        run: python -m world.compare.versions mark --bundle parts/bundle --pack pack/1 --planted planted --out parts | tee outcome.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: outcome

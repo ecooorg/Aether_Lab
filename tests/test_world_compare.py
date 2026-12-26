@@ -9,6 +9,7 @@ import pytest
 
 from tests.test_world_session import PLAIN, SHA, WORLD_VERSIONS, world
 from world.compare import versions
+from world.session.halves import Doubt
 
 BETTER = '''
 from world.baseline.genesis import Half as Plain
@@ -45,6 +46,7 @@ def arena(tmp_path):
     exam = [entry for entry in world(180, use="tuning-a") if int(entry.id[1:]) % 3]  # none leaves its rule later
     versions.store(bundle / "practice.jsonl", world(120))
     versions.store(bundle / "exam.jsonl", exam, 15)
+    (bundle / "planted.json").write_text("[]")
     for name, text in (("better", BETTER), ("worse", WORSE), ("copy", WORSE)):
         (tmp_path / name).mkdir()
         (tmp_path / name / "__init__.py").write_text(text)
@@ -121,6 +123,19 @@ def test_forecasts_may_cost_no_more_matches_than_chance():
     skill, wanted = pairs([0.0] * 5, [0.4] * 5), promise(measure="forecast_skill")
     assert versions.judge_pairs(wanted, skill, {"empty": 2.0}, {"empty": -1.0}, {"empty": 100}) == "won"
     assert versions.judge_pairs(wanted, skill, {"empty": 2.0}, {"empty": -2.5}, {"empty": 100}) == "lost"
+
+
+def test_planted_answers_are_put_to_the_critic():
+    class Critic:
+        def forecast(self, views, tools):
+            return [0.1] * len(views)
+
+        def criticise(self, answers, views, tools):
+            return [Doubt(a.id, 0.9, doubted=a.size > 3) for a in answers]
+
+    cases = [{"id": f"A00000{k}", "family": "f01", "terms": list(range(12)), "program": text}
+             for k, text in enumerate(("n", "(add n (mul 2 n))"))]
+    assert versions.doubts(Critic(), cases, 1000) == [False, True]
 
 
 def test_a_switch_belongs_to_one_version(tmp_path):
