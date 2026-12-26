@@ -108,6 +108,12 @@ def test_fewer_false_answers_must_not_cost_matches():
     assert versions.judge_pairs(wanted, less, {"empty": 1.0}, {"empty": -0.2}) == "lost"
 
 
+def test_forecasts_may_cost_no_more_matches_than_chance():
+    skill, wanted = pairs([0.0] * 5, [0.4] * 5), promise(measure="forecast_skill")
+    assert versions.judge_pairs(wanted, skill, {"empty": 2.0}, {"empty": -1.0}) == "won"
+    assert versions.judge_pairs(wanted, skill, {"empty": 2.0}, {"empty": -2.5}) == "lost"
+
+
 def test_a_switch_belongs_to_one_version(tmp_path):
     for wrong in (promise(without=["habits"]), promise(challenger=SHA)):
         with pytest.raises(SystemExit):

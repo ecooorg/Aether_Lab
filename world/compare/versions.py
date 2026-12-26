@@ -113,7 +113,10 @@ def judge_pairs(promise: Mapping[str, Any], pairs: Sequence[Mapping[str, Any]], 
     kinds = sorted({pair["memory"] for pair in pairs})
     gains = {kind: [better * (p["challenger"] - p["champion"]) for p in pairs if p["memory"] == kind] for kind in kinds}
     false = sum(p["challenger_false_share"] - p["champion_false_share"] for p in pairs) / len(pairs)
-    if any(sum(gain) < 0 for gain in gains.values()) or min(kept.values()) < 0 or false > MOST_FALSE:
+    # better forecasts cost steps: a loss of matches below the paired error cannot be told from chance
+    allowed = errors if promise["measure"] == "forecast_skill" else dict.fromkeys(kinds, 0)
+    lost = any(kept[kind] < -allowed[kind] for kind in kinds)
+    if any(sum(gain) < 0 for gain in gains.values()) or lost or false > MOST_FALSE:
         return "lost"
     steps = [sum(p[f"{side}_steps"] for p in pairs) for side in SIDES]
     if steps[1] <= MOST_STEPS * steps[0]:
