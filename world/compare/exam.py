@@ -28,6 +28,14 @@ def entries_of(pack: Path, name: str) -> list[Entry]:
     return list(load(pack, PART[name], uses=[name]).values())
 
 
+def skill(told: Sequence[tuple[float, bool]]) -> float | None:
+    """How much better forecasts are than always naming the average; None when there is nothing to foretell."""
+    share = sum(came for _, came in told) / len(told) if told else 0
+    if not 0 < share < 1:
+        return None
+    return round(1 - sum((p - came) ** 2 for p, came in told) / len(told) / (share * (1 - share)), 4)
+
+
 def sit(genesis: Any, reverse: Any, entries: Sequence[Entry], *, budget: int, questions: int) -> dict[str, Any]:
     """The agent's side of an exam: its answers and forecasts. Needs only the terms that may be told."""
     open_part = [replace(entry, terms=entry.terms[: SHOWN + EXTRA]) for entry in entries]
@@ -37,6 +45,8 @@ def sit(genesis: Any, reverse: Any, entries: Sequence[Entry], *, budget: int, qu
         "answers": {r.view.id: write(expand(r.answer.program, genesis.pieces))
                     if r.answer.program is not None and r.answer.sure else None for r in done.results},
         "forecasts": {r.view.id: round(r.goal.forecast, 5) for r in done.results},
+        "doubt_skill": skill([(r.goal.doubt, r.answer.program is not None and not r.answer.sure)
+                              for r in done.results if r.goal.doubt is not None]),
         "questions": done.totals["questions"],
         "steps": done.meter.total,
     }
@@ -60,6 +70,7 @@ def mark(sheet: Mapping[str, Any], entries: Sequence[Entry]) -> dict[str, Any]:
         "false_share": round(1 - right / answers, 4) if answers else 0.0,
         "questions": sheet["questions"],
         "steps": sheet["steps"],
+        "doubt_skill": sheet.get("doubt_skill"),
         "forecast_error": round(sum(errors) / len(errors), 6),
         "reference_error": round(share * (1 - share), 6),
         "matched": matched,

@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -90,10 +90,14 @@ def session(
         chosen = reverse.explore(views, goals, tools("explorer"))
         if len({goal.id for goal in chosen}) != len(chosen) or len(chosen) > goals:
             raise ValueError("the Explorer gave a goal twice or too many goals")
+    ahead = getattr(reverse, "foretell_doubt", dict)()
+    chosen = [replace(goal, doubt=ahead.get(goal.id)) for goal in chosen]
     goal_of: dict[str, tuple[Goal, str]] = {}
     for goal in chosen:
         body = {"sequence": goal.id, "family": desk.views[goal.id].family, "forecast": round(goal.forecast, 4),
                 "reason": goal.reason}
+        if goal.doubt is not None:
+            body["doubt"] = round(goal.doubt, 4)
         goal_of[goal.id] = goal, board.post("explorer", "goal", body)
 
     others = [] if exam else [view for view in views if view.id not in goal_of]
