@@ -458,3 +458,45 @@ void table_free(Table *t) {
     free(t->values); free(t->entries); free(t->slots); free(t->bodies); free(t->hits);
     free(t->seen_slots); free(t->seen_next); free(t->kept); free(t);
 }
+
+/* ---------------------------------------------------------------- short linear recurrences
+ *
+ * a(n) = p a(n-1) + q a(n-2) + r n + s with small whole p and q. For every sequence and every pair p, q the rest
+ * must be a straight line with whole r and s. Writes rows of six numbers: sequence, p, q, r, s, first position
+ * from which the rule holds (1 without q, otherwise 2). Returns the number of rows; steps[0] counts the work.
+ */
+int recurrences(const int64_t *terms, int sequences, int shown, int reach, int64_t most_rest, int per_sequence,
+                int64_t budget, int64_t *out, int room, int64_t *steps) {
+    int rows = 0;
+    steps[0] = 0;
+    for (int k = 0; k < sequences; k++) {
+        const int64_t *a = terms + (int64_t)k * shown;
+        int kept = 0;
+        for (int weight = 1; weight <= 2 * reach && kept < per_sequence; weight++)
+            for (int p = -weight; p <= weight && kept < per_sequence; p++) {
+                if (p < -reach || p > reach) continue;
+                int left = weight - abs(p);
+                for (int side = 0; side < (left ? 2 : 1) && kept < per_sequence; side++) {
+                    int q = side ? -left : left, from = q ? 2 : 1;
+                    if (q < -reach || q > reach) continue;
+                    if (steps[0] + 6 * shown > budget) return rows;
+                    __int128 first = 0, slope = 0;
+                    int good = 1;
+                    for (int n = from; n < shown && good; n++) {
+                        __int128 rest = (__int128)a[n] - (__int128)p * a[n - 1] - (q ? (__int128)q * a[n - 2] : 0);
+                        steps[0] += 6;
+                        if (n == from) first = rest;
+                        else if (n == from + 1) slope = rest - first;
+                        else good = rest == first + slope * (n - from);
+                    }
+                    __int128 s = first - slope * from;
+                    if (!good || slope > most_rest || slope < -most_rest || s > most_rest || s < -most_rest) continue;
+                    if (rows == room) return rows;
+                    int64_t *row = out + 6 * (int64_t)rows++;
+                    row[0] = k; row[1] = p; row[2] = q; row[3] = (int64_t)slope; row[4] = (int64_t)s; row[5] = from;
+                    kept++;
+                }
+            }
+    }
+    return rows;
+}

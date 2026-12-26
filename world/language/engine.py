@@ -60,6 +60,11 @@ def library() -> ctypes.CDLL:
     for name, kind in (("entry", Int32), ("body", Int32), ("values", Int64)):
         getattr(lib, f"table_{name}").argtypes = [ctypes.c_void_p, ctypes.c_int, kind]
     lib.table_free.argtypes = [ctypes.c_void_p]
+    lib.recurrences.argtypes = [
+        Int64, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int64, ctypes.c_int, ctypes.c_int64, Int64,
+        ctypes.c_int, Int64,
+    ]
+    lib.recurrences.restype = ctypes.c_int
     return lib
 
 
@@ -88,6 +93,69 @@ def evaluate(program: Program, count: int, terms: Sequence[int] = (), pieces: di
     if steps < 0:
         raise ValueError("program needs too deep a stack")
     return Outcome(tuple(FAILURES.get(value, value) for value in out), steps)
+
+
+@functools.cache
+def _numbers(most: int = 400, largest_size: int = 9) -> dict[int, Program]:
+    """The shortest way to write small whole numbers with 0, 1 and 2."""
+    best: dict[int, Program] = {}
+    by_size: dict[int, list[int]] = {1: [0, 1, 2]}
+    best.update({value: value for value in (0, 1, 2)})
+    for size in range(3, largest_size + 1, 2):
+        by_size[size] = []
+        for left in range(1, size - 1, 2):
+            for a in by_size[left]:
+                for b in by_size[size - 1 - left]:
+                    for name, value in (("add", a + b), ("mul", a * b), ("sub", a - b)):
+                        if value not in best and abs(value) <= most:
+                            best[value] = (name, best[a], best[b])
+                            by_size[size].append(value)
+    return best
+
+
+def number(value: int) -> Program | None:
+    """A program for a constant, or None when it would be long."""
+    return _numbers().get(value)
+
+
+def recurrence(p: int, q: int, r: int, s: int, first: int) -> Program | None:
+    """``a(n) = p a(n-1) + q a(n-2) + r n + s`` as a program that starts with the shown terms."""
+    total: Program | None = None
+    for factor, value in ((p, ("a", 1)), (q, ("a", 2)), (r, "n"), (s, 1)):
+        if factor == 0:
+            continue
+        size = number(abs(factor))
+        if size is None:
+            return None
+        part = size if value == 1 else value if abs(factor) == 1 else ("mul", size, value)
+        if total is None:
+            total = part if factor > 0 else ("sub", 0, part)
+        else:
+            total = ("add" if factor > 0 else "sub", total, part)
+    rule = 0 if total is None else total
+    if first == 2:
+        rule = ("if", ("sub", "n", 1), rule, ("first", 1))
+    return ("if", "n", rule, ("first", 0))
+
+
+def recurrences(
+    starts: Sequence[Sequence[int]], *, budget: int, reach: int = 6, most_rest: int = 400, per_sequence: int = 4
+) -> tuple[list[list[Program]], int]:
+    """Short linear recurrences that fit each start, simplest first, and the steps used."""
+    if not starts:
+        return [], 0
+    shown, room = len(starts[0]), per_sequence * len(starts)
+    terms = (ctypes.c_int64 * (shown * len(starts)))(*(x for start in starts for x in start))
+    out, steps = (ctypes.c_int64 * (6 * room))(), (ctypes.c_int64 * 1)()
+    rows = library().recurrences(
+        terms, len(starts), shown, reach, most_rest, per_sequence, budget, out, room, steps)
+    found: list[list[Program]] = [[] for _ in starts]
+    for k in range(rows):
+        sequence, *rule = out[6 * k : 6 * k + 6]
+        program = recurrence(*rule)
+        if program is not None:
+            found[sequence].append(program)
+    return found, steps[0]
 
 
 def even_prices() -> list[int]:
