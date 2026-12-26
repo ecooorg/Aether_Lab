@@ -16,7 +16,8 @@ from pathlib import Path
 from world.checker import planted
 from world.pack.load import Entry, load
 
-PACK_VERSION = "1"
+PACK_VERSION = "2"
+PLANTED_VERSION = "1"  # the planted cases are sequences of pack 1, all of them in the practice part of pack 2 too
 
 
 def commit(repository: Path) -> str:
@@ -42,7 +43,7 @@ def next_session(genesis: Path, reverse: Path) -> int:
 def check_judge(pack: Path, cases: Path) -> dict[str, Entry]:
     """The practice entries, after the judge passed every planted case."""
     entries = load(pack, "practice", PACK_VERSION)
-    bad = planted.failures(planted.frozen(cases, PACK_VERSION), entries)
+    bad = planted.failures(planted.frozen(cases, PLANTED_VERSION), entries)
     if bad:
         raise SystemExit("the judge failed planted cases: " + "; ".join(bad[:3]))
     return entries

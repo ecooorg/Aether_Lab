@@ -1,6 +1,6 @@
 """Builds the frozen data pack from the public export of the encyclopedia.
 
-    python -m world.pack.build --source <clone of oeis/oeisdata> --out <folder>
+    python -m world.pack.build --source <clone of oeis/oeisdata> --out <folder> [--pack 2]
 
 The same source commit gives the same files, byte for byte. Contract: WORLD_SPECIFICATION.md in
 ecooorg/Aether, section 2.
@@ -22,7 +22,9 @@ from world.pack.families import arrange, family, signs
 
 PACK_VERSION = "1"
 SEED = "aether-world-1"
+SEED_2 = "aether-world-2"
 SEQUENCES = 60_000
+MORE = 60_000
 SHOWN, EXTRA, LEAST, MOST = 12, 3, 24, 40
 LARGEST = 10**12
 KEYWORDS = frozenset({"dead", "word", "cons", "tabl", "tabf", "dumb", "less", "fini"})
@@ -67,7 +69,7 @@ def usable(terms: Sequence[int], keywords: set[str]) -> list[int] | None:
     return kept if len(kept) >= LEAST and not keywords & KEYWORDS else None
 
 
-def drawn(source: Path) -> dict[str, list[int]]:
+def drawn(source: Path, count: int | None = None) -> dict[str, list[int]]:
     """The entries of the pack: every number has its place in one fixed random order."""
     files = {path.stem: path for path in source.glob("seq/A*/A*.seq")}
     chosen: dict[str, list[int]] = {}
@@ -75,7 +77,7 @@ def drawn(source: Path) -> dict[str, list[int]]:
         terms = usable(*parse(files[name].read_text(encoding="utf-8", errors="replace")))
         if terms is not None:
             chosen[name] = terms
-            if len(chosen) == SEQUENCES:
+            if len(chosen) == (count or SEQUENCES):
                 break
     return dict(sorted(chosen.items()))
 
@@ -172,12 +174,71 @@ def build(source: Path) -> dict[str, bytes]:
     return files
 
 
+def extend(source: Path, first: dict[str, bytes], more: int = MORE) -> dict[str, bytes]:
+    """Pack 2: pack 1 with more practice sequences and tuning parts that nobody has used.
+
+    The final test stays byte for byte that of pack 1. A new sequence whose group reaches an old tuning or final
+    entry is left out. A new sequence in a group with old practice entries goes to practice. A group of new
+    sequences only goes to practice or to one of the three new tuning parts.
+    """
+    base = json.loads(first["manifest.json"])
+    old = {row["id"]: (name, row) for name in PARTS
+           for row in map(json.loads, first[f"{name}.jsonl"].decode().splitlines())}
+    entries = drawn(source, SEQUENCES + more)
+    if len(entries) != SEQUENCES + more or not old.keys() <= entries.keys():
+        raise ValueError("the source does not give pack 1 and enough further entries")
+    group = groups(entries)
+    held: dict[str, set[str]] = {}
+    for name, (part, _) in old.items():
+        held.setdefault(group[name], set()).add(part)
+    table = base["family_table"]
+    rows = {name: first[f"{name}.jsonl"].decode().splitlines() for name in PARTS}
+    rows["tuning"] = []
+    added: Counter[str] = Counter()
+    for name, terms in entries.items():
+        if name in old:
+            continue
+        g = group[name]
+        if g in held:
+            if held[g] != {"practice"}:
+                added["left_out"] += 1
+                continue
+            part = use = "practice"
+        elif fraction(SEED_2, "part", g) < 0.80:
+            part = use = "practice"
+        else:
+            part, use = "tuning", "tuning-" + "abc"[int(3 * fraction(SEED_2, "tuning", g))]
+        rows[part].append(json.dumps(
+            {"id": name, "use": use, "family": family(terms[:SHOWN], table), "terms": terms}, separators=(",", ":")))
+        added[use] += 1
+    files = {f"{name}.jsonl": ("\n".join(lines) + "\n").encode() for name, lines in rows.items()}
+    files["NOTICE.txt"] = NOTICE.format(version="2", commit=base["source"]["commit"],
+                                        count=sum(map(len, rows.values())), most=MOST, shown=SHOWN).encode()
+    uses: Counter[str] = Counter()
+    families: dict[str, Counter[str]] = {name: Counter() for name in PARTS}
+    for part, lines in rows.items():
+        for row in map(json.loads, lines):
+            uses[row["use"]] += 1
+            families[part][row["family"]] += 1
+    manifest = dict(base, pack="2", seed=SEED_2,
+                    counts={**{name: len(lines) for name, lines in rows.items()}, "groups": len(set(group.values()))},
+                    uses=dict(sorted(uses.items())), added=dict(sorted(added.items())),
+                    families={name: dict(sorted(count.items())) for name, count in families.items()},
+                    files={name: {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                           for name, data in sorted(files.items())})
+    files["manifest.json"] = (json.dumps(manifest, indent=1, sort_keys=True) + "\n").encode()
+    return files
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--pack", choices=["1", "2"], default="1")
     args = parser.parse_args()
     files = build(args.source)
+    if args.pack == "2":
+        files = extend(args.source, files)
     args.out.mkdir(parents=True, exist_ok=True)
     for name, data in files.items():
         (args.out / name).write_bytes(data)

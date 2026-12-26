@@ -96,3 +96,28 @@ def test_a_build_repeats_and_keeps_groups_together(source):
         assert part[name] == part[group]
     assert b"creativecommons.org/licenses/by-sa/4.0" in files["NOTICE.txt"]
     assert manifest["source"]["commit"].encode() in files["NOTICE.txt"]
+
+
+def test_the_second_pack_adds_practice_and_new_tuning_and_leaves_the_final_test(source, monkeypatch):
+    monkeypatch.setattr(build, "SEQUENCES", 200)
+    first = build.build(source)
+    second = build.extend(source, first, more=150)
+    assert second == build.extend(source, first, more=150)
+
+    def rows(files, part):
+        return {row["id"]: row for row in map(json.loads, files[f"{part}.jsonl"].decode().splitlines())}
+
+    assert second["final.jsonl"] == first["final.jsonl"]
+    assert rows(first, "practice").items() <= rows(second, "practice").items()
+    everything = {name: row["terms"] for part in build.PARTS for name, row in rows(second, part).items()}
+    old = {name for part in build.PARTS for name in rows(first, part)}
+    assert len(everything) > len(old)
+    assert not set(rows(second, "tuning")) & old  # tuning of pack 2 is new to everybody
+    group = build.groups({**everything, **{n: r["terms"] for n, r in rows(first, "tuning").items()}})
+    closed = {group[n] for part in ("tuning", "final") for n in rows(first, part)}
+    closed |= {group[n] for n in rows(second, "tuning")}
+    for name in set(rows(second, "practice")) - old:
+        assert group[name] not in closed
+    manifest = json.loads(second["manifest.json"])
+    assert manifest["pack"] == "2"
+    assert manifest["counts"]["practice"] == len(rows(second, "practice"))

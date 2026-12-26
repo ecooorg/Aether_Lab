@@ -20,7 +20,7 @@ from world.checker.planted import frozen
 from world.compare.exam import PART, entries_of, mark, sit
 from world.formats import check
 from world.language import read, size
-from world.pack.load import EXTRA, SHOWN, Entry, load
+from world.pack.load import EXTRA, SHOWN, Entry, load, version_of
 from world.session.halves import Answer, View
 from world.session.halves import load as load_half
 from world.session.run import session
@@ -62,6 +62,8 @@ def prepare(promise: dict, pack: Path, out: Path, planted: Path | None = None) -
     out.mkdir(parents=True)
     (out / "promise.json").write_text(json.dumps(promise, sort_keys=True), encoding="utf-8")
     (out / "NOTICE.txt").write_bytes((pack / "NOTICE.txt").read_bytes())
+    if version_of(pack) != promise["world"]["pack"]:
+        raise SystemExit("the promise names another pack")
     known = load(pack, "practice", uses=["practice", "probe"])
     cases = [] if planted is None else sorted(frozen(planted), key=lambda case: (case["sequence"], case["program"]))
     held = {case["sequence"] for case in cases}  # a planted sequence is not practised before

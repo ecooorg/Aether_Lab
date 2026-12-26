@@ -36,6 +36,7 @@ jobs:
       other: ${{ steps.promise.outputs.other }}
       lab: ${{ steps.promise.outputs.lab }}
       seeds: ${{ steps.promise.outputs.seeds }}
+      pack: ${{ steps.promise.outputs.pack }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -67,6 +68,8 @@ jobs:
           for name, key in (("champion", "champion"), ("challenger", "challenger"), ("other", "other_half"), ("lab", "lab")):
               print(f"{name}={promise[key]}")
           print("seeds=" + json.dumps(promise["seeds"]))
+          assert promise["world"]["pack"] in ("1", "2")
+          print("pack=" + promise["world"]["pack"])
           EOF
       - name: Read the pack
         env:
@@ -74,9 +77,10 @@ jobs:
         run: |
           python ops/store.py get world-pack pack
           python ops/store.py get world-planted planted
-      - run: python -m world.compare.versions prepare --promise "half/journal/$ID.json" --pack pack/1 --planted planted --out bundle
+      - run: python -m world.compare.versions prepare --promise "half/journal/$ID.json" --pack "pack/$PACK" --planted planted --out bundle
         env:
           ID: ${{ inputs.id }}
+          PACK: ${{ steps.promise.outputs.pack }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: bundle
@@ -188,7 +192,9 @@ jobs:
         with:
           path: parts
       - name: Judge all sheets
-        run: python -m world.compare.versions mark --bundle parts/bundle --pack pack/1 --planted planted --out parts | tee outcome.txt
+        run: python -m world.compare.versions mark --bundle parts/bundle --pack "pack/$PACK" --planted planted --out parts | tee outcome.txt
+        env:
+          PACK: ${{ needs.prepare.outputs.pack }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: outcome

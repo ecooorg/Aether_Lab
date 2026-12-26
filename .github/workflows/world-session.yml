@@ -72,7 +72,7 @@ jobs:
           QUESTIONS: ${{ inputs.questions }}
           NOTE: ${{ inputs.note }}
         run: |
-          python -m world.session.prepare --pack pack/1 --planted planted --genesis genesis --reverse reverse \
+          python -m world.session.prepare --pack pack/2 --planted planted --genesis genesis --reverse reverse \
             --lab-commit "$GITHUB_SHA" --budget "$BUDGET" --goals "$GOALS" --questions "$QUESTIONS" --note "$NOTE" --out bundle
           for half in genesis reverse; do echo "$half=$(git -C "$half" rev-parse HEAD)" >> "$GITHUB_OUTPUT"; done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -157,7 +157,7 @@ jobs:
           path: parts
       - name: Run every claimed solution again and seal the result
         run: |
-          python -m world.session.verify --pack pack/1 --bundle parts/bundle --result parts/result --out sealed \
+          python -m world.session.verify --pack pack/2 --bundle parts/bundle --result parts/result --out sealed \
             | tee verified.txt
           echo "::notice title=session::$(cat verified.txt)"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
