@@ -34,6 +34,7 @@ jobs:
       champion: ${{ steps.promise.outputs.champion }}
       challenger: ${{ steps.promise.outputs.challenger }}
       other: ${{ steps.promise.outputs.other }}
+      lab: ${{ steps.promise.outputs.lab }}
       seeds: ${{ steps.promise.outputs.seeds }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -63,7 +64,7 @@ jobs:
           python - "half/journal/$ID.json" >> "$GITHUB_OUTPUT" <<'EOF'
           import json, sys
           promise = json.load(open(sys.argv[1]))
-          for name, key in (("champion", "champion"), ("challenger", "challenger"), ("other", "other_half")):
+          for name, key in (("champion", "champion"), ("challenger", "challenger"), ("other", "other_half"), ("lab", "lab")):
               print(f"{name}={promise[key]}")
           print("seeds=" + json.dumps(promise["seeds"]))
           EOF
@@ -91,6 +92,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: ${{ needs.prepare.outputs.lab }}
           persist-credentials: false
           filter: blob:none
           sparse-checkout: |
@@ -157,12 +159,13 @@ jobs:
           retention-days: 7
 
   mark:
-    needs: live
+    needs: [prepare, live]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: ${{ needs.prepare.outputs.lab }}
           persist-credentials: false
           filter: blob:none
           sparse-checkout: |
