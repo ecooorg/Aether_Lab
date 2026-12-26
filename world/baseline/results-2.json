@@ -1,0 +1,75 @@
+{
+ "schema": "world-baseline@1",
+ "written": "2026-12-26",
+ "pack": "2",
+ "language": "1",
+ "budget": 1000000000,
+ "questions_allowed_B1": 1000,
+ "sequences": {
+  "tuning-a": 3480,
+  "tuning-b": 3510
+ },
+ "note": "B0 has no chance in it; B1 differs only in the places of its questions (seeds 1 to 5). Never compared with pack 1.",
+ "sets": {
+  "tuning-a": {
+   "sampling_error_of_matches": 10.86,
+   "B0": {
+    "matches": 116,
+    "false_share": 0.5085
+   },
+   "B1": {
+    "matches": [
+     116,
+     116,
+     116,
+     116,
+     116
+    ],
+    "false_share": [
+     0.463,
+     0.4679,
+     0.463,
+     0.4654,
+     0.4679
+    ],
+    "questions": [
+     95,
+     88,
+     86,
+     86,
+     93
+    ]
+   }
+  },
+  "tuning-b": {
+   "sampling_error_of_matches": 9.93,
+   "B0": {
+    "matches": 103,
+    "false_share": 0.5339
+   },
+   "B1": {
+    "matches": [
+     103,
+     103,
+     103,
+     103,
+     103
+    ],
+    "false_share": [
+     0.4926,
+     0.4951,
+     0.5,
+     0.5,
+     0.5048
+    ],
+    "questions": [
+     109,
+     107,
+     105,
+     108,
+     106
+    ]
+   }
+  }
+ }
+}
