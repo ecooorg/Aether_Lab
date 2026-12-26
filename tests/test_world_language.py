@@ -205,7 +205,7 @@ def test_simplifying_finds_what_the_table_alone_cannot():
 
 
 def test_pieces_enter_the_table_as_one_value():
-    pieces = [(read("(sum (mul n n))"), 2), (read("(prod (add n 1))"), 2)]
+    pieces = [(read("(sum (mul n n))"), 2), (read("(prod (add 1 (mod n 2)))"), 2)]
     with engine.Table([], budget=2_000_000, pieces=pieces) as table:
         kept = random.Random(1).sample(range(table.count), 1500)
         for entry in kept:
@@ -215,7 +215,7 @@ def test_pieces_enter_the_table_as_one_value():
         assert len(built) > 100 and table.steps <= 2_100_000
         first = next(entry for entry in built if table.program(entry) == pieces[0][0])
         assert table.cost(first) == 2 and table.pieces_in(first) == [0]
-    wanted = engine.evaluate(read("(add (sum (mul n n)) (prod (add n 1)))"), 12).values
+    wanted = engine.evaluate(read("(add (sum (mul n n)) (prod (add 1 (mod n 2))))"), 12).values
     with engine.Table([wanted], budget=500_000) as plain:
         assert not plain.hits[0]
     with engine.Table([wanted], budget=500_000, pieces=pieces) as table:
