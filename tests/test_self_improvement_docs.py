@@ -73,14 +73,17 @@ def test_lab_docs_describe_private_operational_stores_and_public_data_boundary()
     assert "no public raw-URL fallback exists" in agents
 
 
-def test_siie_uses_canonical_four_lane_twin_contract():
+def test_the_retired_twin_stage_cannot_be_restarted_from_here():
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    assert "arena_target" in agents and "retired" in agents.lower()
-    assert "twin_genesis" in agents
-    assert "twin_revers" in agents
-    assert not (ROOT / ".github" / "workflows" / "arena.yml").exists()
+    assert "Do not restart any retired program or process." in agents
+    assert "`champion/`, `challenger/`" in agents
+    assert not (ROOT / "ops" / "siie").exists()
+    assert not (ROOT / "ops" / "twin_history.py").exists()
+    workflows = ROOT / ".github" / "workflows"
+    assert not list(workflows.glob("siie-*")) and not list(workflows.glob("twin-*"))
+    assert not (workflows / "arena.yml").exists()
     arena = (ROOT / "docs" / "ARENA.md").read_text(encoding="utf-8")
-    assert "twin_genesis" in arena and "twin_revers" in arena
+    assert "archive/twin-stage-2026-12-26/" in arena and "world-compare.yml" in arena
 
 
 def test_lab_has_one_execution_queue_with_only_the_strategy() -> None:
@@ -95,7 +98,7 @@ def test_lab_has_one_execution_queue_with_only_the_strategy() -> None:
     assert "the sole local execution queue" in agents
     assert "The ordered plan is `docs/PLAN.md`" not in agents
     assert "WORLD-07" in next_doc and "Package L6" not in next_doc
-    assert "four independent" in arena.lower()
+    assert "Nothing here starts\nthem again." in arena
     assert "ACE research is retired" in ace_readme
 
 def test_release_notes_are_not_active_documents() -> None:

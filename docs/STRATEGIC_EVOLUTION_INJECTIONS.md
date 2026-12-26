@@ -1,5 +1,8 @@
 # Strategic Evolution Injections
 
+Retired on 2026-12-26 with the twin copies it fed. Nothing here is current; the current programme is the
+[agent development strategy](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md).
+
 ## Purpose
 
 Strategic Evolution Injections are manually requested batches of high-leverage engineering tasks prepared by a capable external assistant or model. They complement—not replace—the autonomous discovery and mutation processes in Aether_Reverse and Aether_Genesis.
