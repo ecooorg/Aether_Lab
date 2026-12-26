@@ -199,6 +199,7 @@ Aether Lab is the neutral judge of the twin experiment. It runs candidate code i
 ### Map
 
 - `ops/siie/` — the exam and the post-check; `.github/workflows/siie-behavior-evaluate.yml`, `siie-four-lane-evaluate.yml`, `siie-post-check-watch.yml`.
+- `world/` — the world of the united agent: language, pack builder and manifest, formats, checker, sessions, comparisons. The pack itself is private data in `ecooorg/Aether-data` at `lab/world-pack/`; only jobs without agent code may read it.
 - `polygon/` and `cognitive/` — code of the retired research rounds and of ACE; kept with its tests, not run.
 - `ops/store.py`, `ops/data-archive/` — private data stores and archives.
 - `scripts/health_check.py` with `.github/health-check.json` — health check, started by hand.
