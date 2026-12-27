@@ -570,6 +570,128 @@ int longer_recurrences(const int64_t *terms, int sequences, int shown, int64_t r
     return rows;
 }
 
+/* Recurrences whose coefficients are polynomials in n: r(n) a(n) = p1(n) a(n-1) + ... + pk(n) a(n-k). The unknown
+ * coefficients are found modulo a prime, turned back into small whole numbers and checked exactly on every shown term. */
+#define PRIME 2147483647LL
+#define MOST_UNKNOWNS 9
+
+static int64_t power_mod(int64_t x, int64_t e) {
+    int64_t r = 1;
+    for (; e; e >>= 1, x = x * x % PRIME)
+        if (e & 1) r = r * x % PRIME;
+    return r;
+}
+
+/* x = top / bottom (mod PRIME) with both small; returns 0 when there is no such pair */
+static int small_ratio(int64_t x, int64_t *top, int64_t *bottom) {
+    int64_t r0 = PRIME, r1 = x, t0 = 0, t1 = 1;
+    while (r1 > 32767) {
+        int64_t q = r0 / r1, r = r0 - q * r1, t = t0 - q * t1;
+        r0 = r1; r1 = r; t0 = t1; t1 = t;
+    }
+    if (t1 == 0 || llabs(t1) > 32767) return 0;
+    *top = t1 < 0 ? -r1 : r1;
+    *bottom = llabs(t1);
+    return 1;
+}
+
+static int64_t common(int64_t a, int64_t b) {
+    a = llabs(a); b = llabs(b);
+    while (b) { int64_t r = a % b; a = b; b = r; }
+    return a;
+}
+
+static int solve_polynomial(const int64_t *a, int shown, int order, int degree, int64_t reach, int64_t *weights) {
+    int unknowns = (order + 1) * (degree + 1), equations = shown - order, rank = 0, free_at = -1;
+    int64_t m[MOST_SHOWN][MOST_UNKNOWNS];
+    int pivot_at[MOST_UNKNOWNS];
+    for (int e = 0; e < equations; e++) {
+        int n = e + order, c = 0;
+        for (int i = 0; i <= order; i++) {
+            int64_t value = a[n - i] % PRIME, factor = 1;
+            value = i ? (PRIME - value) % PRIME : (value + PRIME) % PRIME;
+            for (int d = 0; d <= degree; d++, factor *= n) m[e][c++] = value * factor % PRIME;
+        }
+    }
+    for (int c = 0; c < unknowns; c++) {
+        int p = rank;
+        while (p < equations && !m[p][c]) p++;
+        if (p == equations) {
+            if (free_at >= 0) return 0; /* more than one rule fits: nothing is proven */
+            free_at = c; pivot_at[c] = -1;
+            continue;
+        }
+        for (int j = 0; j < unknowns; j++) { int64_t t = m[p][j]; m[p][j] = m[rank][j]; m[rank][j] = t; }
+        int64_t inverse = power_mod(m[rank][c], PRIME - 2);
+        for (int j = 0; j < unknowns; j++) m[rank][j] = m[rank][j] * inverse % PRIME;
+        for (int i = 0; i < equations; i++) {
+            int64_t f = m[i][c];
+            if (i == rank || !f) continue;
+            for (int j = 0; j < unknowns; j++) m[i][j] = (m[i][j] - f * m[rank][j] % PRIME + PRIME) % PRIME;
+        }
+        pivot_at[c] = rank++;
+    }
+    if (free_at < 0) return 0;
+    int64_t top[MOST_UNKNOWNS], bottom[MOST_UNKNOWNS], whole = 1, shared = 0, sign = 0;
+    for (int c = 0; c < unknowns; c++) {
+        int64_t x = c == free_at ? 1 : pivot_at[c] < 0 ? 0 : (PRIME - m[pivot_at[c]][free_at]) % PRIME;
+        if (!small_ratio(x, &top[c], &bottom[c])) return 0;
+        whole = whole / common(whole, bottom[c]) * bottom[c];
+        if (whole > 1000000) return 0;
+    }
+    for (int c = 0; c < unknowns; c++) {
+        weights[c] = top[c] * (whole / bottom[c]);
+        shared = common(shared, weights[c]);
+    }
+    for (int d = degree; d >= 0 && !sign; d--) sign = weights[d] > 0 ? 1 : weights[d] < 0 ? -1 : 0;
+    if (!sign) return 0; /* the term itself does not appear */
+    for (int c = 0; c < unknowns; c++) {
+        weights[c] = weights[c] / shared * sign;
+        if (llabs(weights[c]) > reach) return 0;
+    }
+    for (int n = order; n < shown; n++) {
+        __int128 sum = 0;
+        int64_t lead = 0;
+        for (int i = 0, c = 0; i <= order; i++) {
+            int64_t factor = 1, p = 0;
+            for (int d = 0; d <= degree; d++, factor *= n) p += weights[c++] * factor;
+            if (i == 0) lead = p;
+            sum += (__int128)p * a[n - i] * (i ? -1 : 1);
+        }
+        if (!lead || sum) return 0;
+    }
+    return 1;
+}
+
+int polynomial_recurrences(const int64_t *terms, int sequences, int shown, int64_t reach, int spare, int64_t budget,
+                           int64_t *out, int64_t *steps) {
+    static const int shape[][2] = {{1, 1}, {1, 2}, {2, 1}, {3, 1}, {1, 3}, {2, 2}};
+    int rows = 0;
+    steps[0] = 0;
+    if (shown > MOST_SHOWN) return 0;
+    for (int k = 0; k < sequences; k++) {
+        const int64_t *a = terms + (int64_t)k * shown;
+        int small = 1;
+        for (int n = 0; n < shown; n++) small &= a[n] > -(1LL << 62) && a[n] < (1LL << 62);
+        for (int s = 0; s < 6 && small; s++) {
+            int order = shape[s][0], degree = shape[s][1];
+            int equations = shown - order, unknowns = (order + 1) * (degree + 1);
+            if (equations < unknowns - 1 + spare) continue; /* too few terms left to prove the rule */
+            int64_t cost = (int64_t)equations * unknowns * unknowns;
+            if (steps[0] + cost > budget) return rows;
+            steps[0] += cost;
+            int64_t weights[MOST_UNKNOWNS] = {0};
+            if (!solve_polynomial(a, shown, order, degree, reach, weights)) continue;
+            int64_t *row = out + 12 * (int64_t)rows++;
+            row[0] = k; row[1] = order; row[2] = degree;
+            for (int c = 0; c < MOST_UNKNOWNS; c++) row[3 + c] = weights[c];
+            break;
+        }
+    }
+    return rows;
+}
+
+
 /* ---------------------------------------------------------------- short linear recurrences
  *
  * a(n) = p a(n-1) + q a(n-2) + r n + s with small whole p and q. For every sequence and every pair p, q the rest

@@ -74,6 +74,8 @@ def library() -> ctypes.CDLL:
     lib.longer_recurrences.argtypes = [
         Int64, ctypes.c_int, ctypes.c_int, ctypes.c_int64, ctypes.c_int, ctypes.c_int64, Int64, Int64]
     lib.longer_recurrences.restype = ctypes.c_int
+    lib.polynomial_recurrences.argtypes = lib.longer_recurrences.argtypes
+    lib.polynomial_recurrences.restype = ctypes.c_int
     lib.finder_build.argtypes = [ctypes.c_void_p, ctypes.c_int]
     lib.finder_build.restype = ctypes.c_void_p
     lib.finder_free.argtypes = [ctypes.c_void_p]
@@ -232,6 +234,67 @@ def longer_recurrences(
     for k in range(rows):
         sequence, order, *weights, constant = out[9 * k : 9 * k + 9]
         program = longer_recurrence(weights[:order], constant)
+        if program is not None:
+            found[sequence].append(program)
+    return found, steps[0]
+
+
+def _polynomial(weights: Sequence[int]) -> Program | None:
+    """``c0 + c1 n + c2 n n + ...`` as a program; None when a constant would be long."""
+    total: Program | None = None
+    for degree, factor in enumerate(weights):
+        if factor == 0:
+            continue
+        size = number(abs(factor))
+        if size is None:
+            return None
+        part: Program = size
+        for place in range(degree):
+            part = "n" if place == 0 and abs(factor) == 1 else ("mul", part, "n")
+        if total is None:
+            total = part if factor > 0 else ("sub", 0, part)
+        else:
+            total = ("add" if factor > 0 else "sub", total, part)
+    return 0 if total is None else total
+
+
+def polynomial_recurrence(order: int, degree: int, weights: Sequence[int]) -> Program | None:
+    """``r(n) a(n) = p1(n) a(n-1) + ... + pk(n) a(n-k)`` as a program that starts with the k shown terms."""
+    parts = [_polynomial(weights[i * (degree + 1) : (i + 1) * (degree + 1)]) for i in range(order + 1)]
+    if any(part is None for part in parts):
+        return None
+    lead, *factors = parts
+    total: Program | None = None
+    for back, factor in enumerate(factors, start=1):
+        if factor == 0:
+            continue
+        part = ("a", back) if factor == 1 else ("mul", factor, ("a", back))
+        total = part if total is None else ("add", total, part)
+    rule: Program = 0 if total is None else total
+    if lead != 1:
+        rule = ("div", rule, lead)
+    for position in range(order - 1, 0, -1):
+        rule = ("if", ("sub", "n", number(position)), rule, ("first", position))
+    return ("if", "n", rule, ("first", 0))
+
+
+def polynomial_recurrences(
+    starts: Sequence[Sequence[int]], *, budget: int, reach: int = 200, spare: int = 1
+) -> tuple[list[list[Program]], int]:
+    """For every start the simplest recurrence with polynomial coefficients that fits, and the steps.
+
+    ``spare`` asks for so many more equations than it takes to fix the coefficients.
+    """
+    if not starts:
+        return [], 0
+    shown = len(starts[0])
+    terms = (ctypes.c_int64 * (shown * len(starts)))(*(x for start in starts for x in start))
+    out, steps = (ctypes.c_int64 * (12 * len(starts)))(), (ctypes.c_int64 * 1)()
+    rows = library().polynomial_recurrences(terms, len(starts), shown, reach, spare, budget, out, steps)
+    found: list[list[Program]] = [[] for _ in starts]
+    for k in range(rows):
+        sequence, order, degree, *weights = out[12 * k : 12 * k + 12]
+        program = polynomial_recurrence(order, degree, weights)
         if program is not None:
             found[sequence].append(program)
     return found, steps[0]
