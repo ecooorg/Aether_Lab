@@ -115,6 +115,9 @@ def test_longer_recurrences_are_solved_from_the_shown_terms():
             assert made[:12] == start
             right += made == terms
     assert right > 180  # a rule of five weights and a constant has few equations to prove itself
+    sure, _ = engine.longer_recurrences(starts, budget=10**9, spare=2)
+    assert 0 < sum(map(bool, sure)) <= sum(map(bool, found))
+    assert all("(a 6)" not in write(p) for programs in sure for p in programs)  # six weights leave nothing spare
     fewer, used = engine.longer_recurrences(starts, budget=steps // 2)
     assert used <= steps // 2 and sum(map(bool, fewer)) < sum(map(bool, found))
     assert engine.longer_recurrences([[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]], budget=10**9)[0] == [[]]

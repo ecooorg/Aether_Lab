@@ -544,8 +544,8 @@ static int solve_order(const int64_t *a, int shown, int order, int constant, int
     return 1;
 }
 
-int longer_recurrences(const int64_t *terms, int sequences, int shown, int64_t reach, int64_t budget, int64_t *out,
-                       int64_t *steps) {
+int longer_recurrences(const int64_t *terms, int sequences, int shown, int64_t reach, int spare, int64_t budget,
+                       int64_t *out, int64_t *steps) {
     int rows = 0;
     steps[0] = 0;
     if (shown > MOST_SHOWN) return 0;
@@ -555,7 +555,7 @@ int longer_recurrences(const int64_t *terms, int sequences, int shown, int64_t r
         for (int order = LEAST_ORDER; order <= MOST_ORDER && !done; order++)
             for (int constant = 0; constant < 2 && !done; constant++) {
                 int equations = shown - order, unknowns = order + constant;
-                if (equations < unknowns) continue; /* too few terms to say anything */
+                if (equations < unknowns + spare) continue; /* too few terms left to prove the rule */
                 int64_t cost = (int64_t)equations * unknowns * unknowns + (int64_t)equations * (order + 1);
                 if (steps[0] + cost > budget) return rows;
                 steps[0] += cost;

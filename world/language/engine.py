@@ -72,7 +72,7 @@ def library() -> ctypes.CDLL:
     ]
     lib.recurrences.restype = ctypes.c_int
     lib.longer_recurrences.argtypes = [
-        Int64, ctypes.c_int, ctypes.c_int, ctypes.c_int64, ctypes.c_int64, Int64, Int64]
+        Int64, ctypes.c_int, ctypes.c_int, ctypes.c_int64, ctypes.c_int, ctypes.c_int64, Int64, Int64]
     lib.longer_recurrences.restype = ctypes.c_int
     lib.finder_build.argtypes = [ctypes.c_void_p, ctypes.c_int]
     lib.finder_build.restype = ctypes.c_void_p
@@ -216,15 +216,18 @@ def longer_recurrence(weights: Sequence[int], constant: int) -> Program | None:
 
 
 def longer_recurrences(
-    starts: Sequence[Sequence[int]], *, budget: int, reach: int = 20
+    starts: Sequence[Sequence[int]], *, budget: int, reach: int = 20, spare: int = 0
 ) -> tuple[list[list[Program]], int]:
-    """For every start the shortest linear recurrence over three to six earlier terms that fits, and the steps."""
+    """For every start the shortest linear recurrence over three to six earlier terms that fits, and the steps.
+
+    ``spare`` asks for so many more equations than unknown weights: a rule with none left over has proven nothing.
+    """
     if not starts:
         return [], 0
     shown = len(starts[0])
     terms = (ctypes.c_int64 * (shown * len(starts)))(*(x for start in starts for x in start))
     out, steps = (ctypes.c_int64 * (9 * len(starts)))(), (ctypes.c_int64 * 1)()
-    rows = library().longer_recurrences(terms, len(starts), shown, reach, budget, out, steps)
+    rows = library().longer_recurrences(terms, len(starts), shown, reach, spare, budget, out, steps)
     found: list[list[Program]] = [[] for _ in starts]
     for k in range(rows):
         sequence, order, *weights, constant = out[9 * k : 9 * k + 9]
