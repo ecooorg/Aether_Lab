@@ -225,3 +225,22 @@ def test_an_exam_counts_like_the_checker():
     assert outcome["matches"] == sum(outcome["matched"].values()) > 50
     assert 0 < outcome["false_share"] < 1 and outcome["reference_error"] > 0
     assert spread(outcome["matched"]) > 0
+
+
+def half_written(path: Path) -> None:
+    path.write_bytes(path.read_bytes()[: path.stat().st_size // 2])
+
+
+@pytest.mark.parametrize("cut", [
+    lambda r: half_written(r / "board.jsonl.gz"),
+    lambda r: (r / "board.jsonl.gz").unlink(),
+    lambda r: half_written(r / "genesis" / "row.json"),
+    lambda r: (r / "reverse" / "row.json").unlink(),
+    lambda r: half_written(r / "reverse" / "memory" / "state.json"),
+], ids=["board half written", "no board", "row half written", "no row of the other half", "memory half written"])
+def test_an_interrupted_session_is_never_sealed(run_once, cut):
+    where, entries = run_once
+    cut(where / "result")
+    with pytest.raises((ValueError, OSError, EOFError)):
+        verify.verify(entries, where / "bundle", where / "result", where / "out")
+    assert not (where / "out").exists()
