@@ -1,0 +1,16 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/ecooorg/Aether/blob/main/schemas/world/proposal.schema.json",
+ "title": "A half's proposal of its own challenger",
+ "description": "Lies beside the challenger as challenger/PROPOSAL.json. The half says what it changed and how likely it thinks a win; the Lab chooses everything else. Step 05.3 of docs/DEVELOPMENT_PLAN.md.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["schema", "question", "change", "measure", "chance"],
+ "properties": {
+  "schema": {"const": "world-proposal@1"},
+  "question": {"type": "string", "minLength": 1, "maxLength": 400},
+  "change": {"type": "string", "minLength": 1, "maxLength": 400},
+  "measure": {"enum": ["matches", "forecast_skill", "false_share"]},
+  "chance": {"type": "number", "minimum": 0, "maximum": 1}
+ }
+}
