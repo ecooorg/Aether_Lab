@@ -106,6 +106,21 @@ def test_the_rules_of_winning(change, error, verdict):
     assert versions.judge_pairs(promise(), change, errors, kept, matches) == verdict
 
 
+@pytest.mark.parametrize(
+    ("challenger", "false", "verdict"),
+    [
+        ([140] * 5, (0.2, 0.23), "won"),  # 40 more right for about 17 more wrong
+        ([140] * 5, (0.2, 0.3), "lost"),  # 40 more right for 35 more wrong
+        ([101] * 5, (0.2, 0.25), "lost"),  # hardly more right, several more wrong
+        ([140] * 5, (0.2, 1.0), "lost"),  # nothing but wrong answers
+    ],
+)
+def test_more_wrong_answers_pass_only_when_bought_with_twice_as_many_right(challenger, false, verdict):
+    change = pairs([100] * 5, challenger, false)
+    kept = {"empty": challenger[0] - 100.0}
+    assert versions.judge_pairs(promise(), change, {"empty": 1.0}, kept, {"empty": 100}) == verdict
+
+
 def test_fewer_false_answers_must_not_cost_matches():
     less = pairs([0.6] * 5, [0.5] * 5, (0.6, 0.5))
     wanted = promise(measure="false_share")

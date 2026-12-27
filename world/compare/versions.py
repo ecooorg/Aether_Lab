@@ -29,6 +29,7 @@ from world.session.tools import Meter, Tools
 SIDES = ("champion", "challenger")
 GOALS, QUESTIONS = 1000, 1000
 LEAST_GAIN, MOST_FALSE, MOST_STEPS = 0.01, 0.02, 0.8  # one percent: the Owner's decision of 2026-12-26
+RIGHT_PER_WRONG = 2
 
 
 def store(path: Path, entries: Sequence[Entry], most: int | None = None) -> None:
@@ -138,6 +139,26 @@ def value(outcome: Mapping[str, Any], measure: str) -> float:
     raise SystemExit(f"{measure} cannot be measured by an exam")
 
 
+def guesses_too_much(promise: Mapping[str, Any], pairs: Sequence[Mapping[str, Any]], false_more: float) -> bool:
+    """Whether the version bought its gain with too many wrong answers.
+
+    A false share that rose by at most ``MOST_FALSE`` passes. A larger rise passes only when the version answers more
+    and its new right answers are at least ``RIGHT_PER_WRONG`` times its new wrong ones (decision of 2026-12-27).
+    """
+    if false_more <= MOST_FALSE:
+        return False
+    if promise["measure"] != "matches" or any(pair[f"{side}_false_share"] >= 1 for pair in pairs for side in SIDES):
+        return True
+
+    def wrong(pair: Mapping[str, Any], side: str) -> float:
+        share = pair[f"{side}_false_share"]
+        return pair[side] * share / (1 - share)
+
+    right = sum(pair["challenger"] - pair["champion"] for pair in pairs)
+    more_wrong = sum(wrong(pair, "challenger") - wrong(pair, "champion") for pair in pairs)
+    return right <= 0 or right < RIGHT_PER_WRONG * more_wrong
+
+
 def judge_pairs(promise: Mapping[str, Any], pairs: Sequence[Mapping[str, Any]], errors: Mapping[str, float],
                 kept: Mapping[str, float], matches: Mapping[str, float]) -> str:
     """``won`` or ``lost`` by the fixed rules.
@@ -154,7 +175,7 @@ def judge_pairs(promise: Mapping[str, Any], pairs: Sequence[Mapping[str, Any]], 
     allowed = errors if promise["measure"] == "forecast_skill" else {
         kind: promise.get("may_lose", 0) * matches[kind] for kind in kinds}
     lost = any(kept[kind] < -allowed[kind] for kind in kinds)
-    if any(sum(gain) < 0 for gain in gains.values()) or lost or false > MOST_FALSE:
+    if any(sum(gain) < 0 for gain in gains.values()) or lost or guesses_too_much(promise, pairs, false):
         return "lost"
     steps = [sum(p[f"{side}_steps"] for p in pairs) for side in SIDES]
     if steps[1] <= MOST_STEPS * steps[0]:
