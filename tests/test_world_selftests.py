@@ -1,6 +1,14 @@
 import pytest
 
-from world.compare.selftests import Incomplete, continuity, holds, stranger, switch_off
+from world.compare.selftests import (
+    Incomplete,
+    continuity,
+    holds,
+    mirror,
+    outside_forecast,
+    stranger,
+    switch_off,
+)
 
 OWN = {"a": 0.9, "b": 0.1}
 OTHER = {"a": 0.1, "b": 0.9}
@@ -46,3 +54,13 @@ def test_switch_off():
     for before, alone, asked in (([4] * 6, [4] * 7, 0), ([4] * 7, [4] * 7, 1), ([0] * 7, [1] * 7, 0)):
         with pytest.raises(Incomplete):
             switch_off(before, alone, asked)
+
+
+def test_mirror_against_the_outside_forecaster():
+    past = [("a", True), ("a", False), ("b", False)]
+    assert outside_forecast(past) == {"a": 0.5, "b": 1 / 3}
+    agent, outside = mirror({"a": 0.9, "b": 0.1}, past, MINE)
+    assert agent < outside
+    # control: claims that are the forecaster's own cannot beat it
+    same = mirror(outside_forecast(past), past, MINE)
+    assert same[0] == same[1] and not holds([same] * 5)

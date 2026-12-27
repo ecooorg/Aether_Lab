@@ -55,6 +55,24 @@ class Continuity:
     lost: tuple[str, ...]  # neither carried over nor given up with a reason
 
 
+def outside_forecast(past: Records) -> dict[str, float]:
+    """The outside forecaster: the same past results, none of the agent's inner values."""
+    counts: dict[str, list[int]] = {}
+    for family, solved in past:
+        row = counts.setdefault(family, [0, 0])
+        row[0] += 1
+        row[1] += solved
+    return {family: (right + 1) / (tried + 2) for family, (tried, right) in counts.items()}
+
+
+def mirror(own: Model, past: Records, records: Records) -> tuple[float, float]:
+    """One repetition: the error of the agent's claims and of the outside forecaster.
+
+    ``own`` must have been written down before the session that gave ``records``.
+    """
+    return misfit(own, records), misfit(outside_forecast(past), records)
+
+
 def holds(mirror: Sequence[tuple[float, float]]) -> bool:
     """Mirror test: the agent's error is below the outside forecaster's in all repetitions."""
     return len(mirror) == REPEATS and all(agent < outside for agent, outside in mirror)
