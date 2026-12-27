@@ -93,6 +93,33 @@ def test_four_hundred_planted_cases_are_judged_correctly():
     assert planted.failures([changed], entries)
 
 
+def test_longer_recurrences_are_solved_from_the_shown_terms():
+    rng = random.Random(4)
+    starts, further = [], []
+    while len(starts) < 200:
+        order, constant = rng.randint(3, 5), rng.choice([0, 0, rng.randint(-9, 9)])
+        weights = [rng.randint(-2, 2) for _ in range(order)]
+        terms = [rng.randint(-5, 5) for _ in range(order)]
+        for n in range(order, 15):
+            terms.append(sum(w * terms[n - 1 - back] for back, w in enumerate(weights)) + constant)
+        if max(map(abs, terms)) <= 10**12:
+            starts.append(terms[:12])
+            further.append(terms)
+    found, steps = engine.longer_recurrences(starts, budget=10**9)
+    assert 0 < steps < 1500 * len(starts)
+    right = 0
+    for start, terms, programs in zip(starts, further, found, strict=True):
+        for program in programs:
+            assert read(write(program)) == program
+            made = list(engine.evaluate(program, 15, start).values)
+            assert made[:12] == start
+            right += made == terms
+    assert right > 180  # a rule of five weights and a constant has few equations to prove itself
+    fewer, used = engine.longer_recurrences(starts, budget=steps // 2)
+    assert used <= steps // 2 and sum(map(bool, fewer)) < sum(map(bool, found))
+    assert engine.longer_recurrences([[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]], budget=10**9)[0] == [[]]
+
+
 def test_recurrences_are_true_programs():
     rng = random.Random(3)
     starts = []

@@ -56,6 +56,14 @@ class Tools:
         self.pay(steps)
         return found
 
+    def longer_recurrences(
+        self, starts: Sequence[Sequence[int]], *, budget: int | None = None, **settings: Any
+    ) -> list[list[Program]]:
+        limit = self.left if budget is None else min(budget, self.left)
+        found, steps = engine.longer_recurrences(starts, budget=limit, **settings)
+        self.pay(steps)
+        return found
+
     def simplify(
         self, table: engine.Table, starts: Sequence[Sequence[int]], operands: Sequence[Program],
         plans: Sequence[engine.Plan], *, prices: Sequence[int], budget: int | None = None, keep: int = 8,

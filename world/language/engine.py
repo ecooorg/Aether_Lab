@@ -71,6 +71,9 @@ def library() -> ctypes.CDLL:
         ctypes.c_int, Int64,
     ]
     lib.recurrences.restype = ctypes.c_int
+    lib.longer_recurrences.argtypes = [
+        Int64, ctypes.c_int, ctypes.c_int, ctypes.c_int64, ctypes.c_int64, Int64, Int64]
+    lib.longer_recurrences.restype = ctypes.c_int
     lib.finder_build.argtypes = [ctypes.c_void_p, ctypes.c_int]
     lib.finder_build.restype = ctypes.c_void_p
     lib.finder_free.argtypes = [ctypes.c_void_p]
@@ -187,6 +190,45 @@ def recurrences(
     for k in range(rows):
         sequence, *rule = out[6 * k : 6 * k + 6]
         program = recurrence(*rule)
+        if program is not None:
+            found[sequence].append(program)
+    return found, steps[0]
+
+
+def longer_recurrence(weights: Sequence[int], constant: int) -> Program | None:
+    """``a(n) = c1 a(n-1) + ... + ck a(n-k) + constant`` as a program that starts with the k shown terms."""
+    total: Program | None = None
+    for factor, value in [*((c, ("a", back)) for back, c in enumerate(weights, start=1)), (constant, 1)]:
+        if factor == 0:
+            continue
+        size = number(abs(factor))
+        if size is None:
+            return None
+        part = size if value == 1 else value if abs(factor) == 1 else ("mul", size, value)
+        if total is None:
+            total = part if factor > 0 else ("sub", 0, part)
+        else:
+            total = ("add" if factor > 0 else "sub", total, part)
+    rule = 0 if total is None else total
+    for position in range(len(weights) - 1, 0, -1):
+        rule = ("if", ("sub", "n", number(position)), rule, ("first", position))
+    return ("if", "n", rule, ("first", 0))
+
+
+def longer_recurrences(
+    starts: Sequence[Sequence[int]], *, budget: int, reach: int = 20
+) -> tuple[list[list[Program]], int]:
+    """For every start the shortest linear recurrence over three to six earlier terms that fits, and the steps."""
+    if not starts:
+        return [], 0
+    shown = len(starts[0])
+    terms = (ctypes.c_int64 * (shown * len(starts)))(*(x for start in starts for x in start))
+    out, steps = (ctypes.c_int64 * (9 * len(starts)))(), (ctypes.c_int64 * 1)()
+    rows = library().longer_recurrences(terms, len(starts), shown, reach, budget, out, steps)
+    found: list[list[Program]] = [[] for _ in starts]
+    for k in range(rows):
+        sequence, order, *weights, constant = out[9 * k : 9 * k + 9]
+        program = longer_recurrence(weights[:order], constant)
         if program is not None:
             found[sequence].append(program)
     return found, steps[0]

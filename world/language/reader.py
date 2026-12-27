@@ -11,7 +11,7 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
-LANGUAGE_VERSION = "1"
+LANGUAGE_VERSION = "2"  # 2: earlier terms reach back six positions, not two
 MOST_NODES = 200  # after pieces are written out
 MOST_DEPTH = 60
 
@@ -20,6 +20,7 @@ Program = Any  # int, str or a tuple whose first entry is the name of an operati
 BINARY = ("add", "sub", "mul", "div", "mod")
 ARITY = {**dict.fromkeys(BINARY, 2), "if": 3, "sum": 1, "prod": 1, "loop": 3}
 CONSTANTS = (0, 1, 2)
+MOST_BACK = 6  # (a k) for k from 1 and (first k) for k below it
 TOKEN = re.compile(r"\s*([()]|[^\s()]+)")
 
 
@@ -104,7 +105,7 @@ def check(
         raise ProgramError("an operation needs a name")
     name, parts = program[0], program[1:]
     if name in ("a", "first"):
-        allowed = (1, 2) if name == "a" else (0, 1)
+        allowed = tuple(range(1, MOST_BACK + 1) if name == "a" else range(MOST_BACK))
         if len(parts) != 1 or parts[0] not in allowed or not isinstance(parts[0], int):
             raise ProgramError(f"({name} k) needs k in {allowed}")
         if in_loop:

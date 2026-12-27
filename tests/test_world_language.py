@@ -79,7 +79,8 @@ def test_steps_are_one_per_operation_and_position(run):
 
 @pytest.mark.parametrize(
     "text",
-    ["", "(", ")", "(add n)", "(add n n) n", "3", "-1", "x", "s", "(a 3)", "(a n)", "(first 2)", "(pow n 2)", "()",
+    ["", "(", ")", "(add n)", "(add n n) n", "3", "-1", "x", "s", "(a 7)", "(a n)", "(first 6)", "(a 0)",
+     "(pow n 2)", "()",
      "(loop (sum s) n 1)", "(loop (a 1) n 1)", "(loop (loop s 1 1) n 1)", "(loop s s 1)", "(n 1)", "(add n n",
      "(add 01x n)", "(piece 1 n)", "(piece f n n n)", "__import__('os')", "p"],
 )
@@ -113,7 +114,8 @@ def test_pieces():
 
 def anything(rng: random.Random, room: int, inside: bool = False):
     if room < 2 or rng.random() < 0.15:
-        leaves = [0, 1, 2, "n", "n"] + (["s", "s", "i"] if inside else [("a", 1), ("a", 2), ("first", 0), ("first", 1)])
+        leaves = [0, 1, 2, "n", "n"] + (["s", "s", "i"] if inside else [("a", 1), ("a", 2), ("a", 3), ("a", 6), 
+                                             ("first", 0), ("first", 1), ("first", 5)])
         return rng.choice(leaves)
     names = ["add", "sub", "mul", "div", "mod", "if"] + ([] if inside else ["sum", "prod", "loop"])
     name = rng.choice(names)

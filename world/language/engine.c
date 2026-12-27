@@ -495,6 +495,81 @@ void table_free(Table *t) {
     free(t->reach); free(t->kept); free(t);
 }
 
+/* ---------------------------------------------------------------- longer linear recurrences
+ *
+ * a(n) = c1 a(n-1) + ... + ck a(n-k) [+ s] for k from 3 to 6. The weights are not guessed: they are solved from
+ * the shown terms (elimination in floating point, then rounded and checked on whole numbers). Writes for every
+ * sequence at most the shortest rule as a row of nine numbers: sequence, k, c1..c6, s. steps[0] counts the work.
+ */
+enum { LEAST_ORDER = 3, MOST_ORDER = 6, MOST_SHOWN = 32 };
+
+static int solve_order(const int64_t *a, int shown, int order, int constant, int64_t reach, int64_t *weights) {
+    int equations = shown - order, unknowns = order + constant, pivot_of[MOST_ORDER + 1], row = 0;
+    double m[MOST_SHOWN][MOST_ORDER + 2];
+    for (int e = 0; e < equations; e++) {
+        for (int u = 0; u < order; u++) m[e][u] = (double)a[order + e - 1 - u];
+        if (constant) m[e][order] = 1;
+        m[e][unknowns] = (double)a[order + e];
+    }
+    for (int u = 0; u < unknowns; u++) {
+        int best = -1;
+        double most = 0, scale = 0;
+        for (int e = 0; e < equations; e++) {
+            double x = fabs(m[e][u]);
+            if (x > scale) scale = x;
+            if (e >= row && x > most) { most = x; best = e; }
+        }
+        pivot_of[u] = -1;
+        if (best < 0 || most <= 1e-9 * (scale > 1 ? scale : 1)) continue; /* a free weight stays 0 */
+        for (int c = 0; c <= unknowns; c++) { double t = m[row][c]; m[row][c] = m[best][c]; m[best][c] = t; }
+        for (int e = 0; e < equations; e++) {
+            if (e == row) continue;
+            double factor = m[e][u] / m[row][u];
+            for (int c = u; c <= unknowns; c++) m[e][c] -= factor * m[row][c];
+        }
+        pivot_of[u] = row++;
+    }
+    for (int u = 0; u <= MOST_ORDER; u++) weights[u] = 0;
+    for (int u = 0; u < unknowns; u++) {
+        if (pivot_of[u] < 0) continue;
+        double x = m[pivot_of[u]][unknowns] / m[pivot_of[u]][u];
+        if (!(fabs(x) <= (double)reach + 0.5)) return 0;
+        weights[u < order ? u : MOST_ORDER] = llround(x);
+    }
+    for (int n = order; n < shown; n++) {
+        __int128 value = weights[MOST_ORDER];
+        for (int u = 0; u < order; u++) value += (__int128)weights[u] * a[n - 1 - u];
+        if (value != a[n]) return 0;
+    }
+    return 1;
+}
+
+int longer_recurrences(const int64_t *terms, int sequences, int shown, int64_t reach, int64_t budget, int64_t *out,
+                       int64_t *steps) {
+    int rows = 0;
+    steps[0] = 0;
+    if (shown > MOST_SHOWN) return 0;
+    for (int k = 0; k < sequences; k++) {
+        const int64_t *a = terms + (int64_t)k * shown;
+        int done = 0;
+        for (int order = LEAST_ORDER; order <= MOST_ORDER && !done; order++)
+            for (int constant = 0; constant < 2 && !done; constant++) {
+                int equations = shown - order, unknowns = order + constant;
+                if (equations < unknowns) continue; /* too few terms to say anything */
+                int64_t cost = (int64_t)equations * unknowns * unknowns + (int64_t)equations * (order + 1);
+                if (steps[0] + cost > budget) return rows;
+                steps[0] += cost;
+                int64_t weights[MOST_ORDER + 1];
+                if (!solve_order(a, shown, order, constant, reach, weights)) continue;
+                int64_t *row = out + 9 * (int64_t)rows++;
+                row[0] = k; row[1] = order;
+                for (int u = 0; u <= MOST_ORDER; u++) row[2 + u] = weights[u];
+                done = 1;
+            }
+    }
+    return rows;
+}
+
 /* ---------------------------------------------------------------- short linear recurrences
  *
  * a(n) = p a(n-1) + q a(n-2) + r n + s with small whole p and q. For every sequence and every pair p, q the rest
