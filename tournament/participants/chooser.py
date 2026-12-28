@@ -47,7 +47,7 @@ class Participant(library.Participant):
         """By group: the share of worked-on sequences that were then solved, cautious while there are few."""
         return (self.record[:, 0] + 1) / (self.record[:, 1] + 100)
 
-    def forecast(self) -> np.ndarray:
+    def by_group(self) -> np.ndarray:
         return self.expected()[self.group]
 
     def practice_rows(self):

@@ -179,6 +179,18 @@ it on average in the other. **Knowing what it can** (decides nothing yet): its f
 practice sequences by whether they get solved better than their simplicity does. Before these rules: one life of 250 s, 84 of 2,000
 held-out rows solved in an exam of 60 s; ranking score (0.5 is a coin) 0.65 for the forecast, 0.48 for simplicity.
 
+P4 `knower` (fixed on 2026-12-28 before its first full life), the second part of the goal: `library` that learns from its own exams
+which sequences it can solve. A participant may offer `forecast(tasks)`; the bench asks for it in every exam before any sequence is
+tried and marks it against what was then solved, claimed or not: the chance that a solved sequence is ranked above an unsolved one,
+beside the same for simplicity alone. Six lives (full, both worlds, three seeds, 900 s, exam 60 s). **It knows what it can** only
+when at the last exam its forecast is at least 0.05 above simplicity for all three seeds in at least one world and not below it on
+average in the other.
+
+Outcomes of P2 and P3 (runs 52364329347 and 52368032194, none failed, mean of three seeds): `breeding` is out (`sequences` 101
+against 104 for `library` in the same run, `blocks` 430 against 453). `chooser`: its own choice counts: `blocks` 477 against 457 by
+chance, above for all three seeds; `sequences` 104 against 101, not above for every seed. `trial-long-library`: three times the life
+gives 104 and 488 instead of 100 and 467: the rise slows down there.
+
 ## The second queue and the line beside it: outcome
 
 Run 52345482458, 84 lives, none failed; mean of three seeds, right answers of `sequences` and `blocks`. Stay in: `library` (100.3 and

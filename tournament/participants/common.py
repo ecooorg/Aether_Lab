@@ -124,11 +124,18 @@ class Worker(Base):
             twin = type(self)(Path(folder), self.seed, self.off, self.choice)
             aside = Aside(world, tasks)
             twin.solve(aside, Part(clock, seconds))
+        solved = set()
         for name, program, bucket in twin.marked:
             verdict = world.answer(name, program)
             if verdict != "closed":
                 self.cases.append([*map(int, bucket.split(":")[1:]), int(verdict == "right")])
+            if verdict == "right":
+                solved.add(name)
         self.scale = None
+        self.examined(tasks, solved)
+
+    def examined(self, tasks: Sequence, solved: set[str]) -> None:
+        """Hears which sequences of its own exam it solved."""
 
     def set_aside(self, world) -> tuple[Aside, Sequence]:
         """Another part of practice for every part of life."""

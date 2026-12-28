@@ -319,3 +319,19 @@ def test_programs_with_lists_stay_with_the_member_that_can_read_them():
     team.exchange(other)
     assert lister.right["KKD"] == 1 and lister.right["KOP"] == 1
     assert team.passed_on(["KOP", "KKF"]) == ["KKF"]
+
+
+def test_a_forecast_is_marked_against_what_was_solved():
+    assert bench.ranking([3, 2, 1, 0], [True, True, False, False]) == 1
+    assert bench.ranking([0, 0, 0, 0], [True, False, True, False]) == 0.5
+    assert bench.ranking([1, 2], [False, False]) is None
+    made = bench.knows({"e1": ("K", False)}, {"e1": 1.0}, EXAM)
+    assert (made["solved"], made["forecast"]) == (1, 1)
+
+
+def test_a_participant_that_forecasts_is_marked_for_it():
+    practice = [Row(f"p{k}-{c}", "f", tuple(n * k + c for n in range(24))) for k in range(1, 12) for c in range(12)]
+    report = bench.whole("tests.small_participants:Knower", practice, EXAM, seed=1, life=16, sitting=4)
+    assert report["failed"] is None, report["failed"]
+    assert all(0 <= e["knows"]["simplicity"] <= 1 for e in report["exams"] if e["knows"]["forecast"] is not None)
+    assert all("foreseen" not in e for e in report["exams"])

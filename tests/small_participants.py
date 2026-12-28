@@ -1,6 +1,6 @@
 """Participants of the second queue with a small table, so that a test life is spent on their idea."""
 
-from tournament.participants import breeding, chooser, compose, descent, double, library, neighbours, rewrite
+from tournament.participants import breeding, chooser, compose, descent, double, knower, library, neighbours, rewrite
 
 
 class Library(library.Participant):
@@ -32,4 +32,8 @@ class Breeding(breeding.Participant):
 
 
 class Chooser(chooser.Participant):
+    SHORT, MOST = 20_000, 60_000
+
+
+class Knower(knower.Participant):
     SHORT, MOST = 20_000, 60_000

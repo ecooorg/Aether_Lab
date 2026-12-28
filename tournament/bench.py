@@ -200,6 +200,16 @@ class Desk:
         return None if isinstance(message, tuple) and message and message[0] in ("ask", "probe") else "closed"
 
 
+def foresee(made: Any, tasks: Sequence[Task]) -> dict[str, float]:
+    """What a participant that offers ``forecast`` believes it can solve: task -> a number, higher means sooner."""
+    if not hasattr(made, "forecast"):
+        return {}
+    try:
+        return {str(k): float(v) for k, v in made.forecast(tuple(tasks)).items() if math.isfinite(float(v))}
+    except Exception:  # a forecast that fails leaves the exam as it is
+        return {}
+
+
 # ---- running one participant in a process of its own -----------------------------------------------------------------
 def _child(
     pipe: Any,
@@ -227,8 +237,9 @@ def _child(
             made.save(Path(out))
             pipe.send(("done", used, [str(idea) for idea in made.ideas()][:MOST_IDEAS]))
         else:
+            foreseen = foresee(made, tasks)  # said before any sequence is tried
             answers = made.solve(world, clock)
-            pipe.send(("done", clock.used, answers))
+            pipe.send(("done", clock.used, answers, foreseen))
     except BaseException:  # the parent has to hear of every failure
         pipe.send(("failed", traceback.format_exc(limit=6)))
 
@@ -265,7 +276,8 @@ def run(
     child.join()
     if message[0] == "failed":
         return desk, {"failed": message[1]}
-    return desk, {"used": message[1], "made": message[2], "over": message[1] > seconds * 1.05}
+    foreseen = message[3] if len(message) > 3 else {}
+    return desk, {"used": message[1], "made": message[2], "over": message[1] > seconds * 1.05, "foreseen": foreseen}
 
 
 # ---- marks -----------------------------------------------------------------------------------------------------------
@@ -282,6 +294,41 @@ def mark(answers: Any, rows: Sequence[Row]) -> dict[str, Any]:
         else:
             false += 1
     return {"right": len(right), "false": false, "families": len(families), "solved": right}
+
+
+def told(terms: Sequence[int]) -> float:
+    """Bits the shown terms carry, by the simplest of themselves and their first two differences."""
+    rows, best = list(terms[:SHOWN]), math.inf
+    for k in range(3):
+        best = min(best, sum(math.log2(1 + abs(x)) for x in rows) + 4 * k)
+        rows = [b - a for a, b in zip(rows, rows[1:], strict=False)]
+    return best
+
+
+def ranking(score: Sequence[float], hit: Sequence[bool]) -> float | None:
+    """How likely a solved sequence stands above an unsolved one: 0.5 is a coin, 1 is never wrong."""
+    order = sorted(range(len(score)), key=score.__getitem__)
+    total, start, solved = 0.0, 0, sum(hit)
+    if not 0 < solved < len(hit):
+        return None
+    while start < len(order):
+        end = start
+        while end + 1 < len(order) and score[order[end + 1]] == score[order[start]]:
+            end += 1
+        total += sum(hit[order[k]] for k in range(start, end + 1)) * ((start + end) / 2 + 1)
+        start = end + 1
+    return round((total - solved * (solved + 1) / 2) / (solved * (len(hit) - solved)), 4)
+
+
+def knows(answers: Any, foreseen: dict[str, float], rows: Sequence[Row]) -> dict[str, Any]:
+    """The forecast against what was solved, claimed or not, beside what simplicity alone would have said."""
+    made = answers if isinstance(answers, dict) else {}
+    hit = [bool(made.get(row.id)) and fits(made[row.id][0], row) for row in rows]
+    return {
+        "forecast": ranking([foreseen.get(row.id, 0.0) for row in rows], hit),
+        "simplicity": ranking([-told(row.terms) for row in rows], hit),
+        "solved": sum(hit),
+    }
 
 
 def twin_ideas(ideas: Sequence[str], seed: int) -> list[str]:
@@ -375,6 +422,7 @@ def life(
             {
                 "part": part,
                 "answers": end["made"],
+                **({"foreseen": end["foreseen"]} if end["foreseen"] else {}),
                 "used": round(end["used"], 1),
                 "over": end["over"],
                 "questions": sum(map(len, desk.asked.values())),
@@ -436,7 +484,12 @@ def judge(report: dict[str, Any], practice: Sequence, exam: Sequence) -> dict[st
     made = {
         **report,
         "exams": [
-            {**{k: v for k, v in e.items() if k != "answers"}, **mark(e["answers"], exam)} for e in report["exams"]
+            {
+                **{k: v for k, v in e.items() if k not in ("answers", "foreseen")},
+                **mark(e["answers"], exam),
+                **({"knows": knows(e["answers"], e["foreseen"], exam)} if "foreseen" in e else {}),
+            }
+            for e in report["exams"]
         ],
     }
     closed: dict[tuple[int, ...], list[Row]] = collections.defaultdict(list)
