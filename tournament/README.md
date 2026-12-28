@@ -106,6 +106,26 @@ the same set of rows; the numbers are therefore for comparison, not a proof on u
 
 Before these rules: lives of 160 to 240 seconds, one seed, on held-out practice rows, not on the exam: 82 right with sharing, 84 without.
 
+Outcome (run 52325510369, no life failed; mean of three seeds, right and false):
+
+| | `sequences` | `blocks` |
+|---|---|---|
+| `team` | 96.7, 10.7 | 334.7, 15.7 |
+| `team`, nothing shared | 96.0, 10.3 | 286.7, 12.3 |
+| `laws` alone | 81.3, 11.7 | 178.7, 5.7 |
+| `repair` alone | 81.3, 8.7 | 201.3, 3.7 |
+| `archive` alone | 32.3, 8.3 | 9.0, 0.0 |
+
+Combining pays (19% above the best member) and sharing pays (`blocks`: above for every seed; `sequences`: no loss, no clear gain). The way to
+trust alone lifted `laws` from 50 to 81 and `repair` from 63 to 81, with a smaller share of false answers. The curves are still flat after the
+first quarter of a life.
+
+## Why the curves are flat (a diagnosis, started 2026-12-28)
+
+`team` full, both worlds, three seeds, twice: `trial-long-life` lives three times as long (2,700 s) with the same exam, `trial-long-exam`
+lives 900 s and has four times as long for an exam (240 s). It decides no place in the tournament. If more life helps by less than a tenth, longer
+lives are not the way for round 2; if a longer exam helps by more, the search during an exam is the bottleneck and guidance for it comes first.
+
 ## Running it
 
 `.github/workflows/tournament.yml` runs up to 256 lives side by side: `prepare` and `judge` read the private packs and run no
