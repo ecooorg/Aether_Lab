@@ -12,6 +12,7 @@ from tournament.participants import (
     neighbours,
     rewrite,
     seeker,
+    sifter,
 )
 
 
@@ -52,6 +53,10 @@ class Seeker(seeker.Participant):
 
 
 class Aimer(aimer.Participant):
+    SHORT, MOST, OPEN = 20_000, 60_000, 2
+
+
+class Sifter(sifter.Participant):
     SHORT, MOST, OPEN = 20_000, 60_000, 2
 
 

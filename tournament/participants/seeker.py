@@ -56,8 +56,12 @@ class Participant(chooser.Participant):
     def goal_rows(self, mine: np.ndarray, count: int) -> np.ndarray:
         return self.numbers.choice(mine, count, replace=False)
 
+    def open_rows(self) -> np.ndarray:
+        """The sequences practice may go to."""
+        return np.flatnonzero(~self.solved)
+
     def practice_rows(self):
-        open_ = np.flatnonzero(~self.solved)
+        open_ = self.open_rows()
         count = min(chooser.ROWS, len(open_))
         if not count:
             self.last = open_

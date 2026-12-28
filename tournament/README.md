@@ -210,6 +210,13 @@ go where its forecast of itself, learned from its own exams, is highest. Twelve 
 900 s, exam 60 s); without is `seeker` as it is. **Steering by the forecast counts** only when the last exam of full is above that of
 without for all three seeds in at least one world and not below it on average in the other.
 
+P7 `sifter` (fixed on 2026-12-28 before its first full life, after `aimer` did not count): the model of itself is used to leave out, not
+to aim: the third of the unsolved sequences it believes in least gets no practice. Same twelve lives and the same rule as P6, against
+`seeker` as it is.
+
+Outcome of P6 (run 52393605305, none failed, mean of three seeds): `aimer` does not count: `sequences` 100 against 104 without,
+`blocks` 465 against 459 and not above in every seed.
+
 ## The second queue and the line beside it: outcome
 
 Run 52345482458, 84 lives, none failed; mean of three seeds, right answers of `sequences` and `blocks`. Stay in: `library` (100.3 and
