@@ -73,10 +73,23 @@ class Participant(Worker):
                 made.right, made.belief = made.stored.get("right", {}), made.stored.get("belief", {})
             else:
                 made.right, made.belief = self.right, self.belief
+            self.prepare(name, made)
             made.begin(world, clock)
         self.members["laws"].settle()
         self.gain = {name: [1.0, 1.0] for name in self.members}  # right answers and seconds, lately
         self.turns = dict.fromkeys(self.members, 0)
+
+    def prepare(self, name, made) -> None:
+        """Before a member begins."""
+
+    def exchange(self, member) -> None:
+        """After a member's turn."""
+
+    def passed_on(self, programs: list) -> list:
+        return programs
+
+    def share_of_exam(self) -> dict[str, float]:
+        return dict.fromkeys(self.members, 1.0)
 
     def turn(self) -> str:
         """The one with the best yield lately; every sixth turn the one that has worked least."""
@@ -97,13 +110,14 @@ class Participant(Worker):
             member = self.members[name]
             hits = member.round(relay, tasks, self.turns[name], clock)
             count = member.harvest(relay, world.tasks, hits, done[name], member.credit)
+            self.exchange(member)
             self.turns[name] += 1
             old = self.gain[name]
             self.gain[name] = [0.8 * old[0] + count, 0.8 * old[1] + clock.used - start]
             if not self.without:
                 for other in self.members.values():
                     if other is not member:
-                        other.fresh += member.fresh[-count:] if count else []
+                        other.fresh += self.passed_on(member.fresh[-count:]) if count else []
             if clock.used > next_time:
                 for other in self.members.values():
                     other.learn(clock)
@@ -118,12 +132,11 @@ class Participant(Worker):
         tasks, rows = Tasks([t.terms for t in world.tasks]), rows_of(world.tasks)
         hits = {name: [] for name in self.members}
         for name, member in self.members.items():
-            known = Table([*member.right, *member.others()]) if member.right else None
-            if known:
-                hits[name] += [(k, known.text(e), -1, 0) for k, r in enumerate(known.look(rows)) for e in r if e >= 0]
-        used = dict.fromkeys(self.members, 0.0)
+            if member.right:
+                hits[name] += member.recall(rows)
+        share, used = self.share_of_exam(), dict.fromkeys(self.members, 0.0)
         while clock.left > max(2.0, clock.seconds * 0.1) and sum(map(len, hits.values())) < 400_000:
-            name, start = min(used, key=used.get), clock.used  # equal time for each
+            name, start = min(used, key=lambda n: used[n] / share[n]), clock.used  # time by share
             hits[name] += self.members[name].round(world, tasks, self.turns[name], clock)
             self.turns[name] += 1
             used[name] += clock.used - start

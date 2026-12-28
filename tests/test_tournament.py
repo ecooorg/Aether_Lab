@@ -240,7 +240,7 @@ def test_an_exam_of_its_own_uses_sequences_it_does_not_practise():
 
 
 @pytest.mark.parametrize("arm", ["full", "without"])
-@pytest.mark.parametrize("name", ["library", "neighbours", "descent", "rewrite", "double", "compose"])
+@pytest.mark.parametrize("name", ["library", "neighbours", "descent", "rewrite", "double", "compose", "breeding"])
 def test_second_queue_lives_in_either_arm(name, arm):
     practice = [Row(f"p{k}-{c}", "f", tuple(n * k + c for n in range(24))) for k in range(1, 12) for c in range(12)]
     place = f"tests.small_participants:{name.title()}"
@@ -302,3 +302,18 @@ def test_composition_is_the_outer_program_at_the_places_of_the_inner_one():
     square, after = "KKF", "KBD"
     text = workshop.put_free(square, after)
     assert lang3.values(text, 12) == [(n + 1) ** 2 for n in range(12)]
+
+
+def test_programs_with_lists_stay_with_the_member_that_can_read_them():
+    from types import SimpleNamespace
+
+    from tournament.participants.team2 import Participant
+
+    team, lister, other = Participant(None, 1), SimpleNamespace(right={"KOP": 1, "KKF": 2}), SimpleNamespace()
+    team.members, team.right = {"lists": lister, "repair": other}, {"KBD": 3}
+    team.exchange(lister)
+    assert team.right == {"KBD": 3, "KKF": 2} and team.fresh == ["KKF"]
+    team.right["KKD"] = 1
+    team.exchange(other)
+    assert lister.right["KKD"] == 1 and lister.right["KOP"] == 1
+    assert team.passed_on(["KOP", "KKF"]) == ["KKF"]

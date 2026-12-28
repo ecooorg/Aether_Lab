@@ -95,7 +95,10 @@ class Participant(Worker):
         if not self.without and not self.exam:
             self.grow(clock, clock.seconds * 0.03)
 
+    def write_library(self, folder):
+        (folder / "library.xz").write_bytes(lzma.compress("\n".join(self.texts).encode(), preset=2))
+
     def save(self, folder):
         if not self.without:
-            (folder / "library.xz").write_bytes(lzma.compress("\n".join(self.texts).encode(), preset=2))
+            self.write_library(folder)
         super().save(folder)

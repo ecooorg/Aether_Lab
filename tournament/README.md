@@ -167,6 +167,33 @@ P1 `compose`: a right program read at the places another one names, `f(g(n))`; n
 rules, on held-out practice rows, one life of 200 s with an exam of 40 s: 10 right, without 6; in 20 rounds on 4,000 practice
 rows composition reached 80 rows the table of short programs did not.
 
+P2 `breeding` (fixed on 2026-12-28 before its first full life): `library`, far the best of the second queue, which also takes in
+right programs read inside or joined with one another; without = `library` as it is. It takes up `compose`, which failed by itself,
+where it can feed a table that lasts.
+
+## The second queue and the line beside it: outcome
+
+Run 52345482458, 84 lives, none failed; mean of three seeds, right answers of `sequences` and `blocks`. Stay in: `library` (100.3 and
+467.3, without 80.3 and 220.7), `descent` (`blocks` 193.0, without 128.7), `lists` (`sequences` 75.7, without 67.0). Each of the
+three also finds at least three rows `team` had not, so all three join. `neighbours`, `networks`, `rewrite` and `double` do not
+stay in. `library` alone is above `team` (96.7 and 334.7) and its `blocks` still rise at the end of a life (the first
+seed: 331, 402, 432, 457 after the four quarters). `compose` (run 52351937274, 12 lives) neither stays in (19.3 and 2.0, without
+8.0 and 1.7) nor finds a row `team` had not.
+
+## The larger team (fixed on 2026-12-28 before its first full life)
+
+C2 `team2`: the members of `team` and `library`, `descent`, `lists`; in an exam time goes by the yield of each member in life. 12
+lives as for `team`: full and `without`, both worlds, three seeds, 900 s, exam 60 s.
+
+1. It has to beat `team`: above 96.7 on `sequences` and above 334.7 on `blocks`.
+2. **Combining pays** only when `sequences` are a tenth above the best member alone, `library`: at least 110.4.
+3. **Sharing pays** and the limit of false answers as in the trial of a combination.
+4. If rule 2 fails, the best single prototype goes on rather than the team.
+
+Before these rules: one life of 200 s on held-out practice rows, to see that it runs; the number decides nothing.
+
+`trial-long-library` (decides nothing): `library` alone lives 2,700 s, both worlds, three seeds, to see how far its curve rises.
+
 ## Running it
 
 `.github/workflows/tournament.yml` runs up to 256 lives side by side: `prepare` and `judge` read the private packs and run no
