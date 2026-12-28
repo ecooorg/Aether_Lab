@@ -70,7 +70,7 @@ class Participant(Worker):
             return self.see(0)
         some = np.arange(len(self.rows))
         if not self.exam:
-            some = self.numbers.choice(len(self.rows), min(3000, len(self.rows)), replace=False)
+            some = self.practice_rows()
         if self.known and self.turn < len(self.starts):
             values, name, a = self.known.values, self.starts.__getitem__, self.turn
         else:
@@ -84,6 +84,10 @@ class Participant(Worker):
         found, _ = self.table.join(self.rows[some], values[a : a + self.BLOCK], per_row=3)
         made = ((int(some[r]), Table.write(name(int(p) + a), int(k), self.table.text(int(q)))) for r, p, k, q in found)
         return [(row, text, -1, 1) for row, text in made if len(text) <= 120]
+
+    def practice_rows(self) -> np.ndarray:
+        """The sequences the next round of practice is spent on."""
+        return self.numbers.choice(len(self.rows), min(3000, len(self.rows)), replace=False)
 
     def see(self, begin):
         found = self.table.look(self.rows)

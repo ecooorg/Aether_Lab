@@ -171,6 +171,14 @@ P2 `breeding` (fixed on 2026-12-28 before its first full life): `library`, far t
 right programs read inside or joined with one another; without = `library` as it is. It takes up `compose`, which failed by itself,
 where it can feed a table that lasts.
 
+P3 `chooser` (fixed on 2026-12-28 before its first full life), the first step towards the other two parts of the goal, goals of its
+own and knowing what it can: `library` that decides which unsolved sequences practice goes to, by where work lately brought
+solutions. Lives full and `chance` (the same work on unsolved sequences drawn at random), both worlds, three seeds, 900 s, exam
+60 s: 12 lives. **Its own choice counts** only when full is above `chance` for all three seeds in at least one world and not below
+it on average in the other. **Knowing what it can** (decides nothing yet): its forecast, made before trying, has to rank held-out
+practice sequences by whether they get solved better than their simplicity does. Before these rules: one life of 250 s, 84 of 2,000
+held-out rows solved in an exam of 60 s; ranking score (0.5 is a coin) 0.65 for the forecast, 0.48 for simplicity.
+
 ## The second queue and the line beside it: outcome
 
 Run 52345482458, 84 lives, none failed; mean of three seeds, right answers of `sequences` and `blocks`. Stay in: `library` (100.3 and
