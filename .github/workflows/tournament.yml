@@ -135,3 +135,20 @@ jobs:
             outcome.txt
           if-no-files-found: error
           retention-days: 90
+      - name: Keep the outcome in the private store
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+          LABEL: ${{ inputs.label }}
+        run: |
+          set -euo pipefail
+          [[ "$LABEL" =~ ^[a-z0-9-]+$ ]]
+          for attempt in 1 2 3; do
+            python ops/store.py get tournament store
+            folder="store/$LABEL-$GITHUB_RUN_ID"
+            mkdir -p "$folder"
+            cp outcome.json outcome.txt "$folder/"
+            code=0; python ops/store.py put tournament store "tournament: outcome of $LABEL" || code=$?
+            if [ "$code" = 0 ]; then exit 0; fi
+            if [ "$code" != 3 ]; then exit "$code"; fi
+          done
+          exit 1

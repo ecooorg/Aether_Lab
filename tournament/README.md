@@ -91,7 +91,8 @@ Trials before these rules were fixed: lives of 40 seconds (all) and 200 seconds 
 ## Running it
 
 `.github/workflows/tournament.yml` runs up to 256 lives side by side: `prepare` and `judge` read the private packs and run no
-participant; `live` has no secret, no network and no term that the exam hides. On one machine: `python -m tournament.bench run`.
+participant; `live` has no secret, no network and no term that the exam hides. Outcomes are kept in the private store
+`lab/tournament/` of Aether-data. On one machine: `python -m tournament.bench run`.
 
 ## Controls before round 1
 
