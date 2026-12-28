@@ -529,7 +529,9 @@ def main() -> int:
             made.append(
                 {
                     **{k: report[k] for k in keys},
-                    "exams": [solutions(e, r) for e, r in zip(exams, report["exams"], strict=True)],
+                    "exams": [
+                        solutions(e, r, rows[report["world"]][1]) for e, r in zip(exams, report["exams"], strict=True)
+                    ],
                 }
             )
         args.out.write_text(json.dumps(made) + "\n", encoding="utf-8")
@@ -561,11 +563,13 @@ def main() -> int:
     return 1 if report["failed"] and args.work == "run" else 0
 
 
-def solutions(judged: dict[str, Any], report: dict[str, Any]) -> dict[str, Any]:
-    """What was solved with which program, and the sure answers that were false."""
+def solutions(judged: dict[str, Any], report: dict[str, Any], rows: Sequence) -> dict[str, Any]:
+    """What was solved with which program, the sure answers that were false, and what was found but not claimed."""
     right = {name: report["answers"][name][0] for name in judged["solved"]}
     false = [name for name, (_, sure) in report["answers"].items() if sure and name not in right]
-    return {"right": right, "false": false}
+    unsure = {name: program for name, (program, sure) in report["answers"].items() if not sure}
+    held = {row.id: unsure[row.id] for row in rows if row.id in unsure and fits(unsure[row.id], row)}
+    return {"right": right, "false": false, "held_right": held, "held_false": len(unsure) - len(held)}
 
 
 def line(report: dict[str, Any]) -> str:
