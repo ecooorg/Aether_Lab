@@ -1,6 +1,6 @@
 """Participants of the second queue with a small table, so that a test life is spent on their idea."""
 
-from tournament.participants import descent, double, library, neighbours, rewrite
+from tournament.participants import compose, descent, double, library, neighbours, rewrite
 
 
 class Library(library.Participant):
@@ -21,3 +21,7 @@ class Neighbours(neighbours.Participant):
 
 class Rewrite(rewrite.Participant):
     pass
+
+
+class Compose(compose.Participant):
+    TABLE, OUTERS = 60_000, 2_000

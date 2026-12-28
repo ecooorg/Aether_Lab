@@ -240,7 +240,7 @@ def test_an_exam_of_its_own_uses_sequences_it_does_not_practise():
 
 
 @pytest.mark.parametrize("arm", ["full", "without"])
-@pytest.mark.parametrize("name", ["library", "neighbours", "descent", "rewrite", "double"])
+@pytest.mark.parametrize("name", ["library", "neighbours", "descent", "rewrite", "double", "compose"])
 def test_second_queue_lives_in_either_arm(name, arm):
     practice = [Row(f"p{k}-{c}", "f", tuple(n * k + c for n in range(24))) for k in range(1, 12) for c in range(12)]
     place = f"tests.small_participants:{name.title()}"
@@ -296,3 +296,9 @@ def test_remainders_give_the_sequence_back():
             for kind in range(5):
                 if fine[r, p, kind]:
                     assert (back[kind](parts[p], left[r, p, kind]) == rows[r]).all(), (r, p, kind)
+
+
+def test_composition_is_the_outer_program_at_the_places_of_the_inner_one():
+    square, after = "KKF", "KBD"
+    text = workshop.put_free(square, after)
+    assert lang3.values(text, 12) == [(n + 1) ** 2 for n in range(12)]

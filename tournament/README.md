@@ -153,6 +153,20 @@ A society of several agents was not built: three lives of `team` together find 1
 
 Before these rules, on held-out practice rows, one life of 200 s: `library` 77 right, without 67; `neighbours` 45, without 54.
 
+## The line beside the queues (fixed on 2026-12-28 before its first full life)
+
+Planned rounds and queues go on as planned. Beside them one or two new prototypes, P1, P2 and so on, are built at a time from the
+newest findings and started as soon as they are ready; the next one is prepared while the last one runs. Each follows rules 1 to 4
+of the second queue (full and `without`, both worlds, three seeds, 900 s, exam 60 s: 12 lives each), on the same exam, under the
+label `<round>-plus-<n>`; the panel shows its rows beside those of that round. The rules of a prototype are not changed after its
+first numbers; a changed idea is a new prototype with a new number. Every one is counted and reported, also those that fail: the
+more are tried on one set of rows, the more likely one passes by luck, which is why three seeds are asked for and why the
+finalists of rule 6 of round 1 run on rows no earlier work has read.
+
+P1 `compose`: a right program read at the places another one names, `f(g(n))`; no other prototype's table holds that. Before these
+rules, on held-out practice rows, one life of 200 s with an exam of 40 s: 10 right, without 6; in 20 rounds on 4,000 practice
+rows composition reached 80 rows the table of short programs did not.
+
 ## Running it
 
 `.github/workflows/tournament.yml` runs up to 256 lives side by side: `prepare` and `judge` read the private packs and run no
