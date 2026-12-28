@@ -64,6 +64,7 @@ repeats and is open to every participant, so that ideas are compared and not the
 | `archive` | T7 Archive of the unlike | One program for each kind of behaviour |
 | `experimenter` | T8 Experimenter in a world of devices | Catalogue of parts met before |
 | `analogy` | T9 Analogy | Replacements that turned one right program into another |
+| `team` | C1 `laws`, `repair` and `archive` on one shared memory | What its members accumulate, from the finds of all |
 | `chance` | Control | Only its trust in answers |
 
 Each module names its main mechanism, its early sign of failure and where it is simpler than the idea it stands for. `common.py`
@@ -86,6 +87,24 @@ exam. It cannot be ranked against the others by its number of right answers.
 6. Finalists run five seeds on an exam set that no earlier work has read.
 
 Trials before these rules were fixed: lives of 40 seconds (all) and 200 seconds (`laws`, `rules`), one seed, `sequences`.
+
+## Trial of a combination (fixed on 2026-12-28 before its first full life)
+
+Counted after round 1: participants found far more right answers than they dared to claim (`laws` 100 found, 50 claimed; `repair` 101
+and 63). Cause: trust was learned from practice, where easy sequences are closed early and hard ones are answered again and
+again. Since then every participant gives itself an exam at the end of each part of life, on 2,000 practice sequences set aside, and
+learns its trust there. Answers of round 1 put together reach 142 different rows, 29 of them not solved by the champion.
+
+Lives: `team` full and `without` (same members, same time, nothing shared), and `laws`, `repair`, `archive` alone with the new way to
+trust; `sequences` and `blocks`, three seeds, 900 s, exam 60 s. Members were chosen because they stayed in after round 1, whose exam is
+the same set of rows; the numbers are therefore for comparison, not a proof on unseen rows.
+
+1. **Combining pays** when the mean of `right` of `team` on `sequences` is at least a tenth above the best single member.
+2. **Sharing pays** when `team` full is above `without` for all three seeds in at least one world and not below it on average in the other.
+3. An arm with more than one false answer in three counts as failed on that world.
+4. If only the first holds, the simple union goes on and the sharing is dropped; if neither holds, the combination is dropped.
+
+Before these rules: lives of 160 to 240 seconds, one seed, on held-out practice rows, not on the exam: 82 right with sharing, 84 without.
 
 ## Running it
 

@@ -6,6 +6,8 @@ from __future__ import annotations
 import gzip
 import json
 import math
+import random
+import tempfile
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
@@ -29,9 +31,62 @@ def told(terms: Sequence[int]) -> float:
     return best
 
 
+def sight(asked: int, size: int, bits: int) -> np.ndarray:
+    return np.array([1.0, asked / 3, size / 20, max(-6.0, min(12.0, bits / 8)) / 4])
+
+
+def calibrated(cases: Sequence[Sequence[int]]) -> np.ndarray:
+    """Chance to be right, by questions asked, length and surprise; close to the first guess while cases are few."""
+    x, y = np.array([sight(*c[:3]) for c in cases]), np.array([c[3] for c in cases], float)
+    start = np.array([0.0, 0.0, 0.0, -2.4])
+    w = start.copy()
+    for _ in range(200):  # Newton, with short steps so that it cannot run away
+        p = 1 / (1 + np.exp(-np.clip(x @ w, -30, 30)))
+        slope = x.T @ (p - y) + (w - start)
+        step = np.linalg.solve((x * (p * (1 - p))[:, None]).T @ x + np.eye(4), slope)
+        size = float(np.linalg.norm(step))
+        w -= step * min(1.0, 0.5 / (size + 1e-12))
+        if size < 1e-6:
+            break
+    return w
+
+
+class Aside:
+    """The world, seen with only some of its sequences."""
+
+    def __init__(self, world, tasks: Sequence) -> None:
+        self.tasks, self._world = tuple(tasks), world
+
+    def ask(self, task, place):
+        return self._world.ask(task, place)
+
+    def answer(self, task, program):
+        return self._world.answer(task, program)
+
+
+class Part:
+    """Some seconds of another clock."""
+
+    def __init__(self, clock, seconds: float) -> None:
+        self._clock, self._start, self.seconds = clock, clock.used, seconds
+
+    @property
+    def used(self) -> float:
+        return self._clock.used - self._start
+
+    @property
+    def left(self) -> float:
+        return self.seconds - self.used
+
+
 class Worker(Base):
     FILE = "memory.json.gz"
     KEEP = 60_000  # right programs
+    ASIDE, MOCK = (
+        2000,
+        0.2,
+    )  # practice sequences set aside in a part of life, and the share of its time their exam takes
+    shared_table = None  # a table of short programs that a team gives to its members
 
     def __init__(self, memory: Path | None, seed: int, without: bool = False, choice: str = "own") -> None:
         super().__init__(memory, seed, without, choice)
@@ -40,16 +95,46 @@ class Worker(Base):
         self.belief: dict[str, list[int]] = self.stored.get("belief", {})
         self.fresh: list[str] = []  # right for the first time in this part of life
         self.weights = Weights()
+        self.cases: list[list[int]] = self.stored.get("cases", [])  # questions, letters, bits, right
+        self.scale: np.ndarray | None = None
+        self.marked: list[tuple[str, str, str]] = []
 
     # ---- answers -----------------------------------------------------------------------------------------------------
     def _bucket(self, program: str, terms: Sequence[int], asked: int) -> str:
-        return f"{max(-6, min(12, round((3 * len(program) - told(terms)) / 8)))}:{asked}"
+        bits = 3 * len(program) - told(terms)
+        return f"{max(-6, min(12, round(bits / 8)))}:{asked}:{len(program)}:{round(bits)}"
 
     def trust(self, bucket: str) -> float:
-        right, wrong = self.belief.get(bucket, (0, 0))
-        level = int(bucket.split(":")[0])
-        start = 1 / (1 + math.exp(0.6 * level))
-        return (right + 6 * start) / (right + wrong + 6)
+        level, asked, size, bits = map(int, bucket.split(":"))
+        start = 0.6 * level
+        if self.cases:  # learned from exams the participant gave itself
+            if self.scale is None:
+                self.scale = calibrated(self.cases)
+            return 1 / (1 + math.exp(-float(self.scale @ sight(asked, size, bits))))
+        right, wrong = self.belief.get(f"{level}:{asked}", (0, 0))
+        return (right + 6 / (1 + math.exp(start))) / (right + wrong + 6)
+
+    def mock(self, tasks: Sequence, world, clock, seconds: float) -> None:
+        """An exam on practice sequences set aside, with the memory as it is now. In practice the easy sequences are
+        solved early and the hard ones are answered again and again, so verdicts of practice say too little about how
+        far to trust an answer to a sequence seen for the first time."""
+        with tempfile.TemporaryDirectory() as folder:
+            self.save(Path(folder))
+            twin = type(self)(Path(folder), self.seed, self.without, self.choice)
+            aside = Aside(world, tasks)
+            twin.solve(aside, Part(clock, seconds))
+        for name, program, bucket in twin.marked:
+            verdict = world.answer(name, program)
+            if verdict != "closed":
+                self.cases.append([*map(int, bucket.split(":")[1:]), int(verdict == "right")])
+        self.scale = None
+
+    def set_aside(self, world) -> tuple[Aside, Sequence]:
+        """Another part of practice for every part of life."""
+        order = list(world.tasks)
+        random.Random(f"aside:{self.seed}:{len(self.cases)}").shuffle(order)
+        count = min(self.ASIDE, len(order) // 5)
+        return Aside(world, order[count:]), order[:count]
 
     def choose(self, world, task, programs: Iterable[str], per_term: int = 50_000) -> tuple[str, str] | None:
         """The shortest program that survives the questions, and the bucket of trust it falls into."""
@@ -96,7 +181,7 @@ class Worker(Base):
             if verdict == "closed":
                 done.add(task.id)
                 continue
-            row = self.belief.setdefault(bucket, [0, 0])
+            row = self.belief.setdefault(":".join(bucket.split(":")[:2]), [0, 0])
             row[verdict != "right"] += 1
             if verdict == "right":
                 done.add(task.id)
@@ -116,6 +201,7 @@ class Worker(Base):
         for k, programs in by.items():
             best = self.choose(world, tasks[k], programs)
             if best:
+                self.marked.append((tasks[k].id, *best))
                 made[tasks[k].id] = (best[0], self.trust(best[1]) >= 0.5)
         return made
 
@@ -138,17 +224,19 @@ class Worker(Base):
         """Between rounds, now and then: turns what was found into something that helps later."""
 
     def live(self, world, clock) -> None:
+        world, aside = self.set_aside(world)
         tasks, done = Tasks([t.terms for t in world.tasks]), set()
         self.exam = False
         self.begin(world, clock)
         number, next_time = 0, clock.seconds * 0.04
-        while clock.left > max(2.0, clock.seconds * 0.02):
+        while clock.left > max(2.0, clock.seconds * 0.02) + clock.seconds * self.MOCK:
             self.harvest(world, world.tasks, self.round(world, tasks, number, clock), done, self.credit)
             number += 1
             if clock.used > next_time:
                 self.learn(clock)
                 next_time = clock.used + clock.seconds * 0.08
         self.learn(clock)
+        self.mock(aside, world, clock, clock.seconds * self.MOCK)
 
     def solve(self, world, clock) -> dict[str, tuple[str, bool]]:
         tasks, hits, number = Tasks([t.terms for t in world.tasks]), [], 0
@@ -168,7 +256,9 @@ class Worker(Base):
 
     def save(self, folder: Path) -> None:
         right = dict(sorted(self.right.items(), key=lambda kv: (-kv[1], len(kv[0])))[: self.KEEP])
-        text = json.dumps({"right": right, "belief": self.belief, **self.keep()}, separators=(",", ":"))
+        text = json.dumps(
+            {"right": right, "belief": self.belief, "cases": self.cases, **self.keep()}, separators=(",", ":")
+        )
         (folder / self.FILE).write_bytes(gzip.compress(text.encode(), 6))
 
     def ideas(self) -> list[str]:

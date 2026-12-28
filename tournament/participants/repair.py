@@ -23,7 +23,7 @@ class Participant(Worker):
     BLOCK = 1500
 
     def begin(self, world, clock):
-        self.table = Table(lang3.Listing(self.TABLE, 10**10))
+        self.table = self.shared_table or Table(lang3.Listing(self.TABLE, 10**10))
         self.worth: dict[str, list[int]] = self.stored.get("worth", {})  # starting point -> right, wrong
         self.rows, self.numbers = rows_of(world.tasks), np.random.default_rng(self.seed)
         self.plain = 0

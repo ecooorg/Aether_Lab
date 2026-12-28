@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import random
+
 import numpy as np
 import pytest
 
@@ -199,3 +201,39 @@ def test_repair_keeps_the_values_of_its_starting_points():
     assert len(again) == 8 and len(made.starts) == 6
     for program, values in zip(made.starts, made.values, strict=True):
         assert values.tolist() == lang3.values(program, 12, 10_000), program
+
+
+def test_trust_learned_from_own_exams_follows_the_cases():
+    from tournament.participants.common import calibrated, sight
+
+    rng = random.Random(4)
+    cases = []
+    for _ in range(400):
+        size, bits = rng.randint(3, 40), rng.randint(-60, 60)
+        cases.append([3, size, bits, int(rng.random() < (0.9 if bits < 0 else 0.2))])
+    for some in (cases, cases[:25], [[3, 3, 1, 0]] * 12 + [[3, 9, 7, 1]]):
+        scale = calibrated(some)
+        assert np.isfinite(scale).all() and np.abs(scale).max() < 30
+    sure = lambda bits: 1 / (1 + np.exp(-float(calibrated(cases) @ sight(3, 15, bits))))  # noqa: E731
+    assert sure(-50) > 0.8 and sure(50) < 0.3
+
+
+def test_an_exam_of_its_own_uses_sequences_it_does_not_practise():
+    from tournament.participants.team import Participant
+
+    rows = [bench.Row(f"S{k}", "f", tuple((k + 2) * n + k * k % 7 for n in range(15))) for k in range(60)]
+    desk, told = bench.Desk(rows, False), []
+
+    class Seen:
+        tasks = tuple(bench.Task(r.id, r.terms[:12]) for r in rows)
+
+        def ask(self, task, place):
+            return desk.reply(("ask", task, place))
+
+        def answer(self, task, program):
+            told.append(task)
+            return desk.reply(("answer", task, program))
+
+    made = Participant(None, 1)
+    part, aside = made.set_aside(Seen())
+    assert len(aside) == 12 and not {t.id for t in aside} & {t.id for t in part.tasks}

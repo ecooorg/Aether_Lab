@@ -97,7 +97,7 @@ class Participant(Worker):
     BATCH = 6_000
 
     def begin(self, world, clock):
-        self.table = Table(lang3.Listing(self.TABLE, 10**10))
+        self.table = self.shared_table or Table(lang3.Listing(self.TABLE, 10**10))
         self.laws: list[dict] = [] if self.without else self.stored.get("laws", [])
         self.studied: dict[str, int] = self.stored.get("studied", {})
         self.known = {law["g"] for law in self.laws}
