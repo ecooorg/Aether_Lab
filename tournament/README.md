@@ -134,7 +134,8 @@ lives 900 s and has four times as long for an exam (240 s). It decides no place 
 lives are not the way for round 2; if a longer exam helps by more, the search during an exam is the bottleneck and guidance for it comes first.
 
 First answer (run 52332058585): four times the exam gives 97.3 instead of 96.7 on `sequences` and 342.7 instead of 334.7 on `blocks`. Time in an exam is
-not what is missing.
+not what is missing. Second answer (run 52332054418): a life three times as long gives 97.3 and 338.3. More life is not what is missing either; round 2
+with lives ten times as long is put off until an idea is found that goes on growing.
 
 ## The second queue (fixed on 2026-12-28 before its first full life)
 

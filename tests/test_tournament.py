@@ -239,11 +239,12 @@ def test_an_exam_of_its_own_uses_sequences_it_does_not_practise():
     assert len(aside) == 12 and not {t.id for t in aside} & {t.id for t in part.tasks}
 
 
+@pytest.mark.parametrize("arm", ["full", "without"])
 @pytest.mark.parametrize("name", ["library", "neighbours", "descent", "rewrite", "double"])
-def test_second_queue_lives(name):
+def test_second_queue_lives_in_either_arm(name, arm):
     practice = [Row(f"p{k}-{c}", "f", tuple(n * k + c for n in range(24))) for k in range(1, 12) for c in range(12)]
-    place = f"tournament.participants.{name}"
-    report = bench.whole(place, practice, EXAM, seed=1, life=40, sitting=10)
+    place = f"tests.small_participants:{name.title()}"
+    report = bench.whole(place, practice, EXAM, seed=1, life=16, sitting=4, arm=arm)
     assert report["failed"] is None, report["failed"]
     assert sum(p["right"] for p in report["parts"]) > 15
 

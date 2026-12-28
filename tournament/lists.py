@@ -14,8 +14,6 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-import numpy as np
-
 LETTERS = "ABCKLDEFGHIJNMOP"
 ARITY = dict(zip(LETTERS, (0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 3, 3, 5, 2, 2, 1), strict=True))
 CODE = {letter: k for k, letter in enumerate(LETTERS)}
@@ -51,6 +49,6 @@ def valid(text: str, most: int = 200) -> bool:
 
 
 def values(text: str, count: int, per_term: int) -> list[int]:
-    out, code = np.empty(count, np.int64), np.array([CODE[c] for c in text], np.int32)
-    lib().run4(code.ctypes.data, len(code), count, per_term, out.ctypes.data)
-    return out.tolist()
+    out, code = (I64 * count)(), (I32 * len(text))(*(CODE[letter] for letter in text))
+    lib().run4(code, len(text), count, per_term, out)
+    return list(out)
