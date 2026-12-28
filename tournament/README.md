@@ -205,6 +205,11 @@ link is the last one of its life. Read after the last link (if fewer than 20 ran
 
 Goals set, reached and given up are told in the report of every part. The Owner stops a relay with a file `tournament/relay.stop`.
 
+P6 `aimer` (fixed on 2026-12-28 before its first full life), the second part of the goal steering the third: `seeker` whose own goals
+go where its forecast of itself, learned from its own exams, is highest. Twelve lives (full and without, both worlds, three seeds,
+900 s, exam 60 s); without is `seeker` as it is. **Steering by the forecast counts** only when the last exam of full is above that of
+without for all three seeds in at least one world and not below it on average in the other.
+
 ## The second queue and the line beside it: outcome
 
 Run 52345482458, 84 lives, none failed; mean of three seeds, right answers of `sequences` and `blocks`. Stay in: `library` (100.3 and

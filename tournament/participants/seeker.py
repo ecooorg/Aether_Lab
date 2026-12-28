@@ -42,12 +42,19 @@ class Participant(chooser.Participant):
             self.goal = None
             return
         if self.choice != "chance" and self.numbers.random() >= 0.2:
-            group = int(allowed[np.argmax(self.expected()[allowed])])
+            group = self.pick_group(allowed, open_)
         else:
             group = int(self.numbers.choice(allowed))
         want = max(FEWEST, math.ceil(SHARE * left[group]))
         self.goal = {"group": group, "want": want, "got": 0, "rounds": 0}
         self.goals["set"] += 1
+
+    def pick_group(self, allowed: np.ndarray, open_: np.ndarray) -> int:
+        """The group an own goal goes to: where work lately paid most."""
+        return int(allowed[np.argmax(self.expected()[allowed])])
+
+    def goal_rows(self, mine: np.ndarray, count: int) -> np.ndarray:
+        return self.numbers.choice(mine, count, replace=False)
 
     def practice_rows(self):
         open_ = np.flatnonzero(~self.solved)
@@ -58,7 +65,7 @@ class Participant(chooser.Participant):
         if self.goal is None:
             self.set_goal(open_)
         mine = open_[self.group[open_] == self.goal["group"]] if self.goal else open_[:0]
-        near = self.numbers.choice(mine, min(count // 2, len(mine)), replace=False) if len(mine) else mine
+        near = self.goal_rows(mine, min(count // 2, len(mine))) if len(mine) else mine
         rest = np.setdiff1d(open_, near, assume_unique=True)
         far = self.numbers.choice(rest, min(count - len(near), len(rest)), replace=False)
         self.last = np.concatenate([near, far]).astype(int)

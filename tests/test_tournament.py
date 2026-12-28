@@ -241,7 +241,8 @@ def test_an_exam_of_its_own_uses_sequences_it_does_not_practise():
 
 @pytest.mark.parametrize("arm", ["full", "without", "chance"])
 @pytest.mark.parametrize(
-    "name", ["library", "neighbours", "descent", "rewrite", "double", "compose", "breeding", "chooser", "seeker"]
+    "name",
+    ["library", "neighbours", "descent", "rewrite", "double", "compose", "breeding", "chooser", "seeker", "aimer"],
 )
 def test_second_queue_lives_in_either_arm(name, arm):
     practice = [Row(f"p{k}-{c}", "f", tuple(n * k + c for n in range(24))) for k in range(1, 12) for c in range(12)]

@@ -1,6 +1,7 @@
 """Participants of the second queue with a small table, so that a test life is spent on their idea."""
 
 from tournament.participants import (
+    aimer,
     breeding,
     chooser,
     compose,
@@ -47,6 +48,10 @@ class Chooser(chooser.Participant):
 
 
 class Seeker(seeker.Participant):
+    SHORT, MOST, OPEN = 20_000, 60_000, 2
+
+
+class Aimer(aimer.Participant):
     SHORT, MOST, OPEN = 20_000, 60_000, 2
 
 
