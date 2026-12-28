@@ -100,6 +100,8 @@ jobs:
           path: reports/
           if-no-files-found: error
           retention-days: 7
+      - name: A life that failed is shown as failed  # its report is kept above and judged all the same
+        run: python -c "import json, pathlib; raise SystemExit(json.loads(next(pathlib.Path('reports').glob('*.json')).read_text())['failed'])"
 
   judge:
     needs: live

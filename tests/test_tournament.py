@@ -185,3 +185,17 @@ def test_prototypes_live_and_remember(name):
     report = bench.whole(f"tournament.participants.{name}", practice, EXAM, seed=1, life=14, sitting=3)
     assert report["failed"] is None, report["failed"]
     assert sum(p["right"] for p in report["parts"]) > 15 and report["exams"][-1]["right"] >= 2
+
+
+def test_repair_keeps_the_values_of_its_starting_points():
+    """In round 1 they were read from memory already given back; five lives ended without a word."""
+    from tournament.participants.repair import Participant
+
+    made = Participant(memory=None, seed=1)
+    made.right = {program: 1 for program in ("KKF", "KBD", "KKD", "KCF", "KKFKD", "KKFBD")}
+    made.worth = {}
+    made.settle()
+    again = [np.arange(200_000, dtype=np.int64) for _ in range(8)]  # takes whatever memory was given back
+    assert len(again) == 8 and len(made.starts) == 6
+    for program, values in zip(made.starts, made.values, strict=True):
+        assert values.tolist() == lang3.values(program, 12, 10_000), program

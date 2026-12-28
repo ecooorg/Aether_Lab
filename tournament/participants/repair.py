@@ -37,7 +37,8 @@ class Participant(Worker):
         )
         fresh = [] if self.without else [p for p in sorted(self.right, key=len) if p not in self.worth and len(p) < 45]
         self.starts = known[:12_000] + fresh[:12_000]
-        self.values = Table(self.starts).values if self.starts else np.empty((0, 12), np.int64)
+        self.known = Table(self.starts) if self.starts else None  # kept, since the values are its memory
+        self.values = self.known.values if self.known else np.empty((0, 12), np.int64)
         self.turn = 0
 
     def round(self, world, tasks, number, clock):
