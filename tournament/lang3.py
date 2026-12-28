@@ -30,16 +30,18 @@ I32, I64 = ctypes.c_int32, ctypes.c_int64
 
 @functools.cache
 def library() -> ctypes.CDLL:
-    source = Path(__file__).with_name("lang3.c")
-    mark = hashlib.sha256(source.read_bytes()).hexdigest()[:16]
+    source = Path(__file__).with_name("workshop.c")  # contains lang3.c
+    mark = hashlib.sha256(source.read_bytes() + source.with_name("lang3.c").read_bytes()).hexdigest()[:16]
     made = Path(tempfile.gettempdir()) / f"aether-lang3-{os.getuid()}-{mark}.so"
     if not made.exists():
         part = made.with_suffix(f".{os.getpid()}")
-        subprocess.run(["cc", "-O2", "-shared", "-fPIC", "-o", str(part), str(source)], check=True)
+        subprocess.run(["cc", "-O3", "-w", "-shared", "-fPIC", "-o", str(part), str(source), "-lm"], check=True)
         part.replace(made)
     lib = ctypes.CDLL(str(made))
     lib.run3.restype = lib.list_steps.restype = I64
     lib.run3.argtypes = [ctypes.c_void_p, I32, I32, I64, ctypes.c_void_p]
+    lib.at3.restype = None
+    lib.at3.argtypes = [ctypes.c_void_p, I32, ctypes.c_void_p, ctypes.c_void_p, I32, I64, ctypes.c_void_p]
     lib.prefix3.argtypes = [ctypes.c_void_p, I32, ctypes.c_void_p, I32, I64, ctypes.c_void_p]
     lib.list3.restype, lib.list3.argtypes = ctypes.c_void_p, [I32, I64, I32]
     for name in ("list_count", "list_steps", "list_longest", "list_free"):
@@ -72,6 +74,16 @@ def values(text: str, count: int, per_term: int = PER_TERM) -> list[int | None]:
         raise ValueError("not a program")
     out = (I64 * count)()
     library().run3(_code(text), len(text), count, per_term, out)
+    return [None if v == FAILED else v for v in out]
+
+
+def at(text: str, places: Sequence[tuple[int, int]], fuel: int = 2_000) -> list[int | None]:
+    """The program as a function of two values, at any places."""
+    if not valid(text):
+        raise ValueError("not a program")
+    x, y = ((I64 * len(places))(*column) for column in zip(*places, strict=True))
+    out = (I64 * len(places))()
+    library().at3(_code(text), len(text), x, y, len(places), fuel, out)
     return [None if v == FAILED else v for v in out]
 
 

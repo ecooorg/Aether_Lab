@@ -67,6 +67,11 @@ I run3(const int32_t *code, int len, int count, I per_term, I *out) {
     for (int n = 0; n < count; n++) { Run r = {p, per_term, 0}; out[n] = ev(&r, len - 1, n, 0); used += per_term - (r.left < 0 ? 0 : r.left); }
     return used;
 }
+/* values at any places (x, y) */
+void at3(const int32_t *code, int len, const I *x, const I *y, int count, I fuel, I *out) {
+    Node p[512]; int good = build(code, len, p) > 0;
+    for (int n = 0; n < count; n++) { Run r = {p, fuel, 0}; out[n] = good ? ev(&r, len - 1, x[n], y[n]) : FAIL; }
+}
 /* how many first terms agree; stops at the first wrong one */
 int prefix3(const int32_t *code, int len, const I *terms, int count, I per_term, I *steps) {
     Node p[512]; if (build(code, len, p) < 0) return -1;

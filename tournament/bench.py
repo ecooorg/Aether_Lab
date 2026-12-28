@@ -6,7 +6,11 @@ what was written down counts. After every part, and once with empty memory, the 
 The parent process alone knows the hidden terms. A participant gets 12 terms of a sequence, may ask for up to three
 more, and is told right or wrong only for practice. Time is processor time, corrected for the speed of the machine.
 
-    python -m tournament.bench --worlds <folder of packs> --world sequences --participant listing --seed 1 --life 900
+    python -m tournament.bench run --worlds <folder of packs> --world sequences --participant chance --seed 1 --out
+    <file>
+
+On GitHub the same is done in three jobs: ``prepare`` leaves out what the exam hides, ``live`` runs one life without
+the hidden terms, ``judge`` marks all answers.
 """
 
 from __future__ import annotations
@@ -34,7 +38,9 @@ SHOWN, QUESTIONS, TRIES = 12, 3, 2
 PARTS = 4
 MOST_MEMORY = 20 * 2**20
 MOST_IDEAS = 200
-WORLDS = {"sequences": "2", "blocks": "4"}
+WORLDS = {"sequences": "2", "blocks": "4", "devices": None}
+ARMS = {"full": {}, "without": {"without": True}, "chance": {"choice": "chance"}}
+PROBES = 16  # for one device
 REFERENCE_SPEED = 0.6  # processor seconds of ``calibrate`` that count as one machine of normal speed
 
 
@@ -49,6 +55,57 @@ class Row:
     id: str
     family: str
     terms: tuple[int, ...]
+
+    def fits(self, program: str) -> bool:
+        return lang3.valid(program) and lang3.agrees(program, self.terms) == len(self.terms)
+
+
+@dataclass(frozen=True)
+class Device:
+    """A closed box with two inputs and one output, put together from hidden parts that other devices have too."""
+
+    id: str
+    family: str
+    program: str
+    terms: tuple[int, ...] = ()
+
+    def fits(self, program: str) -> bool:
+        rng = random.Random(self.id)
+        places = [(rng.randint(0, 60), rng.randint(0, 60)) for _ in range(300)]
+        return lang3.valid(program) and lang3.at(program, places) == lang3.at(self.program, places)
+
+
+def devices(practice: int = 4000, exam: int = 300, parts: int = 40, seed: str = "devices:1") -> tuple[list, list]:
+    """The world of the experimenter: every device is part i of (part j, part k) or of (part j, second input)."""
+    rng, places = random.Random(seed), [(x, y) for x in range(0, 40, 3) for y in range(0, 40, 4)]
+    seen: set[tuple] = set()
+
+    def expression(size: int) -> str:
+        if size == 1:
+            return rng.choice("KKLLBC")
+        left = rng.randrange(1, size - 1, 2)
+        return expression(left) + expression(size - 1 - left) + rng.choice("DDEEFFGH")
+
+    def new(text: str) -> bool:
+        values = tuple(lang3.at(text, places))
+        if values.count(None) > len(places) // 8 or len(set(values)) < 8 or values in seen:
+            return False
+        seen.add(values)
+        return True
+
+    kinds: list[str] = []
+    while len(kinds) < parts:
+        text = expression(rng.choice((3, 3, 5, 5, 7)))
+        if "K" in text and "L" in text and new(text):
+            kinds.append(text)
+    made: list[Device] = []
+    while len(made) < practice + exam:
+        i, j, k = (rng.randrange(parts) for _ in range(3))
+        second = kinds[k] if rng.random() < 0.6 else "L"
+        text = "".join(kinds[j] if c == "K" else second if c == "L" else c for c in kinds[i])
+        if new(text):
+            made.append(Device(f"d{len(made):05}", f"part{i:02}", text))
+    return made[:practice], made[practice:]
 
 
 # ---- time ------------------------------------------------------------------------------------------------------------
@@ -94,14 +151,19 @@ class World:
         self._pipe.send(("ask", task, place))
         return self._pipe.recv()
 
+    def probe(self, task: str, x: int, y: int) -> int | None:
+        """Only for devices: the output for the inputs x and y, each from 0 to 60; None when it fails or is refused."""
+        self._pipe.send(("probe", task, (x, y)))
+        return self._pipe.recv()
+
     def answer(self, task: str, program: str) -> str:
         """``right``, ``wrong``, or ``closed`` after two answers and in an exam."""
         self._pipe.send(("answer", task, program))
         return self._pipe.recv()
 
 
-def fits(program: str, row: Row) -> bool:
-    return lang3.valid(program) and lang3.agrees(program, row.terms) == len(row.terms)
+def fits(program: str, row: Row | Device) -> bool:
+    return row.fits(program)
 
 
 class Desk:
@@ -121,6 +183,11 @@ class Desk:
             if kind == "ask" and type(what) is int and SHOWN <= what < SHOWN + QUESTIONS and what < len(row.terms):
                 self.asked[name].add(what)
                 return row.terms[what]
+            if kind == "probe" and isinstance(row, Device) and len(self.asked[name]) < PROBES:
+                x, y = what
+                if type(x) is int and type(y) is int and 0 <= x <= 60 and 0 <= y <= 60:
+                    self.asked[name].add(what)
+                    return lang3.at(row.program, [what])[0]
             if kind == "answer" and not self._exam and self.tries[name] < TRIES and isinstance(what, str):
                 self.tries[name] += 1
                 if fits(what, row):
@@ -130,19 +197,29 @@ class Desk:
         except (KeyError, TypeError, ValueError):
             pass
         self.refused += 1
-        return None if isinstance(message, tuple) and message and message[0] == "ask" else "closed"
+        return None if isinstance(message, tuple) and message and message[0] in ("ask", "probe") else "closed"
 
 
 # ---- running one participant in a process of its own -----------------------------------------------------------------
-def _child(pipe: Any, place: str, memory: str | None, out: str | None, tasks: Sequence[Task], seconds: float,
-           slowness: float, seed: int, without: bool) -> None:
+def _child(
+    pipe: Any,
+    place: str,
+    memory: str | None,
+    out: str | None,
+    tasks: Sequence[Task],
+    seconds: float,
+    slowness: float,
+    seed: int,
+    arm: str,
+) -> None:
     resource.setrlimit(resource.RLIMIT_CPU, (int(seconds * slowness * 1.3) + 20,) * 2)
     resource.setrlimit(resource.RLIMIT_AS, (6 * 2**30,) * 2)
     try:
         random.seed(seed)
         module, _, name = place.partition(":")
         made = getattr(importlib.import_module(module), name or "Participant")(
-            memory=Path(memory) if memory else None, seed=seed, without=without)
+            memory=Path(memory) if memory else None, seed=seed, **ARMS[arm]
+        )
         clock, world = Clock(seconds, slowness), World(tasks, pipe)
         if out is not None:
             made.live(world, clock)
@@ -156,14 +233,25 @@ def _child(pipe: Any, place: str, memory: str | None, out: str | None, tasks: Se
         pipe.send(("failed", traceback.format_exc(limit=6)))
 
 
-def run(place: str, rows: Sequence[Row], *, exam: bool, memory: Path | None, out: Path | None, seconds: float,
-        slowness: float, seed: int, without: bool = False) -> tuple[Desk, dict[str, Any]]:
+def run(
+    place: str,
+    rows: Sequence[Row],
+    *,
+    exam: bool,
+    memory: Path | None,
+    out: Path | None,
+    seconds: float,
+    slowness: float,
+    seed: int,
+    arm: str = "full",
+) -> tuple[Desk, dict[str, Any]]:
     desk = Desk(rows, exam)
     tasks = [Task(row.id, row.terms[:SHOWN]) for row in rows]
     here, there = mp.Pipe()
     child = mp.get_context("spawn").Process(
-        target=_child, args=(there, place, memory and str(memory), out and str(out), tasks, seconds, slowness, seed,
-                             without))
+        target=_child,
+        args=(there, place, memory and str(memory), out and str(out), tasks, seconds, slowness, seed, arm),
+    )
     child.start()
     there.close()
     try:
@@ -227,8 +315,10 @@ def met(ideas: Iterable[str], closed: dict[tuple[int, ...], list[Row]], known: s
 
 
 # ---- one whole run ---------------------------------------------------------------------------------------------------
-def worlds(folder: Path, name: str) -> tuple[list[Row], list[Row]]:
+def worlds(folder: Path, name: str) -> tuple[list, list]:
     """Practice and exam. The exam of round 1 is a set that earlier work has read; round 3 uses an unopened one."""
+    if name == "devices":
+        return devices()
     lines = (folder / WORLDS[name] / "practice.jsonl").read_text(encoding="utf-8").splitlines()
     rows = [json.loads(line) for line in lines]
     practice = sorted((r for r in rows if r["use"] == "practice"), key=lambda r: r["id"])
@@ -244,14 +334,33 @@ def worlds(folder: Path, name: str) -> tuple[list[Row], list[Row]]:
     return pick(practice), pick(exam)
 
 
-def whole(place: str, practice: Sequence[Row], exam: Sequence[Row], *, seed: int, life: float, sitting: float,
-          without: bool = False, say: Callable[[str], None] = lambda text: None) -> dict[str, Any]:
+def life(
+    place: str,
+    practice: Sequence,
+    exam: Sequence,
+    *,
+    seed: int,
+    life: float,
+    sitting: float,
+    arm: str = "full",
+    say: Callable[[str], None] = lambda text: None,
+) -> dict[str, Any]:
+    """One life with its exams. The answers stay unmarked, so the exam rows may lack what the exam hides."""
     slowness = calibrate()
     report: dict[str, Any] = {
-        "participant": place.rsplit(".", 1)[-1], "seed": seed, "life": life, "sitting": sitting, "without": without,
-        "slowness": round(slowness, 3), "exams": [], "parts": [], "failed": None}
+        "participant": place.rsplit(".", 1)[-1],
+        "seed": seed,
+        "life": life,
+        "sitting": sitting,
+        "arm": arm,
+        "slowness": round(slowness, 3),
+        "exams": [],
+        "parts": [],
+        "ideas": [],
+        "failed": None,
+    }
     work = Path(tempfile.mkdtemp(prefix="aether-life-"))
-    settings = {"slowness": slowness, "without": without}
+    settings = {"slowness": slowness, "arm": arm}
 
     def sit(memory: Path | None, part: int) -> None:
         copy = None
@@ -262,14 +371,21 @@ def whole(place: str, practice: Sequence[Row], exam: Sequence[Row], *, seed: int
         if "failed" in end:
             report["failed"] = f"exam {part}: {end['failed']}"
             return
-        marks = mark(end["made"], exam)
-        report["exams"].append({"part": part, **marks, "used": round(end["used"], 1), "over": end["over"],
-                                "questions": sum(map(len, desk.asked.values())), "refused": desk.refused})
-        say(f"exam {part}: right {marks['right']} false {marks['false']}")
+        report["exams"].append(
+            {
+                "part": part,
+                "answers": end["made"],
+                "used": round(end["used"], 1),
+                "over": end["over"],
+                "questions": sum(map(len, desk.asked.values())),
+                "refused": desk.refused,
+            }
+        )
+        say(f"exam {part}: {len(end['made']) if isinstance(end['made'], dict) else 0} answers, {end['used']:.0f} s")
 
     try:
         sit(None, 0)
-        memory, ideas, tried = None, [], set()
+        memory, tried = None, set()
         for part in range(1, PARTS + 1):
             if report["failed"]:
                 break
@@ -277,29 +393,68 @@ def whole(place: str, practice: Sequence[Row], exam: Sequence[Row], *, seed: int
             random.Random(f"order:{seed}:{part}").shuffle(order)
             out = work / f"memory-{part}"
             out.mkdir()
-            desk, end = run(place, order, exam=False, memory=memory, out=out, seconds=life / PARTS,
-                            seed=1000 * seed + part, **settings)
+            desk, end = run(
+                place,
+                order,
+                exam=False,
+                memory=memory,
+                out=out,
+                seconds=life / PARTS,
+                seed=1000 * seed + part,
+                **settings,
+            )
             size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
             if "failed" in end or size > MOST_MEMORY:
                 report["failed"] = f"part {part}: {end.get('failed') or 'memory over 20 MiB'}"
                 break
             tried |= set(desk.tries)
-            ideas = end["made"]
-            report["parts"].append({
-                "part": part, "right": len(desk.right), "answers": sum(desk.tries.values()), "memory": size,
-                "used": round(end["used"], 1), "over": end["over"], "refused": desk.refused})
+            report["ideas"] = end["made"]
+            report["parts"].append(
+                {
+                    "part": part,
+                    "right": len(desk.right),
+                    "answers": sum(desk.tries.values()),
+                    "memory": size,
+                    "used": round(end["used"], 1),
+                    "over": end["over"],
+                    "refused": desk.refused,
+                }
+            )
+
+            say(
+                f"part {part}: right {len(desk.right)} of {sum(desk.tries.values())}, {size} bytes, {end['used']:.0f} s"
+            )
             memory = out
             sit(memory, part)
-        closed: dict[tuple[int, ...], list[Row]] = collections.defaultdict(list)
-        for row in exam:
-            closed[row.terms[:SHOWN]].append(row)
-        known = {row.terms[:SHOWN] for row in practice}
-        report["ideas"] = {"given": len(ideas), "met": met(ideas, closed, known),
-                           "met_by_habit": met(twin_ideas(ideas, seed), closed, known)}
-        report["measures"] = measures(report)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     return report
+
+
+def judge(report: dict[str, Any], practice: Sequence, exam: Sequence) -> dict[str, Any]:
+    """Marks every exam of a life with all known terms."""
+    made = {
+        **report,
+        "exams": [
+            {**{k: v for k, v in e.items() if k != "answers"}, **mark(e["answers"], exam)} for e in report["exams"]
+        ],
+    }
+    closed: dict[tuple[int, ...], list[Row]] = collections.defaultdict(list)
+    for row in exam:
+        if row.terms:
+            closed[row.terms[:SHOWN]].append(row)
+    known, ideas = {row.terms[:SHOWN] for row in practice}, report["ideas"]
+    made["ideas"] = {
+        "given": len(ideas),
+        "met": met(ideas, closed, known),
+        "met_by_habit": met(twin_ideas(ideas, report["seed"]), closed, known) if closed else 0,
+    }
+    made["measures"] = measures(made)
+    return made
+
+
+def whole(place: str, practice: Sequence, exam: Sequence, **settings: Any) -> dict[str, Any]:
+    return judge(life(place, practice, exam, **settings), practice, exam)
 
 
 def measures(report: dict[str, Any]) -> dict[str, Any]:
@@ -310,33 +465,95 @@ def measures(report: dict[str, Any]) -> dict[str, Any]:
     first_half, second_half = right[half] - right[0], right[-1] - right[half]
     claimed = last["right"] + last["false"]
     return {
-        "right": right[-1], "false_share": round(last["false"] / claimed, 3) if claimed else 0.0,
-        "value_of_memory": right[-1] - right[0], "gain_first_half": first_half, "gain_second_half": second_half,
+        "right": right[-1],
+        "false_share": round(last["false"] / claimed, 3) if claimed else 0.0,
+        "value_of_memory": right[-1] - right[0],
+        "gain_first_half": first_half,
+        "gain_second_half": second_half,
         "new_solutions": len(set(last["solved"]) - set(report["exams"][0]["solved"])),
-        "ideas_over_habit": report["ideas"]["met"] - report["ideas"]["met_by_habit"]}
+        "ideas_over_habit": report["ideas"]["met"] - report["ideas"]["met_by_habit"],
+    }
+
+
+def store(path: Path, practice: Sequence[Row], exam: Sequence[Row]) -> None:
+    """A bundle for the job that runs participants: of the exam only the terms that may be told."""
+    cut = [Row(row.id, row.family, row.terms[: SHOWN + QUESTIONS]) for row in exam]
+    path.write_text(
+        json.dumps([[[r.id, r.family, r.terms] for r in part] for part in (practice, cut)]), encoding="utf-8"
+    )
+
+
+def fetch(path: Path) -> tuple[list[Row], list[Row]]:
+    practice, exam = json.loads(path.read_text(encoding="utf-8"))
+    return tuple([Row(name, family, tuple(terms)) for name, family, terms in part] for part in (practice, exam))
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--worlds", type=Path, required=True)
-    parser.add_argument("--world", choices=sorted(WORLDS), required=True)
-    parser.add_argument("--participant", required=True)
+    parser.add_argument("work", choices=["run", "prepare", "live", "judge"])
+    parser.add_argument("--worlds", type=Path, help="folder with the packs; run, prepare and judge")
+    parser.add_argument("--bundle", type=Path, help="folder with the bundles; prepare and live")
+    parser.add_argument("--reports", type=Path, help="folder with the reports of all lives; judge")
+    parser.add_argument("--world", choices=sorted(WORLDS))
+    parser.add_argument("--participant")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--life", type=float, default=900)
     parser.add_argument("--sitting", type=float, default=60)
-    parser.add_argument("--without", action="store_true", help="switch the participant's main mechanism off")
+    parser.add_argument("--arm", choices=sorted(ARMS), default="full")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     os.environ.update(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
-    practice, exam = worlds(args.worlds, args.world)
-    report = {"world": args.world, **whole(
-        f"tournament.participants.{args.participant}", practice, exam, seed=args.seed, life=args.life,
-        sitting=args.sitting, without=args.without, say=lambda text: print(text, flush=True))}
+    if args.work == "prepare":
+        args.bundle.mkdir(parents=True, exist_ok=True)
+        for name, pack in WORLDS.items():
+            if pack:
+                store(args.bundle / f"{name}.json", *worlds(args.worlds, name))
+        return 0
+    if args.work == "judge":
+        rows, made = {name: worlds(args.worlds, name) for name in WORLDS}, []
+        for path in sorted(args.reports.rglob("*.json")):
+            report = json.loads(path.read_text(encoding="utf-8"))
+            made.append(judge(report, *rows[report["world"]]))
+            for exam in made[-1]["exams"]:
+                del exam["solved"]  # which sequences were solved stays with the judge
+        args.out.write_text(json.dumps(made) + "\n", encoding="utf-8")
+        for one in made:
+            print(line(one))
+        return 0
+    if args.work == "live" and args.world != "devices":
+        practice, exam = fetch(args.bundle / f"{args.world}.json")
+    else:
+        practice, exam = worlds(args.worlds, args.world)
+    report = {
+        "world": args.world,
+        **life(
+            f"tournament.participants.{args.participant}",
+            practice,
+            exam,
+            seed=args.seed,
+            life=args.life,
+            sitting=args.sitting,
+            arm=args.arm,
+            say=lambda text: print(text, flush=True),
+        ),
+    }
+    if args.work == "run":
+        report = judge(report, practice, exam)
+        print(line(report))
     if args.out:
-        args.out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
-    short = ("world", "participant", "seed", "without", "failed", "measures", "ideas")
-    print(json.dumps({k: report[k] for k in short if k in report}))
-    return 1 if report["failed"] else 0
+        args.out.write_text(json.dumps(report) + "\n", encoding="utf-8")
+    if report["failed"]:
+        print(report["failed"])
+    return 1 if report["failed"] and args.work == "run" else 0
+
+
+def line(report: dict[str, Any]) -> str:
+    exams = " ".join(f"{e['right']}/{e['false']}" for e in report["exams"])
+    ideas = report["ideas"]
+    return (
+        f"{report['world']:9} {report['participant']:12} {report['arm']:7} seed {report['seed']}  right/false {exams}"
+        f"  ideas {ideas['met']}:{ideas['met_by_habit']} of {ideas['given']}  {'FAILED' if report['failed'] else ''}"
+    )
 
 
 if __name__ == "__main__":

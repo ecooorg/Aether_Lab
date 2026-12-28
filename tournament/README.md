@@ -1,8 +1,8 @@
 # Tournament of concepts
 
 One bench for prototypes built on different ideas about how knowledge accumulates. It is separate from the champion:
-nothing here changes `world/`, a pack or the memory of either half. Status: the bench and two controls exist and are
-tested; no prototype is built.
+nothing here changes `world/`, a pack or the memory of either half. Agreed by the Owner on 2026-12-28: nine participants, a
+richer language for all of them, tasks by the rule of PowerPlay, and a measure of initiative.
 
 ## Why (measured 2026-12-28)
 
@@ -50,27 +50,56 @@ repeats and is open to every participant, so that ideas are compared and not the
 | `new_solutions` | Rows solved at the end that empty memory did not solve |
 | `ideas_over_habit` | Programs named as ideas that turn up in the closed rows and never in practice, minus the same count for programs from a letter statistic of these ideas |
 
-## Rules of round 1 (draft; fixed when the Owner agrees, before the first prototype runs)
+| `initiative` | Result with the participant's own choices of what to study minus the result when chance chooses |
 
-1. Each prototype states its main mechanism and its early sign of failure in its module before it runs.
-2. Three seeds in each world, with the mechanism and with it switched off (`--without`).
-3. **Stays in** when in at least one world, for all three seeds: `value_of_memory` is above 0, the result with the
-   mechanism is above the one without it, and at most one sure answer in three is false.
-4. **Round 2** takes the four with the most `right`, and one more of those that stay in: the one whose second half
-   brought the largest share of its gain.
-5. Failed and lost runs are reported like the others. Nobody changes a rule after seeing numbers.
+## Participants
+
+| Module | Idea | What accumulates |
+|---|---|---|
+| `laws` | T1 Conjecture and sceptic | Tested laws that turn a sequence into a simpler one |
+| `rules` | T2 Rules that spare work (tested, not proven) | Shapes of programs that never give anything new, and the list left over |
+| `language` | T3 Growing language of fixed size | Up to forty words with open places |
+| `network` | T4 Small quick network | About 170,000 weights, trained again and again during life |
+| `repair` | T5 Repair by the error | Good starting programs and kinds of repair |
+| `play` | T6 Teacher and pupil by the rule of PowerPlay | Sequences that do not follow from each other |
+| `archive` | T7 Archive of the unlike | One program for each kind of behaviour |
+| `experimenter` | T8 Experimenter in a world of devices | Catalogue of parts met before |
+| `analogy` | T9 Analogy | Replacements that turned one right program into another |
+| `chance` | Control | Only its trust in answers |
+
+Each module names its main mechanism, its early sign of failure and where it is simpler than the idea it stands for. `common.py`
+holds what all share. `workshop.c` is the engine all use, so that ideas are compared and not the speed of code.
+`experimenter` lives and is examined only in the world `devices`: 4,000 devices made of 40 hidden parts, 300 others as the
+exam. It cannot be ranked against the others by its number of right answers.
+
+## Rules of round 1 (fixed on 2026-12-28 before the first full life)
+
+1. Three seeds in every world a participant lives in, each time full, with its mechanism switched off (`without`), and,
+   for those that choose what to study (`laws`, `play`, `archive`, `experimenter`), with chance choosing (`chance`).
+2. **Stays in** when in at least one world, for all three seeds: `value_of_memory` is above 0, the full result is above the
+   one without the mechanism, and at most one sure answer in three is false.
+3. **Round 2** takes the four with the most `right` on `sequences`, unseen rows being the measure of growth, and one more of
+   those that stay in: the one whose second half brought the largest share of its gain. `experimenter`, if it stays in, goes on
+   in its own world beside them.
+4. `initiative` is reported and decides nothing in this round.
+5. Failed and lost runs are reported like the others. A life that failed for a mistake in the code is repeated after the
+   correction for all arms and seeds of that participant. Nobody changes a rule after seeing numbers.
 6. Finalists run five seeds on an exam set that no earlier work has read.
 
-## Controls
+Trials before these rules were fixed: lives of 40 seconds (all) and 200 seconds (`laws`, `rules`), one seed, `sequences`.
 
-`chance` draws random programs and remembers what was right; `listing` answers with the shortest listed program that fits and has no
-memory. The champion is measured with its own tools on the same rows. One life each, seed 1:
+## Running it
+
+`.github/workflows/tournament.yml` runs up to 256 lives side by side: `prepare` and `judge` read the private packs and run no
+participant; `live` has no secret, no network and no term that the exam hides. On one machine: `python -m tournament.bench run`.
+
+## Controls before round 1
+
+An earlier `chance` without the shared engine and a plain list of short programs without memory (`listing`), one life, seed 1, and
+the champion measured with its own tools on the same rows:
 
 | | `sequences`: right, false | `blocks`: right, false |
 |---|---|---|
 | `listing` | 20, 21 | 2, 0 |
-| `chance`, empty memory and after 900 s | 5, 15 and 5, 14 | not run |
+| Earlier `chance`, empty memory and after 900 s | 5, 15 and 5, 14 | not run |
 | Champion, language 2, after 30 sessions (about 20 minutes) | 176, 30 | 1,135, 54 |
-
-In `blocks` the champion had 1,193 right after one session, 1,281 after 20 and 1,135 after 30: one run, an observation and
-no result.

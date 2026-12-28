@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
-import random
-
+import numpy as np
 import pytest
 
-from tournament import bench, lang3, reference3
-from tournament.bench import Row
+from tournament import bench, lang3, reference3, workshop
+from tournament.bench import Device, Row
 
-EXAM = [Row("e1", "f1", tuple(range(24))), Row("e2", "f1", tuple(n * n for n in range(24))),
-        Row("e3", "f2", tuple(n + 1 for n in range(24))), Row("e4", "f2", tuple(2 * n for n in range(24))),
-        Row("e5", "f3", (*range(5, 22), 0, 0, 0, 0, 0, 0, 0))]
+EXAM = [
+    Row("e1", "f1", tuple(range(24))),
+    Row("e2", "f1", tuple(n * n for n in range(24))),
+    Row("e3", "f2", tuple(n + 1 for n in range(24))),
+    Row("e4", "f2", tuple(2 * n for n in range(24))),
+    Row("e5", "f3", (*range(5, 22), 0, 0, 0, 0, 0, 0, 0)),
+]
 PRACTICE = [Row(f"p{k}", "f1", tuple(n * k + 7 for n in range(24))) for k in range(3, 9)]
 
 
@@ -21,14 +24,15 @@ def life(name: str, **settings):
 
 
 def test_two_interpreters_agree():
-    from tournament.participants.chance import draw
-    rng, failures = random.Random(3), 0
-    for _ in range(3000):
-        text = draw(rng, rng.randint(1, 14))
-        fast = lang3.values(text, 8, 2000)
-        assert fast == reference3.values(text, 8, 2000), text
-        failures += None in fast
-    assert 300 < failures < 2700
+    failures = 0
+    for longest in (4, 8, 14):
+        texts, _ = workshop.draw_many(workshop.Weights(leaf=0.4), 800, longest, longest)
+        for text in texts + [text.translate(str.maketrans("DFKL", "GMLK")) for text in texts]:
+            if lang3.valid(text):
+                fast = lang3.values(text, 8, 2000)
+                assert fast == reference3.values(text, 8, 2000), text
+                failures += None in fast
+    assert failures > 300
 
 
 @pytest.mark.parametrize("text", ["", "D", "KK", "KKDD", "KZ", "A" * 201, None, 5])
@@ -70,7 +74,7 @@ def test_a_program_that_only_fits_the_shown_terms_is_false():
 
 
 def test_the_same_learner_without_its_mechanism_does_not():
-    assert life("Learner", without=True)["measures"]["value_of_memory"] == 0
+    assert life("Learner", arm="without")["measures"]["value_of_memory"] == 0
 
 
 def test_limits_on_questions_and_answers():
@@ -102,3 +106,82 @@ def test_false_and_unsure_answers():
 def test_same_seed_same_result():
     first, second = life("Learner"), life("Learner")
     assert [e["solved"] for e in first["exams"]] == [e["solved"] for e in second["exams"]]
+
+
+# ---- the shared engine ----------------------------------------------------------------------------------------------
+def test_hits_are_programs_that_fit_the_shown_terms():
+    rows = [tuple(n * k + c for n in range(12)) for k in range(1, 6) for c in range(4)] + [
+        tuple(n * n for n in range(12))
+    ]
+    tasks = workshop.Tasks(rows)
+    hits = tasks.draw(workshop.Weights(), 3 * 10**7, 1)
+    assert len({k for k, *_ in hits}) > 10
+    right = [text for _, text, *_ in hits]
+    hits += tasks.change(right, [1] * len(right), workshop.Weights(), 10**7, 2)
+    hits += tasks.edit(right, [("B", "C"), ("K", "KBD")], [1, 1], workshop.Weights(), 10**7, 3)
+    archive = workshop.Archive(5000)
+    archive.add(right)
+    hits += archive.run(tasks, workshop.Weights(), 10**7, 4)
+    for k, text, *_ in hits:
+        assert lang3.valid(text) and tuple(lang3.values(text, 12)) == rows[k], text
+
+
+def test_the_error_of_a_program_finds_the_rest():
+    table = workshop.Table(["K", "KKF", "BKD", "CKKBJ"])
+    rows = np.array([[n * n + n for n in range(12)], [n * n - n for n in range(12)], [(n + 1) * n for n in range(12)]])
+    found, _ = table.join(rows, table.values)
+    texts = {(int(r), table.write(table.text(p), int(k), table.text(q))) for r, p, k, q in found}
+    assert len(texts) >= 4
+    assert all(lang3.values(t, 12) == rows[r].tolist() for r, t in texts)
+
+
+def test_values_can_be_put_into_a_program():
+    fibonacci = "KLDKKABN"
+    moved = workshop.put_free(fibonacci, "KBE")  # the loop keeps its own two values
+    assert lang3.values(moved, 9)[1:] == lang3.values(fibonacci, 8)
+    assert all(lang3.values(workshop.number(k), 1) == [k] for k in (*range(-20, 200), 12345))
+
+
+def test_words_are_shared_parts_with_open_places():
+    words = [w for _, w in workshop.templates(["KKFBD", "LLFBD", "CKDBD", "KBDCF"], 20)]
+    assert "pBD" in words
+
+
+def test_laws_survive_the_sceptic_only_when_true():
+    from tournament.participants import laws
+
+    one = laws.Participant(None, 1)
+    one.numbers = np.random.default_rng(1)
+    x, y, z = laws.points(np.random.default_rng(1), laws.FEW, False)
+    for g, inverses, scope in (("KpD", ["pKE"], "all"), ("KpF", ["pKG"], "x is not 0"), ("pCG", ["pCF"], None)):
+        one.h_forms = [(h, None) for h in inverses]
+        law = one.invert(g, laws.run(g, x, y, z), x, y, z)
+        assert (law and law["scope"]) == scope
+
+
+def test_devices_are_shared_parts_and_judged_on_hidden_inputs():
+    practice, exam = bench.devices(60, 20)
+    assert (practice, exam) == bench.devices(60, 20) and len({d.program for d in practice + exam}) == 80
+    assert all(d.fits(d.program) and not d.fits("K") for d in exam)
+    desk = bench.Desk(exam, exam=True)
+    d = exam[0]
+    assert desk.reply(("probe", d.id, (3, 4))) == lang3.at(d.program, [(3, 4)])[0]
+    assert desk.reply(("probe", d.id, (61, 0))) is None and desk.reply(("ask", d.id, 12)) is None
+    for x in range(40):
+        desk.reply(("probe", d.id, (x, 1)))
+    assert len(desk.asked[d.id]) == bench.PROBES
+    assert isinstance(d, Device)
+
+
+def test_the_bundle_for_lives_lacks_what_the_exam_hides(tmp_path):
+    bench.store(tmp_path / "w.json", PRACTICE, EXAM)
+    practice, exam = bench.fetch(tmp_path / "w.json")
+    assert practice == PRACTICE and all(len(r.terms) == 15 for r in exam)
+
+
+@pytest.mark.parametrize("name", ["chance", "language", "analogy", "archive", "play", "network"])
+def test_prototypes_live_and_remember(name):
+    practice = [Row(f"p{k}-{c}", "f", tuple(n * k + c for n in range(24))) for k in range(1, 9) for c in range(6)]
+    report = bench.whole(f"tournament.participants.{name}", practice, EXAM, seed=1, life=14, sitting=3)
+    assert report["failed"] is None, report["failed"]
+    assert sum(p["right"] for p in report["parts"]) > 15 and report["exams"][-1]["right"] >= 2

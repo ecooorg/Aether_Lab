@@ -1,0 +1,137 @@
+name: Tournament
+run-name: tournament ${{ inputs.label }}
+
+# Lives of the prototypes in tournament/. prepare and judge read the private packs and run no participant; live runs one
+# participant without secret, network or any term that the exam hides.
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Name of this round"
+        required: true
+      lives:
+        description: 'JSON list of {"world", "participant", "arm", "seed"}; at most 256'
+        required: true
+      life:
+        description: "Seconds of a life"
+        default: "900"
+      sitting:
+        description: "Seconds of an exam"
+        default: "60"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tournament-${{ inputs.label }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            tournament
+            ops
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Read the packs
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: python ops/store.py get world-pack pack
+      - run: python -m tournament.bench prepare --worlds pack --bundle bundle
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: bundle
+          path: bundle/
+          if-no-files-found: error
+          retention-days: 1
+
+  live:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        one: ${{ fromJSON(inputs.lives) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: tournament
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q "numpy==2.3.5"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: bundle
+          path: bundle
+      - name: One life without network and without the environment of the job
+        env:
+          WORLD: ${{ matrix.one.world }}
+          PARTICIPANT: ${{ matrix.one.participant }}
+          ARM: ${{ matrix.one.arm }}
+          SEED: ${{ matrix.one.seed }}
+          LIFE: ${{ inputs.life }}
+          SITTING: ${{ inputs.sitting }}
+        run: |
+          set -euo pipefail
+          [[ "$WORLD$PARTICIPANT$ARM$SEED" =~ ^[a-z0-9]+$ && "$LIFE$SITTING" =~ ^[0-9]+$ ]]
+          python=$(command -v python)
+          alone() { sudo unshare --net -- sudo -u "$USER" env -i PATH=/usr/bin:/bin HOME=/tmp PYTHONDONTWRITEBYTECODE=1 "$@"; }
+          if alone "$python" -c "import socket; socket.create_connection(('1.1.1.1', 443), 5)" 2>/dev/null; then
+            echo "::error::a participant has network access"; exit 1
+          fi
+          mkdir -p reports
+          alone "$python" -m tournament.bench live --bundle bundle --world "$WORLD" --participant "$PARTICIPANT" \
+            --arm "$ARM" --seed "$SEED" --life "$LIFE" --sitting "$SITTING" --out "reports/$WORLD-$PARTICIPANT-$ARM-$SEED.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: life-${{ matrix.one.world }}-${{ matrix.one.participant }}-${{ matrix.one.arm }}-${{ matrix.one.seed }}
+          path: reports/
+          if-no-files-found: error
+          retention-days: 7
+
+  judge:
+    needs: live
+    if: ${{ !cancelled() && needs.live.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            tournament
+            ops
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Read the packs
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: python ops/store.py get world-pack pack
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: life-*
+          path: reports
+      - name: Judge all lives
+        run: python -m tournament.bench judge --worlds pack --reports reports --out outcome.json | tee outcome.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: outcome
+          path: |
+            outcome.json
+            outcome.txt
+          if-no-files-found: error
+          retention-days: 90

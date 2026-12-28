@@ -22,6 +22,7 @@ class Learner(Base):
 
     def solve(self, world, clock):
         from tournament import lang3
+
         known = 0 if self.without or not self.memory else json.loads((self.memory / "m").read_text())
         table = {tuple(lang3.values(p, 12)): p for p in self.RIGHT[:known]}
         return {t.id: (table[t.terms], True) for t in world.tasks if t.terms in table}
