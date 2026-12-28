@@ -490,7 +490,7 @@ def fetch(path: Path) -> tuple[list[Row], list[Row]]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("work", choices=["run", "prepare", "live", "judge"])
+    parser.add_argument("work", choices=["run", "prepare", "live", "judge", "overlap"])
     parser.add_argument("--worlds", type=Path, help="folder with the packs; run, prepare and judge")
     parser.add_argument("--bundle", type=Path, help="folder with the bundles; prepare and live")
     parser.add_argument("--reports", type=Path, help="folder with the reports of all lives; judge")
@@ -520,6 +520,20 @@ def main() -> int:
         for one in made:
             print(line(one))
         return 0
+    if args.work == "overlap":
+        rows, made = {name: worlds(args.worlds, name) for name in WORLDS}, []
+        for path in sorted(args.reports.rglob("*.json")):
+            report = json.loads(path.read_text(encoding="utf-8"))
+            exams = judge(report, *rows[report["world"]])["exams"]
+            keys = ("world", "participant", "arm", "seed")
+            made.append(
+                {
+                    **{k: report[k] for k in keys},
+                    "exams": [solutions(e, r) for e, r in zip(exams, report["exams"], strict=True)],
+                }
+            )
+        args.out.write_text(json.dumps(made) + "\n", encoding="utf-8")
+        return 0
     if args.work == "live" and args.world != "devices":
         practice, exam = fetch(args.bundle / f"{args.world}.json")
     else:
@@ -545,6 +559,13 @@ def main() -> int:
     if report["failed"]:
         print(report["failed"])
     return 1 if report["failed"] and args.work == "run" else 0
+
+
+def solutions(judged: dict[str, Any], report: dict[str, Any]) -> dict[str, Any]:
+    """What was solved with which program, and the sure answers that were false."""
+    right = {name: report["answers"][name][0] for name in judged["solved"]}
+    false = [name for name, (_, sure) in report["answers"].items() if sure and name not in right]
+    return {"right": right, "false": false}
 
 
 def line(report: dict[str, Any]) -> str:

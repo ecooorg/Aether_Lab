@@ -1,0 +1,67 @@
+name: Tournament overlap
+run-name: overlap of ${{ inputs.label }}
+
+# Which exam sequences each life of a finished round solved, so that it can be counted what a combination of prototypes could
+# reach. Runs no participant; the lists go to the private store only.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: "Run id of the round"
+        required: true
+      label:
+        description: "Name of the round"
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: tournament-overlap
+  cancel-in-progress: false
+
+jobs:
+  overlap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            tournament
+            ops
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Read the packs
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: python ops/store.py get world-pack pack
+      - run: python -m pip install -q "numpy==2.3.5"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: life-*
+          path: reports
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - run: python -m tournament.bench overlap --worlds pack --reports reports --out overlap.json
+      - name: Keep the lists in the private store
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+          LABEL: ${{ inputs.label }}
+          RUN: ${{ inputs.run }}
+        run: |
+          set -euo pipefail
+          [[ "$LABEL" =~ ^[a-z0-9-]+$ && "$RUN" =~ ^[0-9]+$ ]]
+          for attempt in 1 2 3; do
+            python ops/store.py get tournament store
+            mkdir -p "store/$LABEL-$RUN"
+            cp overlap.json "store/$LABEL-$RUN/"
+            code=0; python ops/store.py put tournament store "tournament: overlap of $LABEL" || code=$?
+            if [ "$code" = 0 ]; then exit 0; fi
+            if [ "$code" != 3 ]; then exit "$code"; fi
+          done
+          exit 1
