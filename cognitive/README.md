@@ -11,7 +11,8 @@ This file is the package metadata README required by `cognitive/pyproject.toml`.
 ## Status
 
 ACE research is retired (Owner decision, 2026-12-25). The package code and its tests stay; its technical
-contracts are archived in `ecooorg/Aether-data` under `archive/superseded-docs/Aether_Lab/`.
+contracts are archived in `ecooorg/Aether-data` under `archive/superseded-docs/Aether_Lab/`, its contributing and security
+notes under `archive/documentation-cleanup/2026-12-28/Aether_Lab/`.
 
 ## Historical experiment reports
 

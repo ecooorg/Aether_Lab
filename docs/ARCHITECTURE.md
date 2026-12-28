@@ -1,34 +1,31 @@
-# Architecture
+# Architecture of Aether Lab
 
-## Why one shared lab
+The Lab is the world and the neutral judge. This document says what lives where and which part may see what. The contracts
+themselves are in ecooorg/Aether: [world](https://github.com/ecooorg/Aether/blob/main/docs/WORLD_SPECIFICATION.md),
+[comparison](https://github.com/ecooorg/Aether/blob/main/docs/EVALUATION_PROTOCOL.md),
+[agent and session](https://github.com/ecooorg/Aether/blob/main/docs/UNITED_AGENT_ARCHITECTURE.md).
 
-Two labs with different tasks and judges cannot compare architectures: in the C5.0 cycle Aether_Reverse evolves a TypeScript file and Aether_Genesis a one-line integer function, so only flow statistics are comparable. Here both projects solve the same tasks under the same evaluator.
+## Parts in use
+
+| Part | What it does | Started by |
+|---|---|---|
+| `world/` | Language 2, packs, checker, sessions and comparisons of the champion | `world-session.yml`, `world-compare.yml`; the champion is paused since 2026-12-28 |
+| [`tournament/`](../tournament/README.md) | Bench, language 3 and the prototypes that compete | `tournament.yml` |
+| `ops/store.py` | The only way to the private stores in `Aether-data`; refuses to overwrite a store that changed and stops at 500 MiB | the jobs above |
 
 ## Trust zones
 
-| Zone | Owns | Never does |
+| Zone | May | Never |
 |---|---|---|
-| Project (Reverse, Genesis) | its generator, its architecture, its promotion gates | write to the lab ledger directly |
-| Lab intake (`submission.py`) | contract validation, trust policy | execute code |
-| Lab execution (`isolation.py`, child) | run an allowed candidate with rlimits and no credentials | see the reference or the ledger |
-| Lab judge (`evaluate.py`, `benchmark.py`) | parent-side correctness against an independent reference, acceptance rule | trust the child's correctness claim |
-| Evidence (`evidence.py`) | append-only hash-chained `lab-evidence@1` | rewrite or delete records |
+| `prepare` and judging jobs | read the private packs with hidden terms | load code of an agent or prototype |
+| Job that runs an agent, challenger or prototype | see the shown terms, answers to its questions and verdicts on practice | hold a secret, reach the network, see a hidden term |
+| Storing job | write totals, boards and outcomes to `Aether-data` | run agent code |
 
-## Data flow
+Every claimed solution is run again by the Lab's own interpreter; a result sent by an agent is never trusted. The process border in
+the tournament keeps terms apart. It is no sandbox for hostile code: prototypes are written by the assistant and are trusted code.
 
-project → `lab-submission@1` (project, commit, task, source, generator kind, parent digest) → trust policy → AST policy → isolated run on hidden fixtures → parent verifies with the reference → isolated paired benchmark → acceptance rule → `lab-evidence@1` record (task digest, candidate digest, project commit, generator, evaluator version, verdict, reasons, novel) → back to the project as evidence.
+## Kept, not run
 
-## Generator kinds
-
-`model` (LLM-written), `deterministic_mutation`, `search` (enumerative or learned search, e.g. ACE), `reference` (lab-owned known solutions). The kind decides whether the lab may execute the candidate for a given project (`config/projects.json`).
-
-## Retired processes
-
-The research rounds and the ACE loop described here are retired (Owner decision, 2026-12-25): their workflows are archived in `ecooorg/Aether-data`; the code stays.
-
-## Known limits
-
-- Timing (0.7.0) is taken by the parent from outside two persistent processes: a trusted one that runs only the baseline (and the control) and the candidate one; the measured round-trip overhead is subtracted. A candidate process can only make itself look slower.
-- rlimits and a stripped environment are not containment for hostile code.
-- Hidden inputs are drawn from a seed equal to the evaluating workflow run id: unknown before evaluation, recorded afterwards so every verdict can be replayed. The repository is public, so input distributions are known; only the concrete cases are not.
-- Task families: `speed` (eight list tasks, beat a working baseline) and `solve` (six tasks that need state, memory or planning, judged on correctness). Neither family measures motivation, initiative or a self-model; those need probes the projects do not expose yet (L5b).
+`polygon/`, `ops/arena/`, `config/arena.json` and `cognitive/` are the retired research rounds, Arena and ACE. Their tests run in CI, nothing
+starts them. Their documents are in private `Aether-data` under `archive/`. The former exam of the twin copies is there under
+`archive/twin-stage-2026-12-26/`.

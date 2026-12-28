@@ -49,7 +49,6 @@ repeats and is open to every participant, so that ideas are compared and not the
 | `gain_first_half`, `gain_second_half` | Where in life the gain came |
 | `new_solutions` | Rows solved at the end that empty memory did not solve |
 | `ideas_over_habit` | Programs named as ideas that turn up in the closed rows and never in practice, minus the same count for programs from a letter statistic of these ideas |
-
 | `initiative` | Result with the participant's own choices of what to study minus the result when chance chooses |
 
 ## Participants

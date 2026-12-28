@@ -1,6 +1,7 @@
 # Self-Improvement System Specification
 
 **Class:** normative target architecture. **Applies to:** Aether Genesis and Aether Reverse.  
+**Place:** general rules for the original agents and for work by outside models. For the united agent Aether the documents of the [current program](https://github.com/ecooorg/Aether/blob/main/docs/INDEX.md) are more exact and count first (Owner decision, 2026-12-26).  
 **Implementation status:** this specification does not assert that every described component is implemented or enabled.
 
 ## 1. Purpose
@@ -66,6 +67,8 @@ Route by demonstrated task competence, not hard-coded brand ranking. MR0–MR3 d
 
 ## 8. Genesis and Reverse independence
 
+This section concerns the frozen originals of both agents. Their new halves, `champion/` and `challenger/`, are parts of one agent.
+
 The agents share vocabulary and evidence principles but MUST retain independent architectures, execution state, model adapters, queues, implementation choices and release decisions. A shared proposal/task ID does not imply shared state. One agent's implementation, benchmark or approval is not proof for the other. Cross-agent transfer requires target-specific adaptation and evaluation.
 
 ## 9. Immutable safety envelope
@@ -74,7 +77,7 @@ No evolving agent or model role may grant itself repository/deployment/release p
 
 ## 10. Implementation status discipline
 
-Label mechanisms **implemented and verified**, **implemented, not accepted**, **planned**, **experimental/shadow** or **blocked**. Never describe planned/experimental behavior as operational. Documentation alone does not complete a task. Current implementation/runtime status MUST be established from code, configuration, workflows, tests and exact-SHA execution evidence. A project-local root NEXT.md records actionable task order and task state, not runtime truth; Aether_DEVELOPMENT_ROADMAP.md records cross-project milestones, not project-local task completion. The shared SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md is the sole cross-project requirement-level status summary and MUST bind its snapshot to exact repository SHAs and observed verification runs. It is not a project-local capability ledger, runtime-status source or task queue. No project-local secondary capability/status ledger is maintained; implementation truth is established exclusively from current source, configuration, workflows, tests and exact-SHA evidence.
+Label mechanisms **implemented and verified**, **implemented, not accepted**, **planned**, **experimental/shadow** or **blocked**. Never describe planned/experimental behavior as operational. Documentation alone does not complete a task. Current implementation/runtime status MUST be established from code, configuration, workflows, tests and exact-SHA execution evidence. A project-local root NEXT.md records actionable task order and task state, not runtime truth; AETHER_DEVELOPMENT_ROADMAP.md records cross-project milestones, not project-local task completion. The shared SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md is the sole cross-project requirement-level status summary and MUST bind its snapshot to exact repository SHAs and observed verification runs. It is not a project-local capability ledger, runtime-status source or task queue. No project-local secondary capability/status ledger is maintained; implementation truth is established exclusively from current source, configuration, workflows, tests and exact-SHA evidence.
 
 ## 11. Adoption sequence
 

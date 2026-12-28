@@ -8,9 +8,11 @@ Operational evidence and collected run data live on `main` of private `ecooorg/A
 
 | Aether-data path | Contents | Writer / access |
 |---|---|---|
-| `lab/lab-ledger/` | Task contract, hash-chained evidence, status, reports, accepted candidates and signed checkpoints | Lab workflows through `ops/store.py get/change/put` |
-| `lab/ace-ledger/` | Current ACE learning state | ACE finalize workflow through `ops/store.py` |
-| `lab/ace-history/` | ACE change journal, diffs, snapshots and indexes | ACE finalize/history tooling |
+| `lab/world-pack/`, `lab/world-planted/`, `lab/world-boards/` | Packs with hidden terms, planted answers, full boards of sessions | `prepare`, judging and archive jobs through `ops/store.py` |
+| `lab/tournament/` | Outcomes of the rounds, life by life | `judge` of `tournament.yml` |
+| `lab/lab-ledger/` | Task contract, hash-chained evidence, status, reports, accepted candidates and signed checkpoints | Retired research rounds; read by the health check only |
+| `lab/ace-ledger/` | Current ACE learning state | Retired with ACE; kept as history |
+| `lab/ace-history/` | ACE change journal, diffs, snapshots and indexes | Retired with ACE; kept as history |
 | `artifacts/` | Archived workflow artifact objects and manifests | `data-archive.yml` |
 | `branches/` | Verified copies of retired non-disposable branches | `data-archive.yml` |
 | `slices/` | Daily compressed slices of cumulative run files | `data-archive.yml` |
@@ -22,13 +24,17 @@ Aether-data is a private data repository, not an execution host: application cod
 
 ## Local working copies
 
-Lab workflows materialize private stores into local paths such as `data/lab-ledger/`, `data/ace-ledger/` and `data/ace-history/` while a job runs. Those paths are working copies only; the permanent stores are `Aether-data/lab/<name>/`. The store adapter refuses to overwrite a store changed since it was fetched and fails closed if the projected Aether-data source payload exceeds 200 MiB.
+Lab workflows materialize private stores into local paths such as `data/lab-ledger/`, `data/ace-ledger/` and `data/ace-history/` while a job runs. Those paths are working copies only; the permanent stores are `Aether-data/lab/<name>/`. The store adapter refuses to overwrite a store changed since it was fetched and fails closed if the projected Aether-data source payload exceeds 500 MiB.
 
-The archive workflow has a separate 300 MiB source-tree guard for Aether-data. Reverse's source-size guard also measures Aether-data against its 300 MiB limit. These checks serve different workflows and must not be treated as interchangeable. Do not raise either limit or prune private data without the Owner's approval.
+The archive workflow and the size guards of Genesis and Reverse measure Aether-data against the same 500 MiB ceiling (Owner, 2026-12-22), each on its own. Do not raise it or prune private data without the Owner's approval.
 
 ## Public population and manifests
 
-`evolution/genesis/` contains the unpacked Genesis Stage B shadow population, its generation history and artifact metadata. The hourly archive workflow refreshes it from the newest Genesis population artifact. `data/MANIFEST.json` describes only the public Lab `data/` directory. A separate root `MANIFEST.json` in Aether-data describes the private repository.
+`evolution/genesis/` contains the unpacked Genesis Stage B shadow population, its generation history and artifact metadata. The archive workflow, started by hand since 2026-12-25, refreshes it from the newest Genesis population artifact; Stage B is off, so nothing new arrives. `data/MANIFEST.json` describes only the public Lab `data/` directory. A separate root `MANIFEST.json` in Aether-data describes the private repository.
+
+## Retired labs
+
+Evolution_Lab and Cognitive_Lab are archived read-only repositories on GitHub; their copies were removed from here on 2026-12-19 (Owner decision).
 
 ## Restore
 

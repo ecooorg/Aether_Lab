@@ -1,6 +1,6 @@
 # Self-Improvement Requirement-to-Implementation Traceability Matrix
 
-**Version:** 1.3.2. **Normative registry:** [SELF_IMPROVEMENT_REQUIREMENTS.json](SELF_IMPROVEMENT_REQUIREMENTS.json). Statuses are evidence-based snapshots, not promises.
+**Version:** 1.3.3. **Normative registry:** [SELF_IMPROVEMENT_REQUIREMENTS.json](SELF_IMPROVEMENT_REQUIREMENTS.json). Statuses are evidence-based snapshots, not promises. They describe the frozen originals (2026-12-23); for the united agent see the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md).
 
 Status codes: **D** documented only; **P** partial implementation; **N** not implemented; **A** archival only.
 
@@ -27,13 +27,13 @@ Status codes: **D** documented only; **P** partial implementation; **N** not imp
 ## Evidence anchors
 
 - **Genesis:** `src/aether_genesis/generation.py`, `src/aether_genesis/evolution.py`, `src/aether_genesis/patches.py`, `src/aether_genesis/manifests.py`, `src/aether_genesis/model_orchestration.py`, `src/aether_genesis/transfer_validation.py`, `src/aether_genesis/providers/gemini.py`, `scripts/propose_gemini_candidate.py`, `tests/test_self_improvement_docs.py`. MR routing, seven-role orchestration and receiver-validation components are partial; measured production profiles, complete transfer application/rollback and agent-level capability evaluation remain unqualified. Stage B remains NO-GO.
-- **Reverse:** `aether/core/evolution.py`, `aether/core/transfer_validation.py`, `aether/llm/gemini_client.py`, `config/model_profiles.json`, `aether/config/settings.yaml`, `AGENTS.md`, `docs/AETHER_GROUNDING_SPEC.md`, `docs/AETHER_TRACE_SPEC.md`, `tests/aether/test_docs_budget.py`, `tests/aether/test_workflow_safety.py`. Router, role adapters and receiver validation are partial; the model-profile registry is empty pending independent measurements, and complete transfer acceptance remains unverified. GROUND/TRACE/A2 and global live-evolution-disabled boundaries remain controlling.
+- **Reverse:** `aether/core/evolution.py`, `aether/core/transfer_validation.py`, `aether/llm/gemini_client.py`, `config/model_profiles.json`, `aether/config/settings.yaml`, `AGENTS.md`, `tests/aether/test_docs_budget.py`, `tests/aether/test_workflow_safety.py`. Router, role adapters and receiver validation are partial; the model-profile registry is empty pending independent measurements, and complete transfer acceptance remains unverified. GROUND/TRACE/A2 and global live-evolution-disabled boundaries remain controlling.
 - **Lab:** `polygon/submission.py`, `config/projects.json`, `polygon/isolation.py`, `polygon/evaluate.py`, `polygon/benchmark.py`, `polygon/evidence.py`. The Lab evaluates submissions; it does not measure complete agent capability or authorize promotion.
 - **Aether-data:** private archival mirror governed by `AGENTS.md`; no runtime, router, evaluator or promotion authority.
 
 ## Evidence snapshot
 
-Historical exact-SHA evidence from 2026-12-23; current status is maintained in Aether's `AETHER_EXECUTION_REGISTER.md`. Aether `65d5be10fa2fb3e194046da7af6d65a677081f7d` (sync `51283220589`, attempt 2); Genesis `059d57023387262f2e1114900fde85dbd2c69988` (CI `51283027123`, size guard `51283027099`); Reverse `7859f0c9057229b77f21a699bb33d4ada31aef7d` (Capabilities `51282923472`, Structure `51282923545`, Supply chain `51282923477`, size guard `51282923475`); Lab `c4343042c33f2e1f8eb6a0b44739a407a85a54f2` (CI `51283050383`, Python and ACE); Aether-data `8d9ec97c93e1ca90bbd23463ca0099e4c536ee60` (private tree/archive/mirror checks through Aether sync; no CI by policy).
+Historical exact-SHA evidence from 2026-12-23; the state of the current program is in `AETHER_EXECUTION_REGISTER.md` of ecooorg/Aether. Aether `65d5be10fa2fb3e194046da7af6d65a677081f7d` (sync `51283220589`, attempt 2); Genesis `059d57023387262f2e1114900fde85dbd2c69988` (CI `51283027123`, size guard `51283027099`); Reverse `7859f0c9057229b77f21a699bb33d4ada31aef7d` (Capabilities `51282923472`, Structure `51282923545`, Supply chain `51282923477`, size guard `51282923475`); Lab `c4343042c33f2e1f8eb6a0b44739a407a85a54f2` (CI `51283050383`, Python and ACE); Aether-data `8d9ec97c93e1ca90bbd23463ca0099e4c536ee60` (private tree/archive/mirror checks through Aether sync; no CI by policy).
 
 ## Acceptance gate
 

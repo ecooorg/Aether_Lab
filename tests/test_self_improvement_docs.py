@@ -82,14 +82,16 @@ def test_the_retired_twin_stage_cannot_be_restarted_from_here():
     workflows = ROOT / ".github" / "workflows"
     assert not list(workflows.glob("siie-*")) and not list(workflows.glob("twin-*"))
     assert not (workflows / "arena.yml").exists()
-    arena = (ROOT / "docs" / "ARENA.md").read_text(encoding="utf-8")
-    assert "archive/twin-stage-2026-12-26/" in arena and "world-compare.yml" in arena
+    architecture = (ROOT / "docs" / "ARCHITECTURE.md").read_text(encoding="utf-8")
+    assert "archive/twin-stage-2026-12-26/" in architecture and "world-compare.yml" in architecture
+    for retired in ("ARENA.md", "STRATEGIC_EVOLUTION_INJECTIONS.md"):
+        assert not (ROOT / "docs" / retired).exists()
 
 
 def test_lab_has_one_execution_queue_with_only_the_strategy() -> None:
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     next_doc = (ROOT / "NEXT.md").read_text(encoding="utf-8")
-    arena = (ROOT / "docs" / "ARENA.md").read_text(encoding="utf-8")
+    architecture = (ROOT / "docs" / "ARCHITECTURE.md").read_text(encoding="utf-8")
     ace_readme = (ROOT / "cognitive" / "README.md").read_text(encoding="utf-8")
     assert not (ROOT / "docs" / "PLAN.md").exists()
     assert not (ROOT / "docs" / "CONTINUITY.md").exists()
@@ -98,7 +100,7 @@ def test_lab_has_one_execution_queue_with_only_the_strategy() -> None:
     assert "the sole local execution queue" in agents
     assert "The ordered plan is `docs/PLAN.md`" not in agents
     assert "WORLD-07" in next_doc and "Package L6" not in next_doc
-    assert "Nothing here starts\nthem again." in arena
+    assert "Their tests run in CI, nothing\nstarts them." in architecture
     assert "ACE research is retired" in ace_readme
 
 def test_release_notes_are_not_active_documents() -> None:

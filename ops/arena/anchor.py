@@ -1,4 +1,6 @@
-"""Hidden anchor for the cross-arena (docs/ARENA.md). Tasks are generated from a seed only the Lab process knows.
+"""Hidden anchor for the cross-arena (retired; its document is in the private archive).
+
+Tasks are generated from a seed only the Lab process knows.
 
 Phase 0 seed: HMAC-SHA256(ECOOORG_DATA_TOKEN, "arena-anchor-v1"). Replace by a dedicated ARENA_ANCHOR_SEED later.
 Reverse task family: a synthetic attempt archive with hidden per-pair success rates; the twin's outcome predictor is

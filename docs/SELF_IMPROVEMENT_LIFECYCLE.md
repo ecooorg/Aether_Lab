@@ -46,9 +46,9 @@ Missing authorization, unknown policy, digest mismatch, missing evaluator, inval
 
 Retain task/hypothesis IDs; exact repository/revision; parent/candidate digests; model/provider/role provenance; prompt/tool policy versions; tests, suite and evaluator versions; seeds, budgets, environment/configuration; all outcomes/retries; Critic/evaluation/capability reports; rollback; knowledge references. The manifest must let an independent reviewer determine what ran and reproduce it where possible.
 
-## 7. Strategic injections and repository gates
+## 7. Outside mechanisms and repository gates
 
-A Strategic Evolution Injection enters at Intake. Its schema, target selection and bounded processing remain owned by STRATEGIC_EVOLUTION_INJECTIONS.md; it does not bypass stages. Genesis and Reverse process it independently. Generated patches remain inert unless a separate gate authorizes execution. This lifecycle never overrides Genesis P0–P6/Stage A/Stage B/Aether_Lab gates or Reverse GROUND/TRACE/A2/test-evolution/protected-path/release controls.
+The intake of strategic injection packages is retired; an outside mechanism enters as a challenger or as a prototype of the tournament and is marked as outside work. Generated patches remain inert unless a separate gate authorizes execution. This lifecycle never overrides Genesis P0–P6/Stage A/Stage B/Aether_Lab gates or Reverse GROUND/TRACE/A2/test-evolution/protected-path/release controls.
 
 ## 8. Canonical outcome classification
 
