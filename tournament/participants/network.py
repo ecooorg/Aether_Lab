@@ -75,6 +75,9 @@ class Participant(Worker):
         out = np.exp(out - out.max(2, keepdims=True))
         return out / out.sum(2, keepdims=True)
 
+    def seen(self, sight: np.ndarray) -> np.ndarray:
+        return sight
+
     def train(self, programs, values, seconds: float, clock) -> None:
         keep = np.abs(values).max(1) < 2**50
         programs, values = [p for p, k in zip(programs, keep, strict=True) if k], values[keep]
@@ -82,7 +85,7 @@ class Participant(Worker):
             return
         counts = np.stack([Weights.counts([p])[:, :OPS] for p in programs]).astype(np.float32)
         counts[:, -1] = 0
-        sight, end = look(values), clock.used + seconds
+        sight, end = self.seen(look(values)), clock.used + seconds
         while clock.used < end:
             pick = self.numbers.integers(0, len(programs), 128)
             x, c = sight[pick], counts[pick]

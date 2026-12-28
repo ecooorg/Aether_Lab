@@ -65,6 +65,13 @@ repeats and is open to every participant, so that ideas are compared and not the
 | `experimenter` | T8 Experimenter in a world of devices | Catalogue of parts met before |
 | `analogy` | T9 Analogy | Replacements that turned one right program into another |
 | `team` | C1 `laws`, `repair` and `archive` on one shared memory | What its members accumulate, from the finds of all |
+| `library` | S1 A library written by experience | Up to 1.2 million programs drawn from the habits of right ones |
+| `neighbours` | S2 Experience that resembles | Right programs with what their sequences look like |
+| `descent` | S3 Descent to the simpler, in two steps | Programs that leave simple remainders |
+| `lists` | S4 The language with lists (`lists.c`) | Right programs and their habits |
+| `networks` | S5 Three small networks that learned differently | Three networks |
+| `rewrite` | S6 A model of which change fits which sequence | Changes between right programs, the model |
+| `double` | S7 `repair` with a shorter and a quicker second solution | As `repair`, with second solutions |
 | `chance` | Control | Only its trust in answers |
 
 Each module names its main mechanism, its early sign of failure and where it is simpler than the idea it stands for. `common.py`
@@ -125,6 +132,25 @@ first quarter of a life.
 `team` full, both worlds, three seeds, twice: `trial-long-life` lives three times as long (2,700 s) with the same exam, `trial-long-exam`
 lives 900 s and has four times as long for an exam (240 s). It decides no place in the tournament. If more life helps by less than a tenth, longer
 lives are not the way for round 2; if a longer exam helps by more, the search during an exam is the bottleneck and guidance for it comes first.
+
+First answer (run 52332058585): four times the exam gives 97.3 instead of 96.7 on `sequences` and 342.7 instead of 334.7 on `blocks`. Time in an exam is
+not what is missing.
+
+## The second queue (fixed on 2026-12-28 before its first full life)
+
+Seven prototypes, S1 to S7. S1 to S3 answer the diagnosis: what a prototype can reach was the same table of shortest programs for all.
+S4 to S7 take up what QSynt (Gauthier and Urban, arXiv 2301.11479 and AITP 2024) reports to have helped; only ideas, none of its programs.
+A society of several agents was not built: three lives of `team` together find 123 rows of `sequences`, one alone 120. A market was not built either:
+`team` already gives time by yield.
+
+1. Each lives full and `without`, in `sequences` and `blocks`, three seeds, 900 s, exam 60 s: 84 lives.
+2. **Stays in** by rule 2 of round 1: in at least one world, for all three seeds, memory helps, full is above `without`, at most one sure answer
+   in three is false.
+3. **Joins the team** when it stays in and finds, claimed or not, on average at least three rows of either exam that no life of
+   `team` in `combination-1` found. The larger team then has to beat 96.7 and 334.7.
+4. A mistake in the code is handled by rule 5 of round 1.
+
+Before these rules, on held-out practice rows, one life of 200 s: `library` 77 right, without 67; `neighbours` 45, without 54.
 
 ## Running it
 

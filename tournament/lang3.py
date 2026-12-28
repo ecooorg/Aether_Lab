@@ -18,6 +18,8 @@ import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
+from . import lists
+
 LETTERS = "ABCKLDEFGHIJNM"
 ARITY = dict(zip(LETTERS, (0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 3, 3, 5, 2), strict=True))
 CODE = {letter: k for k, letter in enumerate(LETTERS)}
@@ -53,9 +55,15 @@ def library() -> ctypes.CDLL:
     return lib
 
 
+def _with_lists(text: str) -> bool:
+    return "O" in text or "P" in text
+
+
 def valid(text: str) -> bool:
     if not isinstance(text, str) or not 0 < len(text) <= MOST_LETTERS:
         return False
+    if _with_lists(text):
+        return lists.valid(text)
     height = 0
     for letter in text:
         if letter not in ARITY or height < ARITY[letter]:
@@ -72,6 +80,8 @@ def values(text: str, count: int, per_term: int = PER_TERM) -> list[int | None]:
     """The first terms; None where the program fails (too long, too big, division by zero)."""
     if not valid(text):
         raise ValueError("not a program")
+    if _with_lists(text):
+        return [None if v == FAILED else v for v in lists.values(text, count, per_term)]
     out = (I64 * count)()
     library().run3(_code(text), len(text), count, per_term, out)
     return [None if v == FAILED else v for v in out]
@@ -79,7 +89,7 @@ def values(text: str, count: int, per_term: int = PER_TERM) -> list[int | None]:
 
 def at(text: str, places: Sequence[tuple[int, int]], fuel: int = 2_000) -> list[int | None]:
     """The program as a function of two values, at any places."""
-    if not valid(text):
+    if not valid(text) or _with_lists(text):
         raise ValueError("not a program")
     x, y = ((I64 * len(places))(*column) for column in zip(*places, strict=True))
     out = (I64 * len(places))()
@@ -91,6 +101,9 @@ def agrees(text: str, terms: Sequence[int], per_term: int = PER_TERM) -> int:
     """How many first terms the program gives without a mistake."""
     if not valid(text):
         return 0
+    if _with_lists(text):
+        made = lists.values(text, len(terms), per_term)
+        return next((k for k, (a, b) in enumerate(zip(made, terms, strict=True)) if a != b), len(terms))
     return library().prefix3(_code(text), len(text), (I64 * len(terms))(*terms), len(terms), per_term, (I64 * 1)())
 
 

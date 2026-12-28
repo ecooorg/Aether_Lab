@@ -181,7 +181,7 @@ def test_the_bundle_for_lives_lacks_what_the_exam_hides(tmp_path):
     assert practice == PRACTICE and all(len(r.terms) == 15 for r in exam)
 
 
-@pytest.mark.parametrize("name", ["chance", "language", "analogy", "archive", "play", "network"])
+@pytest.mark.parametrize("name", ["chance", "language", "analogy", "archive", "play", "network", "lists", "networks"])
 def test_prototypes_live_and_remember(name):
     practice = [Row(f"p{k}-{c}", "f", tuple(n * k + c for n in range(24))) for k in range(1, 9) for c in range(6)]
     report = bench.whole(f"tournament.participants.{name}", practice, EXAM, seed=1, life=14, sitting=3)
@@ -237,3 +237,61 @@ def test_an_exam_of_its_own_uses_sequences_it_does_not_practise():
     made = Participant(None, 1)
     part, aside = made.set_aside(Seen())
     assert len(aside) == 12 and not {t.id for t in aside} & {t.id for t in part.tasks}
+
+
+@pytest.mark.parametrize("name", ["library", "neighbours", "descent", "rewrite", "double"])
+def test_second_queue_lives(name):
+    practice = [Row(f"p{k}-{c}", "f", tuple(n * k + c for n in range(24))) for k in range(1, 12) for c in range(12)]
+    place = f"tournament.participants.{name}"
+    report = bench.whole(place, practice, EXAM, seed=1, life=40, sitting=10)
+    assert report["failed"] is None, report["failed"]
+    assert sum(p["right"] for p in report["parts"]) > 15
+
+
+def test_lists_mean_the_same_in_both_interpreters():
+    from tournament import lists
+
+    rng, seen, longer = random.Random(8), 0, 0
+
+    def program(size, live):
+        if size <= 1:
+            return rng.choice("KKBCAL" if live else "KKBCA")
+        name = rng.choice([c for c in "DEFGHOOPPIJJNM" if lists.ARITY[c] < size])
+        cuts = [1] * lists.ARITY[name]
+        for _ in range(size - 1 - len(cuts)):
+            cuts[rng.randrange(len(cuts))] += 1
+        inner = {"J": [1, live, live], "N": [1, 1, live, live, live], "M": [0, live]}.get(name, [live] * len(cuts))
+        return "".join(program(n, w) for n, w in zip(cuts, inner, strict=True)) + name
+
+    for _ in range(1500):
+        text = program(rng.randrange(2, 16), 0)
+        slow = []
+        for n in range(6):
+            try:
+                slow.append(reference3.with_lists(reference3.tree(text), (n,), (0,), [3000])[0])
+            except (reference3.Stop, RecursionError):
+                slow.append(None)
+        if None in slow:
+            continue
+        assert lang3.valid(text) and lang3.values(text, 6, 3000) == slow, text
+        seen += 1
+        longer += "O" in text and "P" in text
+        assert (
+            lang3.agrees(text, slow) == 6 and lang3.agrees(text, [*slow[:3], slow[3] + 1]) == 3 or not lists.valid(text)
+        )
+    assert seen > 500 and longer > 50
+
+
+def test_remainders_give_the_sequence_back():
+    from tournament.participants.descent import remainders
+
+    rows = np.array([[k * k + 3 * k + 2 for k in range(12)], [6 * k for k in range(1, 13)]], np.int64)
+    parts = np.array([[k + 1 for k in range(12)], [k + 2 for k in range(12)], [k * k for k in range(12)]], np.int64)
+    left, fine = remainders(rows, parts)
+    back = [lambda p, q: p + q, lambda p, q: p - q, lambda p, q: p * q, lambda p, q: q // p, lambda p, q: q - p]
+    assert fine[0, 0, 2] and left[0, 0, 2].tolist() == parts[1].tolist() and not fine[0, 2, 3]
+    for r in range(2):
+        for p in range(3):
+            for kind in range(5):
+                if fine[r, p, kind]:
+                    assert (back[kind](parts[p], left[r, p, kind]) == rows[r]).all(), (r, p, kind)

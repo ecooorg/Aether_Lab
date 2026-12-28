@@ -90,6 +90,7 @@ class Worker(Base):
 
     def __init__(self, memory: Path | None, seed: int, without: bool = False, choice: str = "own") -> None:
         super().__init__(memory, seed, without, choice)
+        self.off = without  # the arm as asked for; ``without`` may be put to another use by a participant
         self.stored = json.loads(gzip.decompress((memory / self.FILE).read_bytes())) if memory else {}
         self.right: dict[str, int] = self.stored.get("right", {})  # program -> sequences it was right for
         self.belief: dict[str, list[int]] = self.stored.get("belief", {})
@@ -120,7 +121,7 @@ class Worker(Base):
         far to trust an answer to a sequence seen for the first time."""
         with tempfile.TemporaryDirectory() as folder:
             self.save(Path(folder))
-            twin = type(self)(Path(folder), self.seed, self.without, self.choice)
+            twin = type(self)(Path(folder), self.seed, self.off, self.choice)
             aside = Aside(world, tasks)
             twin.solve(aside, Part(clock, seconds))
         for name, program, bucket in twin.marked:
@@ -242,13 +243,16 @@ class Worker(Base):
         tasks, hits, number = Tasks([t.terms for t in world.tasks]), [], 0
         self.exam = True
         self.begin(world, clock)
-        known = Table([*self.right, *self.others()])  # every program at hand is held against every sequence first
-        found = known.look(rows_of(world.tasks))
-        hits += [(k, known.text(e), -1, 0) for k, row in enumerate(found) for e in row if e >= 0]
+        hits += self.recall(rows_of(world.tasks))
         while clock.left > max(1.5, clock.seconds * 0.08) and len(hits) < 400_000:
             hits += self.round(world, tasks, number, clock)
             number += 1
         return self.sheet(world, world.tasks, hits)
+
+    def recall(self, rows: np.ndarray) -> list[tuple]:
+        """Every program at hand is held against every sequence first."""
+        known = Table([*self.right, *self.others()])
+        return [(k, known.text(e), -1, 0) for k, row in enumerate(known.look(rows)) for e in row if e >= 0]
 
     # ---- memory ------------------------------------------------------------------------------------------------------
     def keep(self) -> dict:
