@@ -235,7 +235,8 @@ def _child(
             made.live(world, clock)
             used = clock.used
             made.save(Path(out))
-            pipe.send(("done", used, [str(idea) for idea in made.ideas()][:MOST_IDEAS]))
+            note = made.note() if hasattr(made, "note") else {}
+            pipe.send(("done", used, [str(idea) for idea in made.ideas()][:MOST_IDEAS], note))
         else:
             foreseen = foresee(made, tasks)  # said before any sequence is tried
             answers = made.solve(world, clock)
@@ -276,8 +277,14 @@ def run(
     child.join()
     if message[0] == "failed":
         return desk, {"failed": message[1]}
-    foreseen = message[3] if len(message) > 3 else {}
-    return desk, {"used": message[1], "made": message[2], "over": message[1] > seconds * 1.05, "foreseen": foreseen}
+    extra = message[3] if len(message) > 3 else {}
+    return desk, {
+        "used": message[1],
+        "made": message[2],
+        "over": message[1] > seconds * 1.05,
+        "foreseen": extra if exam else {},
+        "note": {} if exam else extra,
+    }
 
 
 # ---- marks -----------------------------------------------------------------------------------------------------------
@@ -391,6 +398,9 @@ def life(
     sitting: float,
     arm: str = "full",
     say: Callable[[str], None] = lambda text: None,
+    start: Path | None = None,
+    keep: Path | None = None,
+    link: int = 0,
 ) -> dict[str, Any]:
     """One life with its exams. The answers stay unmarked, so the exam rows may lack what the exam hides."""
     slowness = calibrate()
@@ -431,14 +441,16 @@ def life(
         )
         say(f"exam {part}: {len(end['made']) if isinstance(end['made'], dict) else 0} answers, {end['used']:.0f} s")
 
+    # a link of a relay goes on from the memory of the link before it, with other chances than that one had
+    turn = f":{link}" if link else ""
     try:
-        sit(None, 0)
-        memory, tried = None, set()
+        sit(start, 0)
+        memory, tried = start, set()
         for part in range(1, PARTS + 1):
             if report["failed"]:
                 break
             order = [row for row in practice if row.id not in tried]
-            random.Random(f"order:{seed}:{part}").shuffle(order)
+            random.Random(f"order:{seed}:{part}{turn}").shuffle(order)
             out = work / f"memory-{part}"
             out.mkdir()
             desk, end = run(
@@ -448,7 +460,7 @@ def life(
                 memory=memory,
                 out=out,
                 seconds=life / PARTS,
-                seed=1000 * seed + part,
+                seed=1000 * seed + part + 1_000_000 * link,
                 **settings,
             )
             size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
@@ -466,6 +478,7 @@ def life(
                     "used": round(end["used"], 1),
                     "over": end["over"],
                     "refused": desk.refused,
+                    **({"note": end["note"]} if end["note"] else {}),
                 }
             )
 
@@ -474,6 +487,8 @@ def life(
             )
             memory = out
             sit(memory, part)
+        if keep is not None and memory is not None and not report["failed"]:
+            shutil.copytree(memory, keep, dirs_exist_ok=True)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     return report
@@ -554,6 +569,9 @@ def main() -> int:
     parser.add_argument("--sitting", type=float, default=60)
     parser.add_argument("--arm", choices=sorted(ARMS), default="full")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--start", type=Path, help="memory a life starts from; live in a relay")
+    parser.add_argument("--keep", type=Path, help="where the memory of a life is left; live in a relay")
+    parser.add_argument("--link", type=int, default=0, help="place of a life in a relay, from 1")
     args = parser.parse_args()
     os.environ.update(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
     if args.work == "prepare":
@@ -604,6 +622,9 @@ def main() -> int:
             sitting=args.sitting,
             arm=args.arm,
             say=lambda text: print(text, flush=True),
+            start=args.start,
+            keep=args.keep,
+            link=args.link,
         ),
     }
     if args.work == "run":

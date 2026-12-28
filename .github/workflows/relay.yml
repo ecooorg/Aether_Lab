@@ -1,0 +1,218 @@
+name: Relay
+run-name: relay ${{ inputs.label }} link ${{ inputs.link }}
+
+# The tournament lives of one link of a relay. Every life starts from the memory its twin left in the link before and
+# leaves its own for the next; the last job starts that next link, with nobody asking. It ends by itself after `links`
+# links or at `until`, stops when a life fails, and the Owner stops it with a file tournament/relay.stop on main.
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Name of this round"
+        required: true
+      lives:
+        description: 'JSON list of {"world", "participant", "arm", "seed"}; at most 256'
+        required: true
+      life:
+        description: "Seconds of a life"
+        default: "900"
+      sitting:
+        description: "Seconds of an exam"
+        default: "60"
+      link:
+        description: "Number of this link, from 1"
+        default: "1"
+      links:
+        description: "Links in all, at most 24"
+        default: "24"
+      from_run:
+        description: "Run of the link before; empty for the first"
+        default: ""
+      until:
+        description: "No link starts after this time, seconds since 1970"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relay-${{ inputs.label }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            tournament
+            ops
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Read the packs
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: python ops/store.py get world-pack pack
+      - run: python -m tournament.bench prepare --worlds pack --bundle bundle
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: bundle
+          path: bundle/
+          if-no-files-found: error
+          retention-days: 1
+
+  live:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        one: ${{ fromJSON(inputs.lives) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: tournament
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q "numpy==2.3.5"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: bundle
+          path: bundle
+      - name: Memory of the link before
+        if: ${{ inputs.from_run != '' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: memory-${{ matrix.one.world }}-${{ matrix.one.participant }}-${{ matrix.one.arm }}-${{ matrix.one.seed }}
+          path: start
+          run-id: ${{ inputs.from_run }}
+          github-token: ${{ github.token }}
+      - name: One life without network and without the environment of the job
+        env:
+          WORLD: ${{ matrix.one.world }}
+          PARTICIPANT: ${{ matrix.one.participant }}
+          ARM: ${{ matrix.one.arm }}
+          SEED: ${{ matrix.one.seed }}
+          LIFE: ${{ inputs.life }}
+          SITTING: ${{ inputs.sitting }}
+          LINK: ${{ inputs.link }}
+        run: |
+          set -euo pipefail
+          [[ "$WORLD$PARTICIPANT$ARM$SEED" =~ ^[a-z0-9]+$ && "$LIFE$SITTING$LINK" =~ ^[0-9]+$ ]]
+          start=(); if [ -d start ]; then start=(--start start); fi
+          python=$(command -v python)
+          alone() { sudo unshare --net -- sudo -u "$USER" env -i PATH=/usr/bin:/bin HOME=/tmp PYTHONDONTWRITEBYTECODE=1 "$@"; }
+          if alone "$python" -c "import socket; socket.create_connection(('1.1.1.1', 443), 5)" 2>/dev/null; then
+            echo "::error::a participant has network access"; exit 1
+          fi
+          mkdir -p reports
+          alone "$python" -m tournament.bench live --bundle bundle --world "$WORLD" --participant "$PARTICIPANT" \
+            --arm "$ARM" --seed "$SEED" --life "$LIFE" --sitting "$SITTING" --out "reports/$WORLD-$PARTICIPANT-$ARM-$SEED.json" \
+            --link "$LINK" --keep kept "${start[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: life-${{ matrix.one.world }}-${{ matrix.one.participant }}-${{ matrix.one.arm }}-${{ matrix.one.seed }}
+          path: reports/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: memory-${{ matrix.one.world }}-${{ matrix.one.participant }}-${{ matrix.one.arm }}-${{ matrix.one.seed }}
+          path: kept/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: A life that failed is shown as failed  # its report is kept above and judged all the same
+        run: python -c "import json, pathlib; raise SystemExit(json.loads(next(pathlib.Path('reports').glob('*.json')).read_text())['failed'])"
+
+  judge:
+    needs: live
+    if: ${{ !cancelled() && needs.live.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            tournament
+            ops
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Read the packs
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+        run: python ops/store.py get world-pack pack
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: life-*
+          path: reports
+      - name: Judge all lives
+        run: python -m tournament.bench judge --worlds pack --reports reports --out outcome.json | tee outcome.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: outcome
+          path: |
+            outcome.json
+            outcome.txt
+          if-no-files-found: error
+          retention-days: 90
+      - name: Keep the outcome in the private store
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+          LABEL: ${{ inputs.label }}
+          LINK: ${{ inputs.link }}
+        run: |
+          set -euo pipefail
+          [[ "$LABEL" =~ ^[a-z0-9-]+$ && "$LINK" =~ ^[0-9]+$ ]]
+          for attempt in 1 2 3; do
+            python ops/store.py get tournament store
+            folder="store/relay-$LABEL-link$LINK-$GITHUB_RUN_ID"
+            mkdir -p "$folder"
+            cp outcome.json outcome.txt "$folder/"
+            code=0; python ops/store.py put tournament store "relay: link $LINK of $LABEL" || code=$?
+            if [ "$code" = 0 ]; then exit 0; fi
+            if [ "$code" != 3 ]; then exit "$code"; fi
+          done
+          exit 1
+
+  next:
+    needs: [live, judge]
+    if: ${{ !cancelled() && needs.live.result == 'success' && needs.judge.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Start the next link, unless this was the last or the Owner said stop
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABEL: ${{ inputs.label }}
+          LIVES: ${{ inputs.lives }}
+          LIFE: ${{ inputs.life }}
+          SITTING: ${{ inputs.sitting }}
+          LINK: ${{ inputs.link }}
+          LINKS: ${{ inputs.links }}
+          UNTIL: ${{ inputs.until }}
+        run: |
+          set -euo pipefail
+          [[ "$LINK$LINKS$UNTIL$LIFE$SITTING" =~ ^[0-9]+$ ]]
+          if [ "$LINKS" -gt 24 ] || [ "$LINK" -ge "$LINKS" ]; then echo "last link"; exit 0; fi
+          if [ "$(date +%s)" -ge "$UNTIL" ]; then echo "time is up"; exit 0; fi
+          if gh api "repos/$GITHUB_REPOSITORY/contents/tournament/relay.stop?ref=main" >/dev/null 2>&1; then
+            echo "stopped by the Owner"; exit 0
+          fi
+          gh workflow run relay.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f label="$LABEL" -f lives="$LIVES" -f life="$LIFE" -f sitting="$SITTING" \
+            -f link="$((LINK + 1))" -f links="$LINKS" -f from_run="$GITHUB_RUN_ID" -f until="$UNTIL"

@@ -191,6 +191,20 @@ against 104 for `library` in the same run, `blocks` 430 against 453). `chooser`:
 chance, above for all three seeds; `sequences` 104 against 101, not above for every seed. `trial-long-library`: three times the life
 gives 104 and 488 instead of 100 and 467: the rise slows down there.
 
+P5 `seeker` in a relay (the third part of the goal; asked for by the Owner and fixed on 2026-12-28 before its first link): `chooser`
+that sets itself a goal (a group of sequences and a number to solve), holds to it and ends it as reached or given up. One start, and
+the lives go on by themselves (`relay.yml`): each link is a life of 2400 s from the memory of the link before, at most 24 links within
+a day. Twelve lives: both worlds, three seeds, own goals and, beside them, the same goals on groups drawn by chance. The exam of a
+link is the last one of its life. Read after the last link (if fewer than 20 ran, by quarters instead of six links):
+
+1. **It goes on by itself** when 20 links or more ran with nothing done from outside.
+2. **It still finds new things late** when, with own goals, the mean exam of the last six links is at least 3 in a hundred above that
+   of links 7 to 12 for all three seeds of a world. The library holds at most 1.2 million programs, which may end its growth.
+3. **Its own goals count** only when the mean of the last six links is above that of goals by chance for all three seeds in at least
+   one world and not below it on average in the other.
+
+Goals set, reached and given up are told in the report of every part. The Owner stops a relay with a file `tournament/relay.stop`.
+
 ## The second queue and the line beside it: outcome
 
 Run 52345482458, 84 lives, none failed; mean of three seeds, right answers of `sequences` and `blocks`. Stay in: `library` (100.3 and

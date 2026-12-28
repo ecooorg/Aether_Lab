@@ -241,7 +241,7 @@ def test_an_exam_of_its_own_uses_sequences_it_does_not_practise():
 
 @pytest.mark.parametrize("arm", ["full", "without", "chance"])
 @pytest.mark.parametrize(
-    "name", ["library", "neighbours", "descent", "rewrite", "double", "compose", "breeding", "chooser"]
+    "name", ["library", "neighbours", "descent", "rewrite", "double", "compose", "breeding", "chooser", "seeker"]
 )
 def test_second_queue_lives_in_either_arm(name, arm):
     practice = [Row(f"p{k}-{c}", "f", tuple(n * k + c for n in range(24))) for k in range(1, 12) for c in range(12)]
@@ -335,3 +335,26 @@ def test_a_participant_that_forecasts_is_marked_for_it():
     assert report["failed"] is None, report["failed"]
     assert all(0 <= e["knows"]["simplicity"] <= 1 for e in report["exams"] if e["knows"]["forecast"] is not None)
     assert all("foreseen" not in e for e in report["exams"])
+
+
+def test_a_life_goes_on_from_the_memory_of_the_one_before(tmp_path):
+    first = life("Learner", keep=tmp_path / "kept")
+    second = life("Learner", start=tmp_path / "kept", keep=tmp_path / "again", link=2)
+    assert first["failed"] is None and second["failed"] is None
+    assert second["exams"][0]["right"] == first["exams"][-1]["right"] > 0
+
+
+def test_goals_are_set_and_ended_and_stay_in_memory(tmp_path):
+    rng = random.Random(5)  # half of the sequences have no program, so that something stays to set goals on
+    practice = [Row(f"p{k:03}", "f", tuple(n + k for n in range(20))) for k in range(150)]
+    practice += [Row(f"q{k:03}", "f", tuple(rng.randrange(1000) for _ in range(20))) for k in range(250)]
+    first = bench.life(
+        "tests.small_participants:Seeker", practice, EXAM, seed=1, life=16, sitting=3, keep=tmp_path / "kept"
+    )
+    assert first["failed"] is None
+    note = first["parts"][-1]["note"]
+    assert note["set"] >= 1 and note["set"] >= note["reached"] + note["dropped"]
+    again = bench.life(
+        "tests.small_participants:Seeker", practice, EXAM, seed=1, life=16, sitting=3, start=tmp_path / "kept", link=2
+    )
+    assert again["failed"] is None and again["parts"][0]["note"]["set"] >= note["set"]
