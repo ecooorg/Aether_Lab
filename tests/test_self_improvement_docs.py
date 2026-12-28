@@ -8,22 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 
 
-def test_self_improvement_mirror_is_complete_and_traceable() -> None:
-    registry = json.loads((DOCS / "SELF_IMPROVEMENT_REQUIREMENTS.json").read_text(encoding="utf-8"))
-    requirements = registry["requirements"]
-    ids = [item["id"] for item in requirements]
-    assert len(ids) == 17
-    assert len(ids) == len(set(ids))
-    for item in requirements:
-        assert item["status"] == "normative"
-        expected_scope = (
-            ["genesis", "reverse"]
-            if item["id"] != "SIS-017"
-            else ["genesis", "reverse", "lab", "aether-data"]
-        )
-        assert item["applies_to"] == expected_scope
-        assert (ROOT / item["source"]).is_file()
-
+def test_the_mirror_is_complete() -> None:
     manifest = json.loads((DOCS / "SELF_IMPROVEMENT_SYNC.json").read_text(encoding="utf-8"))
     assert manifest["repositories"] == [
         "ecooorg/Aether_Genesis",
@@ -39,10 +24,6 @@ def test_self_improvement_mirror_is_complete_and_traceable() -> None:
     assert manifest["ai_only_contract"] == lock["ai_only_contract"]
     for relative, digest in lock["files"].items():
         assert hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() == digest, relative
-
-    matrix = (DOCS / "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
-    assert all(f"SIS-{number:03d}" in matrix for number in range(1, 18))
-    assert all(name in matrix for name in ("Genesis", "Reverse", "Lab", "Aether-data"))
 
     index = (DOCS / "INDEX.md").read_text(encoding="utf-8")
     for path in manifest["shared_files"]:
@@ -106,3 +87,12 @@ def test_lab_has_one_execution_queue_with_only_the_strategy() -> None:
 def test_release_notes_are_not_active_documents() -> None:
     assert not (ROOT / "CHANGELOG.md").exists()
     assert not (ROOT / "cognitive" / "CHANGELOG.md").exists()
+
+
+def test_the_retired_suite_of_general_rules_does_not_return() -> None:
+    """Owner decision 2026-12-28: archived in Aether-data; the program is described in ecooorg/Aether."""
+    for name in ("SELF_IMPROVEMENT_SYSTEM_SPECIFICATION.md", "SELF_IMPROVEMENT_LIFECYCLE.md",
+                 "SELF_IMPROVEMENT_REQUIREMENTS.json", "SELF_IMPROVEMENT_TRACEABILITY_MATRIX.md",
+                 "AI_MODEL_ORCHESTRATION.md", "AI_AGENT_ROLES_AND_RESPONSIBILITIES.md", "CAPABILITY_EVALUATION.md",
+                 "EVOLUTION_MEMORY_AND_KNOWLEDGE.md", "DOCUMENTATION_COMPLIANCE.md"):
+        assert not (DOCS / name).exists(), name

@@ -1,8 +1,8 @@
-# Self-Improvement Documentation Synchronization
+# Synchronization of what the repositories share
 
 ## 1. Canonical publication source
 
-`ecooorg/Aether`, branch `main`, directory `docs/`, is the sole canonical publication source for the shared self-improvement documentation suite. Shared normative changes originate here. No mirror repository may independently publish a competing revision.
+`ecooorg/Aether`, branch `main`, directory `docs/`, is the sole canonical publication source for everything the repositories share. Shared changes originate here. No mirror repository may independently publish a competing revision.
 
 Aether is a documentation publisher and governance repository. It is not a fourth research implementation, an evaluator, a runtime host or an operational data store. The public Control Center entry point remains separate from the private operational data boundary.
 
@@ -19,9 +19,9 @@ The canonical source in Aether is additional to these four mirrors. Every path l
 
 ## 3. Shared paths
 
-The shared set consists of the system specification, six specialized normative specifications, the machine-readable requirements registry, the requirement-to-implementation traceability matrix, this synchronization contract and `SELF_IMPROVEMENT_SYNC.json`. Generated `AGENTS.md` files, the shared classifier and the mirror checker are published by the same process.
+Published to every mirror: the generated `AGENTS.md`, this contract with `SELF_IMPROVEMENT_SYNC.json`, the shared classifier and the mirror checker; some mirrors also get tools and schemas named in `scripts/publish.py`.
 
-The traceability matrix keeps implementation status repository-specific and evidence-backed. Copying a specification never means that a component is implemented.
+The former suite of general rules (system specification, model orchestration, roles, lifecycle, capability evaluation, evolution memory, documentation compliance, requirements, traceability matrix) was retired by the Owner on 2026-12-28 and is archived in private `Aether-data` under `archive/documentation-cleanup/2026-12-28/Aether/docs/`. The documents of the current program are listed in [the index of ecooorg/Aether](https://github.com/ecooorg/Aether/blob/main/docs/INDEX.md) and are linked, not copied.
 
 ## 4. Shared code contract
 
@@ -31,14 +31,20 @@ The provider-neutral fail-closed outcome classifier remains a separate shared ex
 - Lab: `polygon/self_improvement_outcomes.py`
 - Aether-data: canonical private classifier copy only; no runtime adapter, agent execution or promotion authority.
 
-The publisher copies the source to every declared runtime path. Local tests must prove each runtime copy equals it. This classifier normalizes evidence only; it does not authorize execution, writes, releases or promotion. This code contract is distinct from the documentation publication set in `shared_files`.
+The publisher copies the source to every declared runtime path. Local tests must prove each runtime copy equals it. It returns:
+
+- **PASSED** only when evaluation is complete, authorization is present, candidate identity is explicitly matched and no failure records exist;
+- **REJECTED** only for an explicit candidate-negative result, or a nominal success that carries failure records;
+- **BLOCKED** for missing authorization, identity mismatch, refusal, disabled execution, malformed controls or unknown status;
+- **INCONCLUSIVE** for incomplete work, timeout, unavailable evaluator and generic failure. A generic failed status is not enough to infer a candidate defect.
+
+This classifier normalizes evidence only; it does not authorize execution, writes, releases or promotion. This code contract is distinct from the documentation publication set in `shared_files`.
 
 ## 5. Responsibilities
 
-- **Aether:** sole publisher of shared strategy, governance contracts and normative documents; owns the canonical Roadmap and publication evidence.
-- **Genesis:** owns its independent self-improvement implementation, P0–P6 work and Stage A/Stage B gates.
-- **Reverse:** owns its independent self-improvement implementation, local engineering packages, code-analysis capabilities and its security/release gates.
-- **Lab:** owns neutral intake, isolation, evaluation and evidence; it cannot promote either competitor.
+- **Aether:** sole publisher of shared rules, the strategy, the plan and the roadmap; owns the publication evidence.
+- **Genesis and Reverse:** hold the two halves of the agent and the frozen originals with their security and release gates.
+- **Lab:** the world and the judge; it promotes nothing.
 - **Aether-data:** private operational data and archival store. Workflows in the other repositories may access only documented paths; no application code or GitHub Actions workflow runs there.
 
 ## 6. Publication procedure
@@ -53,4 +59,4 @@ Never report synchronized without that successful verification. Never create lon
 
 ## 7. Interpretation safeguards
 
-A shared specification is not implementation. A matrix status in one repository does not automatically apply to another. The Lab candidate benchmark is not a complete whole-agent capability benchmark. Aether-data has no agent execution or promotion authority; it stores private operational data and archives. Shared documents do not create shared execution state, cross-agent trust or promotion authority.
+A shared document is not an implementation. Shared documents create no shared execution state, no trust between agents and no promotion authority.
