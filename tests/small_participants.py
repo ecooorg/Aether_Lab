@@ -1,4 +1,4 @@
-"""Participants of the second queue with a small table, so that a test life is spent on their idea and not on the table."""
+"""Participants of the second queue with a small table, so that a test life is spent on their idea."""
 
 from tournament.participants import descent, double, library, neighbours, rewrite
 
