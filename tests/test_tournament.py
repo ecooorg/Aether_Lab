@@ -256,6 +256,7 @@ def test_an_exam_of_its_own_uses_sequences_it_does_not_practise():
         "sifter",
         "renewer",
         "pruner",
+        "gardener",
     ],
 )
 def test_second_queue_lives_in_either_arm(name, arm):

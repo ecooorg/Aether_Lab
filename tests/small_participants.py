@@ -7,6 +7,7 @@ from tournament.participants import (
     compose,
     descent,
     double,
+    gardener,
     knower,
     library,
     neighbours,
@@ -68,6 +69,10 @@ class Renewer(renewer.Participant):
 
 class Pruner(pruner.Participant):
     SHORT, MOST = 20_000, 24_000
+
+
+class Gardener(gardener.Participant):
+    SHORT, MOST, OPEN = 20_000, 24_000, 2
 
 
 class Knower(knower.Participant):

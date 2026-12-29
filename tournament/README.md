@@ -240,6 +240,12 @@ use instead of any of them. Same lives, same comparison and same rule as P8.
 Outcome of P8 (run 52423402671, none failed, mean of three seeds): `renewer` does not count: `blocks` 387 against 361, above in every
 seed, but `sequences` 97 against 99.
 
+Outcome of P9 (run 52431252328, none failed, mean of three seeds): pruning counts: `blocks` 447 against 363 and `sequences` 103
+against 98, above in every seed of both worlds.
+
+P10 `gardener` (fixed on 2026-12-29 before its first full life): `seeker` with the pruning of P9 at the same half limit. Same lives, same
+comparison and same rule as P8, against `seeker` with the same limit that stops when full.
+
 ## The second queue and the line beside it: outcome
 
 Run 52345482458, 84 lives, none failed; mean of three seeds, right answers of `sequences` and `blocks`. Stay in: `library` (100.3 and
