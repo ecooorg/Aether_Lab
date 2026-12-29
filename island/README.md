@@ -75,3 +75,23 @@ python -m island.run --seeds 1001 1002 1003 1004 1005 --arms random told --out f
 python -m island.run --seeds 1001 1002 1003 1004 1005 --arms learner --changes none body rule harm --out learner.json
 python -m island.judge floor.json learner.json
 ```
+
+## First judged run, 29.12.2026 (seeds 1001 to 1005, bars unchanged)
+
+Lives: [`results/2026-12-29.json`](results/2026-12-29.json); marks by `python -m island.judge island/results/2026-12-29.json`.
+
+| Goal | Verdict | Per world |
+| --- | --- | --- |
+| 1 Self, forecast | pass | ranking 0.88-1.00 against 0.67-0.86 by depth |
+| 1 Self, changed body | pass | noticed in 5 of 5, 159 to 3655 steps after; unchanged life silent |
+| 2 Memory | **fail** | day-1 laws at day 7, with memory / without: 0.57/0.32, 0.64/0.43, 0.70/0.18, 0.34/0.29, 0.29/0.21 |
+| 3 Curiosity | pass | noise at most 0.004; 15-16 laws against 3-9 |
+| 4 Initiative | **fail** | exam share, own goals / chance: 0.57/0.20, 0.52/0.43, 0.70/0.57, 0.25/0.45, 0.27/0.53 |
+| 5 Understanding | **fail** | unseen 0.10-0.63 against 0.00-0.10 rote (holds); after the rule change one world came back to 0.71 only |
+| 6 Discovery | pass | 6 to 13 laws and devices the random agent did not reach (a weak bar: any purposeful agent passes it) |
+| 7 Growth | **fail** | planted harm undone in 5 of 5 (without keeping 0.03-0.17); in one world a day's fall of 0.067 |
+
+Not passed means not passed: 4, 5 and 7 are not rounded up. Where it breaks: the learner solves 0.25 to 0.70 of the exam where
+the agent told the laws solves 1.00, though it has met 15 to 16 laws; in two worlds its own goals are worse than goals drawn by
+chance. The next learner has to hold what it saw as better rules (the gap between "law met" and "law usable"), and choose goals
+by what would close that gap. It is compared with this one on new seeds.
