@@ -38,7 +38,7 @@ def test_lab_docs_describe_private_operational_stores_and_public_data_boundary()
     readme = (root / "data" / "README.md").read_text(encoding="utf-8")
     index = (root / "docs" / "INDEX.md").read_text(encoding="utf-8")
     project = (root / "AGENTS.md").read_text(encoding="utf-8")
-    assert "`lab/lab-ledger/`" in readme
+    assert "What is stored" in readme  # one table of the stores, in AGENTS.md of Aether-data
     assert "`data/lab-ledger/`" in readme
     assert "working copies only" in readme
     assert not (root / "archive").exists()
@@ -57,7 +57,7 @@ def test_lab_docs_describe_private_operational_stores_and_public_data_boundary()
 def test_the_retired_twin_stage_cannot_be_restarted_from_here():
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     assert "Do not restart any retired program or process." in agents
-    assert "`champion/`, `challenger/`" in agents
+    assert "nothing in it is developed or restarted" in agents
     assert not (ROOT / "ops" / "siie").exists()
     assert not (ROOT / "ops" / "twin_history.py").exists()
     workflows = ROOT / ".github" / "workflows"
@@ -69,15 +69,15 @@ def test_the_retired_twin_stage_cannot_be_restarted_from_here():
         assert not (ROOT / "docs" / retired).exists()
 
 
-def test_lab_has_one_execution_queue_with_only_the_strategy() -> None:
+def test_lab_keeps_no_task_list_of_its_own() -> None:
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     next_doc = (ROOT / "NEXT.md").read_text(encoding="utf-8")
     architecture = (ROOT / "docs" / "ARCHITECTURE.md").read_text(encoding="utf-8")
     assert not (ROOT / "docs" / "PLAN.md").exists()
     assert not (ROOT / "docs" / "CONTINUITY.md").exists()
-    assert "the sole local execution queue" in agents
+    assert "AETHER_PROGRESS.json" in agents
     assert "The ordered plan is `docs/PLAN.md`" not in agents
-    assert "WORLD-07" in next_doc and "Package L6" not in next_doc
+    assert "AETHER_PROGRESS.json" in next_doc and "- [" not in next_doc
     assert "archive/retired-code/" in architecture
     for retired in ("cognitive", "ops/arena"):
         assert not (ROOT / retired).exists(), retired

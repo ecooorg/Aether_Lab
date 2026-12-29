@@ -2,9 +2,9 @@
 
 The Lab holds the islands on which the agent of the seven goals grows and is judged
 ([architecture of the agent](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md)). It also keeps the world and the judge of the closed line of
-number sequences. This document says what lives where and which part may see what. The contracts of the closed line are in ecooorg/Aether: [world](https://github.com/ecooorg/Aether/blob/main/docs/WORLD_SPECIFICATION.md),
-[comparison](https://github.com/ecooorg/Aether/blob/main/docs/EVALUATION_PROTOCOL.md),
-[agent and session](https://github.com/ecooorg/Aether/blob/main/docs/UNITED_AGENT_ARCHITECTURE.md).
+number sequences. This document says what lives where and which part may see what. The contracts of the closed line that comments
+in its code name (`WORLD_SPECIFICATION`, `EVALUATION_PROTOCOL`, `UNITED_AGENT_ARCHITECTURE`, `AUTONOMY_AND_SELF`) are kept in
+private `Aether-data` (`archive/documentation-cleanup/2026-12-29/Aether/docs/`).
 
 ## Parts in use
 

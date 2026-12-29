@@ -4,21 +4,8 @@ The public `ecooorg/Aether_Lab` repository is the neutral evaluator. Its permane
 
 ## Private operational data
 
-Operational evidence and collected run data live on `main` of private `ecooorg/Aether-data`:
-
-| Aether-data path | Contents | Writer / access |
-|---|---|---|
-| `lab/world-pack/`, `lab/world-planted/`, `lab/world-boards/` | Packs with hidden terms, planted answers, full boards of sessions | `prepare`, judging and archive jobs through `ops/store.py` |
-| `lab/tournament/` | Outcomes of the rounds, life by life | `judge` of `tournament.yml` |
-| `lab/lab-ledger/` | Task contract, hash-chained evidence, status, reports, accepted candidates and signed checkpoints | Retired research rounds; read by the health check only |
-| `lab/ace-ledger/` | Current ACE learning state | Retired with ACE; kept as history |
-| `lab/ace-history/` | ACE change journal, diffs, snapshots and indexes | Retired with ACE; kept as history |
-| `artifacts/` | Archived workflow artifact objects and manifests | `data-archive.yml` |
-| `branches/` | Verified copies of retired non-disposable branches | `data-archive.yml` |
-| `slices/` | Daily compressed slices of cumulative run files | `data-archive.yml` |
-| `logs/<repository>/workflow-logs/` | Workflow logs for Reverse, Genesis and Lab | `archive_workflow_logs.yml` |
-| `chat/messages.jsonl` | Exported owner chat records | OIDC-authenticated chat export in `data-archive.yml` |
-| `reverse/` and `reverse/memory-slices/` | Reverse live memory database and its daily slices | Reverse workflows via `scripts/memory_store.py` |
+Operational evidence and collected run data live on `main` of private `ecooorg/Aether-data`. Which path holds what and who writes it is told in one place, the table
+"What is stored" of its `AGENTS.md`. Jobs reach the stores through `ops/store.py`.
 
 Aether-data is a private data repository, not an execution host: application code and GitHub Actions workflows do not run there. Workflows in the project repositories use scoped tokens to access documented paths. Private data is not copied into this public repository.
 

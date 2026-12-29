@@ -1,32 +1,12 @@
-# Aether Lab — work queue
+# Aether Lab — where the work is written down
 
-Central plan: [Roadmap](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md) (`RM-GOALS`) and
-[execution register](https://github.com/ecooorg/Aether/blob/main/AETHER_EXECUTION_REGISTER.json). Older packages are in `ecooorg/Aether-data`
-under `archive/superseded-docs/`.
+Tasks and their state have one source for all repositories, [`AETHER_PROGRESS.json`](https://github.com/ecooorg/Aether/blob/main/AETHER_PROGRESS.json); the stages and their order are in the
+[development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md). This file keeps no list of its own.
 
-## Main work
+## Work
 
-The seven [goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md) by the
-[development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md); numbers of every idea in
-[Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md), contract of the island in [island/README.md](island/README.md).
-
-- [x] GOALS-00: the first island, its judge, floor, ceiling and bars.
-- [ ] GOALS-01: one agent that holds goals 1, 3, 4, 5, 6 and 7 on the first island. Now: ideas in groups, then the fourth learner.
-- [ ] GOALS-02: a richer island on which memory and discovery can be asked. Now: its specification.
-- [ ] GOALS-03 to GOALS-06: laws of another form, long life, own changes, the big experiment.
-
-## Agent development strategy
-
-Closed on 2026-12-29 (program of number sequences); nothing of it is restarted. Every step is closed, by its result or by the Owner's decision:
-
-- [x] WORLD-00: finished.
-- [x] WORLD-01: finished.
-- [x] WORLD-02: finished.
-- [x] WORLD-03: ended with the tournament.
-- [x] WORLD-04: closed without a start, replaced by GOALS-01.
-- [x] WORLD-05: closed without a start, replaced by GOALS-04 and GOALS-05.
-- [x] WORLD-06: closed without a start, replaced by GOALS-06.
-- [x] WORLD-07: closed without a start, replaced by GOALS-07.
+The agent of the seven goals grows and is judged here, in [island/](island/README.md). `world/` and `tournament/` belong to the closed line of number sequences and
+are only kept working.
 
 ## Gates that stay
 

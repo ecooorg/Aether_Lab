@@ -150,16 +150,16 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 
 ## Project rules — Aether Lab
 
-- The ecosystem execution register is canonically maintained in `ecooorg/Aether/AETHER_EXECUTION_REGISTER.json`. Root `execution-register.json` is a generated read-only view. Submit status proposals only as `.execution-register/updates/<unique-id>.json` records conforming to Aether's `schemas/execution-register-update.schema.json`; never edit the generated view. Lab may provide independent acceptance reports for Genesis/Reverse but MUST NOT self-certify its own tasks; a completed proposal requires a successful workflow run on the exact source SHA on `main` and a digest-verified report from another repository.
+- The state of all work, of every repository, has one source: [`AETHER_PROGRESS.json`](https://github.com/ecooorg/Aether/blob/main/AETHER_PROGRESS.json) in `ecooorg/Aether`; the register, the live state and the Control Center are made from it. Root `NEXT.md` only points there and keeps no list of tasks. No local roadmap, second plan or status ledger is permitted.
 
-- Shared rules and the synchronization contract are published from `ecooorg/Aether`; the copies here are mirrors. Change them there and keep Lab tasks in root `NEXT.md`, the sole local execution queue. The sole cross-project strategic roadmap is the canonical Aether Roadmap; no Lab-local roadmap, ACE roadmap or secondary plan is permitted.
+- Shared rules and the synchronization contract are published from `ecooorg/Aether`; the copies here are mirrors. Change them there.
 - Implementation truth is current code, configuration, workflows, tests and exact-SHA CI evidence. Architecture and benchmark documents define contracts, not current implementation status.
 
 ### Current program (Owner decisions, 2026-12-29)
 
-**The main work is the seven goals** in [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), checked on the [islands](https://github.com/ecooorg/Aether/blob/main/docs/NEW_WORLD.md) of Aether_Lab. What is under way, next and waiting is in the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md); how the agent is built in [Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md); every idea with its number in [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). Read goals and plan before planning any work.
+**The main work is the seven goals** in [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), checked on the [islands](https://github.com/ecooorg/Aether/blob/main/docs/NEW_WORLD.md) of Aether_Lab. The stages are in the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md), their state only in [`AETHER_PROGRESS.json`](https://github.com/ecooorg/Aether/blob/main/AETHER_PROGRESS.json); how the agent is built in [Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md); every idea with its number in [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). Read goals and plan before planning any work.
 
-This repository holds the islands, their judge and the workshop in which the agent grows (`island/`). The program of number sequences (its [strategy](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md), the champion in two halves, the tournament and the relays) was closed on 2026-12-29: its code is kept and checked, nothing in it is developed or restarted. The stage with twin copies is closed and kept in `ecooorg/Aether-data` under `archive/twin-stage-2026-12-26/`. Do not restart any retired program or process.
+This repository holds the islands, their judge and the workshop in which the agent grows (`island/`). The program of number sequences (champion in two halves, tournament, relays) was closed on 2026-12-29: its code is kept and checked, nothing in it is developed or restarted; its documents are in `ecooorg/Aether-data` under `archive/documentation-cleanup/2026-12-29/Aether/`. The stage with twin copies is closed and kept in `ecooorg/Aether-data` under `archive/twin-stage-2026-12-26/`. Do not restart any retired program or process.
 
 ## What is being researched (Owner decisions, 2026-12-24 and 2026-12-28)
 
@@ -169,7 +169,7 @@ The subject is motivation, initiative and pseudo-consciousness arising inside th
 
 1. Read this `AGENTS.md` first; it is the sole agent instruction entry point.
 2. Inspect current code, workflows, tests and exact `main` SHA before making or describing changes.
-3. Work from root `NEXT.md`, the sole local execution queue; cross-project steps are in the central Aether Roadmap. `docs/PLAN.md` is absent and MUST NOT be recreated.
+3. Take the next task from `AETHER_PROGRESS.json` of `ecooorg/Aether` and change its state only there. `docs/PLAN.md` is absent and MUST NOT be recreated.
 4. CI (`.github/workflows/main.yml`) runs the Shared Core check. Do not edit text between Shared Core markers without explicit Owner approval.
 
 ### Role
@@ -197,7 +197,7 @@ Aether Lab is where the agent of the seven goals grows and is judged, on islands
 ### Rules of the island
 
 1. World and judge (`physics.py`, `world.py`, `bench.py`, `judge.py`) and learners (`agents.py`, `model.py`, `second.py`, `third.py`, `ideas.py`) are kept apart; a learner never imports the laws. A test checks it.
-2. A learner is frozen in a commit before the judge's islands are used, and is judged once with unchanged bars. Which seeds are used up is written in the development plan, section 4.
+2. A learner is frozen in a commit before the judge's islands are used, and is judged once with unchanged bars. Which seeds are used up is written in the development plan, section 3.
 3. A choice between ideas is made on at least twelve fresh development islands and confirmed on others; differences are reported with their spread.
 
 ### Map
@@ -219,12 +219,6 @@ Connectors the AI assistant should have enabled for this project:
 - **github**: commit directly to main (rule 0), dispatch and read workflow runs
 - **Cloudflare**: `ecooorg-scheduler` Worker: cron, deployments, logs
 
-## Goal and approach (Owner, 2026-12-25, updated 2026-12-26)
+## Goal and approach
 
-Aether is to develop initiative and motivation and through them ideas of its own, up to meaningful autonomy under the
-Owner's control. While it is weak, outside models build mechanisms; such help is marked as
-outside work, counted apart and shrinks as the agent's own results grow. The goal is to be reached frugally, by local
-algorithms without huge language models inside. Before a new mechanism is built, open sources are checked for the best current
-methods. The world, not a model, tells a right solution from a lucky one. Every mechanism stays only if it wins its own
-comparison ([development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md), section 4). When and how an outside model may be
-asked is in [Operations](https://github.com/ecooorg/Aether/blob/main/docs/OPERATIONS.md), section 6.
+In [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), sections 2 and 4.

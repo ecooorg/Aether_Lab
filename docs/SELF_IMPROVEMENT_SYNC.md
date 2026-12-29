@@ -42,7 +42,7 @@ This classifier normalizes evidence only; it does not authorize execution, write
 
 ## 5. Responsibilities
 
-- **Aether:** sole publisher of shared rules, the goals, the plan and the roadmap; owns the publication evidence.
+- **Aether:** sole publisher of shared rules, the goals and the plan; owns the publication evidence.
 - **Genesis and Reverse:** frozen; they hold the originals of the earlier agents and the champion of the closed line, with their security and release gates.
 - **Lab:** the islands, their judge and the workshop of the agent; it promotes nothing.
 - **Aether-data:** private operational data and archival store. Workflows in the other repositories may access only documented paths; no application code or GitHub Actions workflow runs there.

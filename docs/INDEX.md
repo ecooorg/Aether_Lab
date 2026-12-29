@@ -4,7 +4,7 @@ Read `AGENTS.md` first. What all repositories share is defined in the synchroniz
 
 | Topic | Authoritative document |
 |---|---|
-| Local execution queue | [NEXT.md](../NEXT.md) — sole local task queue |
+| Where the work is written down | [NEXT.md](../NEXT.md), which points to the one source |
 | Four-repository synchronization | [SELF_IMPROVEMENT_SYNC.md](SELF_IMPROVEMENT_SYNC.md), [SELF_IMPROVEMENT_SYNC.json](SELF_IMPROVEMENT_SYNC.json) |
 | Architecture of the Lab | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | The island: world, judge, learners, workshop of ideas | [island/README.md](../island/README.md) |

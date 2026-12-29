@@ -1,8 +1,7 @@
 # Tournament of concepts
 
-**Since 29.12.2026 the tournament is a side line** ([goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 1):
-runs already started are finished and judged by their rules; no new prototype, relay, round or final is started. The check of
-the exam (`examcheck.py`) belongs to the main work.
+**Closed on 29.12.2026** ([goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 1). The code is kept and checked; no prototype, relay, round
+or final is started. The check of the exam (`examcheck.py`) belongs to the main work. The text below keeps the tense of the time when it ran.
 
 One bench for prototypes built on different ideas about how knowledge accumulates. It is separate from the champion:
 nothing here changes `world/`, a pack or the memory of either half. Agreed by the Owner on 2026-12-28: nine participants, a
@@ -15,7 +14,7 @@ it is for, what is next, and its status: `counts` (passed its rule), `base` (did
 built on it), `trial`, `rework`, `closed` (did not pass, nothing live uses it), `archived` (closed and moved with its tests to private
 `Aether-data`, `archive/retired-code/`; the entry stays so that the idea is not tried again unknowingly), `control` or `shared`. A new prototype gets its
 entry, with what it is for, before it is written; `tests/test_register.py` fails without one. A status changes with its
-recorded outcome. The map for readers is [Agent map](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_MAP.md).
+recorded outcome.
 
 ## Why (measured 2026-12-28)
 
@@ -219,7 +218,7 @@ link is the last one of its life. Read after the last link (if fewer than 20 ran
 Goals set, reached and given up are told in the report of every part. The Owner stops a relay with a file `tournament/relay.stop`.
 
 **Read on 2026-12-29 after link 24:** 1 holds (24 links); 2 fails (no seed grew by more than 0.8%); 3 holds narrowly (`blocks` above in
-all three seeds, `sequences` equal on the mean). Numbers: [Aether results](https://github.com/ecooorg/Aether/blob/main/docs/RESULTS.md), section 26.
+all three seeds, `sequences` equal on the mean). Numbers: [Aether results](https://github.com/ecooorg/Aether/blob/main/docs/RESULTS.md), section 6.
 
 P6 `aimer` (fixed on 2026-12-28 before its first full life), the second part of the goal steering the third: `seeker` whose own goals
 go where its forecast of itself, learned from its own exams, is highest. Twelve lives (full and without, both worlds, three seeds,
