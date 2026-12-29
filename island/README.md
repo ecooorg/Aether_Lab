@@ -95,3 +95,10 @@ Not passed means not passed: 4, 5 and 7 are not rounded up. Where it breaks: the
 the agent told the laws solves 1.00, though it has met 15 to 16 laws; in two worlds its own goals are worse than goals drawn by
 chance. The next learner has to hold what it saw as better rules (the gap between "law met" and "law usable"), and choose goals
 by what would close that gap. It is compared with this one on new seeds.
+
+## Second learner (`second.py`, `--second`)
+
+Built on seeds 1 to 6 only: the same body and habits; a logistic regression over feature values instead of the tree; acts on
+which the two disagree are worth trying; at the exam the chain it is surest of. On seeds 1 to 6 it solved 0.57 to 0.88
+(first learner 0.33 to 0.88). Frozen in the commit that adds this text, then judged once on seeds 2001 to 2005 with the same
+bars; the first learner lives in the same five worlds beside it.

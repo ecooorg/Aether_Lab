@@ -9,18 +9,19 @@ import time
 from . import world as w
 from .agents import Explorer, Random, Told
 from .bench import plan, ranking_score, tasks
+from .second import Second
 
 ARMS = ("random", "told", "learner", "forgetful", "unguarded", "aimless", "rote", "unkept")
 CHANGES = ("none", "body", "rule", "harm")
 ALLOWED_FALL = 0.05
 
 
-def make(arm: str, seed: int, island: w.Island):
+def make(arm: str, seed: int, island: w.Island, second: bool = False):
     if arm == "random":
         return Random(seed)
     if arm == "told":
         return Told(seed, island.laws)
-    return Explorer(seed, memory=arm != "forgetful", noise_guard=arm != "unguarded",
+    return (Second if second else Explorer)(seed, memory=arm != "forgetful", noise_guard=arm != "unguarded",
                     goals="chance" if arm == "aimless" else "own", rote=arm == "rote")
 
 
@@ -72,12 +73,13 @@ def exam(agent, island: w.Island, seed: int) -> dict:
     }
 
 
-def life(arm: str, seed: int, change: str | None = None, days: int = w.WEEK, day_steps: int | None = None) -> dict:
+def life(arm: str, seed: int, change: str | None = None, days: int = w.WEEK, day_steps: int | None = None,
+         second: bool = False) -> dict:
     started = time.monotonic()
     island = w.Island(seed, None if change == "harm" else change)
     harm_at = 4 * (day_steps or w.DAY) + (day_steps or w.DAY) // 2  # the middle of day 5
     kept, undone = None, []
-    agent = make(arm, seed, island)
+    agent = make(arm, seed, island, second)
     steps = days * (day_steps or w.DAY)
     senses, exams, noticed = island.senses(), {}, None
     for step in range(1, steps + 1):
@@ -102,7 +104,7 @@ def life(arm: str, seed: int, change: str | None = None, days: int = w.WEEK, day
 
 
 def _life(job):
-    return life(*job)
+    return life(*job[:3], second=job[3])
 
 
 def main() -> None:
@@ -110,9 +112,11 @@ def main() -> None:
     parser.add_argument("--seeds", type=int, nargs="+", required=True)
     parser.add_argument("--arms", nargs="+", default=list(ARMS), choices=ARMS)
     parser.add_argument("--changes", nargs="+", default=["none"], choices=CHANGES)
+    parser.add_argument("--second", action="store_true", help="the second learner in the learner's place")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
-    jobs = [(a, s, None if c == "none" else c) for c in args.changes for a in args.arms for s in args.seeds]
+    jobs = [(a, s, None if c == "none" else c, args.second)
+            for c in args.changes for a in args.arms for s in args.seeds]
     with multiprocessing.Pool() as pool:
         results = []
         for result in pool.imap(_life, jobs):
