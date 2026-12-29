@@ -7,6 +7,7 @@ from tournament.participants import (
     compose,
     descent,
     double,
+    frontier,
     gardener,
     knower,
     library,
@@ -17,6 +18,7 @@ from tournament.participants import (
     rewrite,
     seeker,
     sifter,
+    thinner,
 )
 
 
@@ -61,6 +63,14 @@ class Aimer(aimer.Participant):
 
 
 class Sifter(sifter.Participant):
+    SHORT, MOST, OPEN = 20_000, 60_000, 2
+
+
+class Thinner(thinner.Participant):
+    SHORT, MOST, OPEN = 20_000, 24_000, 2
+
+
+class Frontier(frontier.Participant):
     SHORT, MOST, OPEN = 20_000, 60_000, 2
 
 

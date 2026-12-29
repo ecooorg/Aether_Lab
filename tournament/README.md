@@ -259,6 +259,20 @@ P12, long lives of `gardener` (fixed on 2026-12-29 before they start): the prune
 stops, in lives of 2,700 s. Six lives of `gardener` (full arm, both worlds, three seeds, exam 60 s), compared with the without lives of
 run 52448123720, which ran under the same settings and seeds; same rule as P8.
 
+Improved after the night (approved by the Owner, rules fixed on 2026-12-29 before their first full lives):
+
+- P13 `thinner`, after `orchard`: any program of no use may be dropped, the longer the more likely. Six lives of 2,700 s (full arm,
+  both worlds, three seeds, exam 60 s) against the without lives of run 52448123720; same rule as P8.
+- P14 `frontier`, after `aimer` and `sifter`: goals go where the forecast of itself is least sure. Twelve lives and the rule of P6,
+  against `seeker`.
+- C4 `team4`, after `team3`: `descent` practises on the goal of the member that sets goals first. Twelve lives against `team2`; same
+  rule as C3.
+
+A second relay (approved by the Owner on 2026-12-29), fixed before its first link: `gardener`, full and without, both worlds, three
+seeds, links of 900 s as the first relay, started after the first relay ends, up to 24 links. It is read after the last link and needs
+at least 20. **Growth goes on** when in one world, for all three seeds, the mean of the last six links of full is at least 3% above the
+mean of its links 3 to 8, and in neither world the mean of the last six links of full is below that of without.
+
 ## The second queue and the line beside it: outcome
 
 Run 52345482458, 84 lives, none failed; mean of three seeds, right answers of `sequences` and `blocks`. Stay in: `library` (100.3 and

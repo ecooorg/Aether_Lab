@@ -258,6 +258,8 @@ def test_an_exam_of_its_own_uses_sequences_it_does_not_practise():
         "pruner",
         "gardener",
         "orchard",
+        "frontier",
+        "thinner",
     ],
 )
 def test_second_queue_lives_in_either_arm(name, arm):
@@ -410,3 +412,17 @@ def test_pruning_takes_the_longest_of_no_use():
     assert made.renew() == 2_400
     gone = set(texts) - set(made.texts)
     assert min(map(len, gone)) >= max(len(t) for t in made.texts[20_000:])
+
+
+def test_the_goal_of_one_member_goes_to_descent_first():
+    from types import SimpleNamespace
+
+    from tournament.participants.team4 import Participant
+
+    team = Participant(None, 1)
+    group = np.arange(30) % 3
+    library = SimpleNamespace(goal={"group": 2}, group=group)
+    descent = SimpleNamespace(numbers=np.random.default_rng(1), rows=list(range(30)), turn=7)
+    team.members, team.aimed, team.exam, team.without = {"library": library, "descent": descent}, None, False, False
+    team.exchange(library)
+    assert set(group[descent.order[:10]]) == {2} and sorted(descent.order) == list(range(30)) and descent.turn == 0
