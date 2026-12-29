@@ -14,13 +14,13 @@ from pathlib import Path
 from .ideas import PARTS
 from .run import CHANGES, life
 
-# the switches after the seventh are products of the first seven (resolution 6: no single, no pair hidden by a pair)
-PRODUCTS = ((0, 2, 3, 5, 6), (1, 2, 4, 5, 6))
+# the switches after the seventh are products of the first seven (resolution 5: no switch, no pair hidden by a pair)
+PRODUCTS = ((0, 1, 2, 6), (1, 2, 3, 4), (0, 2, 3, 5), (0, 1, 2, 3, 4, 5, 6))
 
 
 def mixtures(count: int = 128) -> list[str]:
-    if count != 128 or len(PARTS) != 9:
-        raise ValueError("the balanced choice is made for nine switches and 128 mixtures")
+    if count != 128 or len(PARTS) != 11:
+        raise ValueError("the balanced choice is made for eleven switches and 128 mixtures")
     names = []
     for number in range(count):
         signs = [1 if number >> k & 1 else -1 for k in range(7)]

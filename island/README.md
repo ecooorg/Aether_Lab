@@ -153,6 +153,6 @@ text, then judged once on seeds 3001 to 3005 with the same bars.
 
 ## The workshop of ideas (`ideas.py`, `trial.py`)
 
-Nine ideas, each a switch on the third learner, live alone and in every company on development seeds. Nothing there is
+Eleven ideas, each a switch on the third learner, live alone and in every company on development seeds. Nothing there is
 judged. What the switches do is told at the head of `ideas.py`; the numbers they carry from childhood come from
 `breeding.py`.

@@ -169,6 +169,7 @@ def test_without_any_idea_the_workshop_is_the_third_learner():
 
     one, two = w.Island(9), w.Island(9)
     a, b = Third(9), Ideas(9)
+    b.waits = 0
     x, y = one.senses(), two.senses()
     for _ in range(700):
         did, does = a.act(x), b.act(y)
@@ -186,3 +187,33 @@ def test_the_balanced_choice_shows_every_pair_of_ideas_in_all_four_ways():
     names = [set(name.removeprefix("ideas.").split("+")) for name in mixtures()]
     for a, b in combinations(PARTS, 2):
         assert set(Counter((a in n, b in n) for n in names).values()) == {32}
+
+
+def test_the_workshop_does_not_stand_before_an_unripe_crop():
+    from island.ideas import Ideas
+
+    island = w.Island(11)
+    edible = Thing(0, 0, island.laws.nature.index("edible"))
+    island.crops[w.SOIL] = (edible, w.DAY)
+    island.x, island.y = w.SOIL[0] - 1, w.SOIL[1]
+    agent, senses, reached = Ideas(11), island.senses(), 0
+    for _ in range(300):
+        action = agent.act(senses)
+        reached += action == ("take", "east") and senses["at"] == (w.SOIL[0] - 1, w.SOIL[1])
+        senses = island.step(action)
+    assert reached == 1
+
+
+def test_all_ideas_live_together_through_a_night_and_a_harmed_memory():
+    from island.ideas import PARTS, Ideas
+
+    island, agent = w.Island(11), Ideas(11, PARTS)
+    senses = island.senses()
+    for _ in range(w.NIGHT + 50):
+        senses = island.step(agent.act(senses))
+    assert agent.worlds and agent.newborn and agent.report()["letter"]
+    held = sum(len(flats) for flats in agent.model.seen.values())
+    agent.harm(random.Random(1))
+    assert not agent.worlds and agent.newborn is None  # no copy escapes the harm
+    assert all(mind.seen == agent.model.seen for mind in agent.model.minds)
+    assert held == sum(len(flats) for flats in agent.model.seen.values())

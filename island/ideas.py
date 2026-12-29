@@ -18,6 +18,11 @@ births    Beliefs have a table of mortality and acts a table of children, both f
 letter    Every night it writes the shortest letter from which a newborn copy would know what it knows. What the
           newborn would get wrong is worth trying.
 lone      A belief that hangs on one single observation is loaded with a second one.
+eclipse   A cause can stand in the shadow of another: when the surface explains what the fire did, the fire has said
+          nothing about the colour. Only the cause that did it counts as asked; the shaded ones stay open, and are asked
+          again with inputs on which the shadow does not fall.
+hunger    Having no question left is a warning, not a rest: the longer nothing new was tried, the more any untried act
+          is worth.
 """
 
 import json
@@ -30,10 +35,11 @@ from .bench import act as after_act
 from .bench import operations
 from .model import Model, describe
 from .physics import VERBS, Thing
-from .second import Logistic, carried_out, effects_of
-from .third import SCALE, Raised, Third
+from .second import Logistic, carried_out, effects_of, merge, quiet
+from .third import SCALE, Raised, Third, keys_of, weighed
+from .world import DIRS
 
-PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone")
+PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger")
 TABLES = Path(__file__).with_name("ideas.json")
 WORLDS, FLOOR = 5, 0.03
 HABIT = {"new": 2.0, "unsure": 0.5, "change": 0.3, "threshold": 0.45}
@@ -84,7 +90,56 @@ class Near(Model):
         return after[0], after[1] if b is not None else None, "", 0.9 * best[0] / whole
 
 
-class Market(Raised):
+class Asking(Raised):
+    """The model of the third learner; with `eclipse` it knows which of its questions were really answered."""
+
+    eclipse = False
+
+    def causes(self, verb: str, flat: tuple, label: int) -> set[int]:
+        """The places of the inputs that carry the effect `label`: the strongest and any at least half as strong."""
+        weights, scale, pull = self._trees[verb][1], self.scale[verb], [0.0] * len(flat)
+        for key, size in keys_of(flat, scale):
+            if key and key in weights:
+                places = key[:len(key) // 2]
+                for place in places:
+                    pull[place] += size * weights[key][label] / len(places)
+        most = max(pull)
+        return {place for place, p in enumerate(pull) if p >= 0.5 * most} if most > 0 else set(range(len(flat)))
+
+    def _answered(self, verb: str) -> set:
+        """Literals that an act could speak about: no other cause stood before them."""
+        if ("answered", verb) not in self._trees:
+            if verb not in self._trees:
+                self._trees[verb] = self._fit(verb)
+            effects, answered = self._trees[verb][0], set()
+            for flat, told in self.seen[verb].items():
+                keys = [key for key, _ in self.counting(verb, flat)]
+                if not quiet(told):
+                    label = 1 + next(n for n, effect in enumerate(effects) if merge(effect, told) is not None)
+                    causes = self.causes(verb, flat, label)
+                    keys = [key for key in keys if causes.intersection(key[:len(key) // 2])]
+                answered.update(keys)
+            self._trees["answered", verb] = answered
+        return self._trees["answered", verb]
+
+    def uncovered(self, verb, *things):
+        if not self.eclipse or verb not in self.seen:
+            return super().uncovered(verb, *things)
+        flat, answered = flat_of(things), self._answered(verb)
+        keys = self.counting(verb, flat)
+        share = weighed(self._trees[verb][1], keys_of(flat, self.scale[verb]), len(self._trees[verb][0]) + 1)
+        label = max(range(len(share)), key=share.__getitem__)
+        causes = self.causes(verb, flat, label) if label else set(range(len(flat)))
+        open_ = sum(size for key, size in keys if key not in answered and causes.intersection(key[:len(key) // 2]))
+        return min(1.0, open_ / max(size for _, size in keys))  # one open question is worth the walk
+
+    def note(self, verb, before, after):
+        surprise = super().note(verb, before, after)
+        self._trees.pop(("answered", verb), None)
+        return surprise
+
+
+class Market(Asking):
     def __init__(self, scale=None):
         super().__init__(scale)
         self.minds = [Logistic(), Model(), Near(self.scale)]
@@ -136,6 +191,8 @@ def signature(before: tuple, after: tuple) -> str:
 
 
 class Ideas(Third):
+    waits = 400  # steps before it reaches again for what could not be taken (0: it stands there, as learners 1 to 3)
+
     def __init__(self, seed: int, parts=(), **kinds):
         self.parts = frozenset(parts)
         unknown = self.parts - set(PARTS)
@@ -146,11 +203,14 @@ class Ideas(Third):
         self.dreams = random.Random(f"dreams {seed}")
         self.habit, self.won = dict(HABIT), 0
         self.alarms: list = []
+        self.unripe: dict = {}  # cell -> step before which taking is not tried again
         self._begin()
 
     # -- what is held, and what is lost with it ------------------------------------------------------------------
     def fresh(self) -> Raised:
-        return (Market if "market" in self.parts else Raised)(self.scale)
+        model = (Market if "market" in self.parts else Asking)(self.scale)
+        model.eclipse = "eclipse" in self.parts
+        return model
 
     def _begin(self):
         self.model, self.other = self.fresh(), Model()
@@ -159,7 +219,7 @@ class Ideas(Third):
         self.newborn, self.letter_size, self.missed = None, 0, {verb: 0.5 for verb in VERBS}
         self.late, self.right, self.told, self.written = deque(maxlen=10), deque(maxlen=60), [], 0
         self.family, self.kin = {}, deque(maxlen=20)
-        self.slept = 0
+        self.slept, self.now, self.fed = 0, 0, 0
         self._settle()
 
     def _settle(self):
@@ -172,12 +232,18 @@ class Ideas(Third):
         self._worth, self._voted = {}, {}
 
     def _hold(self, seen, met):
+        trust = getattr(self.model, "capital", None)
         self.model = self.fresh().recall(seen, met)
+        if trust:  # which mind is right is not a memory of the island
+            self.model.capital = trust
         self._settle()
 
     def restore(self, kept):
+        trust = getattr(self.model, "capital", None)
         Explorer.restore(self, kept)
         self._hold(self.model.seen, self.model.met)
+        if trust:
+            self.model.capital = trust
 
     def harm(self, rng):
         """The planted harm reaches every copy of the memory, not only the first."""
@@ -193,6 +259,10 @@ class Ideas(Third):
         if senses["day"] != self.day and not self.memory:
             self.day, self.food = senses["day"], {}
             self._begin()
+        self.now = senses["step"]
+        if self.waits and self.last and self.last[0] == "take" and self.before["bag"] == senses["bag"]:
+            dx, dy = DIRS[self.last[1]]
+            self.unripe[senses["at"][0] + dx, senses["at"][1] + dy] = self.now + self.waits
         for cell, label in senses["seen"].items():
             if label[0] == "thing" and not self.noisy(cell):
                 self.known[label[1]] = None
@@ -204,6 +274,15 @@ class Ideas(Third):
             self.written = senses["step"] + 400
             self.write()
         return Explorer.act(self, senses)
+
+    def gather(self, senses):
+        unripe = {cell: label for cell, label in self.map.items()
+                  if label[0] == "crop" and self.now < self.unripe.get(cell, 0)}
+        for cell in unripe:
+            del self.map[cell]
+        chosen = super().gather(senses)
+        self.map.update(unripe)
+        return chosen
 
     def note(self, verb, old, new):
         if self.model.tried(verb, *old):
@@ -220,6 +299,7 @@ class Ideas(Third):
         self.told.append((verb, old, new))
         super().note(verb, old, new)
         if first:
+            self.fed = self.now
             self.support[asked] = self.support.get(asked, 0) + 1
             if new != old:
                 self.kin.append(any(thing in self.family for thing in old))
@@ -253,6 +333,8 @@ class Ideas(Third):
         key = (verb, *inputs)
         if key not in self._worth:
             self._worth[key] = 0.0 if self.model.tried(verb, *inputs) else self.worth(verb, inputs)
+        if "hunger" in self.parts:
+            return self._worth[key] * 2 ** min(4.0, (self.now - self.fed) / 200)
         return self._worth[key]
 
     def worth(self, verb, inputs) -> float:
