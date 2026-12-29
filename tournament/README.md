@@ -4,6 +4,14 @@ One bench for prototypes built on different ideas about how knowledge accumulate
 nothing here changes `world/`, a pack or the memory of either half. Agreed by the Owner on 2026-12-28: nine participants, a
 richer language for all of them, tasks by the rule of PowerPlay, and a measure of initiative.
 
+## The register of prototypes
+
+`register.json` has one entry for every module in `participants/`: the organ of the agent it is for, the part of the goal, what
+it is for, what is next, and its status: `counts` (passed its rule), `base` (did not or no longer counts by itself, others are
+built on it), `trial`, `rework`, `closed` (did not pass, nothing live uses it), `control` or `shared`. A new prototype gets its
+entry, with what it is for, before it is written; `tests/test_register.py` fails without one. A status changes with its
+recorded outcome. The map for readers is [Agent map](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_MAP.md).
+
 ## Why (measured 2026-12-28)
 
 2,000 rows of the encyclopedia that the champion never practised (the development probe of phase 3, pack 2):
