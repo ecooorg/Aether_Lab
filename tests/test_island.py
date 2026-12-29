@@ -7,6 +7,7 @@ from island import world as w
 from island.agents import Explorer, Told
 from island.bench import plan, ranking_score, tasks
 from island.foretell import noted, rebuild
+from island.hindsight import surest
 from island.judge import marks
 from island.model import Model
 from island.physics import INGOT, Laws, Thing
@@ -239,7 +240,7 @@ def test_learners_do_not_import_the_laws_the_judge_or_the_exam():
 
     folder = Path(w.__file__).parent
     looks = {"Thing", "TWO_HANDED", "VERBS", "COOKED", "FIRED"}
-    for name in ("agents", "model", "second", "third", "ideas"):
+    for name in ("agents", "model", "second", "third", "ideas", "hindsight"):
         for node in ast.walk(ast.parse((folder / f"{name}.py").read_text(encoding="utf-8"))):
             if isinstance(node, ast.Import):
                 assert not any("island" in alias.name for alias in node.names), name
@@ -284,3 +285,27 @@ def test_an_agent_built_again_from_what_was_noted_gives_the_same_forecasts():
     again = rebuild(7, behind)
     assert [again.forecast(tuple(t.things), t.target) for t in tasks_of(island, 7)] == behind["forecasts"]
     assert noted_exam["all"] == round(sum(behind["passed"]) / 60, 3)
+
+
+def test_hindsight_changes_what_is_forecast_and_not_what_is_done():
+    island = w.Island(7)
+    plain, looking = make("learner", 7, island, "ideas.hunger"), make("learner", 7, island, "ideas.hunger+hindsight")
+    for agent in (plain, looking):
+        for verb in ("heat", "wet"):
+            for c in range(6):
+                before = Thing(c, 0, 0)
+                agent.note(verb, (before,), (island.laws.apply(verb, before)[0],))
+    set_ = tasks_of(island, 7)
+    before = [plain.forecast(tuple(t.things), t.target) for t in set_]
+    after = [looking.forecast(tuple(t.things), t.target) for t in set_]
+    assert before != after and all(0 < chance < 1 for chance in after)
+    assert [t.solved_by(plain.attempt, island.laws) for t in set_] == [t.solved_by(looking.attempt, island.laws)
+                                                                       for t in set_]
+    for task in set_:  # the same chain as the one it would take, or none for both
+        seen = max(looking.chains(tuple(task.things), task.target, 3), default=None, key=lambda c: c[0])
+        chain = surest(looking, tuple(task.things), task.target)
+        assert (chain is None) == (seen is None)
+        if chain:
+            assert (chain[0][0], *chain[0][1]) == (seen[1][0], *(task.things[s] for s in seen[1][1:]))
+    looking.note("heat", (Thing(1, 1, 1),), (island.laws.apply("heat", Thing(1, 1, 1))[0],))
+    assert looking.missteps is None  # a new observation makes it look at its memory again

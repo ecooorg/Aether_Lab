@@ -23,6 +23,8 @@ eclipse   A cause can stand in the shadow of another: when the surface explains 
           again with inputs on which the shadow does not fall.
 hunger    Having no question left is a warning, not a rest: the longer nothing new was tried, the more any untried act
           is worth.
+hindsight Its forecasts at the exam come from what its own memory says about each step it only guesses
+          (`hindsight.py`); what it does is not changed.
 inquest   Every failed forecast opens a case on the features it had to do with. The failure speaks louder than what went
           as expected, and the case is closed only by three right forecasts in a row about the same feature.
 """
@@ -35,6 +37,7 @@ from pathlib import Path
 from .agents import Explorer
 from .bench import act as after_act
 from .bench import operations
+from .hindsight import WEIGHTS, errors, forecast
 from .model import Model, describe
 from .physics import VERBS, Thing
 from .second import Logistic, carried_out, effects_of, merge, quiet
@@ -42,7 +45,7 @@ from .third import SCALE, Raised, Third, fit, keys_of, weighed
 from .world import DIRS
 
 PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
-         "inquest")
+         "inquest", "hindsight")
 TABLES = Path(__file__).with_name("ideas.json")
 WORLDS, FLOOR = 5, 0.03
 HABIT = {"new": 2.0, "unsure": 0.5, "change": 0.3, "threshold": 0.45}
@@ -232,6 +235,7 @@ class Ideas(Third):
         self.family, self.kin = {}, deque(maxlen=20)
         self.cases: dict = {}  # (verb, place, value) -> right forecasts since the last failure
         self.slept, self.now, self.fed = 0, 0, 0
+        self.missteps = None  # what the memory says about its own guesses; built when first asked
         self._settle()
 
     def _settle(self):
@@ -241,7 +245,7 @@ class Ideas(Third):
             for flat in flats:
                 asked = mark(self.model, verb, things_of(flat))
                 self.support[asked] = self.support.get(asked, 0) + 1
-        self._worth, self._voted = {}, {}
+        self._worth, self._voted, self.missteps = {}, {}, None
 
     def _hold(self, seen, met):
         trust, loud = getattr(self.model, "capital", None), getattr(self.model, "loud", set())
@@ -315,6 +319,7 @@ class Ideas(Third):
                 self.inquire(verb, flat_of(old), right)
         asked = mark(self.model, verb, old)
         self.told.append((verb, old, new))
+        self.missteps = None
         super().note(verb, old, new)
         if first:
             self.fed = self.now
@@ -362,6 +367,13 @@ class Ideas(Third):
             best = max(votes, key=votes.__getitem__)
             self._voted[key] = (*best, "", votes[best] / 2)
         return self._voted[key]
+
+    def forecast(self, things, target):
+        if "hindsight" not in self.parts or WEIGHTS is None:
+            return super().forecast(things, target)
+        if self.missteps is None:
+            self.missteps = errors(self.model)
+        return forecast(self, WEIGHTS, self.missteps, things, target)
 
     # -- what an act is worth -------------------------------------------------------------------------------------
     def novelty(self, operation, bag):
