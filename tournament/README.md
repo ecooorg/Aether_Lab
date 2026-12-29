@@ -325,6 +325,11 @@ that of `without` for all three seeds in at least one world and not below `witho
 quarter lower than without and right claims are at least 95% of those without, and in the other world the share of false
 claims is on average no higher.
 
+Outcome of P15 and P16 (runs 52463002767 and 52463005346, none failed; ranking score of the forecast at the last exam,
+mean of three seeds): P15 `kin` counts: `blocks` 0.70 against 0.61 for `knower`, above by at least 0.02 in all three
+seeds; `sequences` 0.70 against 0.64. P16 `relatives` does not count: `blocks` 0.61 against 0.62, `sequences` 0.67 against
+0.63, not by 0.02 in every seed.
+
 ## The big base (fixed on 2026-12-29 before its first full life)
 
 The Owner asked whether ready solutions for as many cases as possible would make the agent better, and allowed memory up
