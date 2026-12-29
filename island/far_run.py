@@ -15,7 +15,8 @@ from .far_laws import BOUND, FAR_VERBS
 from .far_world import BOG, KILN, FarIsland
 from .run import ALLOWED_FALL, raised_by
 
-ARMS = ("random", "told", "learner", "forgetful")
+ARMS = ("random", "told", "learner", "forgetful", "copy")
+COPY = 7000  # a copy is the same learner with other chance in its own choices, on the same island
 _made: dict = {}
 
 
@@ -92,7 +93,8 @@ def make(arm: str, seed: int, island: FarIsland, learner: str):
         return FarRandom(seed)
     if arm == "told":
         return FarTold(seed, island.laws)
-    return raised_by(learner)(seed, memory=arm != "forgetful", noise_guard=True, goals="own", rote=False)
+    own = seed + COPY if arm == "copy" else seed
+    return raised_by(learner)(own, memory=arm != "forgetful", noise_guard=True, goals="own", rote=False)
 
 
 def old_tasks(agent, island: FarIsland, seed: int) -> float:
@@ -140,7 +142,7 @@ def life(arm: str, seed: int, change: str | None = None, days: int = w.WEEK, lea
             noticed = step
         if step % w.DAY == 0:
             day = step // w.DAY
-            if arm == "learner":
+            if arm in ("learner", "copy"):
                 kept, went_back = keeping(agent, island, seed, kept)
                 undone += [day] if went_back else []
             exams[day] = exam(agent, island, seed)

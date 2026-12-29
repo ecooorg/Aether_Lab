@@ -86,3 +86,10 @@ def test_a_first_island_learner_lives_on_the_far_island_unchanged():
     for _ in range(200):
         senses = island.step(agent.act(senses))
     assert island.step_count == 200
+
+
+def test_a_copy_is_the_same_learner_with_other_chance():
+    island = FarIsland(302)
+    original, copy = (make(arm, 302, island, "ideas.hard") for arm in ("learner", "copy"))
+    assert type(original) is type(copy) and copy.memory
+    assert original.rng.getstate() != copy.rng.getstate()
