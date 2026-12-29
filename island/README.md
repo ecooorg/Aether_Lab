@@ -96,5 +96,5 @@ take the childhood away.
 ## The workshop of ideas (`ideas.py`, `trial.py`)
 
 Ideas are switches on the third learner (`--learner ideas.hunger+eclipse`) and live alone and in groups on development islands. Nothing there is judged.
-What the switches do is told at the head of `ideas.py`; the numbers they carry from childhood come from `breeding.py`; what came out is in Aether
+What the switches do is told at the head of `ideas.py`; a series is read with `python -m island.compare lives.json`; the numbers they carry from childhood come from `breeding.py`; what came out is in Aether
 [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). `island.yml` lets many lives run on up to 14 machines.

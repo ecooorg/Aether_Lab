@@ -252,3 +252,18 @@ def test_learners_do_not_import_the_laws_the_judge_or_the_exam():
                     assert taken <= {"world", "DIRS"}, name
         source = (folder / f"{name}.py").read_text(encoding="utf-8")
         assert "Laws(" not in source and "Island(" not in source, name
+
+
+def test_a_comparison_pairs_the_islands_and_counts_the_bars():
+    from island.compare import table
+
+    def one(learner, seed, share):
+        return {"learner": learner, "arm": "learner", "change": None, "seed": seed,
+                "exams": {"7": {"all": share, "ranking": 0.9, "ranking_by_simplicity": 0.5}}}
+
+    lives = [one("ideas.", s, 0.5) for s in (1, 2, 3)] + [one("ideas.hunger", s, 0.5 + s / 10) for s in (1, 2, 3)]
+    lives.append({"learner": "ideas.", "arm": "learner", "change": None, "seed": 4, "failed": "x"})
+    best, base = table(lives, "ideas.")
+    assert best["learner"] == "ideas.hunger" and abs(best["difference"] - 0.2) < 1e-9 and base["difference"] == 0
+    assert best["interval"][0] >= 0.1 - 1e-9 and best["interval"][1] <= 0.3 + 1e-9
+    assert best["bars"] == {"1 self: ranks what it will manage": 3}
