@@ -120,3 +120,9 @@ The first learner in the same five worlds solved 0.50, 0.83, 0.80, 0.77, 0.63 of
 
 The control without memory crashed in the first pass (a meal forgotten at night, pain after it). The crash path was fixed
 and the three controls not yet written out were run again; no other life can reach that path differently.
+
+**Tries for a third learner, 29.12.2026 (seeds 1 to 6, nothing judged):** more weight on the disagreement of the two models
+(exam 0.65 against 0.72), choosing things for what the model is unsure of (0.62), carrying them to fire and water more
+eagerly (0.68), less disagreement (0.59 with none, 0.70 with half), weaker and stronger damping of the regression (0.65,
+0.68). None is better than the second learner, so no third learner was built from these; turning these knobs is not the way
+to goals 2, 4 and 7.
