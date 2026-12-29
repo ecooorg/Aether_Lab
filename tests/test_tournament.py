@@ -371,3 +371,13 @@ def test_goals_are_set_and_ended_and_stay_in_memory(tmp_path):
         "tests.small_participants:Seeker", practice, EXAM, seed=1, life=16, sitting=3, start=tmp_path / "kept", link=2
     )
     assert again["failed"] is None and again["parts"][0]["note"]["set"] >= note["set"]
+
+
+@pytest.mark.parametrize("without", [False, True])
+def test_the_team_with_goals_takes_the_member_the_arm_asks_for(without):
+    from tournament.participants import library, seeker
+    from tournament.participants.team3 import Participant
+
+    made = Participant(None, 1, without=without)
+    assert made.MEMBERS["library"] is (library.Participant if without else seeker.Participant)
+    assert made.without is False and made.off is without

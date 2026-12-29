@@ -217,6 +217,14 @@ to aim: the third of the unsolved sequences it believes in least gets no practic
 Outcome of P6 (run 52393605305, none failed, mean of three seeds): `aimer` does not count: `sequences` 100 against 104 without,
 `blocks` 465 against 459 and not above in every seed.
 
+C3 `team3` (fixed on 2026-12-29 before its first full life; the second round of teams): `team2` whose library member sets goals of its
+own as `seeker` does. Twelve lives (full and without, both worlds, three seeds, 900 s, exam 60 s); without is `team2` as it is.
+**Goals help the team** only when the last exam of full is above that of without for all three seeds in at least one world and not
+below it on average in the other.
+
+Outcome of P7 (run 52404254952, none failed, mean of three seeds): `sifter` does not count: `sequences` 104 against 100 without (not
+in every seed), `blocks` 460 against 493. The forecast has twice failed to steer practice.
+
 ## The second queue and the line beside it: outcome
 
 Run 52345482458, 84 lives, none failed; mean of three seeds, right answers of `sequences` and `blocks`. Stay in: `library` (100.3 and
