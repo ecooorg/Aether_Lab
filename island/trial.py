@@ -50,7 +50,7 @@ def _life(job):
     try:
         if job[6:] == ("far",):
             return far_run.life(*job[:3], learner=job[3], days=job[5]) | {"learner": job[3]}
-        watch = noted if job[4:] == (True,) and job[0] == "learner" else None
+        watch = noted if job[4] and job[0] == "learner" else None
         return life(*job[:3], learner=job[3], watch=watch, days=job[5]) | {"learner": job[3]}
     except Exception as fault:  # one fault must not lose the lives of a whole machine
         return {"arm": job[0], "seed": job[1], "change": job[2], "learner": job[3], "failed": repr(fault)}

@@ -116,3 +116,10 @@ def test_an_answer_is_outdated_once_the_world_showed_something_new():
     assert not agent.outdated(asked)  # seen once: it may be noise
     agent.look(foreign)
     assert agent.outdated(asked)
+
+
+def test_cases_asked_for_are_kept_with_a_life():
+    from island.trial import _life
+
+    life_ = _life(("learner", 1, None, "ideas.hard", True, 1, "near"))
+    assert life_["exams"][1]["behind"]["forecasts"]
