@@ -155,15 +155,15 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 - Shared rules and the synchronization contract are published from `ecooorg/Aether`; the copies here are mirrors. Change them there and keep Lab tasks in root `NEXT.md`, the sole local execution queue. The sole cross-project strategic roadmap is the canonical Aether Roadmap; no Lab-local roadmap, ACE roadmap or secondary plan is permitted.
 - Implementation truth is current code, configuration, workflows, tests and exact-SHA CI evidence. Architecture and benchmark documents define contracts, not current implementation status.
 
-### Current program (Owner decisions, 2026-12-26 to 2026-12-29)
+### Current program (Owner decisions, 2026-12-29)
 
-**Direction (Owner, 29.12.2026):** the main work is the seven goals in [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), checked in [the new world](https://github.com/ecooorg/Aether/blob/main/docs/NEW_WORLD.md) (design agreed, to be built); read both before planning any work. Number sequences, the tournament and champion challengers are a side line: what was started is finished, nothing new is started there. Where the paragraph below differs, this one holds.
+**The main work is the seven goals** in [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), checked on the [islands](https://github.com/ecooorg/Aether/blob/main/docs/NEW_WORLD.md) of Aether_Lab. What is under way, next and waiting is in the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md); how the agent is built in [Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md); every idea with its number in [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). Read goals and plan before planning any work.
 
-The only active program is the [agent development strategy](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md). Genesis and Reverse are the two halves of one agent, Aether; versions of a half compete (`champion/`, `challenger/`), not the agents. This repository is the world and the judge: sequences, hidden terms, sessions, comparisons of versions and the tournament. Development of the champion was paused on 2026-12-28 and resumed on 2026-12-29 (Owner): a change goes into `challenger/`, one mechanism at a time, and becomes the champion only by a won and confirmed comparison; until then the champion stays as it is. New concepts compete as prototypes in the [tournament](https://github.com/ecooorg/Aether_Lab/blob/main/tournament/README.md) of Aether_Lab. What is under way and next is in the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md); read it before planning any work. The strategy overrides any older passage below. The preparatory stage with twin copies is closed and kept in `ecooorg/Aether-data` under `archive/twin-stage-2026-12-26/`. Do not restart any retired program or process.
+This repository holds the islands, their judge and the workshop in which the agent grows (`island/`). The program of number sequences (its [strategy](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md), the champion in two halves, the tournament and the relays) was closed on 2026-12-29: its code is kept and checked, nothing in it is developed or restarted. The stage with twin copies is closed and kept in `ecooorg/Aether-data` under `archive/twin-stage-2026-12-26/`. Do not restart any retired program or process.
 
 ## What is being researched (Owner decisions, 2026-12-24 and 2026-12-28)
 
-The subject is motivation, initiative and pseudo-consciousness arising inside the agent: an agent that notices, asks and proposes by itself. Growth means right answers on sequences it has never seen, with false answers counted. The project does not create or train a self-improving language model, and the agent does not compete with outside models. Only functional signs are claimed (choices of its own, persistence, a measurable difference from chance), never subjective consciousness. Work done by an outside model or an assistant is labelled as such and is not credited to the agent. The originals of Genesis and Reverse were two independent agents; they are frozen and no longer compete.
+The subject is motivation, initiative and pseudo-consciousness arising inside the agent: an agent that notices, asks and proposes by itself. Growth means the seven goals, each with its own mark. The project does not create or train a self-improving language model, and the agent does not compete with outside models. Only functional signs are claimed (choices of its own, persistence, a measurable difference from chance), never subjective consciousness. Work done by an outside model or an assistant is labelled as such and is not credited to the agent. The originals of Genesis and Reverse were two independent agents; they are frozen and no longer compete.
 
 ### First steps
 
@@ -174,7 +174,7 @@ The subject is motivation, initiative and pseudo-consciousness arising inside th
 
 ### Role
 
-Aether Lab is the world and the neutral judge of the agent Aether and of the prototypes in the tournament. It gives the agent sequences, runs sessions and comparisons of versions in isolation, runs every claimed solution again and keeps the hidden terms. It never writes to the agents' repositories and never makes a challenger the champion itself.
+Aether Lab is where the agent of the seven goals grows and is judged, on islands whose laws are drawn from a seed (`island/`). For the closed line of number sequences it was the world and the neutral judge. It gives the agent sequences, runs sessions and comparisons of versions in isolation, runs every claimed solution again and keeps the hidden terms. It never writes to the agents' repositories and never makes a challenger the champion itself.
 
 ### Non-negotiable rules
 
@@ -194,11 +194,19 @@ Aether Lab is the world and the neutral judge of the agent Aether and of the pro
 - Checks: `python -m pytest -q` and `ruff check .`.
 - Repository text is English; chat language is in Core C6. Documentation is for AI agents: concise and backed by code.
 
+### Rules of the island
+
+1. World and judge (`physics.py`, `world.py`, `bench.py`, `judge.py`) and learners (`agents.py`, `model.py`, `second.py`, `third.py`, `ideas.py`) are kept apart; a learner never imports the laws. A test checks it.
+2. A learner is frozen in a commit before the judge's islands are used, and is judged once with unchanged bars. Which seeds are used up is written in the development plan, section 4.
+3. A choice between ideas is made on at least twelve fresh development islands and confirmed on others; differences are reported with their spread.
+
 ### Map
 
-- `world/` — the world of the united agent: language, pack builder and manifest, formats, checker, sessions, comparisons. The pack itself is private data in `ecooorg/Aether-data` at `lab/world-pack/`; only jobs without agent code may read it.
+- `island/` — the islands, the judge, the learners and the workshop of ideas; contract in `island/README.md`. `.github/workflows/island.yml` lets lives run on up to 20 machines (`python -m island.trial`) and keeps them in `lab/island/` of `ecooorg/Aether-data`.
+
+- `world/` — closed line: the world of the united agent: language, pack builder and manifest, formats, checker, sessions, comparisons. The pack itself is private data in `ecooorg/Aether-data` at `lab/world-pack/`; only jobs without agent code may read it.
 - `.github/workflows/world-session.yml` — one session: `prepare` and `verify` read the pack and load no agent code; `run` loads both halves without network, secrets or the job's environment; `archive` keeps the board. Started by hand until phase 4.
-- `tournament/` — bench, language 3 and prototypes of the tournament; rules in `tournament/README.md`. Every prototype has an entry in `tournament/register.json` (what it is for, where it stands); a new one gets its entry before it is written. `next-round.json` there, when present, is the prepared round that the Owner can start from the Control Center.
+- `tournament/` — closed line: bench, language 3 and prototypes of the tournament; rules in `tournament/README.md`. Every prototype has an entry in `tournament/register.json` (what it is for, where it stands); a new one gets its entry before it is written. `next-round.json` there, when present, is the prepared round that the Owner can start from the Control Center.
 - `.github/workflows/tournament.yml` — one round: `prepare` and `judge` read the private packs and run no participant; `live` has no secret, no network and no term that the exam hides.
 - `polygon/` — only the shared contract of self-improvement outcomes and its validator. The retired research rounds, Arena, ACE and closed prototypes are in private `Aether-data` under `archive/retired-code/`.
 - `ops/store.py`, `ops/data-archive/` — private data stores and archives.
@@ -213,11 +221,10 @@ Connectors the AI assistant should have enabled for this project:
 
 ## Goal and approach (Owner, 2026-12-25, updated 2026-12-26)
 
-The two halves of Aether are to develop, together, initiative and motivation and through them ideas of their own, up to
-meaningful autonomy under the Owner's control. While they are weak, outside models build mechanisms; such help is marked as
+Aether is to develop initiative and motivation and through them ideas of its own, up to meaningful autonomy under the
+Owner's control. While it is weak, outside models build mechanisms; such help is marked as
 outside work, counted apart and shrinks as the agent's own results grow. The goal is to be reached frugally, by local
 algorithms without huge language models inside. Before a new mechanism is built, open sources are checked for the best current
 methods. The world, not a model, tells a right solution from a lucky one. Every mechanism stays only if it wins its own
-comparison ([strategy](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md),
-[rules of comparison](https://github.com/ecooorg/Aether/blob/main/docs/EVALUATION_PROTOCOL.md)). When and how an outside model may be
+comparison ([development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md), section 4). When and how an outside model may be
 asked is in [Operations](https://github.com/ecooorg/Aether/blob/main/docs/OPERATIONS.md), section 6.
