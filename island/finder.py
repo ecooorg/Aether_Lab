@@ -53,6 +53,7 @@ class Finder(Ideas):
             if act not in self.acts:
                 self.acts = (*self.acts, act)
                 self.model.scale = {**self.model.scale, act: EVEN}
+                self.scale = {**self.scale, act: EVEN}  # which `inquest` asks
 
     def learn(self, senses):
         super().learn(senses)

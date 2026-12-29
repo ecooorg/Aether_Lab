@@ -79,3 +79,12 @@ def test_a_new_change_drops_the_old_one_it_refutes_on_what_counts():
     assert not agent.model.tried("heat", *old) and agent.model.tried("heat", *other)
     agent.note("heat", (Thing(2, 1, 0),), (Thing(2, 1, 0),))  # nothing happening refutes nothing
     assert agent.model.tried("heat", *other)
+
+
+def test_the_finder_lives_with_inquest_when_an_offered_act_surprises_it():
+    agent, island = Finder(302, ["inquest"]), FarIsland(302)
+    island.x, island.y = BOG[0] + 1, BOG[1]
+    island.things.pop((island.x, island.y), None)
+    agent.act(island.senses())
+    agent.note("steep", (Thing(1, 0, 0),), (Thing(1, 0, 4),))
+    assert agent.suspected("steep", (1, 0, 0)) >= 0
