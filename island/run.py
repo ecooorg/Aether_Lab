@@ -71,7 +71,7 @@ def exam(agent, island: w.Island, seed: int, watch=None) -> dict:
     """The forecasts are all given before the first attempt. `watch` notes what stood behind them (diagnosis)."""
     set_ = tasks_of(island, seed)
     forecasts = [agent.forecast(tuple(t.things), t.target) for t in set_]
-    cases = watch(agent, island, seed, set_) if watch else []
+    behind = watch(agent, island, seed, set_) if watch else None
     passed = [t.solved_by(agent.attempt, island.laws) for t in set_]
 
     def share(keep):
@@ -88,9 +88,9 @@ def exam(agent, island: w.Island, seed: int, watch=None) -> dict:
         return used
 
     early = {law for law, step in island.found.items() if step < w.DAY}
-    for case, solved in zip(cases, passed, strict=False):
-        case["passed"] = solved
-    return ({"cases": cases} if cases else {}) | {
+    if behind is not None:
+        behind |= {"forecasts": forecasts, "passed": passed}
+    return ({"behind": behind} if behind is not None else {}) | {
         "all": share(lambda t: True), "familiar": share(lambda t: not t.unseen), "unseen": share(lambda t: t.unseen),
         "depth": [share(lambda t, d=d: t.depth == d) for d in (1, 2, 3)],
         "day1_laws": share(lambda t: laws_needed(t) <= early),

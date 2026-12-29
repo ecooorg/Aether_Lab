@@ -1,15 +1,16 @@
 """The island: the laws are drawn anew, the devices work as written, the exam tells knowledge from chance."""
 
+import json
 import random
 
 from island import world as w
 from island.agents import Explorer, Told
 from island.bench import plan, ranking_score, tasks
-from island.foretell import records
+from island.foretell import noted, rebuild
 from island.judge import marks
 from island.model import Model
 from island.physics import INGOT, Laws, Thing
-from island.run import exam, keeping, make
+from island.run import exam, keeping, make, tasks_of
 
 
 def test_laws_differ_between_worlds_and_repeat_for_a_seed():
@@ -270,16 +271,16 @@ def test_a_comparison_pairs_the_islands_and_counts_the_bars():
     assert best["bars"] == {"1 self: ranks what it will manage": 3}
 
 
-def test_what_is_noted_behind_a_forecast_changes_no_exam():
+def test_an_agent_built_again_from_what_was_noted_gives_the_same_forecasts():
     island = w.Island(7)
-    plain = exam(make("learner", 7, island, "ideas.hunger"), island, 7)
-    agent = make("learner", 7, island, "ideas.hunger")
+    agent = make("learner", 7, island, "ideas.hunger+inquest")
     for verb in ("heat", "wet"):
         for c in range(6):
             before = Thing(c, 0, 0)
             agent.note(verb, (before,), (island.laws.apply(verb, before)[0],))
-    noted = exam(agent, island, 7, records)
-    assert len(noted["cases"]) == 60 and "cases" not in plain
-    assert noted["all"] == sum(case["passed"] for case in noted["cases"]) / 60
-    for case in noted["cases"]:
-        assert case["now"] == max([case.get("chance", 0.05)])
+    noted_exam = exam(agent, island, 7, noted)
+    behind = json.loads(json.dumps(noted_exam["behind"]))
+    assert "behind" not in exam(agent, island, 7)
+    again = rebuild(7, behind)
+    assert [again.forecast(tuple(t.things), t.target) for t in tasks_of(island, 7)] == behind["forecasts"]
+    assert noted_exam["all"] == round(sum(behind["passed"]) / 60, 3)
