@@ -98,3 +98,9 @@ take the childhood away.
 Ideas are switches on the third learner (`--learner ideas.hunger+eclipse`) and live alone and in groups on development islands. Nothing there is judged.
 What the switches do is told at the head of `ideas.py`; a series is read with `python -m island.compare lives.json`; the numbers they carry from childhood come from `breeding.py`; what came out is in Aether
 [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). `island.yml` lets many lives run on up to 14 machines.
+
+## The judge judged (`planted.py`, `judgecheck.py`)
+
+`planted.<defect>.<learner>` is a learner with one planted defect (`forgets`, `touches`, `noise`, `sure`, `copies-exam`) or a clean copy (`copy-1` to
+`copy-3`, other chance in its own choices). `python -m island.judgecheck base.json planted.json --learner NAME` tells on how many islands each defect failed
+its own mark and on which marks a clean copy came out otherwise than the original. It judges no learner and changes no bar.

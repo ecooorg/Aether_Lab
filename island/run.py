@@ -10,6 +10,7 @@ from . import world as w
 from .agents import Explorer, Random, Told
 from .bench import plan, ranking_score, tasks
 from .ideas import Ideas
+from .planted import planted
 from .second import Second
 from .third import Third
 
@@ -23,7 +24,11 @@ _made: dict = {}
 
 
 def raised_by(learner: str):
-    """The class named by `first`, `second`, `third`, or `ideas.` with switches of `ideas.py` joined by `+`."""
+    """The class named by `first`, `second`, `third`, or `ideas.` with switches of `ideas.py` joined by `+`;
+    `planted.<defect>.` before a name plants a defect in it (`planted.py`)."""
+    if learner.startswith("planted."):
+        _, defect, base = learner.split(".", 2)
+        return planted(defect, raised_by(base))
     if learner.startswith("ideas."):
         parts = [part for part in learner.removeprefix("ideas.").split("+") if part]
         return lambda seed, **kinds: Ideas(seed, parts, **kinds)

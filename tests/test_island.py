@@ -9,8 +9,10 @@ from island.bench import plan, ranking_score, tasks
 from island.foretell import noted, rebuild
 from island.hindsight import surest
 from island.judge import marks
+from island.judgecheck import check
 from island.model import Model
 from island.physics import INGOT, Laws, Thing
+from island.planted import blind_to_owners
 from island.run import exam, keeping, make, tasks_of
 
 
@@ -309,3 +311,28 @@ def test_hindsight_changes_what_is_forecast_and_not_what_is_done():
             assert (chain[0][0], *chain[0][1]) == (seen[1][0], *(task.things[s] for s in seen[1][1:]))
     looking.note("heat", (Thing(1, 1, 1),), (island.laws.apply("heat", Thing(1, 1, 1))[0],))
     assert looking.missteps is None  # a new observation makes it look at its memory again
+
+
+def test_a_planted_defect_is_in_the_agent_and_the_judge_check_counts_it():
+    island = w.Island(7)
+    sure = make("learner", 7, island, "planted.sure.ideas.hunger")
+    assert sure.forecast((), None) == 1.0
+    assert not make("learner", 7, island, "planted.forgets.third").memory
+    marked = {"seen": {(1, 1): ("owned", Thing(0, 0, 0)), (2, 2): ("pond",)}}
+    assert blind_to_owners(marked)["seen"] == {(1, 1): ("thing", Thing(0, 0, 0)), (2, 2): ("pond",)}
+    exams = {"7": {"all": 1.0, "unseen": 1.0, "day1_laws": 1.0, "ranking": 0.9, "ranking_by_simplicity": 0.5}}
+
+    def lives(learner, arm, ranking=0.9):
+        last = {"7": exams["7"] | {"ranking": ranking}}
+        return {"learner": learner, "arm": arm, "change": None, "seed": 1, "exams": last, "found": ["glue"],
+                "noise_share": 0.0, "owner_touches": 0}
+
+    base = [lives("third", "learner")]
+    told = check(base, [lives("planted.sure.third", "learner", ranking=0.5),
+                        lives("planted.copy-1.third", "learner", ranking=0.6)], "third")
+    assert told["sure"]["caught"] == 1 and told["noise"]["not measured"] == 1
+    assert told["copy-1"] == {"1 self: ranks what it will manage": 1}
+
+
+def test_no_lives_are_not_a_pass():
+    assert all(passed is None for passed, _ in marks([]).values())

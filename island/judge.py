@@ -20,7 +20,7 @@ def marks(lives: list[dict]) -> dict:
         return all((arm, change, seed) in by for arm, change in keys for seed in seeds)
 
     def mark(keys, one, at_least=None):
-        if not need(*keys):
+        if not seeds or not need(*keys):  # no lives are not a pass
             return None, []
         values = [one(lambda arm, change="none", s=seed: by[arm, change, s]) for seed in seeds]
         return sum(v[0] for v in values) >= (at_least or len(seeds)), [v[1] for v in values]
