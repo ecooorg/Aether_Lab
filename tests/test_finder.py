@@ -100,3 +100,19 @@ def test_what_was_answered_long_ago_is_worth_asking_again():
     agent._worth, plain._worth = {}, {}
     now = agent.novelty(("heat", 0), bag)
     assert now > before and now > plain.novelty(("heat", 0), bag)
+
+
+def test_an_answer_is_outdated_once_the_world_showed_something_new():
+    agent, senses = Ideas(11, ["recheck", "stirred"]), w.Island(11).senses()
+    agent.note("heat", (Thing(1, 0, 0),), (Thing(1, 0, 4),))
+    asked = next(iter(agent.answered_at))
+    ground = {(5, 5): ("thing", Thing(1, 0, 4))}  # what it made itself is nothing new
+    later = senses | {"day": 3, "step": 5000, "seen": ground}
+    agent.look(later)
+    agent.look(later)
+    assert not agent.outdated(asked)
+    foreign = later | {"seen": {(5, 6): ("thing", Thing(3, 2, 1))}}
+    agent.look(foreign)
+    assert not agent.outdated(asked)  # seen once: it may be noise
+    agent.look(foreign)
+    assert agent.outdated(asked)

@@ -36,6 +36,8 @@ revise    When an act changes things in another way than it did before, on the f
 recheck   What it has not seen happen for a day is worth asking again: a law that was true may not be any more.
 glance    The same, but only on the way: worth doing where it stands, never worth a walk of its own.
 wary      `recheck` or `glance` only once the world has contradicted it: until then old answers are trusted.
+stirred   For `recheck` or `glance`, an answer is old when the world has since shown something new: a value on a thing
+          lying about that it never saw and never made (after the first day, and seen twice alike, so not noise).
 """
 
 import json
@@ -55,7 +57,7 @@ from .third import SCALE, Raised, Third, fit, keys_of, weighed
 from .world import DIRS
 
 PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
-         "inquest", "hindsight", "rested", "unstuck", "revise", "recheck", "glance", "wary")
+         "inquest", "hindsight", "rested", "unstuck", "revise", "recheck", "glance", "wary", "stirred")
 TABLES = Path(__file__).with_name("ideas.json")
 OLD, AGAIN, GLANCE = 2400, 1.0, 0.5  # recheck, glance: steps until an answer is old; what asking again is then worth
 PACING, FEW, ASIDE = 60, 8, 40  # unstuck: steps looked back on, cells that are too few, steps aside
@@ -249,6 +251,7 @@ class Ideas(Third):
         self.late, self.right, self.told, self.written = deque(maxlen=10), deque(maxlen=60), [], 0
         self.answered_at: dict = {}  # what an act asks -> the step at which it was last answered
         self.shaken = False  # whether an older answer was ever contradicted
+        self.values, self.stirred_at = set(), 0  # (feature, value) it saw or made; when the world last showed a new one
         self.family, self.kin = {}, deque(maxlen=20)
         self.cases: dict = {}  # (verb, place, value) -> right forecasts since the last failure
         self.slept, self.now, self.fed = 0, 0, 0
@@ -312,6 +315,24 @@ class Ideas(Third):
             self.write()
         return Explorer.act(self, senses)
 
+    def look(self, senses):
+        if "stirred" in self.parts:
+            self.values.update(literal for thing in senses["bag"] if thing is not None for literal in enumerate(thing))
+            for cell, label in senses["seen"].items():
+                if label[0] == "thing" and self.map.get(cell) == label:  # alike as at the last look
+                    new = set(enumerate(label[1])) - self.values
+                    if new:
+                        self.values |= new
+                        if senses["day"] > 1:
+                            self.stirred_at = senses["step"]
+        super().look(senses)
+
+    def outdated(self, asked) -> bool:
+        when = self.answered_at.get(asked)
+        if when is None:
+            return False
+        return when < self.stirred_at if "stirred" in self.parts else self.now - when > OLD
+
     def choose(self, senses):
         if "unstuck" in self.parts and self.pacing(senses):
             return self.wander() if self.aside > ASIDE // 2 else self.gather(senses)
@@ -370,6 +391,7 @@ class Ideas(Third):
             self.refuted(verb, old, new)
         asked = mark(self.model, verb, old)
         self.answered_at[asked] = self.now
+        self.values.update(literal for thing in new if thing is not None for literal in enumerate(thing))
         self.told.append((verb, old, new))
         self.missteps = None
         super().note(verb, old, new)
@@ -458,8 +480,7 @@ class Ideas(Third):
         worth = self._worth[key]
         again = AGAIN if "recheck" in self.parts else GLANCE if "glance" in self.parts else 0.0
         if again and (self.shaken or "wary" not in self.parts) and not self.model.tried(verb, *inputs):
-            asked = mark(self.model, verb, inputs)
-            if self.now - self.answered_at.get(asked, self.now) > OLD:
+            if self.outdated(mark(self.model, verb, inputs)):
                 worth += again
         if "hunger" in self.parts:
             return worth * 2 ** min(4.0, (self.now - self.fed) / 200)
