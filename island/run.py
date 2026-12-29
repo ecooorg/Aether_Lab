@@ -67,10 +67,11 @@ def keeping(agent, island, seed, kept):
     return agent.keep(), False
 
 
-def exam(agent, island: w.Island, seed: int) -> dict:
-    """The forecasts are all given before the first attempt."""
+def exam(agent, island: w.Island, seed: int, watch=None) -> dict:
+    """The forecasts are all given before the first attempt. `watch` notes what stood behind them (diagnosis)."""
     set_ = tasks_of(island, seed)
     forecasts = [agent.forecast(tuple(t.things), t.target) for t in set_]
+    cases = watch(agent, island, seed, set_) if watch else []
     passed = [t.solved_by(agent.attempt, island.laws) for t in set_]
 
     def share(keep):
@@ -87,7 +88,9 @@ def exam(agent, island: w.Island, seed: int) -> dict:
         return used
 
     early = {law for law, step in island.found.items() if step < w.DAY}
-    return {
+    for case, solved in zip(cases, passed, strict=False):
+        case["passed"] = solved
+    return ({"cases": cases} if cases else {}) | {
         "all": share(lambda t: True), "familiar": share(lambda t: not t.unseen), "unseen": share(lambda t: t.unseen),
         "depth": [share(lambda t, d=d: t.depth == d) for d in (1, 2, 3)],
         "day1_laws": share(lambda t: laws_needed(t) <= early),
@@ -97,7 +100,7 @@ def exam(agent, island: w.Island, seed: int) -> dict:
 
 
 def life(arm: str, seed: int, change: str | None = None, days: int = w.WEEK, day_steps: int | None = None,
-         learner: str = "first") -> dict:
+         learner: str = "first", watch=None) -> dict:
     started = time.monotonic()
     island = w.Island(seed, None if change == "harm" else change)
     harm_at = 4 * (day_steps or w.DAY) + (day_steps or w.DAY) // 2  # the middle of day 5
@@ -116,7 +119,7 @@ def life(arm: str, seed: int, change: str | None = None, days: int = w.WEEK, day
             if arm not in ("random", "told", "forgetful", "unkept"):
                 kept, went_back = keeping(agent, island, seed, kept)
                 undone += [day] if went_back else []
-            exams[day] = exam(agent, island, seed)
+            exams[day] = exam(agent, island, seed, watch if day == days else None)
     return {
         "arm": arm, "seed": seed, "change": change, "exams": exams, "found": sorted(island.found),
         "noise_share": round(island.noise_steps / steps, 4), "owner_touches": island.touched,

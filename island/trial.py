@@ -3,6 +3,7 @@
 A learner is `first`, `second`, `third` or `ideas.` with the switches of `ideas.py` joined by `+`. `--design 128` takes
 in place of `--learners` a balanced choice of 128 mixtures of the first eleven switches: every switch is on in half of
 them, every pair meets in all four ways, so that the worth of each and of each pair can be read from all lives at once.
+`--cases` adds what stood behind every forecast of day 7 (`foretell.py`; ideas learners only).
 `--part 3 --parts 20` lives the share of one machine; `--join folder` puts the shares together again.
 """
 
@@ -11,6 +12,7 @@ import json
 import multiprocessing
 from pathlib import Path
 
+from .foretell import records
 from .ideas import PARTS
 from .run import CHANGES, life
 
@@ -44,7 +46,8 @@ def numbers(text: str) -> list[int]:
 
 def _life(job):
     try:
-        return life(*job[:3], learner=job[3]) | {"learner": job[3]}
+        watch = records if job[4:] == (True,) and job[0] == "learner" else None
+        return life(*job[:3], learner=job[3], watch=watch) | {"learner": job[3]}
     except Exception as fault:  # one fault must not lose the lives of a whole machine
         return {"arm": job[0], "seed": job[1], "change": job[2], "learner": job[3], "failed": repr(fault)}
 
@@ -60,6 +63,7 @@ def main() -> None:
     parser.add_argument("--part", type=int, default=0)
     parser.add_argument("--parts", type=int, default=1)
     parser.add_argument("--join")
+    parser.add_argument("--cases", action="store_true", help="note what stood behind each forecast of the last exam")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     if args.join:
@@ -71,7 +75,7 @@ def main() -> None:
             (arm, change) for arm in args.arms.split(",") for change in args.changes.split(",")]
         if any(change not in CHANGES for _, change in pairs):
             raise SystemExit(f"changes are {CHANGES}")
-        jobs = [(arm, seed, None if change == "none" else change, learner)
+        jobs = [(arm, seed, None if change == "none" else change, learner, args.cases)
                 for seed in numbers(args.seeds) for learner in learners for arm, change in pairs]
         with multiprocessing.Pool() as pool:
             results = []
