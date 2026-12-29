@@ -31,6 +31,8 @@ rested    Once spent it rests until it has recovered, instead of setting out aga
           this it walks a few steps, falls back under the line and turns home, for days on end.
 unstuck   When a long stretch of walking, taking and laying has covered only a few cells, it drops what it meant to
           do, goes elsewhere and gathers for a while: two aims that undo each other's steps would hold it for days.
+revise    When an act changes things in another way than it did before, on the features that count, the older record
+          that says otherwise is dropped: the world may have changed, and many old cases would outvote the new one.
 """
 
 import json
@@ -42,7 +44,7 @@ from . import world as w
 from .agents import Explorer
 from .bench import act as after_act
 from .bench import operations
-from .hindsight import WEIGHTS, errors, forecast
+from .hindsight import WEIGHTS, errors, forecast, holds
 from .model import Model, describe
 from .physics import VERBS, Thing
 from .second import Logistic, carried_out, effects_of, merge, quiet
@@ -50,7 +52,7 @@ from .third import SCALE, Raised, Third, fit, keys_of, weighed
 from .world import DIRS
 
 PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
-         "inquest", "hindsight", "rested", "unstuck")
+         "inquest", "hindsight", "rested", "unstuck", "revise")
 TABLES = Path(__file__).with_name("ideas.json")
 PACING, FEW, ASIDE = 60, 8, 40  # unstuck: steps looked back on, cells that are too few, steps aside
 SPENT, RECOVERED = 15, 50  # strength at which the rested agent turns home, and at which it sets out again
@@ -358,6 +360,8 @@ class Ideas(Third):
                 self.right.append(right)
             if "inquest" in self.parts:
                 self.inquire(verb, flat_of(old), right)
+        if "revise" in self.parts:
+            self.refuted(verb, old, new)
         asked = mark(self.model, verb, old)
         self.told.append((verb, old, new))
         self.missteps = None
@@ -373,6 +377,24 @@ class Ideas(Third):
         self._worth, self._voted = {}, {}
         if "immune" in self.parts:
             self.feel()
+
+    def refuted(self, verb, old, new):
+        """Drop the older changes that the newest one contradicts on the features that count."""
+        flat, now = flat_of(old), describe(old, new)
+        if quiet(now):
+            return
+        literals = mark(self.model, verb, old)[1:]
+        gone = [seen for seen, told in self.model.seen.get(verb, {}).items()
+                if seen != flat and not quiet(told) and merge(told, now) is None
+                and all(holds(seen, key) for key in literals)]
+        if not gone:
+            return
+        for memory in (self.model, self.other):
+            for seen in gone:
+                memory.seen.get(verb, {}).pop(seen, None)
+        self.other._trees.clear()
+        self.other._cache.clear()
+        self._hold(self.model.seen, self.model.met)
 
     def inquire(self, verb, flat, right):
         if not right:

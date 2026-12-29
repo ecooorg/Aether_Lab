@@ -67,3 +67,15 @@ def test_the_finder_goes_back_to_the_place_not_to_where_it_stood():
     island.things.pop((island.x, island.y), None)
     agent.act(island.senses())
     assert agent.spots["steep"] == (BOG, "left")
+
+
+def test_a_new_change_drops_the_old_one_it_refutes_on_what_counts():
+    agent = Ideas(11, ["revise"])
+    old, other = (Thing(1, 0, 0),), (Thing(2, 0, 0),)
+    agent.note("heat", old, (Thing(1, 0, 4),))
+    agent.note("heat", other, (Thing(2, 0, 4),))
+    same_colour = (Thing(1, 1, 0),)
+    agent.note("heat", same_colour, (None,))  # this colour burns now
+    assert not agent.model.tried("heat", *old) and agent.model.tried("heat", *other)
+    agent.note("heat", (Thing(2, 1, 0),), (Thing(2, 1, 0),))  # nothing happening refutes nothing
+    assert agent.model.tried("heat", *other)
