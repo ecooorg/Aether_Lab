@@ -131,3 +131,16 @@ at every spot it does not know, adds an offered act to what it remembers and cha
 act was offered and returns for what it left. Switch `rested` (of `ideas.py`): once spent it rests until recovered. Found on
 29.12.2026: without it a spent agent walks a few steps, falls under the line, turns home and repeats that for days.
 
+**Draft bars, not fixed (29.12.2026).** For the Owner to see first; nothing is judged by them. To be held on the **mean of 16 new
+islands**, because two identical agents differ too much on one island. Goals 2 and 6, as the plan says.
+
+| Draft bar, exam of day 7 | Floor | Ceiling | Why it can fail |
+| --- | --- | --- | --- |
+| Memory: parts A, B, C together at least 0.70 and twice the forgetting agent | 0.05 | 1.0 | Forgetting loses the earlier seasons |
+| Causes in time: part `steep` at least 0.50 | 0.00 | 1.0 | The cause lies half a day before the effect |
+| Discovery: kiln lit and bog used on 14 of 16 islands, part `smelt` at least 0.50 | 0 of 16 | 16 of 16 | The acts exist only at places it has to find |
+| Out-of-date law: part `stale` at least 0.75 and 1.5 times the forgetting agent | 0.02 | 1.0 | Old records say otherwise |
+
+Said openly: these were written after agents had lived on development islands, not before as the rules of the island ask; new seeds
+are needed. Not yet on the island, though the design asks for it: a cause that acts days later (here at most about a day).
+
