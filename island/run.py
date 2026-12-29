@@ -9,6 +9,7 @@ import time
 from . import world as w
 from .agents import Explorer, Random, Told
 from .bench import plan, ranking_score, tasks
+from .finder import Finder
 from .ideas import Ideas
 from .planted import planted
 from .second import Second
@@ -29,9 +30,10 @@ def raised_by(learner: str):
     if learner.startswith("planted."):
         _, defect, base = learner.split(".", 2)
         return planted(defect, raised_by(base))
-    if learner.startswith("ideas."):
-        parts = [part for part in learner.removeprefix("ideas.").split("+") if part]
-        return lambda seed, **kinds: Ideas(seed, parts, **kinds)
+    for family, raised in (("ideas.", Ideas), ("finder.", Finder)):
+        if learner.startswith(family):
+            parts = [part for part in learner.removeprefix(family).split("+") if part]
+            return lambda seed, raised=raised, parts=parts, **kinds: raised(seed, parts, **kinds)
     return LEARNERS[learner]
 
 

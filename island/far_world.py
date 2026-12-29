@@ -6,8 +6,9 @@
 * A kiln stands cold until a bound thing is laid in it; then it burns for good, and `smelt` can be done beside it.
 * A bog takes what is put into it and gives it back half a day later, changed by a law of its own (`steep`).
 
-What an agent senses is the same as on the first island, with three additions: `kiln` (a burning kiln is beside it),
-`bog` (the bog is beside it) and the labels `("kiln",)`, `("kiln site",)`, `("bog",)`, `("bog ready",)`.
+What an agent senses is the same as on the first island, with additions: `kiln` (a burning kiln is beside it),
+`bog` (the bog is beside it), `offers` (the acts a place beside it offers, and whether they are done on a held thing or
+on a thing left there) and the labels `("kiln",)`, `("kiln site",)`, `("bog",)`, `("bog ready",)`.
 """
 
 import random
@@ -93,7 +94,9 @@ class FarIsland(Island):
         return super().heat_here() or (self.kiln and self.near(KILN))
 
     def senses(self) -> dict:
-        return super().senses() | {"kiln": self.kiln and self.near(KILN), "bog": self.near(BOG)}
+        lit, bog = self.kiln and self.near(KILN), self.near(BOG)
+        offers = (("smelt", "held"),) * lit + (("steep", "left"),) * bog
+        return super().senses() | {"kiln": lit, "bog": bog, "offers": offers}
 
     def ready(self) -> bool:
         return any(since <= self.step_count for _, since in self.bog)

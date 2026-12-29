@@ -38,7 +38,7 @@ def surest(agent, things, target, depth: int = 3):
     stack, best, found, most = [(tuple(things), 1.0, (), 0)], {}, None, -1.0
     while stack:
         bench, chance, path, done = stack.pop()
-        for operation in operations(bench):
+        for operation in operations(bench, agent.acts):
             verb, *slots = operation
             inputs = tuple(bench[s] for s in slots)
             outcome = agent.apply(verb, *inputs)

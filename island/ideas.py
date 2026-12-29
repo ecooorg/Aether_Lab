@@ -27,6 +27,8 @@ hindsight Its forecasts at the exam come from what its own memory says about eac
           (`hindsight.py`); what it does is not changed.
 inquest   Every failed forecast opens a case on the features it had to do with. The failure speaks louder than what went
           as expected, and the case is closed only by three right forecasts in a row about the same feature.
+rested    Once spent it rests until it has recovered, instead of setting out again the moment it can stand: without
+          this it walks a few steps, falls back under the line and turns home, for days on end.
 """
 
 import json
@@ -34,6 +36,7 @@ import random
 from collections import deque
 from pathlib import Path
 
+from . import world as w
 from .agents import Explorer
 from .bench import act as after_act
 from .bench import operations
@@ -45,8 +48,9 @@ from .third import SCALE, Raised, Third, fit, keys_of, weighed
 from .world import DIRS
 
 PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
-         "inquest", "hindsight")
+         "inquest", "hindsight", "rested")
 TABLES = Path(__file__).with_name("ideas.json")
+SPENT, RECOVERED = 15, 50  # strength at which the rested agent turns home, and at which it sets out again
 WORLDS, FLOOR = 5, 0.03
 HABIT = {"new": 2.0, "unsure": 0.5, "change": 0.3, "threshold": 0.45}
 
@@ -218,6 +222,7 @@ class Ideas(Third):
         self.habit, self.won = dict(HABIT), 0
         self.alarms: list = []
         self.unripe: dict = {}  # cell -> step before which taking is not tried again
+        self.spent = False
         self._begin()
 
     # -- what is held, and what is lost with it ------------------------------------------------------------------
@@ -294,6 +299,18 @@ class Ideas(Third):
             self.written = senses["step"] + 400
             self.write()
         return Explorer.act(self, senses)
+
+    def choose(self, senses):
+        if "rested" not in self.parts:
+            return super().choose(senses)
+        strength = senses["strength"]
+        self.spent = strength < SPENT or (self.spent and strength < RECOVERED)
+        if not self.spent:
+            return super().choose(senses)
+        for slot, thing in enumerate(senses["bag"]):  # food it knows, or one it has never tried, comes before rest
+            if thing is not None and (self.good_food(thing) or (thing.colour, thing.surface) not in self.food):
+                return "eat", slot
+        return self.towards(senses, w.SHELTER) or ("rest",)
 
     def gather(self, senses):
         unripe = {cell: label for cell, label in self.map.items()

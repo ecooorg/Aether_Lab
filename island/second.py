@@ -141,7 +141,7 @@ class Second(Explorer):
         stack, best = [(tuple(things), 1.0, None, 0)], {}
         while stack:
             bench, chance, first, done = stack.pop()
-            for operation in operations(bench):
+            for operation in operations(bench, self.acts):
                 verb, *slots = operation
                 outcome = self.apply(verb, *(bench[s] for s in slots))
                 after = tuple(act(list(bench), operation, lambda *_, o=outcome: o))
@@ -161,4 +161,4 @@ class Second(Explorer):
         found = max(self.chains(things, target, min(left, 3)), default=None, key=lambda c: c[0])
         if found:
             return found[1]
-        return max(operations(things), key=lambda o: (self.novelty(o, things), self.exam_rng.random()))
+        return max(operations(things, self.acts), key=lambda o: (self.novelty(o, things), self.exam_rng.random()))

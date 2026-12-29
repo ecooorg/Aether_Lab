@@ -125,3 +125,9 @@ Same body, same acts and senses, so a learner of the first island lives there as
 python -m island.trial --island far --learners ideas.hard+hunger --lives random.none,told.none,learner.none,forgetful.none --seeds 301-316 --out x.json
 ```
 
+**The finder (`finder.py`, `finder.<switches>`).** The workshop's learner, told no law and no place. A place beside it may offer
+an act (`senses["offers"]`: its name, and whether it is done on a held thing or on a thing left there). It lays unlike things
+at every spot it does not know, adds an offered act to what it remembers and chains, carries untried things back to where the
+act was offered and returns for what it left. Switch `rested` (of `ideas.py`): once spent it rests until recovered. Found on
+29.12.2026: without it a spent agent walks a few steps, falls under the line, turns home and repeats that for days.
+

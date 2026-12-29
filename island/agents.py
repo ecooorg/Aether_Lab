@@ -44,6 +44,7 @@ class Explorer:
     """Walks, gathers, tries and remembers. What it knows of the laws is all that tells the learner from the ceiling."""
 
     changed = False
+    acts = VERBS  # the acts it chains at the exam
 
     def __init__(self, seed: int, memory: bool = True, noise_guard: bool = True, goals: str = "own",
                  rote: bool = False):
@@ -138,7 +139,7 @@ class Explorer:
 
     # -- the exam: nothing is learned here ------------------------------------------------------------------------
     def forecast(self, things, target):
-        found = plan(things, target, self.apply, 3)
+        found = plan(things, target, self.apply, 3, verbs=self.acts)
         if found is None:
             return 0.05
         chance, bench = 1.0, list(things)
@@ -150,10 +151,10 @@ class Explorer:
         return chance
 
     def attempt(self, things, target, left):
-        found = plan(things, target, self.apply, min(left, 3))
+        found = plan(things, target, self.apply, min(left, 3), verbs=self.acts)
         if found:
             return found[0]
-        options = list(operations(things))
+        options = list(operations(things, self.acts))
         return max(options, key=lambda o: (self.novelty(o, things), self.exam_rng.random()))
 
     # -- the life -------------------------------------------------------------------------------------------------
