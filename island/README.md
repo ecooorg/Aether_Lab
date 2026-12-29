@@ -97,4 +97,4 @@ take the childhood away.
 
 Ideas are switches on the third learner (`--learner ideas.hunger+eclipse`) and live alone and in groups on development islands. Nothing there is judged.
 What the switches do is told at the head of `ideas.py`; the numbers they carry from childhood come from `breeding.py`; what came out is in Aether
-[Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). `island.yml` lets many lives run on up to 20 machines.
+[Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). `island.yml` lets many lives run on up to 14 machines.
