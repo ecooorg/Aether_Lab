@@ -96,7 +96,7 @@ the agent told the laws solves 1.00, though it has met 15 to 16 laws; in two wor
 chance. The next learner has to hold what it saw as better rules (the gap between "law met" and "law usable"), and choose goals
 by what would close that gap. It is compared with this one on new seeds.
 
-## Second learner (`second.py`, `--second`)
+## Second learner (`second.py`, `--learner second`)
 
 Built on seeds 1 to 6 only: the same body and habits; a logistic regression over feature values instead of the tree; acts on
 which the two disagree are worth trying; at the exam the chain it is surest of. On seeds 1 to 6 it solved 0.57 to 0.88
@@ -135,3 +135,24 @@ which the two views disagree 0.73; favour values tried least 0.71; favour acts e
 second learner. Not yet tried: accept new knowledge only if it explains the own observation log no worse; own tasks
 with a forecast written before and compared after; replay of the log at night; a planted false law to be found by
 the agent itself.
+
+## Third learner (`third.py`, `--learner third`): childhood on many islands
+
+It is the second learner with a childhood. The second learner lived on 24 other islands (seeds 101 to 124), each with laws
+of its own; from the errors of its own forecasts there it learned which features of the inputs decide what comes of an act
+(`childhood.py`, `childhood.json`). It **carries over** one number for each feature and each pair of features of every act.
+It carries no law, no effect, nothing about the island it wakes on; but the islands of its childhood have laws of the same
+**form** as the judged ones, and an island with laws of another form is not tested. What it found by itself: wetting depends
+on the surface only, striking on the two shapes and the surface struck, combining on the surface of one and the shape of the
+other. Every control lives with the same childhood, so forgetting the day does not take the childhood away.
+
+Right forecasts on the six childhood islands not used for learning, before and after: strike 0.86 and 0.90, combine 0.81
+and 0.84, heat 0.46 and 0.51, wet 0.83 and 0.94. Development seeds 1 to 6, exam of day 7: second learner 0.72, the same
+model with childhood 0.82, and with curiosity that asks only about what counts 0.91. Frozen in the commit that adds this
+text, then judged once on seeds 3001 to 3005 with the same bars.
+
+## The workshop of ideas (`ideas.py`, `trial.py`)
+
+Nine ideas, each a switch on the third learner, live alone and in every company on development seeds. Nothing there is
+judged. What the switches do is told at the head of `ideas.py`; the numbers they carry from childhood come from
+`breeding.py`.

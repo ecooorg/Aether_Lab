@@ -1,0 +1,87 @@
+"""Many lives over machines: `python -m island.trial --learners third,ideas.dream+book --seeds 21-26 --out x.json`
+
+A learner is `first`, `second`, `third` or `ideas.` with the switches of `ideas.py` joined by `+`. `--design 128` takes
+in place of `--learners` a balanced choice of 128 mixtures of all switches: every switch is on in half of them, every
+pair of switches meets in all four ways, so that the worth of each and of each pair can be read from all lives at once.
+`--part 3 --parts 20` lives the share of one machine; `--join folder` puts the shares together again.
+"""
+
+import argparse
+import json
+import multiprocessing
+from pathlib import Path
+
+from .ideas import PARTS
+from .run import CHANGES, life
+
+# the switches after the seventh are products of the first seven (resolution 6: no single, no pair hidden by a pair)
+PRODUCTS = ((0, 2, 3, 5, 6), (1, 2, 4, 5, 6))
+
+
+def mixtures(count: int = 128) -> list[str]:
+    if count != 128 or len(PARTS) != 9:
+        raise ValueError("the balanced choice is made for nine switches and 128 mixtures")
+    names = []
+    for number in range(count):
+        signs = [1 if number >> k & 1 else -1 for k in range(7)]
+        for product in PRODUCTS:
+            sign = 1
+            for k in product:
+                sign *= signs[k]
+            signs.append(sign)
+        names.append("ideas." + "+".join(part for part, sign in zip(PARTS, signs, strict=True) if sign > 0))
+    return names
+
+
+def numbers(text: str) -> list[int]:
+    out: list[int] = []
+    for piece in text.split(","):
+        first, _, last = piece.partition("-")
+        out += range(int(first), int(last or first) + 1)
+    return out
+
+
+def _life(job):
+    try:
+        return life(*job[:3], learner=job[3]) | {"learner": job[3]}
+    except Exception as fault:  # one fault must not lose the lives of a whole machine
+        return {"arm": job[0], "seed": job[1], "change": job[2], "learner": job[3], "failed": repr(fault)}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--learners", default="third")
+    parser.add_argument("--design", type=int)
+    parser.add_argument("--arms", default="learner")
+    parser.add_argument("--changes", default="none")
+    parser.add_argument("--lives", help="arm.change pairs in place of both, such as learner.none,unkept.harm")
+    parser.add_argument("--seeds", default="21-26")
+    parser.add_argument("--part", type=int, default=0)
+    parser.add_argument("--parts", type=int, default=1)
+    parser.add_argument("--join")
+    parser.add_argument("--out", required=True)
+    args = parser.parse_args()
+    if args.join:
+        results = [life_ for path in sorted(Path(args.join).glob("*.json"))
+                   for life_ in json.loads(path.read_text(encoding="utf-8"))]
+    else:
+        learners = mixtures(args.design) if args.design else args.learners.split(",")
+        pairs = [tuple(p.split(".")) for p in args.lives.split(",")] if args.lives else [
+            (arm, change) for arm in args.arms.split(",") for change in args.changes.split(",")]
+        if any(change not in CHANGES for _, change in pairs):
+            raise SystemExit(f"changes are {CHANGES}")
+        jobs = [(arm, seed, None if change == "none" else change, learner)
+                for seed in numbers(args.seeds) for learner in learners for arm, change in pairs]
+        with multiprocessing.Pool() as pool:
+            results = []
+            for told in pool.imap_unordered(_life, jobs[args.part::args.parts], chunksize=1):
+                results.append(told)
+                print(told["learner"], told["arm"], told["change"], told["seed"],
+                      told.get("failed") or [e["all"] for e in told["exams"].values()], told.get("seconds"), flush=True)
+    failed = sum("failed" in r for r in results)
+    print(len(results), "lives,", failed, "failed")
+    Path(args.out).write_text(json.dumps(results), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

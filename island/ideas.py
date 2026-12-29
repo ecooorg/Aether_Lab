@@ -1,0 +1,504 @@
+"""Ideas for the learners after the third, each a switch, so that they can live alone and in every company.
+
+Nothing here is judged: it is the workshop in which the next learner is looked for (`trial.py`). `parts` names the
+switches that are on; with none of them this is the third learner.
+
+dream     At night it imagines worlds that fit parts of what it saw and lives small jobs in them. Acts on which these
+          worlds differ are tried by day, and the worlds vote on what it has never seen.
+book      A book of own questions: worth most are the acts on which most of its own plans rest. Every question has a
+          forecast and a term; one that stays unanswered loses half its worth every day.
+market    Four kinds of mind stake capital on their own forecasts; who was right rules.
+habit     The weights of its curiosity are changed at night and tried in imagined worlds beside the old ones; only a
+          winner is kept.
+immune    A saboteur of its own plants false memories in a copy; so it learns how well it finds them, then looks
+          through the real memory. When sure forecasts suddenly fail it asks: is my memory rotten, or is the world new?
+hard      Childhood on islands that a second algorithm bred to be hard for it.
+births    Beliefs have a table of mortality and acts a table of children, both from childhood. It tests beliefs that are
+          likely to die and prefers acts whose results had many children, the more so when its line is dying out.
+letter    Every night it writes the shortest letter from which a newborn copy would know what it knows. What the
+          newborn would get wrong is worth trying.
+lone      A belief that hangs on one single observation is loaded with a second one.
+"""
+
+import json
+import random
+from collections import deque
+from pathlib import Path
+
+from .agents import Explorer
+from .bench import act as after_act
+from .bench import operations
+from .model import Model, describe
+from .physics import VERBS, Thing
+from .second import Logistic, carried_out, effects_of
+from .third import SCALE, Raised, Third
+
+PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone")
+TABLES = Path(__file__).with_name("ideas.json")
+WORLDS, FLOOR = 5, 0.03
+HABIT = {"new": 2.0, "unsure": 0.5, "change": 0.3, "threshold": 0.45}
+
+
+def tables() -> dict:
+    return json.loads(TABLES.read_text(encoding="utf-8")) if TABLES.exists() else {}
+
+
+CARRIED = tables()
+HARD = {verb: {tuple(key): size for key, size in pairs} for verb, pairs in CARRIED.get("hard", {}).items()} or SCALE
+
+
+def flat_of(things) -> tuple:
+    return tuple(value for thing in things for value in thing)
+
+
+def things_of(flat: tuple) -> tuple:
+    return tuple(Thing(*flat[i:i + 3]) for i in range(0, len(flat), 3))
+
+
+def mark(model: Raised, verb: str, things) -> tuple:
+    """What this act asks: the literals that count at least half as much as the one that counts most."""
+    keys = model.counting(verb, flat_of(things))
+    most = max(size for _, size in keys)
+    return verb, *sorted(key for key, size in keys if 2 * size >= most)
+
+
+class Near(Model):
+    """The most like case it has seen; of equals the latest."""
+
+    def __init__(self, scale):
+        super().__init__()
+        self.weigher = Raised(scale)
+
+    def _predict(self, verb, a, b):
+        inputs = (a,) if b is None else (a, b)
+        flat = flat_of(inputs)
+        keys = self.weigher.counting(verb, flat)
+        whole, best = sum(size for _, size in keys), (0.0, None)
+        for seen, outcome in self.seen.get(verb, {}).items():
+            like = sum(size for key, size in keys if all(seen[i] == flat[i] for i in key[:len(key) // 2]))
+            if like >= best[0] and like > 0:
+                best = (like, outcome)
+        if best[1] is None:
+            return a, b, "", 0.0
+        after = carried_out(inputs, best[1])
+        return after[0], after[1] if b is not None else None, "", 0.9 * best[0] / whole
+
+
+class Market(Raised):
+    def __init__(self, scale=None):
+        super().__init__(scale)
+        self.minds = [Logistic(), Model(), Near(self.scale)]
+        start = CARRIED.get("capital", {})
+        self.capital = {verb: list(start.get(verb, [0.25] * 4)) for verb in VERBS}
+
+    def _forecasts(self, verb, a, b):
+        return [super()._predict(verb, a, b), *(mind.predict(verb, a, b) for mind in self.minds)]
+
+    def _predict(self, verb, a, b):
+        flat = flat_of((a,) if b is None else (a, b))
+        if verb not in self.seen or flat in self.seen[verb]:
+            return super()._predict(verb, a, b)
+        votes: dict = {}
+        for told, capital in zip(self._forecasts(verb, a, b), self.capital[verb], strict=True):
+            votes[told[:2]] = votes.get(told[:2], 0.0) + capital * max(told[3], 0.01)
+        best = max(votes, key=votes.__getitem__)
+        return *best, "", votes[best]
+
+    def note(self, verb, before, after):
+        if verb in self.seen and flat_of(before) not in self.seen[verb]:
+            told = self._forecasts(verb, before[0], before[1] if len(before) == 2 else None)
+            stakes = [t[3] if t[:len(before)] == after else 0.1 * (1 - t[3]) for t in told]
+            grown = [c * max(s, 0.02) ** 0.5 for c, s in zip(self.capital[verb], stakes, strict=True)]
+            whole = sum(grown)
+            self.capital[verb] = [FLOOR + (1 - 4 * FLOOR) * g / whole for g in grown]
+        for mind in self.minds:
+            mind.note(verb, before, after)
+        return super().note(verb, before, after)
+
+    def recall(self, seen, met):
+        for mind in self.minds:
+            mind.seen = {verb: dict(flats) for verb, flats in seen.items()}
+            mind._trees.clear()
+            mind._cache.clear()
+        return super().recall(seen, met)
+
+
+def bucket(sure: float, uncovered: float, same: bool) -> str:
+    return f"{min(4, int(sure * 5))}{0 if uncovered == 0 else 1 if uncovered <= 0.5 else 2}{int(same)}"
+
+
+def signature(before: tuple, after: tuple) -> str:
+    """What kind of thing an act makes: which feature got which value, or 'used up'."""
+    told = []
+    for old, new in zip(before, after, strict=False):
+        told.append("-" if new is None else "".join("." if x == y else str(y) for x, y in zip(old, new, strict=True)))
+    return "/".join(told)
+
+
+class Ideas(Third):
+    def __init__(self, seed: int, parts=(), **kinds):
+        self.parts = frozenset(parts)
+        unknown = self.parts - set(PARTS)
+        if unknown:
+            raise ValueError(f"no such idea: {sorted(unknown)}")
+        self.scale = HARD if "hard" in self.parts else SCALE
+        super().__init__(seed, **kinds)
+        self.dreams = random.Random(f"dreams {seed}")
+        self.habit, self.won = dict(HABIT), 0
+        self.alarms: list = []
+        self._begin()
+
+    # -- what is held, and what is lost with it ------------------------------------------------------------------
+    def fresh(self) -> Raised:
+        return (Market if "market" in self.parts else Raised)(self.scale)
+
+    def _begin(self):
+        self.model, self.other = self.fresh(), Model()
+        self.known: dict[Thing, None] = {}  # things seen, oldest first
+        self.worlds, self.doubt, self.wanted, self.waiting = [], {}, {}, {}
+        self.newborn, self.letter_size, self.missed = None, 0, {verb: 0.5 for verb in VERBS}
+        self.late, self.right, self.told, self.written = deque(maxlen=10), deque(maxlen=60), [], 0
+        self.family, self.kin = {}, deque(maxlen=20)
+        self.slept = 0
+        self._settle()
+
+    def _settle(self):
+        """Counts and caches that follow from the memory."""
+        self.support: dict = {}
+        for verb, flats in self.model.seen.items():
+            for flat in flats:
+                asked = mark(self.model, verb, things_of(flat))
+                self.support[asked] = self.support.get(asked, 0) + 1
+        self._worth, self._voted = {}, {}
+
+    def _hold(self, seen, met):
+        self.model = self.fresh().recall(seen, met)
+        self._settle()
+
+    def restore(self, kept):
+        Explorer.restore(self, kept)
+        self._hold(self.model.seen, self.model.met)
+
+    def harm(self, rng):
+        """The planted harm reaches every copy of the memory, not only the first."""
+        super().harm(rng)
+        self.other.seen = {verb: dict(flats) for verb, flats in self.model.seen.items()}
+        self.other._trees.clear()
+        self.other._cache.clear()
+        self.worlds, self.newborn = [], None
+        self._hold(self.model.seen, self.model.met)
+
+    # -- the day --------------------------------------------------------------------------------------------------
+    def act(self, senses):
+        if senses["day"] != self.day and not self.memory:
+            self.day, self.food = senses["day"], {}
+            self._begin()
+        for cell, label in senses["seen"].items():
+            if label[0] == "thing" and not self.noisy(cell):
+                self.known[label[1]] = None
+        self.known.update((thing, None) for thing in senses["bag"] if thing is not None)
+        if senses["night"] and self.slept < senses["day"]:
+            self.slept = senses["day"]
+            self.sleep()
+        if "book" in self.parts and self.goals != "chance" and senses["step"] >= self.written:
+            self.written = senses["step"] + 400
+            self.write()
+        return Explorer.act(self, senses)
+
+    def note(self, verb, old, new):
+        if self.model.tried(verb, *old):
+            first = False
+        else:
+            first = True
+            told = self.model.predict(verb, *old)
+            sure, right = told[3], told[:len(old)] == new
+            self.missed[verb] = 0.85 * self.missed[verb] + 0.15 * (1 - (sure if right else 0.0))
+            if sure >= 0.6:
+                self.late.append((verb, old, right))
+                self.right.append(right)
+        asked = mark(self.model, verb, old)
+        self.told.append((verb, old, new))
+        super().note(verb, old, new)
+        if first:
+            self.support[asked] = self.support.get(asked, 0) + 1
+            if new != old:
+                self.kin.append(any(thing in self.family for thing in old))
+                self.family.update((thing, None) for thing in new if thing is not None and thing not in old)
+        for book in (self.doubt, self.wanted, self.waiting):
+            book.pop(asked, None)
+        self._worth, self._voted = {}, {}
+        if "immune" in self.parts:
+            self.feel()
+
+    def apply(self, verb, a, b=None):
+        own = super().apply(verb, a, b)
+        if not self.worlds or self.rote or self.model.tried(verb, *((a,) if b is None else (a, b))):
+            return own
+        key = (verb, a, b)
+        if key not in self._voted:
+            votes = {own[:2]: own[3]}
+            for world in self.worlds:
+                told = world.predict(verb, a, b)
+                votes[told[:2]] = votes.get(told[:2], 0.0) + told[3] / len(self.worlds)
+            best = max(votes, key=votes.__getitem__)
+            self._voted[key] = (*best, "", votes[best] / 2)
+        return self._voted[key]
+
+    # -- what an act is worth -------------------------------------------------------------------------------------
+    def novelty(self, operation, bag):
+        verb, *slots = operation
+        if self.goals == "chance":
+            return super().novelty(operation, bag)
+        inputs = tuple(bag[s] for s in slots)
+        key = (verb, *inputs)
+        if key not in self._worth:
+            self._worth[key] = 0.0 if self.model.tried(verb, *inputs) else self.worth(verb, inputs)
+        return self._worth[key]
+
+    def worth(self, verb, inputs) -> float:
+        told = self.apply(verb, *inputs)
+        outcome, sure, changes = told[:len(inputs)], told[3], told[:len(inputs)] != inputs
+        uncovered, parts = self.model.uncovered(verb, *inputs), self.parts
+        same = told[:2] == self.other.predict(verb, *inputs)[:2]
+        if "births" in parts:
+            dies = CARRIED["dies"].get(bucket(sure, uncovered, same), 0.5)
+            children = CARRIED["children"].get(verb, {}).get(signature(inputs, outcome), 0.0) if changes else 0.0
+            living = sum(self.kin) / len(self.kin) if self.kin else 1.0
+            worth = 2.2 * dies + children * (1.2 if living < 0.5 else 0.5)
+        else:
+            habit = self.habit
+            worth = habit["new"] * uncovered + habit["unsure"] * (1 - sure) + habit["change"] * changes
+            if "letter" not in parts or self.newborn is None:
+                worth += 0.6 * (not same)
+        if "letter" in parts and self.newborn is not None:
+            reader = self.newborn.predict(verb, *inputs)
+            worth += 0.6 * (reader[:2] != told[:2]) + 0.4 * (1 - reader[3])
+        asked = mark(self.model, verb, inputs)
+        if "lone" in parts and uncovered == 0 and self.support.get(asked, 0) == 1:
+            worth += 0.5
+        if "dream" in parts:
+            worth += 0.6 * self.doubt.get(asked, 0.0)
+        if "book" in parts and self.wanted:
+            worth *= (0.6 + 1.2 * self.wanted.get(asked, 0.0)) * (0.8 + 0.4 * self.missed[verb])
+        return worth * HABIT["threshold"] / self.habit["threshold"]
+
+    def interest(self, thing, bag=()):
+        score = super().interest(thing, bag)
+        if "book" in self.parts and self.goals != "chance" and self.wanted:
+            asked = [mark(self.model, verb, (thing,)) for verb in ("heat", "wet")]
+            others = [t for t in bag if t is not None and t != thing]
+            asked += [mark(self.model, verb, pair) for verb in ("strike", "combine") for t in others
+                      for pair in ((thing, t), (t, thing))]
+            score += max(self.wanted.get(a, 0.0) for a in asked)
+        return score
+
+    # -- imagination ----------------------------------------------------------------------------------------------
+    def imagined(self, share: float = 0.7) -> Raised:
+        """A world that fits a random part of what it saw."""
+        seen = {verb: {flat: told for flat, told in flats.items() if self.dreams.random() < share}
+                for verb, flats in self.model.seen.items()}
+        return Raised(self.scale).recall({verb: flats for verb, flats in seen.items() if flats}, {})
+
+    def jobs(self, count: int):
+        """(verb, inputs, forecast) of untried acts met in `count` small jobs of up to three acts with known things."""
+        pool = list(self.known)
+        if len(pool) < 5:
+            return
+        for _ in range(count):
+            bench = self.dreams.sample(pool, 5)
+            for _ in range(3):
+                options = list(operations(bench))
+                if not options:
+                    break
+                for operation in self.dreams.sample(options, min(6, len(options))):  # rather one that does something
+                    verb, *slots = operation
+                    inputs = tuple(bench[s] for s in slots)
+                    told = self.model.predict(verb, *inputs)
+                    if told[:len(inputs)] != inputs:
+                        break
+                if not self.model.tried(verb, *inputs):
+                    yield verb, inputs, told
+                bench = after_act(bench, operation, lambda *_, t=told: t)
+
+    def sleep(self):
+        if self.goals == "chance" and self.parts.isdisjoint({"dream", "immune"}):
+            return
+        if "immune" in self.parts:
+            self.audit()
+        if "dream" in self.parts:
+            self.worlds = [self.imagined() for _ in range(WORLDS)]
+            felt: dict = {}
+            for verb, inputs, told in self.jobs(80):
+                differ = sum(world.predict(verb, *inputs)[:2] != told[:2] for world in self.worlds) / WORLDS
+                felt.setdefault(mark(self.model, verb, inputs), []).append(differ)
+            self.doubt = {asked: sum(d) / len(d) for asked, d in felt.items()}
+        if "letter" in self.parts:
+            self.write_letter()
+        if "habit" in self.parts and self.goals != "chance":
+            self.rehearse()
+        self._worth, self._voted = {}, {}
+
+    def write(self):
+        """The book: which untried acts do most of its own plans rest on?"""
+        wanted: dict = {}
+        for verb, inputs, told in self.jobs(60):
+            asked = mark(self.model, verb, inputs)
+            wanted[asked] = wanted.get(asked, 0.0) + (1 - told[3]) * (1.0 if told[:len(inputs)] != inputs else 0.3)
+        for asked in wanted:
+            self.waiting[asked] = self.waiting.get(asked, 0) + 1
+            wanted[asked] *= 0.5 ** (self.waiting[asked] // 6)  # six rewritings are a day
+        most = max(wanted.values(), default=0.0)
+        self.wanted = {asked: worth / most for asked, worth in wanted.items()} if most else {}
+        self._worth = {}
+
+    def write_letter(self):
+        letter: dict = {}
+        for verb, flats in self.model.seen.items():
+            chosen: dict = {}
+            for _ in range(15):
+                reader = Raised(self.scale).recall({verb: chosen} if chosen else {}, {})
+                wrong: dict = {}
+                for flat, told in flats.items():
+                    if flat not in chosen:
+                        things = things_of(flat)
+                        guess = reader.predict(verb, *things)
+                        if guess[:len(things)] != carried_out(things, told) or guess[3] < 0.3:
+                            wrong.setdefault(mark(self.model, verb, things), flat)
+                if not wrong:
+                    break
+                for flat in list(wrong.values())[:3]:
+                    chosen[flat] = flats[flat]
+            letter[verb] = chosen
+        self.letter_size = sum(len(chosen) for chosen in letter.values())
+        self.newborn = Raised(self.scale).recall({verb: chosen for verb, chosen in letter.items() if chosen}, {})
+
+    # -- habits -----------------------------------------------------------------------------------------------------
+    def practice(self, habit: dict, truth: Raised, seed: str) -> float:
+        """How much of the imagined world `truth` a newborn with this habit knows after 40 acts."""
+        rng, pool, mind = random.Random(seed), list(self.known), Raised(self.scale)
+        bag = [rng.choice(pool) for _ in range(4)]
+        for _ in range(40):
+            best = (habit["threshold"], None)
+            for verb, *slots in operations(bag):
+                inputs = tuple(bag[s] for s in slots)
+                if mind.tried(verb, *inputs):
+                    continue
+                told = mind.predict(verb, *inputs)
+                worth = (habit["new"] * mind.uncovered(verb, *inputs) + habit["unsure"] * (1 - told[3])
+                         + habit["change"] * (told[:len(inputs)] != inputs) + 0.001 * rng.random())
+                if worth > best[0]:
+                    best = (worth, (verb, slots, inputs))
+            if best[1] is None:
+                bag[rng.randrange(4)] = rng.choice(pool)
+                continue
+            verb, slots, inputs = best[1]
+            after = truth.predict(verb, *inputs)[:len(inputs)]
+            mind.note(verb, inputs, after)
+            for slot, thing in zip(slots, after, strict=True):
+                bag[slot] = rng.choice(pool) if thing is None else thing
+        test, known = random.Random(seed + " test"), 0.0
+        for number in range(120):
+            verb = VERBS[number % 4]
+            inputs = tuple(test.choice(pool) for _ in range(2 if verb in ("strike", "combine") else 1))
+            due = truth.predict(verb, *inputs)
+            known += (1.0 if due[:len(inputs)] != inputs else 0.3) * (mind.predict(verb, *inputs)[:2] == due[:2])
+        return known
+
+    def rehearse(self):
+        if len(self.known) < 8 or not self.model.seen:
+            return
+        worlds = [self.imagined(0.85) for _ in range(3)]
+        seeds = [f"{self.dreams.random()}" for _ in worlds]
+        now = [self.practice(self.habit, world, seed) for world, seed in zip(worlds, seeds, strict=True)]
+        for _ in range(2):
+            tried = dict(self.habit)
+            name = self.dreams.choice(sorted(tried))
+            tried[name] *= 2 ** self.dreams.gauss(0, 0.8)
+            then = [self.practice(tried, world, seed) for world, seed in zip(worlds, seeds, strict=True)]
+            if sum(then) > sum(now) * 1.02 and sum(a > b for a, b in zip(then, now, strict=True)) >= 2:
+                self.habit, now, self.won = tried, then, self.won + 1
+
+    # -- the immune system ------------------------------------------------------------------------------------------
+    def suspicion(self, verb: str, items: list) -> list[float]:
+        """For every observation: how surely the rest of the memory says something else."""
+        doubt = [0.0] * len(items)
+        for fold in range(3):
+            rest = {flat: told for n, (flat, told) in enumerate(items) if n % 3 != fold}
+            judge = Raised(self.scale).recall({verb: rest}, {})
+            for n in range(fold, len(items), 3):
+                flat, told = items[n]
+                things = things_of(flat)
+                guess = judge.predict(verb, *things)
+                if guess[:len(things)] != carried_out(things, told):
+                    doubt[n] = guess[3]
+        return doubt
+
+    def audit(self):
+        """Plant false memories in a copy to learn at which doubt it finds them, then look through the real memory."""
+        for verb, flats in list(self.model.seen.items()):
+            items = list(flats.items())
+            if len(items) < 12:
+                continue
+            _, labels = effects_of(items)
+            planted = list(items)
+            chosen = self.dreams.sample(range(len(items)), max(2, len(items) // 15))
+            false = set()
+            for n in chosen:
+                others = [m for m in range(len(items)) if labels[m] != labels[n]]
+                if others:
+                    planted[n] = (items[n][0], items[self.dreams.choice(others)][1])
+                    false.add(n)
+            if not false:
+                continue
+            doubt, best = self.suspicion(verb, planted), (0.0, None)
+            for bar in (0.4, 0.55, 0.7, 0.85):
+                found = sum(doubt[n] >= bar for n in false) / len(false)
+                wrong = sum(d >= bar for n, d in enumerate(doubt) if n not in false) / max(1, len(items) - len(false))
+                if found - 3 * wrong > best[0]:
+                    best = (found - 3 * wrong, bar)
+            if best[1] is None:
+                continue
+            asked = [mark(self.model, verb, things_of(flat)) for flat, _ in items]
+            for n, value in enumerate(self.suspicion(verb, items)):
+                peers = [labels[m] for m in range(len(items)) if m != n and asked[m] == asked[n]]
+                if value >= best[1] and len(peers) >= 2 and len(set(peers)) == 1 and peers[0] != labels[n]:
+                    del flats[items[n][0]]
+                    self.alarms.append("one false memory")
+        self._hold(self.model.seen, self.model.met)
+
+    def feel(self):
+        """Confident forecasts that suddenly fail: a rotten memory contradicts itself, a changed world does not."""
+        if len(self.late) < 8 or sum(right for *_, right in self.late) > 0.4 * len(self.late):
+            return
+        if len(self.right) < 20 or sum(self.right) < 0.6 * len(self.right):
+            return
+        doubts = [value >= 0.4 for verb, flats in self.model.seen.items() if len(flats) >= 9
+                  for value in self.suspicion(verb, list(flats.items()))]
+        recent = self.told[-len(self.late):]
+        if doubts and sum(doubts) > 0.35 * len(doubts):
+            self.alarms.append("memory rotten")
+            seen: dict = {}
+            for verb, old, new in recent:
+                seen.setdefault(verb, {})[flat_of(old)] = describe(old, new)
+            self._hold(seen, {})
+        else:
+            self.alarms.append("world changed")
+            for verb, old, right in self.late:
+                if right:
+                    continue
+                keys = self.model.counting(verb, flat_of(old))
+                key = max(keys, key=lambda k: k[1])[0]
+                places = key[:len(key) // 2]
+                fresh = {flat_of(o) for v, o, _ in recent if v == verb}
+                flats = self.model.seen.get(verb, {})
+                for flat in [f for f in flats if f not in fresh and all(f[i] == flat_of(old)[i] for i in places)]:
+                    del flats[flat]
+            self._hold(self.model.seen, self.model.met)
+        self.late.clear()
+        self.right.clear()
+
+    def report(self) -> dict:
+        return {"habit": {k: round(v, 2) for k, v in self.habit.items()}, "won": self.won, "alarms": self.alarms,
+                "letter": self.letter_size, "held": sum(len(f) for f in self.model.seen.values()),
+                "capital": {v: [round(c, 2) for c in cs] for v, cs in getattr(self.model, "capital", {}).items()},
+                "kin": round(sum(self.kin) / len(self.kin), 2) if self.kin else None}

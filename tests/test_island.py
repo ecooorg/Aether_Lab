@@ -121,3 +121,68 @@ def test_pain_after_the_night_forgot_the_meal():
     agent.eaten = (0, (1, 1))
     agent.learn({**senses, "event": "pain", "damage": 30.0})
     assert agent.food[(1, 1)] == (0, 30.0)
+
+
+def test_childhood_says_where_to_look_and_nothing_about_this_island():
+    from island.third import SCALE, Raised
+
+    assert set(SCALE) == set(w.VERBS)
+    assert SCALE["wet"][2,] > 0 and SCALE["wet"][0,] == SCALE["wet"][1,] == 0  # only the surface decides
+    model = Raised()
+    assert model.predict("wet", Thing(0, 0, 0)) == (Thing(0, 0, 0), None, "", 0.0)  # it wakes knowing no outcome
+    laws = Laws(3)
+    porous = laws.nature.index("porous")
+    for surface in range(5):
+        thing = Thing(surface, surface % 4, surface)
+        model.note("wet", (thing,), (laws.apply("wet", thing)[0],))
+    assert model.uncovered("wet", Thing(5, 3, porous)) == 0  # a new colour and shape are no question
+    assert model.predict("wet", Thing(5, 3, porous))[0] == laws.apply("wet", Thing(5, 3, porous))[0]
+
+
+def test_third_learner_keeps_its_childhood_when_it_forgets_the_day():
+    from island.third import Third
+
+    island, agent = w.Island(9), Third(9, memory=False)
+    senses = island.senses()
+    for _ in range(300):
+        senses = island.step(agent.act(senses))
+    kept = agent.keep()
+    agent.act(senses | {"day": 2})
+    assert not agent.model.seen and agent.model.scale
+    agent.restore(kept)
+    assert agent.model.seen == kept[0] and set(agent.model.asked) == set(kept[0])
+
+
+def test_an_exam_is_built_once_and_again_when_the_laws_change():
+    from island.run import tasks_of
+
+    island = w.Island(5)
+    first = tasks_of(island, 5)
+    assert tasks_of(island, 5) is first
+    island.laws.thermal.reverse()
+    assert tasks_of(island, 5) is not first
+
+
+def test_without_any_idea_the_workshop_is_the_third_learner():
+    from island.ideas import Ideas
+    from island.third import Third
+
+    one, two = w.Island(9), w.Island(9)
+    a, b = Third(9), Ideas(9)
+    x, y = one.senses(), two.senses()
+    for _ in range(700):
+        did, does = a.act(x), b.act(y)
+        assert did == does
+        x, y = one.step(did), two.step(does)
+
+
+def test_the_balanced_choice_shows_every_pair_of_ideas_in_all_four_ways():
+    from collections import Counter
+    from itertools import combinations
+
+    from island.ideas import PARTS
+    from island.trial import mixtures
+
+    names = [set(name.removeprefix("ideas.").split("+")) for name in mixtures()]
+    for a, b in combinations(PARTS, 2):
+        assert set(Counter((a in n, b in n) for n in names).values()) == {32}

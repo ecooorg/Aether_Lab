@@ -1,0 +1,113 @@
+name: Island
+
+# Lives on the island (island/): judged runs of a learner and trials of ideas. No secret reaches a life; only the last job,
+# which runs no learner, writes the lives to the private store.
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Name of this run: small letters, digits and dashes"
+        required: true
+      plan:
+        description: "What `python -m island.trial` is told, for example: --learners third --seeds 21-26"
+        required: true
+      parts:
+        description: "Machines side by side, at most 20"
+        default: "20"
+
+run-name: island ${{ inputs.label }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: island-${{ inputs.label }}
+  cancel-in-progress: false
+
+jobs:
+  split:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      parts: ${{ steps.split.outputs.parts }}
+    steps:
+      - id: split
+        env:
+          PARTS: ${{ inputs.parts }}
+        run: |
+          [[ "$PARTS" =~ ^([1-9]|1[0-9]|20)$ ]]
+          echo "parts=$(seq -s, 0 $((PARTS - 1)) | sed 's/^/[/;s/$/]/')" >> "$GITHUB_OUTPUT"
+
+  live:
+    needs: split
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.split.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: island
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Live
+        env:
+          PLAN: ${{ inputs.plan }}
+          PART: ${{ matrix.part }}
+          PARTS: ${{ inputs.parts }}
+        run: |
+          set -euo pipefail
+          [[ "$PLAN" =~ ^[-a-z0-9\ +,.=]+$ ]]
+          read -ra words <<< "$PLAN"
+          python -m island.trial "${words[@]}" --part "$PART" --parts "$PARTS" --out "lives-$PART.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lives-${{ matrix.part }}
+          path: lives-*.json
+          if-no-files-found: error
+          retention-days: 7
+
+  keep:
+    needs: live
+    if: ${{ !cancelled() && needs.live.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            island
+            ops
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: lives-*
+          path: parts
+          merge-multiple: true
+      - run: python -m island.trial --join parts --out lives.json
+      - name: Keep the lives in the private store
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
+          LABEL: ${{ inputs.label }}
+        run: |
+          set -euo pipefail
+          [[ "$LABEL" =~ ^[a-z0-9-]+$ ]]
+          for attempt in 1 2 3 4 5; do
+            rm -rf store
+            python ops/store.py get island store
+            mkdir -p "store/$LABEL-$GITHUB_RUN_ID"
+            cp lives.json "store/$LABEL-$GITHUB_RUN_ID/"
+            code=0; python ops/store.py put island store "island: lives of $LABEL" || code=$?
+            if [ "$code" = 0 ]; then exit 0; fi
+            if [ "$code" != 3 ]; then exit "$code"; fi
+          done
+          exit 1
