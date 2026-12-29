@@ -300,6 +300,12 @@ C4, run 52459365356: the lives of `without` ended at once on a fault in `team4` 
 for a goal). The fault was fixed on 2026-12-29 and only the lives of `without` run again (`combination-4-again`); the lives of
 full are those of the first run, whose code the fix does not change. The rules stay.
 
+Outcome of P12, P13 and P14 (runs 52457919564, 52459360556 and 52459362999, none failed, mean of three seeds; P12 and P13
+against the without lives of run 52448123720, `sequences` 105, `blocks` 481):
+P12, long lives of `gardener`, does not count: `sequences` 98, `blocks` 475.
+P13 `thinner` counts: `blocks` 515, above in all three seeds; `sequences` 105.7 against 105.0, not below on average.
+P14 `frontier` does not count: `sequences` 99 against 102 for `seeker`, `blocks` 453 against 465.
+
 ## Three more ways of knowing what it can (fixed on 2026-12-29 before their first full life)
 
 `knower` passed (a forecast before solving that ranks better than shortness). Three prototypes try to know more, 12 lives
