@@ -15,6 +15,7 @@ from pathlib import Path
 from .foretell import noted
 from .ideas import PARTS
 from .run import CHANGES, life
+from .world import WEEK
 
 # the switches after the seventh are products of the first seven (resolution 5: no switch, no pair hidden by a pair)
 DESIGNED = PARTS[:11]  # `inquest` came after this choice was made
@@ -47,7 +48,7 @@ def numbers(text: str) -> list[int]:
 def _life(job):
     try:
         watch = noted if job[4:] == (True,) and job[0] == "learner" else None
-        return life(*job[:3], learner=job[3], watch=watch) | {"learner": job[3]}
+        return life(*job[:3], learner=job[3], watch=watch, days=job[5]) | {"learner": job[3]}
     except Exception as fault:  # one fault must not lose the lives of a whole machine
         return {"arm": job[0], "seed": job[1], "change": job[2], "learner": job[3], "failed": repr(fault)}
 
@@ -63,6 +64,7 @@ def main() -> None:
     parser.add_argument("--part", type=int, default=0)
     parser.add_argument("--parts", type=int, default=1)
     parser.add_argument("--join")
+    parser.add_argument("--days", type=int, default=WEEK, help="how long a life lasts")
     parser.add_argument("--cases", action="store_true", help="keep the memory behind the forecasts of the last exam")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
@@ -75,7 +77,7 @@ def main() -> None:
             (arm, change) for arm in args.arms.split(",") for change in args.changes.split(",")]
         if any(change not in CHANGES for _, change in pairs):
             raise SystemExit(f"changes are {CHANGES}")
-        jobs = [(arm, seed, None if change == "none" else change, learner, args.cases)
+        jobs = [(arm, seed, None if change == "none" else change, learner, args.cases, args.days)
                 for seed in numbers(args.seeds) for learner in learners for arm, change in pairs]
         with multiprocessing.Pool() as pool:
             results = []
