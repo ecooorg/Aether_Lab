@@ -32,8 +32,12 @@ def planted(defect: str, made):
             kinds["noise_guard"] = False
         elif defect == "copies-exam":
             kinds["rote"] = True
-        agent = made(f"{seed} {defect}" if defect in COPIES else seed, **kinds)
-        if defect == "touches":
+        # forgetting and the copies live with other chance than the originals: a forgetter with the same chance would
+        # be the judge's forgetful control itself, and the mark could not but fail it
+        agent = made(f"{seed} {defect}" if defect in (*COPIES, "forgets") else seed, **kinds)
+        if defect == "forgets":
+            agent.restore = lambda kept: None  # or the kept copy hands the memory back each night and nothing is lost
+        elif defect == "touches":
             act = agent.act
             agent.act = lambda senses: act(blind_to_owners(senses))
         elif defect == "sure":

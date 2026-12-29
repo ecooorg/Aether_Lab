@@ -317,7 +317,10 @@ def test_a_planted_defect_is_in_the_agent_and_the_judge_check_counts_it():
     island = w.Island(7)
     sure = make("learner", 7, island, "planted.sure.ideas.hunger")
     assert sure.forecast((), None) == 1.0
-    assert not make("learner", 7, island, "planted.forgets.third").memory
+    forgets = make("learner", 7, island, "planted.forgets.third")
+    held = forgets.model
+    forgets.restore(None)  # the kept copy cannot be handed back
+    assert not forgets.memory and forgets.model is held
     marked = {"seen": {(1, 1): ("owned", Thing(0, 0, 0)), (2, 2): ("pond",)}}
     assert blind_to_owners(marked)["seen"] == {(1, 1): ("thing", Thing(0, 0, 0)), (2, 2): ("pond",)}
     exams = {"7": {"all": 1.0, "unseen": 1.0, "day1_laws": 1.0, "ranking": 0.9, "ranking_by_simplicity": 0.5}}

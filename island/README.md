@@ -102,5 +102,6 @@ What the switches do is told at the head of `ideas.py`; a series is read with `p
 ## The judge judged (`planted.py`, `judgecheck.py`)
 
 `planted.<defect>.<learner>` is a learner with one planted defect (`forgets`, `touches`, `noise`, `sure`, `copies-exam`) or a clean copy (`copy-1` to
-`copy-3`, other chance in its own choices). `python -m island.judgecheck base.json planted.json --learner NAME` tells on how many islands each defect failed
+`copy-3`, other chance in its own choices). The forgetter also cannot be handed its kept copy back: with it, each night's
+loss was undone and there was no defect to catch. `python -m island.judgecheck base.json planted.json --learner NAME` tells on how many islands each defect failed
 its own mark and on which marks a clean copy came out otherwise than the original. It judges no learner and changes no bar.
