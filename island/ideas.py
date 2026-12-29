@@ -29,6 +29,8 @@ inquest   Every failed forecast opens a case on the features it had to do with. 
           as expected, and the case is closed only by three right forecasts in a row about the same feature.
 rested    Once spent it rests until it has recovered, instead of setting out again the moment it can stand: without
           this it walks a few steps, falls back under the line and turns home, for days on end.
+unstuck   When a long stretch of walking, taking and laying has covered only a few cells, it drops what it meant to
+          do, goes elsewhere and gathers for a while: two aims that undo each other's steps would hold it for days.
 """
 
 import json
@@ -48,8 +50,9 @@ from .third import SCALE, Raised, Third, fit, keys_of, weighed
 from .world import DIRS
 
 PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
-         "inquest", "hindsight", "rested")
+         "inquest", "hindsight", "rested", "unstuck")
 TABLES = Path(__file__).with_name("ideas.json")
+PACING, FEW, ASIDE = 60, 8, 40  # unstuck: steps looked back on, cells that are too few, steps aside
 SPENT, RECOVERED = 15, 50  # strength at which the rested agent turns home, and at which it sets out again
 WORLDS, FLOOR = 5, 0.03
 HABIT = {"new": 2.0, "unsure": 0.5, "change": 0.3, "threshold": 0.45}
@@ -223,6 +226,7 @@ class Ideas(Third):
         self.alarms: list = []
         self.unripe: dict = {}  # cell -> step before which taking is not tried again
         self.spent = False
+        self.trail, self.aside = deque(maxlen=PACING), 0
         self._begin()
 
     # -- what is held, and what is lost with it ------------------------------------------------------------------
@@ -301,6 +305,26 @@ class Ideas(Third):
         return Explorer.act(self, senses)
 
     def choose(self, senses):
+        if "unstuck" in self.parts and self.pacing(senses):
+            return self.wander() if self.aside > ASIDE // 2 else self.gather(senses)
+        chosen = self.cared(senses)
+        if "unstuck" in self.parts:
+            if chosen[0] in ("move", "take", "put"):  # picking up and laying down on one spot is pacing too
+                self.trail.append(senses["at"])
+            else:
+                self.trail.clear()
+        return chosen
+
+    def pacing(self, senses) -> bool:
+        if not self.aside and len(self.trail) == PACING and len(set(self.trail)) <= FEW:
+            self.aside, self.aim = ASIDE, None
+            self.trail.clear()
+        if not self.aside:
+            return False
+        self.aside -= 1
+        return senses["strength"] >= SPENT
+
+    def cared(self, senses):
         if "rested" not in self.parts:
             return super().choose(senses)
         strength = senses["strength"]

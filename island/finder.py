@@ -25,7 +25,7 @@ BACK_AFTER = 1500  # steps after which it goes to look even if the place seemed 
 class Finder(Ideas):
     def _begin(self):
         self.acts = VERBS
-        self.spots: dict[str, tuple] = {}  # act -> (cell it stood on when the act was offered, how it is done)
+        self.spots: dict[str, tuple] = {}  # act -> (place that offered it, how it is done)
         self.left: list[list] = []  # [place, thing, act, label of the place then, step, vain takes]
         self.laid: dict[tuple, set] = {}  # place -> (feature, value) already laid there
         super()._begin()
@@ -46,8 +46,10 @@ class Finder(Ideas):
                 if any((x + dx, y + dy) == cell for cell, _ in self.places())]
 
     def offered(self, senses):
+        sides = self.beside(senses) if senses.get("offers") else []
         for act, how in senses.get("offers", ()):
-            self.spots[act] = (senses["at"], how)
+            if sides:  # it goes back to the place, not to where it stood: a thing may lie there by now
+                self.spots[act] = (sides[0][1], how)
             if act not in self.acts:
                 self.acts = (*self.acts, act)
                 self.model.scale = {**self.model.scale, act: EVEN}
@@ -136,18 +138,18 @@ class Finder(Ideas):
         return None
 
     def carry(self, senses):
-        for act, (stand, how) in self.spots.items():
+        for act, (place, how) in self.spots.items():
             if act not in VERBS and self.room(how) and self.worth_trying(senses, act, 0.9):
-                step = self.towards(senses, stand)
+                step = self.towards(senses, place)
                 if step:
                     return step
         return None
 
     def lay(self, senses):
         """Something unlike all it has laid there, at a spot it does not know."""
-        offering = {stand for stand, _ in self.spots.values()}
+        offering = {place for place, _ in self.spots.values()}
         for place, _ in self.places():
-            if any(abs(place[0] - x) + abs(place[1] - y) == 1 for x, y in offering):
+            if place in offering:
                 continue  # it has its way there by now
             laid = self.laid.setdefault(place, set())
             for slot, thing in enumerate(senses["bag"]):

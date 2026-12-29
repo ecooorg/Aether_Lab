@@ -49,3 +49,21 @@ def test_what_it_left_and_took_back_is_remembered_as_that_act():
     agent.learn(senses)
     assert not agent.left and agent.model.tried("steep", old)
     assert agent.apply("steep", old)[0] == island.laws.apply("steep", old)[0]
+
+
+def test_an_agent_that_paces_between_two_cells_breaks_off():
+    agent, senses = Ideas(11, ["unstuck"]), w.Island(11).senses()
+    for step in range(60):
+        agent.trail.append((8, 8 + step % 2))
+    assert agent.pacing(senses) and agent.aside and not agent.trail
+    plain = Ideas(11, ["unstuck"])
+    plain.trail.extend((x % 14, 1) for x in range(60))  # a long walk is no pacing
+    assert not plain.pacing(senses)
+
+
+def test_the_finder_goes_back_to_the_place_not_to_where_it_stood():
+    agent, island = Finder(302), FarIsland(302)
+    island.x, island.y = BOG[0] + 1, BOG[1]
+    island.things.pop((island.x, island.y), None)
+    agent.act(island.senses())
+    assert agent.spots["steep"] == (BOG, "left")
