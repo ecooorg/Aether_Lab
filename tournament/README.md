@@ -218,6 +218,9 @@ link is the last one of its life. Read after the last link (if fewer than 20 ran
 
 Goals set, reached and given up are told in the report of every part. The Owner stops a relay with a file `tournament/relay.stop`.
 
+**Read on 2026-12-29 after link 24:** 1 holds (24 links); 2 fails (no seed grew by more than 0.8%); 3 holds narrowly (`blocks` above in
+all three seeds, `sequences` equal on the mean). Numbers: [Aether results](https://github.com/ecooorg/Aether/blob/main/docs/RESULTS.md), section 26.
+
 P6 `aimer` (fixed on 2026-12-28 before its first full life), the second part of the goal steering the third: `seeker` whose own goals
 go where its forecast of itself, learned from its own exams, is highest. Twelve lives (full and without, both worlds, three seeds,
 900 s, exam 60 s); without is `seeker` as it is. **Steering by the forecast counts** only when the last exam of full is above that of
