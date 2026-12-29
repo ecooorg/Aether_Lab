@@ -23,6 +23,8 @@ eclipse   A cause can stand in the shadow of another: when the surface explains 
           again with inputs on which the shadow does not fall.
 hunger    Having no question left is a warning, not a rest: the longer nothing new was tried, the more any untried act
           is worth.
+inquest   Every failed forecast opens a case on the features it had to do with. The failure speaks louder than what went
+          as expected, and the case is closed only by three right forecasts in a row about the same feature.
 """
 
 import json
@@ -36,10 +38,11 @@ from .bench import operations
 from .model import Model, describe
 from .physics import VERBS, Thing
 from .second import Logistic, carried_out, effects_of, merge, quiet
-from .third import SCALE, Raised, Third, keys_of, weighed
+from .third import SCALE, Raised, Third, fit, keys_of, weighed
 from .world import DIRS
 
-PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger")
+PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
+         "inquest")
 TABLES = Path(__file__).with_name("ideas.json")
 WORLDS, FLOOR = 5, 0.03
 HABIT = {"new": 2.0, "unsure": 0.5, "change": 0.3, "threshold": 0.45}
@@ -94,6 +97,14 @@ class Asking(Raised):
     """The model of the third learner; with `eclipse` it knows which of its questions were really answered."""
 
     eclipse = False
+
+    def __init__(self, scale=None):
+        super().__init__(scale)
+        self.loud: set = set()  # (verb, inputs) of forecasts that failed
+
+    def _fit(self, verb):
+        items = list(self.seen[verb].items())
+        return fit(items + 2 * [(flat, told) for flat, told in items if (verb, flat) in self.loud], self.scale[verb])
 
     def causes(self, verb: str, flat: tuple, label: int) -> set[int]:
         """The places of the inputs that carry the effect `label`: the strongest and any at least half as strong."""
@@ -219,6 +230,7 @@ class Ideas(Third):
         self.newborn, self.letter_size, self.missed = None, 0, {verb: 0.5 for verb in VERBS}
         self.late, self.right, self.told, self.written = deque(maxlen=10), deque(maxlen=60), [], 0
         self.family, self.kin = {}, deque(maxlen=20)
+        self.cases: dict = {}  # (verb, place, value) -> right forecasts since the last failure
         self.slept, self.now, self.fed = 0, 0, 0
         self._settle()
 
@@ -232,16 +244,18 @@ class Ideas(Third):
         self._worth, self._voted = {}, {}
 
     def _hold(self, seen, met):
-        trust = getattr(self.model, "capital", None)
+        trust, loud = getattr(self.model, "capital", None), getattr(self.model, "loud", set())
         self.model = self.fresh().recall(seen, met)
+        self.model.loud = loud
         if trust:  # which mind is right is not a memory of the island
             self.model.capital = trust
         self._settle()
 
     def restore(self, kept):
-        trust = getattr(self.model, "capital", None)
+        trust, loud = getattr(self.model, "capital", None), self.model.loud
         Explorer.restore(self, kept)
         self._hold(self.model.seen, self.model.met)
+        self.model.loud = loud
         if trust:
             self.model.capital = trust
 
@@ -260,6 +274,8 @@ class Ideas(Third):
             self.day, self.food = senses["day"], {}
             self._begin()
         self.now = senses["step"]
+        if senses["event"] == "collapsed":
+            self.last = None  # it woke elsewhere with other strength: that says nothing about its last act or its body
         if self.waits and self.last and self.last[0] == "take" and self.before["bag"] == senses["bag"]:
             dx, dy = DIRS[self.last[1]]
             self.unripe[senses["at"][0] + dx, senses["at"][1] + dy] = self.now + self.waits
@@ -295,6 +311,8 @@ class Ideas(Third):
             if sure >= 0.6:
                 self.late.append((verb, old, right))
                 self.right.append(right)
+            if "inquest" in self.parts:
+                self.inquire(verb, flat_of(old), right)
         asked = mark(self.model, verb, old)
         self.told.append((verb, old, new))
         super().note(verb, old, new)
@@ -309,6 +327,27 @@ class Ideas(Third):
         self._worth, self._voted = {}, {}
         if "immune" in self.parts:
             self.feel()
+
+    def inquire(self, verb, flat, right):
+        if not right:
+            self.model.loud.add((verb, flat))
+        for place, value in enumerate(flat):
+            if not self.scale[verb].get((place,), 0.0):
+                continue
+            case = (verb, place, value)
+            if not right:
+                self.cases[case] = 0
+            elif case in self.cases:
+                self.cases[case] += 1
+                if self.cases[case] >= 3:
+                    del self.cases[case]
+
+    def suspected(self, verb, flat) -> float:
+        """Share of what counts here that stands in an open case."""
+        scale = self.scale[verb]
+        whole = sum(scale.get((place,), 0.0) for place in range(len(flat)))
+        return sum(scale.get((place,), 0.0) for place, value in enumerate(flat)
+                   if (verb, place, value) in self.cases) / whole if whole else 0.0
 
     def apply(self, verb, a, b=None):
         own = super().apply(verb, a, b)
@@ -358,6 +397,8 @@ class Ideas(Third):
         asked = mark(self.model, verb, inputs)
         if "lone" in parts and uncovered == 0 and self.support.get(asked, 0) == 1:
             worth += 0.5
+        if "inquest" in parts:
+            worth += 0.6 * self.suspected(verb, flat_of(inputs))
         if "dream" in parts:
             worth += 0.6 * self.doubt.get(asked, 0.0)
         if "book" in parts and self.wanted:
@@ -366,6 +407,10 @@ class Ideas(Third):
 
     def interest(self, thing, bag=()):
         score = super().interest(thing, bag)
+        if "inquest" in self.parts and self.goals != "chance":
+            score += max(size > 0 and (verb, place + at, value) in self.cases
+                         for verb in VERBS for at in ((0, 3) if verb in ("strike", "combine") else (0,))
+                         for place, value in enumerate(thing) for size in (self.scale[verb].get((place + at,), 0.0),))
         if "book" in self.parts and self.goals != "chance" and self.wanted:
             asked = [mark(self.model, verb, (thing,)) for verb in ("heat", "wet")]
             others = [t for t in bag if t is not None and t != thing]

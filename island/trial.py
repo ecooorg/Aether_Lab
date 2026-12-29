@@ -1,8 +1,8 @@
 """Many lives over machines: `python -m island.trial --learners third,ideas.dream+book --seeds 21-26 --out x.json`
 
 A learner is `first`, `second`, `third` or `ideas.` with the switches of `ideas.py` joined by `+`. `--design 128` takes
-in place of `--learners` a balanced choice of 128 mixtures of all switches: every switch is on in half of them, every
-pair of switches meets in all four ways, so that the worth of each and of each pair can be read from all lives at once.
+in place of `--learners` a balanced choice of 128 mixtures of the first eleven switches: every switch is on in half of
+them, every pair meets in all four ways, so that the worth of each and of each pair can be read from all lives at once.
 `--part 3 --parts 20` lives the share of one machine; `--join folder` puts the shares together again.
 """
 
@@ -15,12 +15,13 @@ from .ideas import PARTS
 from .run import CHANGES, life
 
 # the switches after the seventh are products of the first seven (resolution 5: no switch, no pair hidden by a pair)
+DESIGNED = PARTS[:11]  # `inquest` came after this choice was made
 PRODUCTS = ((0, 1, 2, 6), (1, 2, 3, 4), (0, 2, 3, 5), (0, 1, 2, 3, 4, 5, 6))
 
 
 def mixtures(count: int = 128) -> list[str]:
-    if count != 128 or len(PARTS) != 11:
-        raise ValueError("the balanced choice is made for eleven switches and 128 mixtures")
+    if count != 128:
+        raise ValueError("the balanced choice is made for 128 mixtures")
     names = []
     for number in range(count):
         signs = [1 if number >> k & 1 else -1 for k in range(7)]
@@ -29,7 +30,7 @@ def mixtures(count: int = 128) -> list[str]:
             for k in product:
                 sign *= signs[k]
             signs.append(sign)
-        names.append("ideas." + "+".join(part for part, sign in zip(PARTS, signs, strict=True) if sign > 0))
+        names.append("ideas." + "+".join(part for part, sign in zip(DESIGNED, signs, strict=True) if sign > 0))
     return names
 
 

@@ -151,8 +151,31 @@ and 0.84, heat 0.46 and 0.51, wet 0.83 and 0.94. Development seeds 1 to 6, exam 
 model with childhood 0.82, and with curiosity that asks only about what counts 0.91. Frozen in the commit that adds this
 text, then judged once on seeds 3001 to 3005 with the same bars.
 
+**Judged run of the third learner, 29.12.2026** ([lives](results/2026-12-29-third.json), bars unchanged). It did **not** hold
+what the development seeds promised: exam of day 7 0.73, 0.47, 0.73, 0.93, 0.68 (mean 0.71, not 0.91).
+
+| Goal | Verdict | Per world |
+| --- | --- | --- |
+| 1 Self, forecast | **fail** | ranking 0.69 to 0.80; one world at 0.69 (bar 0.70), one only 0.02 above ranking by depth |
+| 1 Self, changed body | **fail** | noticed in 5 of 5, but it also cried out in two unchanged lives |
+| 2 Memory | **fail** | with memory / without: 0.73/0.35, 0.44/0.72, 0.72/0.53, 0.93/0.78, 0.80/0.65 |
+| 3 Curiosity | pass | noise at most 0.004; 14 to 16 laws against 4 to 8 |
+| 4 Initiative | **fail** | own goals / chance: 1.04 to 4.10 times; under 1.5 in one world |
+| 5 Understanding | **fail** | unseen 0.50 to 0.93 against 0.00 to 0.23; after the rule change one world came back to 0.79 only (bar 0.80) |
+| 6 Discovery | pass (weak bar) | 7 to 10 more than the random agent |
+| 7 Growth | pass | harm undone in 5 of 5, no fall over 0.05 (first pass of this goal) |
+
+Why, found on development seeds afterwards:
+
+- Six development seeds were too few, and they had been used too often: the learner was chosen where it happened to do well.
+- It stood before a sown crop for up to a whole day, reaching for it at every step. All three learners do this.
+- It stops asking too early. A feature counts as asked although another cause hid its answer: a thing that cooks tells
+  nothing about its colour.
+- Both false cries about the body came from one mistake: when it collapses it wakes in the shelter with other strength, and
+  it took the difference for the cost of its last step.
+
 ## The workshop of ideas (`ideas.py`, `trial.py`)
 
-Eleven ideas, each a switch on the third learner, live alone and in every company on development seeds. Nothing there is
+Twelve ideas, each a switch on the third learner, live alone and in every company on development seeds. Nothing there is
 judged. What the switches do is told at the head of `ideas.py`; the numbers they carry from childhood come from
 `breeding.py`.

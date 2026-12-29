@@ -181,11 +181,10 @@ def test_the_balanced_choice_shows_every_pair_of_ideas_in_all_four_ways():
     from collections import Counter
     from itertools import combinations
 
-    from island.ideas import PARTS
-    from island.trial import mixtures
+    from island.trial import DESIGNED, mixtures
 
     names = [set(name.removeprefix("ideas.").split("+")) for name in mixtures()]
-    for a, b in combinations(PARTS, 2):
+    for a, b in combinations(DESIGNED, 2):
         assert set(Counter((a in n, b in n) for n in names).values()) == {32}
 
 
@@ -217,3 +216,15 @@ def test_all_ideas_live_together_through_a_night_and_a_harmed_memory():
     assert not agent.worlds and agent.newborn is None  # no copy escapes the harm
     assert all(mind.seen == agent.model.seen for mind in agent.model.minds)
     assert held == sum(len(flats) for flats in agent.model.seen.values())
+
+
+def test_a_failed_forecast_opens_a_case_and_three_right_ones_close_it():
+    from island.ideas import Ideas
+
+    agent = Ideas(1, ["inquest"])
+    agent.inquire("wet", (0, 0, 2), False)
+    assert agent.cases == {("wet", 2, 2): 0}  # only the surface counts when a thing is wetted
+    assert agent.suspected("wet", (5, 3, 2)) == 1.0 and agent.suspected("wet", (0, 0, 1)) == 0.0
+    for _ in range(3):
+        agent.inquire("wet", (1, 1, 2), True)
+    assert not agent.cases
