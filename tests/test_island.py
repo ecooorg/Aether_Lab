@@ -228,3 +228,27 @@ def test_a_failed_forecast_opens_a_case_and_three_right_ones_close_it():
     for _ in range(3):
         agent.inquire("wet", (1, 1, 2), True)
     assert not agent.cases
+
+
+def test_learners_do_not_import_the_laws_the_judge_or_the_exam():
+    """A learner may know the acts and how a thing looks, never how the island works."""
+    import ast
+    from pathlib import Path
+
+    folder = Path(w.__file__).parent
+    looks = {"Thing", "TWO_HANDED", "VERBS", "COOKED", "FIRED"}
+    for name in ("agents", "model", "second", "third", "ideas"):
+        for node in ast.walk(ast.parse((folder / f"{name}.py").read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import):
+                assert not any("island" in alias.name for alias in node.names), name
+            elif isinstance(node, ast.ImportFrom):
+                taken = {alias.name for alias in node.names}
+                assert node.module not in ("judge", "run", "trial", "breeding"), name
+                if node.module == "physics":
+                    assert taken <= looks, (name, taken - looks)
+                if node.module == "bench":
+                    assert taken <= {"act", "operations", "plan"}, name
+                if node.module == "world" or node.module is None:
+                    assert taken <= {"world", "DIRS"}, name
+        source = (folder / f"{name}.py").read_text(encoding="utf-8")
+        assert "Laws(" not in source and "Island(" not in source, name

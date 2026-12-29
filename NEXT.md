@@ -1,27 +1,32 @@
 # Aether Lab — work queue
 
-Owner decisions of 2026-12-26 and 2026-12-28: the only active program is the agent development strategy,
-[AGENT_DEVELOPMENT_STRATEGY.md](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_DEVELOPMENT_STRATEGY.md). Development of the
-champion is paused; new concepts compete in the
-[tournament](https://github.com/ecooorg/Aether_Lab/blob/main/tournament/README.md) of Aether_Lab. Older packages are in
-`ecooorg/Aether-data` under `archive/superseded-docs/`.
+Central plan: [Roadmap](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md) (`RM-GOALS`) and
+[execution register](https://github.com/ecooorg/Aether/blob/main/AETHER_EXECUTION_REGISTER.json). Older packages are in `ecooorg/Aether-data`
+under `archive/superseded-docs/`.
 
-Central plan: [Roadmap](https://github.com/ecooorg/Aether/blob/main/AETHER_DEVELOPMENT_ROADMAP.md) (`RM-WORLD`) and
-[execution register](https://github.com/ecooorg/Aether/blob/main/AETHER_EXECUTION_REGISTER.json).
+## Main work
+
+The seven [goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md) by the
+[development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md); numbers of every idea in
+[Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md), contract of the island in [island/README.md](island/README.md).
+
+- [x] GOALS-00: the first island, its judge, floor, ceiling and bars.
+- [ ] GOALS-01: one agent that holds goals 1, 3, 4, 5, 6 and 7 on the first island. Now: ideas in groups, then the fourth learner.
+- [ ] GOALS-02: a richer island on which memory and discovery can be asked. Now: its specification.
+- [ ] GOALS-03 to GOALS-06: laws of another form, long life, own changes, the big experiment.
 
 ## Agent development strategy
 
-What is under way and next is in the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md), what was
-finished in the [results](https://github.com/ecooorg/Aether/blob/main/docs/RESULTS.md).
+Closed on 2026-12-29 (program of number sequences); nothing of it is restarted. Every step is closed, by its result or by the Owner's decision:
 
-- [x] WORLD-00: foundation. Here: data pack with licence note, split, interpreter, checker.
-- [x] WORLD-01: Solver and Explorer on real sequences. Here: baseline and session reports.
-- [x] WORLD-02: Dreamer, Critic, the board and the first comparison. Here: checks of links, own tasks kept apart from real results, comparisons with and without.
-- [ ] WORLD-03: a source of growth, sought by the tournament of prototypes (step 03.30); then a homeostat that decides what to do. Here: the bench, the prototypes and the rounds of the tournament.
-- [ ] WORLD-04: seven days alone and the switch-off test. Here: weekly report and switch-off test.
-- [ ] WORLD-05: challengers proposed by the agent itself. Here: isolated run of challengers written by the agent.
-- [ ] WORLD-06: second world: small open-source functions with tests.
-- [ ] WORLD-07: Owner decision on the frozen originals.
+- [x] WORLD-00: finished.
+- [x] WORLD-01: finished.
+- [x] WORLD-02: finished.
+- [x] WORLD-03: ended with the tournament.
+- [x] WORLD-04: closed without a start, replaced by GOALS-01.
+- [x] WORLD-05: closed without a start, replaced by GOALS-04 and GOALS-05.
+- [x] WORLD-06: closed without a start, replaced by GOALS-06.
+- [x] WORLD-07: closed without a start, replaced by GOALS-07.
 
 ## Gates that stay
 
