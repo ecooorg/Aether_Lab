@@ -435,3 +435,13 @@ def test_a_handbook_goes_by_the_yield_it_saw(monkeypatch):
     made.numbers, made.last = np.random.default_rng(1), dict.fromkeys(handbook.WAYS, "found")
     made.book = {"0:own:found": [1, 10.0], "0:table:found": [50, 10.0], "0:draw:found": [2, 10.0]}
     assert made.pick(0, list(handbook.WAYS)) == "table"
+
+
+def test_the_rule_of_the_exam_check_flags_a_planted_loss_and_not_noise() -> None:
+    from tournament.examcheck import flagged
+
+    base = [{"right": 100, "false": 20}] * 3
+    assert flagged(base, [{"right": 97, "false": 20}] * 3)
+    assert flagged(base, [{"right": 100, "false": 25}] * 3)
+    assert not flagged(base, [{"right": 100, "false": 20}] * 3)
+    assert not flagged(base, [{"right": 97, "false": 20}, {"right": 101, "false": 20}, {"right": 96, "false": 20}])
