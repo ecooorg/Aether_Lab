@@ -255,6 +255,7 @@ def test_an_exam_of_its_own_uses_sequences_it_does_not_practise():
         "aimer",
         "sifter",
         "renewer",
+        "pruner",
     ],
 )
 def test_second_queue_lives_in_either_arm(name, arm):
@@ -395,3 +396,15 @@ def test_a_full_library_drops_only_what_was_of_no_use():
     assert made.renew() == 2_400
     assert made.texts[:20_000] == texts[:20_000] and set(texts[20_000:20_002]) <= set(made.texts)
     assert made.renew() == 0
+
+
+def test_pruning_takes_the_longest_of_no_use():
+    from tests.small_participants import Pruner
+
+    listing = lang3.Listing(24_000, 10**10)
+    texts = [listing.text(k) for k in range(listing.count)]
+    made = Pruner(None, 1)
+    made.texts, made.fitted, made.right = list(texts), set(), {}
+    assert made.renew() == 2_400
+    gone = set(texts) - set(made.texts)
+    assert min(map(len, gone)) >= max(len(t) for t in made.texts[20_000:])
