@@ -330,6 +330,17 @@ mean of three seeds): P15 `kin` counts: `blocks` 0.70 against 0.61 for `knower`,
 seeds; `sequences` 0.70 against 0.64. P16 `relatives` does not count: `blocks` 0.61 against 0.62, `sequences` 0.67 against
 0.63, not by 0.02 in every seed.
 
+Outcome of P17 and P19 to P21 (runs 52463007939 and 52466950287 to 52466956416): **not read yet, the controls were
+wrong.** `without` of `doubter` gave itself its exam with the other arm, and `without` of `handbook` is the table of the
+shortest programs, not `library` as the rule says. Run again: `without` of `doubter` (`second-queue-1-plus-23`) and
+`library` itself as the control of the handbooks (`plus-24`). The lives of full stay, the rules stay.
+
+P18 (runs 52466323173, 52466325600, 52466328048): `granary` 105 `sequences`, 481 `blocks`; 3 of 6 lives of `granary3`
+and all of `granary5` ended over time or memory. Sent back for rework: the sizes are not compared until they live.
+
+C4 (runs 52459365356, 52464603591): `team4` does not count: `sequences` 117 against 115 and `blocks` 504 against 504
+for `team2`, not above in every seed.
+
 ## The big base (fixed on 2026-12-29 before its first full life)
 
 The Owner asked whether ready solutions for as many cases as possible would make the agent better, and allowed memory up

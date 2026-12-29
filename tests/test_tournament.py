@@ -459,6 +459,7 @@ def test_a_doubter_with_few_cases_judges_as_library_does():
     from tournament.participants.doubter import Participant
 
     made, plain = Participant(None, 1), Participant(None, 1, without=True)
+    assert plain.off and not made.off  # the arm reaches the exam it gives itself
     made.cases = [[0, 5, 3, 2, 1, 1]] * 5
     assert made.trust("0:0:5:3:2:1") == plain.trust("0:0:5:3") and len(made.cases) == 5
 

@@ -26,7 +26,7 @@ def counts(agree: int, against: int) -> list[float]:
 class Participant(library.Participant):
     def __init__(self, memory, seed, without=False, choice="own"):
         Worker.__init__(self, memory, seed, False, choice)
-        self.plain = without
+        self.off = self.plain = without  # the exam it gives itself is taken by the same arm
 
     def choose(self, world, task, programs, per_term: int = 50_000):
         programs = list(programs)
