@@ -225,6 +225,15 @@ below it on average in the other.
 Outcome of P7 (run 52404254952, none failed, mean of three seeds): `sifter` does not count: `sequences` 104 against 100 without (not
 in every seed), `blocks` 460 against 493. The forecast has twice failed to steer practice.
 
+P8 `renewer` (fixed on 2026-12-29 before its first full life, after the libraries of the relay stopped at their limit): a full library
+drops a tenth of its drawn programs that fit nothing and were never right, and grows again. Twelve lives (full and without, both
+worlds, three seeds, 900 s, exam 60 s); without is the same library, half the usual limit, that stops when full. **Renewing counts**
+only when the last exam of full is above that of without for all three seeds in at least one world and not below it on average in the
+other.
+
+Outcome of C3 (run 52415312939, none failed, mean of three seeds): goals do not help the team: `sequences` 114 against 116 for
+`team2`, `blocks` 512 against 510, above in no world for every seed.
+
 ## The second queue and the line beside it: outcome
 
 Run 52345482458, 84 lives, none failed; mean of three seeds, right answers of `sequences` and `blocks`. Stay in: `library` (100.3 and

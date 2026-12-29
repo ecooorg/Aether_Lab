@@ -254,6 +254,7 @@ def test_an_exam_of_its_own_uses_sequences_it_does_not_practise():
         "seeker",
         "aimer",
         "sifter",
+        "renewer",
     ],
 )
 def test_second_queue_lives_in_either_arm(name, arm):
@@ -381,3 +382,16 @@ def test_the_team_with_goals_takes_the_member_the_arm_asks_for(without):
     made = Participant(None, 1, without=without)
     assert made.MEMBERS["library"] is (library.Participant if without else seeker.Participant)
     assert made.without is False and made.off is without
+
+
+def test_a_full_library_drops_only_what_was_of_no_use():
+    from tests.small_participants import Renewer
+
+    listing = lang3.Listing(24_000, 10**10)
+    texts = [listing.text(k) for k in range(listing.count)]
+    made = Renewer(None, 1)
+    made.texts = list(texts)
+    made.fitted, made.right = {texts[20_000]}, {texts[20_001]: 1}
+    assert made.renew() == 2_400
+    assert made.texts[:20_000] == texts[:20_000] and set(texts[20_000:20_002]) <= set(made.texts)
+    assert made.renew() == 0

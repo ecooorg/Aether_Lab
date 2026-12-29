@@ -10,6 +10,7 @@ from tournament.participants import (
     knower,
     library,
     neighbours,
+    renewer,
     rewrite,
     seeker,
     sifter,
@@ -58,6 +59,10 @@ class Aimer(aimer.Participant):
 
 class Sifter(sifter.Participant):
     SHORT, MOST, OPEN = 20_000, 60_000, 2
+
+
+class Renewer(renewer.Participant):
+    SHORT, MOST = 20_000, 24_000
 
 
 class Knower(knower.Participant):
