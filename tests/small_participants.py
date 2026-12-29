@@ -11,6 +11,7 @@ from tournament.participants import (
     knower,
     library,
     neighbours,
+    orchard,
     pruner,
     renewer,
     rewrite,
@@ -72,6 +73,10 @@ class Pruner(pruner.Participant):
 
 
 class Gardener(gardener.Participant):
+    SHORT, MOST, OPEN = 20_000, 24_000, 2
+
+
+class Orchard(orchard.Participant):
     SHORT, MOST, OPEN = 20_000, 24_000, 2
 
 

@@ -56,7 +56,7 @@ jobs:
   live:
     needs: prepare
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:

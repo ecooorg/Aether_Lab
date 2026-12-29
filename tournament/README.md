@@ -246,6 +246,12 @@ against 98, above in every seed of both worlds.
 P10 `gardener` (fixed on 2026-12-29 before its first full life): `seeker` with the pruning of P9 at the same half limit. Same lives, same
 comparison and same rule as P8, against `seeker` with the same limit that stops when full.
 
+Outcome of P10 (run 52439003474, none failed, mean of three seeds): goals with pruning count: `blocks` 469 against 374 and `sequences`
+102 against 95, above in every seed of both worlds.
+
+P11 `orchard` (fixed on 2026-12-29 before its first full life): `gardener` at the limit of `library`. Twelve lives of 2,700 s (exam 60 s),
+against `seeker` at the same limit, which stops when full; same rule as P8.
+
 ## The second queue and the line beside it: outcome
 
 Run 52345482458, 84 lives, none failed; mean of three seeds, right answers of `sequences` and `blocks`. Stay in: `library` (100.3 and
