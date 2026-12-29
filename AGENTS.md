@@ -184,7 +184,7 @@ Aether Lab is the world and the neutral judge of the agent Aether and of the pro
 ### Project notes on Core C2 and C3
 
 - C2: the private stores (`lab-ledger`, `ace-ledger`, `ace-history`, exam verdicts, `twin-history`, archives) live in `ecooorg/Aether-data`; workflows reach them through `ops/store.py` with `ECOOORG_DATA_TOKEN`. A file in a store is not a public raw URL: agents read the private store only from `AETHER_LAB_LEDGER_DIR`, and no public raw-URL fallback exists. The data and log archive workflows are kept and started by hand.
-- C3: Lab CI runs on push; the slow ACE tests run when what they exercise changed (`.github/scripts/ci_scope.py`). The `ecooorg-scheduler` Cloudflare Worker starts `world-session.yml` only after the Owner presses a button in the Control Center.
+- C3: Lab CI runs on push. The `ecooorg-scheduler` Cloudflare Worker starts `world-session.yml` only after the Owner presses a button in the Control Center.
 
 ### Working rules
 
@@ -198,9 +198,9 @@ Aether Lab is the world and the neutral judge of the agent Aether and of the pro
 - `.github/workflows/world-session.yml` — one session: `prepare` and `verify` read the pack and load no agent code; `run` loads both halves without network, secrets or the job's environment; `archive` keeps the board. Started by hand until phase 4.
 - `tournament/` — bench, language 3 and prototypes of the tournament; rules in `tournament/README.md`. Every prototype has an entry in `tournament/register.json` (what it is for, where it stands); a new one gets its entry before it is written. `next-round.json` there, when present, is the prepared round that the Owner can start from the Control Center.
 - `.github/workflows/tournament.yml` — one round: `prepare` and `judge` read the private packs and run no participant; `live` has no secret, no network and no term that the exam hides.
-- `polygon/`, `ops/arena/` and `cognitive/` — code of the retired research rounds, of the retired Arena and of ACE; kept with its tests, not run. A document of theirs is in the private archive.
+- `polygon/` — only the shared contract of self-improvement outcomes and its validator. The retired research rounds, Arena, ACE and closed prototypes are in private `Aether-data` under `archive/retired-code/`.
 - `ops/store.py`, `ops/data-archive/` — private data stores and archives.
-- `scripts/health_check.py` with `.github/health-check.json` — health check, started by hand.
+- `scripts/health_check.py` — health check published from Aether; no Lab workflow starts it.
 
 ## Recommended connectors — Aether_Lab
 
