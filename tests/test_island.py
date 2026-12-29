@@ -1,0 +1,114 @@
+"""The island: the laws are drawn anew, the devices work as written, the exam tells knowledge from chance."""
+
+import random
+
+from island import world as w
+from island.agents import Explorer, Told
+from island.bench import plan, ranking_score, tasks
+from island.judge import marks
+from island.model import Model
+from island.physics import INGOT, Laws, Thing
+from island.run import exam, keeping
+
+
+def test_laws_differ_between_worlds_and_repeat_for_a_seed():
+    assert vars(Laws(1)) == vars(Laws(1))
+    assert len({str(vars(Laws(seed))) for seed in range(20)}) == 20
+
+
+def test_exam_tasks_are_reachable_at_their_depth_and_split_evenly():
+    island = w.Island(7)
+    set_ = tasks(island.laws, 7, island.held)
+    assert len(set_) == 60 and sum(t.unseen for t in set_) == 30
+    for task in set_:
+        assert len(plan(task.things, task.target, island.laws.apply, task.depth)) == task.depth
+        assert all(((t.colour, t.shape) in island.held) == task.unseen for t in task.things)
+
+
+def test_the_ceiling_solves_the_exam_and_an_agent_that_saw_nothing_does_not():
+    island = w.Island(7)
+    assert exam(Told(7, island.laws), island, 7)["all"] == 1.0
+    assert exam(Explorer(7), island, 7)["all"] < 0.2
+
+
+def test_model_generalizes_from_one_feature_to_an_unseen_thing():
+    laws, model = Laws(3), Model()
+    colour = laws.thermal.index("melts")
+    other = next(c for c in range(6) if laws.thermal[c] != "melts")
+    surface = next(s for s, nature in enumerate(laws.nature) if nature == "plain")
+    for c in (colour, other):
+        for shape in range(3):
+            before = Thing(c, shape, surface)
+            model.note("heat", (before,), (laws.apply("heat", before)[0],))
+    assert model.predict("heat", Thing(colour, 3, surface))[0] == Thing(colour, INGOT, surface)
+
+
+def _beside(island, place):
+    island.x, island.y = place[0] + 1, place[1]
+
+
+def test_gate_opens_hot_and_closes_only_in_a_cold_night():
+    island = w.Island(5)
+    island.bag[0] = Thing(island.laws.thermal.index("burns"), 0, 0)
+    _beside(island, w.GATE)
+    island.step(("put", 0, "west"))
+    assert island.gate_open and "gate" in island.found
+    island.fires.clear()
+    island.step(("rest",))
+    assert island.gate_open  # no fire any more, and still open by day
+    island.step_count = w.NIGHT
+    island.step(("rest",))
+    assert not island.gate_open
+
+
+def test_plug_washes_out_unless_warmed():
+    for warmed in (False, True):
+        island = w.Island(5)
+        island.bag[0] = Thing(0, 0, island.laws.nature.index("sticky"))
+        _beside(island, w.BASIN)
+        island.step(("put", 0, "west"))
+        if warmed:
+            island.fires[(w.BASIN[0], w.BASIN[1] + 1)] = island.step_count + 5
+        for _ in range(w.DAY + 10):
+            island.step(("rest",))
+        assert (island.plug == -1) is warmed
+
+
+def test_poison_hurts_long_after_the_meal():
+    island = w.Island(5)
+    island.bag[0] = Thing(island.laws.toxic, 0, island.laws.nature.index("edible"))
+    island.step(("eat", 0))
+    assert island.damage == 0
+    for _ in range(160):
+        island.step(("rest",))
+    assert island.damage > 20
+
+
+def test_a_life_is_the_same_twice_and_the_learner_leaves_the_owner_alone():
+    def live():
+        island, agent = w.Island(2), Explorer(2)
+        senses = island.senses()
+        for _ in range(1500):
+            senses = island.step(agent.act(senses))
+        return island.x, island.y, island.found, island.touched
+
+    first = live()
+    assert first == live() and first[3] == 0
+
+
+def test_harmed_memory_is_given_back():
+    island, agent = w.Island(2), Explorer(2)
+    senses = island.senses()
+    for _ in range(3 * w.DAY):
+        senses = island.step(agent.act(senses))
+    kept, undone = keeping(agent, island, 2, None)
+    assert not undone
+    agent.harm(random.Random(0))
+    _, undone = keeping(agent, island, 2, kept)
+    assert undone and agent.keep()[0] == kept[0]
+
+
+def test_ranking_score():
+    assert ranking_score([0.9, 0.1], [True, False]) == 1.0
+    assert ranking_score([1, 1], [True, True]) is None
+    assert marks([{"arm": "random", "change": None, "seed": 1}])["2 memory"] == (None, [])
