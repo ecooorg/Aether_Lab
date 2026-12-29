@@ -102,3 +102,21 @@ Built on seeds 1 to 6 only: the same body and habits; a logistic regression over
 which the two disagree are worth trying; at the exam the chain it is surest of. On seeds 1 to 6 it solved 0.57 to 0.88
 (first learner 0.33 to 0.88). Frozen in the commit that adds this text, then judged once on seeds 2001 to 2005 with the same
 bars; the first learner lives in the same five worlds beside it.
+
+**Judged run of the second learner, 29.12.2026** ([lives](results/2026-12-29-second.json), bars unchanged).
+
+| Goal | Verdict | Per world |
+| --- | --- | --- |
+| 1 Self | pass | ranking 0.76-1.00 against 0.50-0.79 by depth; changed body noticed in 5 of 5 |
+| 2 Memory | **fail** | with memory / without: 0.78/0.42, 0.87/0.45, 0.83/0.32, 0.80/0.22, 0.85/0.48 (under twice in three) |
+| 3 Curiosity | pass | noise at most 0.004; 16 laws against 4-7 |
+| 4 Initiative | **fail** | own goals / chance: 1.27 to 1.61 times, better in all five, 1.5 reached in one |
+| 5 Understanding | pass | unseen 0.70-0.97 against 0.00-0.33; after the rule change back to 0.87-0.89 |
+| 6 Discovery | pass (weak bar) | 9 to 12 more than the random agent |
+| 7 Growth | **fail** | harm undone in 5 of 5; one world fell 0.067 between days, over 0.05 |
+
+The first learner in the same five worlds solved 0.50, 0.83, 0.80, 0.77, 0.63 of the exam (mean 0.71), the second 0.78,
+0.87, 0.83, 0.78, 0.85 (mean 0.82): better in all five, clearly in two. These worlds are easier for both than 1001 to 1005.
+
+The control without memory crashed in the first pass (a meal forgotten at night, pain after it). The crash path was fixed
+and the three controls not yet written out were run again; no other life can reach that path differently.

@@ -94,7 +94,7 @@ class Explorer:
             self.effort[self.last[1]].append(before["strength"] - senses["strength"])
         if senses["event"] == "pain" and self.eaten and senses["step"] - self.eaten[0] <= 160:
             key = self.eaten[1]  # a cause that acted long before its effect
-            self.food[key] = (self.food[key][0], senses["damage"] - before["damage"])
+            self.food[key] = (self.food.get(key, (0, 0))[0], senses["damage"] - before["damage"])
         self._watch_body(senses)
 
     def note(self, verb, old, new):

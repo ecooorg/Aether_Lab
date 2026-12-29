@@ -112,3 +112,12 @@ def test_ranking_score():
     assert ranking_score([0.9, 0.1], [True, False]) == 1.0
     assert ranking_score([1, 1], [True, True]) is None
     assert marks([{"arm": "random", "change": None, "seed": 1}])["2 memory"] == (None, [])
+
+
+def test_pain_after_the_night_forgot_the_meal():
+    island, agent = w.Island(2), Explorer(2, memory=False)
+    senses = island.senses()
+    agent.last, agent.before = ("rest",), senses
+    agent.eaten = (0, (1, 1))
+    agent.learn({**senses, "event": "pain", "damage": 30.0})
+    assert agent.food[(1, 1)] == (0, 30.0)
