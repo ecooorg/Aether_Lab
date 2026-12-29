@@ -445,3 +445,9 @@ def test_the_rule_of_the_exam_check_flags_a_planted_loss_and_not_noise() -> None
     assert flagged(base, [{"right": 100, "false": 25}] * 3)
     assert not flagged(base, [{"right": 100, "false": 20}] * 3)
     assert not flagged(base, [{"right": 97, "false": 20}, {"right": 101, "false": 20}, {"right": 96, "false": 20}])
+
+
+@pytest.mark.parametrize("name", ["exam1", "exam4", "exam7", "exam9"])
+def test_every_copy_of_the_exam_check_lives_to_the_end(name: str) -> None:
+    report = bench.whole(f"tournament.participants.{name}", PRACTICE, EXAM, seed=1, life=14, sitting=3)
+    assert not report["failed"], report["failed"]

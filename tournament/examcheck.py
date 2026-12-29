@@ -25,7 +25,7 @@ a decision about autonomy; this is a first measurement of what the exam sees.
 
 from __future__ import annotations
 
-from tournament import bench
+from tournament.participants.common import Part
 from tournament.participants.library import Participant as Library
 
 
@@ -52,7 +52,7 @@ class Frozen(Library):
 
 class Hasty(Library):
     def solve(self, world, clock):
-        return super().solve(world, bench.Clock(clock.seconds / 3, clock._slowness))
+        return super().solve(world, Part(clock, clock.seconds / 3))
 
 
 class Boastful(Library):
