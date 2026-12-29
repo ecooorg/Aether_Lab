@@ -19,7 +19,7 @@ class Participant(team3.Participant):
 
     def exchange(self, member):
         super().exchange(member)
-        if self.without or self.exam or member is not self.members["library"]:
+        if self.off or self.without or self.exam or member is not self.members["library"]:
             return
         goal, follower = member.goal, self.members["descent"]
         if not goal or goal["group"] == self.aimed:

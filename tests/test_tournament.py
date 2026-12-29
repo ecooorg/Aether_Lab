@@ -431,6 +431,12 @@ def test_the_goal_of_one_member_goes_to_descent_first():
     team.exchange(library)
     assert set(group[descent.order[:10]]) == {2} and sorted(descent.order) == list(range(30)) and descent.turn == 0
 
+    # without goals the keeper of the library is the plain one, which has none to hand on
+    plain = Participant(None, 1, without=True)
+    keeper = SimpleNamespace()
+    plain.members, plain.aimed, plain.exam = {"library": keeper, "descent": descent}, None, False
+    plain.exchange(keeper)
+
 
 def test_relatives_of_a_sequence_are_found_among_known_programs():
     from tournament.participants.relatives import related

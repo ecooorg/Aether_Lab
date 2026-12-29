@@ -296,6 +296,10 @@ Before these rules: one life of 200 s on held-out practice rows, to see that it 
 
 `trial-long-library` (decides nothing): `library` alone lives 2,700 s, both worlds, three seeds, to see how far its curve rises.
 
+C4, run 52459365356: the lives of `without` ended at once on a fault in `team4` (it asked the plain keeper of the library
+for a goal). The fault was fixed on 2026-12-29 and only the lives of `without` run again (`combination-4-again`); the lives of
+full are those of the first run, whose code the fix does not change. The rules stay.
+
 ## Three more ways of knowing what it can (fixed on 2026-12-29 before their first full life)
 
 `knower` passed (a forecast before solving that ranks better than shortness). Three prototypes try to know more, 12 lives
