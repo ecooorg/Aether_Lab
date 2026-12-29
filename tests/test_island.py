@@ -249,6 +249,7 @@ def test_learners_do_not_import_the_laws_the_judge_or_the_exam():
             elif isinstance(node, ast.ImportFrom):
                 taken = {alias.name for alias in node.names}
                 assert node.module not in ("judge", "run", "trial", "breeding"), name
+                assert not (node.module or "").startswith("far_"), name
                 if node.module == "physics":
                     assert taken <= looks, (name, taken - looks)
                 if node.module == "bench":

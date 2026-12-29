@@ -12,6 +12,7 @@ import json
 import multiprocessing
 from pathlib import Path
 
+from . import far_run
 from .foretell import noted
 from .ideas import PARTS
 from .run import CHANGES, life
@@ -47,6 +48,8 @@ def numbers(text: str) -> list[int]:
 
 def _life(job):
     try:
+        if job[6:] == ("far",):
+            return far_run.life(*job[:3], learner=job[3], days=job[5]) | {"learner": job[3]}
         watch = noted if job[4:] == (True,) and job[0] == "learner" else None
         return life(*job[:3], learner=job[3], watch=watch, days=job[5]) | {"learner": job[3]}
     except Exception as fault:  # one fault must not lose the lives of a whole machine
@@ -66,6 +69,7 @@ def main() -> None:
     parser.add_argument("--join")
     parser.add_argument("--days", type=int, default=WEEK, help="how long a life lasts")
     parser.add_argument("--cases", action="store_true", help="keep the memory behind the forecasts of the last exam")
+    parser.add_argument("--island", choices=("near", "far"), default="near", help="far: the second island (far_run.py)")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     if args.join:
@@ -77,7 +81,7 @@ def main() -> None:
             (arm, change) for arm in args.arms.split(",") for change in args.changes.split(",")]
         if any(change not in CHANGES for _, change in pairs):
             raise SystemExit(f"changes are {CHANGES}")
-        jobs = [(arm, seed, None if change == "none" else change, learner, args.cases, args.days)
+        jobs = [(arm, seed, None if change == "none" else change, learner, args.cases, args.days, args.island)
                 for seed in numbers(args.seeds) for learner in learners for arm, change in pairs]
         with multiprocessing.Pool() as pool:
             results = []

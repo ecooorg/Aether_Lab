@@ -34,7 +34,7 @@ def act(things: list, operation: tuple, apply) -> list:
     return after
 
 
-def plan(things, target: Thing, apply, depth: int, limit: int = 4000):
+def plan(things, target: Thing, apply, depth: int, limit: int = 4000, verbs=VERBS):
     """Shortest list of operations that `apply` says ends with `target` on the bench, or None."""
     if target in things:
         return []
@@ -42,7 +42,7 @@ def plan(things, target: Thing, apply, depth: int, limit: int = 4000):
     for _ in range(depth):
         following = []
         for bench, done in frontier:
-            for operation in operations(bench):
+            for operation in operations(bench, verbs):
                 after = act(bench, operation, apply)
                 key = tuple(after)
                 if key in seen:

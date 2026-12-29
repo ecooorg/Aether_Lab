@@ -105,3 +105,23 @@ What the switches do is told at the head of `ideas.py`; a series is read with `p
 `copy-3`, other chance in its own choices). The forgetter also cannot be handed its kept copy back: with it, each night's
 loss was undone and there was no defect to catch. `python -m island.judgecheck base.json planted.json --learner NAME` tells on how many islands each defect failed
 its own mark and on which marks a clean copy came out otherwise than the original. It judges no learner and changes no bar.
+
+## The far island (`far_laws.py`, `far_world.py`, `far_exam.py`, `far_run.py`)
+
+The second island, beside the first one, which is not changed. **Under construction: no bar is written, nothing is judged.**
+Same body, same acts and senses, so a learner of the first island lives there as it is.
+
+| What is new | How |
+| --- | --- |
+| Three seasons (days 1-2, 3-4, 5-7) | each has its own colours, shapes and surfaces; loose things of a season are washed away when it ends |
+| A law that goes stale | one colour comes in every season; heat does something else to it from the second season on |
+| A kiln | cold until a bound thing is laid in it; beside it the act `smelt` (pour, crack or glaze by shape) |
+| A bog | what is put in comes back half a day later, changed by colour (`steep`) |
+
+**Exam:** 60 tasks in six parts: A, B, C (the materials of one season, the four common acts), `stale` (no way by the old record),
+`smelt` and `steep` (no way without the place). Depth 1 to 3, budget depth + 1. It is built from the laws as they stand after the turn.
+
+```
+python -m island.trial --island far --learners ideas.hard+hunger --lives random.none,told.none,learner.none,forgetful.none --seeds 301-316 --out x.json
+```
+
