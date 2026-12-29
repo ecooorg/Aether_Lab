@@ -10,6 +10,8 @@ from tournament.participants import (
     doubter,
     frontier,
     gardener,
+    granary,
+    granary3,
     kin,
     knower,
     library,
@@ -87,6 +89,14 @@ class Relatives(relatives.Participant):
 
 class Doubter(doubter.Participant):
     SHORT, MOST = 20_000, 60_000
+
+
+class Granary(granary.Participant):
+    SHORT, MOST = 20_000, 60_000
+
+
+class Granary3(granary3.Participant):
+    SHORT, MOST = 30_000, 80_000
 
 
 class Renewer(renewer.Participant):

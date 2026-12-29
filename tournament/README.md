@@ -319,6 +319,18 @@ that of `without` for all three seeds in at least one world and not below `witho
 quarter lower than without and right claims are at least 95% of those without, and in the other world the share of false
 claims is on average no higher.
 
+## The big base (fixed on 2026-12-29 before its first full life)
+
+The Owner asked whether ready solutions for as many cases as possible would make the agent better, and allowed memory up
+to 100 MiB for the prototypes of this trial (named in `bench.ROOM`). P18: `granary` (1.2 million programs), `granary3`
+(3 million), `granary5` (5 million), alike in all else. Full only, both worlds, seeds 1 to 3, 900 s, exam 60 s. The
+shortest programs alone are no fair control at these sizes, since listing them anew each sitting eats the sitting, so the
+sizes are compared with each other.
+
+**A bigger base pays** when in the last exam right answers of `granary3` or `granary5` are above those of `granary` for
+all three seeds in at least one world and not below on average in the other, with a false share no more than a tenth
+higher. If neither is, the base is not made bigger. A life that fails counts against its size.
+
 ## Running it
 
 `.github/workflows/tournament.yml` runs up to 256 lives side by side: `prepare` and `judge` read the private packs and run no

@@ -37,6 +37,15 @@ from tournament import lang3
 SHOWN, QUESTIONS, TRIES = 12, 3, 2
 PARTS = 4
 MOST_MEMORY = 20 * 2**20
+# prototypes of the big base, allowed more by the Owner on 2026-12-29; named here, so that no participant can grant it
+ROOM = {"granary3": 100 * 2**20, "granary5": 100 * 2**20}
+
+
+def room(place: str) -> int:
+    """The most bytes of memory the participant at this place may keep."""
+    return ROOM.get((place.partition(":")[2] or place.rsplit(".", 1)[-1]).lower(), MOST_MEMORY)
+
+
 MOST_IDEAS = 200
 WORLDS = {"sequences": "2", "blocks": "4", "devices": None}
 ARMS = {"full": {}, "without": {"without": True}, "chance": {"choice": "chance"}}
@@ -464,8 +473,8 @@ def life(
                 **settings,
             )
             size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
-            if "failed" in end or size > MOST_MEMORY:
-                report["failed"] = f"part {part}: {end.get('failed') or 'memory over 20 MiB'}"
+            if "failed" in end or size > room(place):
+                report["failed"] = f"part {part}: {end.get('failed') or f'memory over {room(place) >> 20} MiB'}"
                 break
             tried |= set(desk.tries)
             report["ideas"] = end["made"]

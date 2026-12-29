@@ -264,6 +264,8 @@ def test_an_exam_of_its_own_uses_sequences_it_does_not_practise():
         "kin",
         "relatives",
         "doubter",
+        "granary",
+        "granary3",
     ],
 )
 def test_second_queue_lives_in_either_arm(name, arm):
@@ -456,3 +458,9 @@ def test_a_doubter_with_few_cases_judges_as_library_does():
     made, plain = Participant(None, 1), Participant(None, 1, without=True)
     made.cases = [[0, 5, 3, 2, 1, 1]] * 5
     assert made.trust("0:0:5:3:2:1") == plain.trust("0:0:5:3") and len(made.cases) == 5
+
+
+def test_only_the_named_prototypes_may_keep_more_memory():
+    assert bench.room("tournament.participants.granary5") == bench.room("small_participants:Granary3") == 100 << 20
+    for place in ("tournament.participants.granary", "tournament.participants.library", "participants:Participant"):
+        assert bench.room(place) == bench.MOST_MEMORY == 20 << 20
