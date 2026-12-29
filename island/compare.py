@@ -1,7 +1,7 @@
 """What a series of `island.trial` says: `python -m island.compare lives.json [more.json] [--against ideas.]`
 
-For every learner: the exam of day 7, the difference from another learner on the same islands with its 95% interval, and, where the
-lives needed are there, on how many islands each bar of the judge would hold. It chooses nothing and judges nothing.
+For every learner: the exam of day 7, the difference from another learner on the same islands with its 95% interval,
+and, where the lives needed are there, on how many islands each bar of the judge would hold. It judges nothing.
 """
 
 import argparse
@@ -41,7 +41,8 @@ def table(lives: list[dict], against: str) -> list[dict]:
         both = [seed for seed in shares[name] if seed in shares.get(against, {})]
         differences = [shares[name][seed] - shares[against][seed] for seed in both]
         rows.append({
-            "learner": name, "islands": len(shares[name]), "day7": statistics.fmean(shares[name].values()) if shares[name] else 0.0,
+            "learner": name, "islands": len(shares[name]),
+            "day7": statistics.fmean(shares[name].values()) if shares[name] else 0.0,
             "difference": statistics.fmean(differences) if differences else None,
             "interval": interval(differences) if differences else None,
             "bars": bars_held([r for r in lives if r["learner"] == name]),
@@ -60,7 +61,8 @@ def main() -> None:
             lives += json.load(source)
     print(len(lives), "lives, failed:", sum("failed" in r for r in lives))
     for row in table(lives, args.against):
-        told = f"{row['difference']:+.3f} ({row['interval'][0]:+.3f} to {row['interval'][1]:+.3f})" if row["interval"] else "-"
+        low, high = row["interval"] or (0.0, 0.0)
+        told = f"{row['difference']:+.3f} ({low:+.3f} to {high:+.3f})" if row["interval"] else "-"
         print(f"{row['day7']:.3f}  {told}  n={row['islands']}  {row['learner']}")
         for goal, held in row["bars"].items():
             print(f"        {held:3d} of {row['islands']}  {goal}")
