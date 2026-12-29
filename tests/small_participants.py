@@ -7,13 +7,16 @@ from tournament.participants import (
     compose,
     descent,
     double,
+    doubter,
     frontier,
     gardener,
+    kin,
     knower,
     library,
     neighbours,
     orchard,
     pruner,
+    relatives,
     renewer,
     rewrite,
     seeker,
@@ -72,6 +75,18 @@ class Thinner(thinner.Participant):
 
 class Frontier(frontier.Participant):
     SHORT, MOST, OPEN = 20_000, 60_000, 2
+
+
+class Kin(kin.Participant):
+    SHORT, MOST = 20_000, 60_000
+
+
+class Relatives(relatives.Participant):
+    SHORT, MOST, SHORT_LIST = 20_000, 60_000, 5_000
+
+
+class Doubter(doubter.Participant):
+    SHORT, MOST = 20_000, 60_000
 
 
 class Renewer(renewer.Participant):

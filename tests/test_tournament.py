@@ -9,6 +9,7 @@ import pytest
 
 from tournament import bench, lang3, reference3, workshop
 from tournament.bench import Device, Row
+from tournament.workshop import Table
 
 EXAM = [
     Row("e1", "f1", tuple(range(24))),
@@ -260,6 +261,9 @@ def test_an_exam_of_its_own_uses_sequences_it_does_not_practise():
         "orchard",
         "frontier",
         "thinner",
+        "kin",
+        "relatives",
+        "doubter",
     ],
 )
 def test_second_queue_lives_in_either_arm(name, arm):
@@ -426,3 +430,23 @@ def test_the_goal_of_one_member_goes_to_descent_first():
     team.members, team.aimed, team.exam, team.without = {"library": library, "descent": descent}, None, False, False
     team.exchange(library)
     assert set(group[descent.order[:10]]) == {2} and sorted(descent.order) == list(range(30)) and descent.turn == 0
+
+
+def test_relatives_of_a_sequence_are_found_among_known_programs():
+    from tournament.participants.relatives import related
+
+    squares = np.array([[n * n for n in range(12)]], np.int64)
+    odd = np.array([[2 * n + 1 for n in range(12)]], np.int64)
+    listing = lang3.Listing(30_000, 10**10)
+    table = Table([listing.text(k) for k in range(listing.count)])
+    nothing = np.array([[5, 1, 93, 2, 77, 4, 61, 8, 45, 16, 29, 32]], np.int64)
+    found = related(table, np.concatenate([squares, odd, nothing]))
+    assert found.shape == (3, 7) and found[0][:3].all() and found[1][:3].all() and not found[2].any()
+
+
+def test_a_doubter_with_few_cases_judges_as_library_does():
+    from tournament.participants.doubter import Participant
+
+    made, plain = Participant(None, 1), Participant(None, 1, without=True)
+    made.cases = [[0, 5, 3, 2, 1, 1]] * 5
+    assert made.trust("0:0:5:3:2:1") == plain.trust("0:0:5:3") and len(made.cases) == 5

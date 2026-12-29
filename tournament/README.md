@@ -296,6 +296,25 @@ Before these rules: one life of 200 s on held-out practice rows, to see that it 
 
 `trial-long-library` (decides nothing): `library` alone lives 2,700 s, both worlds, three seeds, to see how far its curve rises.
 
+## Three more ways of knowing what it can (fixed on 2026-12-29 before their first full life)
+
+`knower` passed (a forecast before solving that ranks better than shortness). Three prototypes try to know more, 12 lives
+each: full and `without`, both worlds, seeds 1 to 3, 900 s, exam 60 s. `without` is what each of them started from.
+
+- P15 `kin`: the forecast is the share solved among the 60 cases of its own exams that look most alike; `without` is
+  `knower`.
+- P16 `relatives`: `knower` that also looks whether a known program gives the first 10 to 12 terms, or the differences,
+  sums or tail of the sequence; `without` is `knower`.
+- P17 `doubter`: which of its answers to claim is judged also by how many other fitting programs agree on the next terms;
+  `without` is `library`.
+
+**A forecast counts** (P15, P16) when in the last exam of each life its ranking score (0.5 is a coin) is at least 0.02 above
+that of `without` for all three seeds in at least one world and not below `without` on average in the other.
+
+**Knowing when it is right counts** (P17) when in one world, for all three seeds, the share of false claims is at least a
+quarter lower than without and right claims are at least 95% of those without, and in the other world the share of false
+claims is on average no higher.
+
 ## Running it
 
 `.github/workflows/tournament.yml` runs up to 256 lives side by side: `prepare` and `judge` read the private packs and run no
