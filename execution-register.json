@@ -3,10 +3,10 @@
   "title": "Aether Ecosystem Execution Register",
   "canonicalRepository": "ecooorg/Aether",
   "canonicalPath": "AETHER_EXECUTION_REGISTER.json",
-  "canonicalRevision": "322638871f218dcd33de5f31df57548505f5f521",
+  "canonicalRevision": "6d39acc380945dd34c7c8b99c26d768d4103735a",
   "viewRepository": "ecooorg/Aether_Lab",
   "viewScope": "project-and-shared",
-  "snapshotDate": "2026-12-26",
+  "snapshotDate": "2026-12-29",
   "statuses": {
     "queued": "Queued",
     "in_progress": "In progress",
@@ -23,13 +23,13 @@
     "Aether-data": "Private operational data and archive"
   },
   "counts": {
-    "queued": 4,
-    "in_progress": 1,
+    "queued": 5,
+    "in_progress": 2,
     "blocked": 0,
     "review_required": 0,
-    "completed": 3,
-    "retired": 44,
-    "total": 52
+    "completed": 4,
+    "retired": 49,
+    "total": 60
   },
   "items": [
     {
@@ -1574,13 +1574,13 @@
         "Aether_Lab"
       ],
       "task": "Homeostat decides what to do; every drive compared with and without.",
-      "status": "in_progress",
+      "status": "retired",
       "depends_on": [
         "WORLD-02"
       ],
       "evidence": [],
-      "updated_at": "2026-12-26T11:30:00Z",
-      "updated_by": "owner-instruction-2026-12-26",
+      "updated_at": "2026-12-29T17:49:01Z",
+      "updated_by": "owner-instruction-2026-12-29",
       "initial_status_provenance": {
         "kind": "owner_decision",
         "decided_at": "2026-12-26",
@@ -1604,13 +1604,13 @@
         "Aether_Lab"
       ],
       "task": "Seven days alone, then the switch-off test.",
-      "status": "queued",
+      "status": "retired",
       "depends_on": [
         "WORLD-03"
       ],
       "evidence": [],
-      "updated_at": "2026-12-26T04:45:00Z",
-      "updated_by": "owner-decision-2026-12-26",
+      "updated_at": "2026-12-29T17:49:01Z",
+      "updated_by": "owner-instruction-2026-12-29",
       "initial_status_provenance": {
         "kind": "owner_decision",
         "decided_at": "2026-12-26",
@@ -1634,13 +1634,13 @@
         "Aether_Lab"
       ],
       "task": "The agent proposes its own challengers.",
-      "status": "queued",
+      "status": "retired",
       "depends_on": [
         "WORLD-04"
       ],
       "evidence": [],
-      "updated_at": "2026-12-26T04:45:00Z",
-      "updated_by": "owner-decision-2026-12-26",
+      "updated_at": "2026-12-29T17:49:01Z",
+      "updated_by": "owner-instruction-2026-12-29",
       "initial_status_provenance": {
         "kind": "owner_decision",
         "decided_at": "2026-12-26",
@@ -1664,13 +1664,13 @@
         "Aether_Lab"
       ],
       "task": "Second world: small open-source functions with tests.",
-      "status": "queued",
+      "status": "retired",
       "depends_on": [
         "WORLD-04"
       ],
       "evidence": [],
-      "updated_at": "2026-12-26T04:45:00Z",
-      "updated_by": "owner-decision-2026-12-26",
+      "updated_at": "2026-12-29T17:49:01Z",
+      "updated_by": "owner-instruction-2026-12-29",
       "initial_status_provenance": {
         "kind": "owner_decision",
         "decided_at": "2026-12-26",
@@ -1694,13 +1694,13 @@
         "Aether_Lab"
       ],
       "task": "Owner decision: the new Aether in place of the frozen originals.",
-      "status": "queued",
+      "status": "retired",
       "depends_on": [
         "WORLD-05"
       ],
       "evidence": [],
-      "updated_at": "2026-12-26T04:45:00Z",
-      "updated_by": "owner-decision-2026-12-26",
+      "updated_at": "2026-12-29T17:49:01Z",
+      "updated_by": "owner-instruction-2026-12-29",
       "initial_status_provenance": {
         "kind": "owner_decision",
         "decided_at": "2026-12-26",
@@ -1711,6 +1711,232 @@
       ],
       "local_queue": null,
       "task_index": "P-026"
+    },
+    {
+      "number": 98,
+      "id": "GOALS-00",
+      "projectId": "ECO·GOALS-00",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Lab"
+      ],
+      "task": "Exam checked; first island, judge, floor, ceiling and bars.",
+      "status": "completed",
+      "depends_on": [],
+      "evidence": [
+        "https://github.com/ecooorg/Aether/blob/main/docs/RESULTS.md"
+      ],
+      "updated_at": "2026-12-29T17:49:01Z",
+      "updated_by": "owner-instruction-2026-12-29",
+      "initial_status_provenance": {
+        "kind": "owner_decision",
+        "decided_at": "2026-12-29",
+        "source_path": "docs/GOALS.md"
+      },
+      "roadmap_milestones": [
+        "RM-GOALS"
+      ],
+      "local_queue": null,
+      "task_index": "P-027"
+    },
+    {
+      "number": 99,
+      "id": "GOALS-01",
+      "projectId": "ECO·GOALS-01",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Lab"
+      ],
+      "task": "One agent that holds goals 1, 3, 4, 5, 6 and 7 on the first island.",
+      "status": "in_progress",
+      "depends_on": [
+        "GOALS-00"
+      ],
+      "evidence": [],
+      "updated_at": "2026-12-29T17:49:01Z",
+      "updated_by": "owner-instruction-2026-12-29",
+      "initial_status_provenance": {
+        "kind": "owner_decision",
+        "decided_at": "2026-12-29",
+        "source_path": "docs/GOALS.md"
+      },
+      "roadmap_milestones": [
+        "RM-GOALS"
+      ],
+      "local_queue": null,
+      "task_index": "P-028"
+    },
+    {
+      "number": 100,
+      "id": "GOALS-02",
+      "projectId": "ECO·GOALS-02",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Lab"
+      ],
+      "task": "A richer island on which memory and discovery can be asked.",
+      "status": "in_progress",
+      "depends_on": [
+        "GOALS-00"
+      ],
+      "evidence": [],
+      "updated_at": "2026-12-29T17:49:01Z",
+      "updated_by": "owner-instruction-2026-12-29",
+      "initial_status_provenance": {
+        "kind": "owner_decision",
+        "decided_at": "2026-12-29",
+        "source_path": "docs/GOALS.md"
+      },
+      "roadmap_milestones": [
+        "RM-GOALS"
+      ],
+      "local_queue": null,
+      "task_index": "P-029"
+    },
+    {
+      "number": 101,
+      "id": "GOALS-03",
+      "projectId": "ECO·GOALS-03",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Lab"
+      ],
+      "task": "Laws of another form than those of the childhood.",
+      "status": "queued",
+      "depends_on": [
+        "GOALS-01",
+        "GOALS-02"
+      ],
+      "evidence": [],
+      "updated_at": "2026-12-29T17:49:01Z",
+      "updated_by": "owner-instruction-2026-12-29",
+      "initial_status_provenance": {
+        "kind": "owner_decision",
+        "decided_at": "2026-12-29",
+        "source_path": "docs/GOALS.md"
+      },
+      "roadmap_milestones": [
+        "RM-GOALS"
+      ],
+      "local_queue": null,
+      "task_index": "P-030"
+    },
+    {
+      "number": 102,
+      "id": "GOALS-04",
+      "projectId": "ECO·GOALS-04",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Lab"
+      ],
+      "task": "Long life with a price of thinking.",
+      "status": "queued",
+      "depends_on": [
+        "GOALS-01"
+      ],
+      "evidence": [],
+      "updated_at": "2026-12-29T17:49:01Z",
+      "updated_by": "owner-instruction-2026-12-29",
+      "initial_status_provenance": {
+        "kind": "owner_decision",
+        "decided_at": "2026-12-29",
+        "source_path": "docs/GOALS.md"
+      },
+      "roadmap_milestones": [
+        "RM-GOALS"
+      ],
+      "local_queue": null,
+      "task_index": "P-031"
+    },
+    {
+      "number": 103,
+      "id": "GOALS-05",
+      "projectId": "ECO·GOALS-05",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Lab"
+      ],
+      "task": "Ten cycles of changing itself without getting worse.",
+      "status": "queued",
+      "depends_on": [
+        "GOALS-03",
+        "GOALS-04"
+      ],
+      "evidence": [],
+      "updated_at": "2026-12-29T17:49:01Z",
+      "updated_by": "owner-instruction-2026-12-29",
+      "initial_status_provenance": {
+        "kind": "owner_decision",
+        "decided_at": "2026-12-29",
+        "source_path": "docs/GOALS.md"
+      },
+      "roadmap_milestones": [
+        "RM-GOALS"
+      ],
+      "local_queue": null,
+      "task_index": "P-032"
+    },
+    {
+      "number": 104,
+      "id": "GOALS-06",
+      "projectId": "ECO·GOALS-06",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Lab"
+      ],
+      "task": "The big experiment: a week without a command.",
+      "status": "queued",
+      "depends_on": [
+        "GOALS-05"
+      ],
+      "evidence": [],
+      "updated_at": "2026-12-29T17:49:01Z",
+      "updated_by": "owner-instruction-2026-12-29",
+      "initial_status_provenance": {
+        "kind": "owner_decision",
+        "decided_at": "2026-12-29",
+        "source_path": "docs/GOALS.md"
+      },
+      "roadmap_milestones": [
+        "RM-GOALS"
+      ],
+      "local_queue": null,
+      "task_index": "P-033"
+    },
+    {
+      "number": 105,
+      "id": "GOALS-07",
+      "projectId": "ECO·GOALS-07",
+      "owner": "Aether",
+      "projects": [
+        "Aether",
+        "Aether_Lab"
+      ],
+      "task": "Language stage.",
+      "status": "queued",
+      "depends_on": [
+        "GOALS-06"
+      ],
+      "evidence": [],
+      "updated_at": "2026-12-29T17:49:01Z",
+      "updated_by": "owner-instruction-2026-12-29",
+      "initial_status_provenance": {
+        "kind": "owner_decision",
+        "decided_at": "2026-12-29",
+        "source_path": "docs/GOALS.md"
+      },
+      "roadmap_milestones": [
+        "RM-GOALS"
+      ],
+      "local_queue": null,
+      "task_index": "P-034"
     }
   ]
 }
