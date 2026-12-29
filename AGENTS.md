@@ -196,7 +196,7 @@ Aether Lab is the world and the neutral judge of the agent Aether and of the pro
 
 - `world/` — the world of the united agent: language, pack builder and manifest, formats, checker, sessions, comparisons. The pack itself is private data in `ecooorg/Aether-data` at `lab/world-pack/`; only jobs without agent code may read it.
 - `.github/workflows/world-session.yml` — one session: `prepare` and `verify` read the pack and load no agent code; `run` loads both halves without network, secrets or the job's environment; `archive` keeps the board. Started by hand until phase 4.
-- `tournament/` — bench, language 3 and prototypes of the tournament; rules in `tournament/README.md`. `next-round.json` there, when present, is the prepared round that the Owner can start from the Control Center.
+- `tournament/` — bench, language 3 and prototypes of the tournament; rules in `tournament/README.md`. Every prototype has an entry in `tournament/register.json` (what it is for, where it stands); a new one gets its entry before it is written. `next-round.json` there, when present, is the prepared round that the Owner can start from the Control Center.
 - `.github/workflows/tournament.yml` — one round: `prepare` and `judge` read the private packs and run no participant; `live` has no secret, no network and no term that the exam hides.
 - `polygon/`, `ops/arena/` and `cognitive/` — code of the retired research rounds, of the retired Arena and of ACE; kept with its tests, not run. A document of theirs is in the private archive.
 - `ops/store.py`, `ops/data-archive/` — private data stores and archives.
