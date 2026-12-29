@@ -1,5 +1,9 @@
 # Tournament of concepts
 
+**Since 29.12.2026 the tournament is a side line** ([goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 1):
+runs already started are finished and judged by their rules; no new prototype, relay, round or final is started. The check of
+the exam (`examcheck.py`) belongs to the main work.
+
 One bench for prototypes built on different ideas about how knowledge accumulates. It is separate from the champion:
 nothing here changes `world/`, a pack or the memory of either half. Agreed by the Owner on 2026-12-28: nine participants, a
 richer language for all of them, tasks by the rule of PowerPlay, and a measure of initiative.
