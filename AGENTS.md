@@ -174,7 +174,7 @@ The subject is motivation, initiative and pseudo-consciousness arising inside th
 
 ### Role
 
-Aether Lab is where the agent of the seven goals grows and is judged, on islands whose laws are drawn from a seed (`island/`). For the closed line of number sequences it was the world and the neutral judge. There it runs every claimed solution again and keeps the hidden terms. It never writes to the agents' repositories and never makes a challenger the champion itself.
+Aether Lab is where the agent of the seven goals grows and is judged, on islands whose laws are drawn from a seed (`island/`). For the closed line of number sequences it was the world and the neutral judge. It gives the agent sequences, runs sessions and comparisons of versions in isolation, runs every claimed solution again and keeps the hidden terms. It never writes to the agents' repositories and never makes a challenger the champion itself.
 
 ### Non-negotiable rules
 
@@ -186,7 +186,7 @@ Aether Lab is where the agent of the seven goals grows and is judged, on islands
 ### Project notes on Core C2 and C3
 
 - C2: the private stores (`lab-ledger`, `ace-ledger`, `ace-history`, exam verdicts, `twin-history`, archives) live in `ecooorg/Aether-data`; workflows reach them through `ops/store.py` with `ECOOORG_DATA_TOKEN`. A file in a store is not a public raw URL: agents read the private store only from `AETHER_LAB_LEDGER_DIR`, and no public raw-URL fallback exists. The data and log archive workflows are kept and started by hand.
-- C3: Lab CI runs on push. The `ecooorg-scheduler` Cloudflare Worker starts `world-session.yml` only on a wish written by the Control Center; its page has no button for it since 2026-12-29.
+- C3: Lab CI runs on push. The `ecooorg-scheduler` Cloudflare Worker starts `world-session.yml` only after the Owner presses a button in the Control Center.
 
 ### Working rules
 
@@ -202,11 +202,11 @@ Aether Lab is where the agent of the seven goals grows and is judged, on islands
 
 ### Map
 
-- `island/` — the islands, the judge, the learners and the workshop of ideas; contract in `island/README.md`. `.github/workflows/island.yml` lets lives run on up to 14 machines, so that the checks of all repositories keep some (`python -m island.trial`) and keeps them in `lab/island/` of `ecooorg/Aether-data`.
+- `island/` — the islands, the judge, the learners and the workshop of ideas; contract in `island/README.md`. `.github/workflows/island.yml` lets lives run on up to 20 machines (`python -m island.trial`) and keeps them in `lab/island/` of `ecooorg/Aether-data`.
 
 - `world/` — closed line: the world of the united agent: language, pack builder and manifest, formats, checker, sessions, comparisons. The pack itself is private data in `ecooorg/Aether-data` at `lab/world-pack/`; only jobs without agent code may read it.
-- `.github/workflows/world-session.yml` — one session: `prepare` and `verify` read the pack and load no agent code; `run` loads both halves without network, secrets or the job's environment; `archive` keeps the board.
-- `tournament/` — closed line: bench, language 3 and prototypes of the tournament; rules in `tournament/README.md`. Every prototype has an entry in `tournament/register.json` (what it is for, where it stands).
+- `.github/workflows/world-session.yml` — one session: `prepare` and `verify` read the pack and load no agent code; `run` loads both halves without network, secrets or the job's environment; `archive` keeps the board. Started by hand until phase 4.
+- `tournament/` — closed line: bench, language 3 and prototypes of the tournament; rules in `tournament/README.md`. Every prototype has an entry in `tournament/register.json` (what it is for, where it stands); a new one gets its entry before it is written. `next-round.json` there, when present, is the prepared round that the Owner can start from the Control Center.
 - `.github/workflows/tournament.yml` — one round: `prepare` and `judge` read the private packs and run no participant; `live` has no secret, no network and no term that the exam hides.
 - `polygon/` — only the shared contract of self-improvement outcomes and its validator. The retired research rounds, Arena, ACE and closed prototypes are in private `Aether-data` under `archive/retired-code/`.
 - `ops/store.py`, `ops/data-archive/` — private data stores and archives.
