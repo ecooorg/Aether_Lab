@@ -88,3 +88,15 @@ def test_the_finder_lives_with_inquest_when_an_offered_act_surprises_it():
     agent.act(island.senses())
     agent.note("steep", (Thing(1, 0, 0),), (Thing(1, 0, 4),))
     assert agent.suspected("steep", (1, 0, 0)) >= 0
+
+
+def test_what_was_answered_long_ago_is_worth_asking_again():
+    agent, plain = Ideas(11, ["recheck"]), Ideas(11)
+    bag = (Thing(1, 1, 0), None, None, None)
+    for one in (agent, plain):
+        one.note("heat", (Thing(1, 0, 0),), (Thing(1, 0, 4),))
+    before = agent.novelty(("heat", 0), bag)
+    agent.now = plain.now = 3 * w.DAY  # a day and more later
+    agent._worth, plain._worth = {}, {}
+    now = agent.novelty(("heat", 0), bag)
+    assert now > before and now > plain.novelty(("heat", 0), bag)

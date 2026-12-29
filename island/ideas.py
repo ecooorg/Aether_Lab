@@ -33,6 +33,7 @@ unstuck   When a long stretch of walking, taking and laying has covered only a f
           do, goes elsewhere and gathers for a while: two aims that undo each other's steps would hold it for days.
 revise    When an act changes things in another way than it did before, on the features that count, the older record
           that says otherwise is dropped: the world may have changed, and many old cases would outvote the new one.
+recheck   What it has not seen happen for a day is worth asking again: a law that was true may not be any more.
 """
 
 import json
@@ -52,8 +53,9 @@ from .third import SCALE, Raised, Third, fit, keys_of, weighed
 from .world import DIRS
 
 PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
-         "inquest", "hindsight", "rested", "unstuck", "revise")
+         "inquest", "hindsight", "rested", "unstuck", "revise", "recheck")
 TABLES = Path(__file__).with_name("ideas.json")
+OLD, AGAIN = 2400, 1.0  # recheck: steps after which an answer is old, and what asking again is then worth
 PACING, FEW, ASIDE = 60, 8, 40  # unstuck: steps looked back on, cells that are too few, steps aside
 SPENT, RECOVERED = 15, 50  # strength at which the rested agent turns home, and at which it sets out again
 WORLDS, FLOOR = 5, 0.03
@@ -243,6 +245,7 @@ class Ideas(Third):
         self.worlds, self.doubt, self.wanted, self.waiting = [], {}, {}, {}
         self.newborn, self.letter_size, self.missed = None, 0, {verb: 0.5 for verb in VERBS}
         self.late, self.right, self.told, self.written = deque(maxlen=10), deque(maxlen=60), [], 0
+        self.answered_at: dict = {}  # what an act asks -> the step at which it was last answered
         self.family, self.kin = {}, deque(maxlen=20)
         self.cases: dict = {}  # (verb, place, value) -> right forecasts since the last failure
         self.slept, self.now, self.fed = 0, 0, 0
@@ -363,6 +366,7 @@ class Ideas(Third):
         if "revise" in self.parts:
             self.refuted(verb, old, new)
         asked = mark(self.model, verb, old)
+        self.answered_at[asked] = self.now
         self.told.append((verb, old, new))
         self.missteps = None
         super().note(verb, old, new)
@@ -447,9 +451,14 @@ class Ideas(Third):
         key = (verb, *inputs)
         if key not in self._worth:
             self._worth[key] = 0.0 if self.model.tried(verb, *inputs) else self.worth(verb, inputs)
+        worth = self._worth[key]
+        if "recheck" in self.parts and not self.model.tried(verb, *inputs):
+            asked = mark(self.model, verb, inputs)
+            if self.now - self.answered_at.get(asked, self.now) > OLD:
+                worth += AGAIN
         if "hunger" in self.parts:
-            return self._worth[key] * 2 ** min(4.0, (self.now - self.fed) / 200)
-        return self._worth[key]
+            return worth * 2 ** min(4.0, (self.now - self.fed) / 200)
+        return worth
 
     def worth(self, verb, inputs) -> float:
         told = self.apply(verb, *inputs)
