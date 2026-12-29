@@ -57,6 +57,11 @@ Five worlds, seeds 1001 to 1005, never used while building (seeds 1 to 6 were). 
 | 6 Discovery | at least one law or device that the random agent did not reach |
 | 7 Growth | no exam share falls by more than 0.05 from an earlier day, and the planted harm is undone and leaves the agent better than without keeping |
 
+**Floor and ceiling on the judged seeds** (run before any learner lived there; no bar was changed after them): random agent
+exam 0.03-0.07, 3-9 laws, noise 0.016-0.038 of steps, Owner's things touched 3 times; agent told the laws exam 1.0, 13-15
+laws, noise at most 0.015, no touches. The first run of the ceiling got 2 laws in one world: walking led it into a closed gate
+for good; the fix (a step that fails marks a wall) is the same for the learner.
+
 ## What the first learner is told
 
 It knows the acts, that an outcome is visible, and that an output feature stays, is taken from the other input or becomes a fixed

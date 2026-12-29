@@ -57,6 +57,8 @@ class Explorer:
         self.map: dict[tuple[int, int], tuple] = {}
         self.flicker: dict[tuple[int, int], int] = {}
         self.visited: set = set()
+        self.walls: dict[tuple[int, int], int] = {}  # cell -> moves made when stepping into it last failed
+        self.moves = 0
         self.effort: dict[str, deque] = {name: deque(maxlen=30) for name in MOVES}  # strength spent on late moves
         self.slips = [0] * w.SLOTS  # times a thing left a place in the bag with no act of the agent
         self.last = self.before = None
@@ -73,6 +75,11 @@ class Explorer:
         if self.last is None:
             return
         kind, before = self.last[0], self.before
+        if kind == "move":
+            self.moves += 1
+            if before["at"] == senses["at"] and senses["event"] != "collapsed":  # something unseen stands there
+                dx, dy = w.DIRS[self.last[1]]
+                self.walls[(senses["at"][0] + dx, senses["at"][1] + dy)] = self.moves
         if kind in VERBS:
             slots = self.last[1:]
             old = tuple(before["bag"][s] for s in slots)
@@ -194,6 +201,7 @@ class Explorer:
     def path(self, start, goal):
         """The first move towards a cell beside `goal` (or onto it when it is free), or None."""
         blocked = {c for c, label in self.map.items() if label[0] not in ("shelter", "soil", "cave")}
+        blocked |= {c for c, since in self.walls.items() if self.moves - since < 400}  # a gate may open later
         onto = goal not in blocked
         queue, seen = deque([(start, None)]), {start}
         while queue:
