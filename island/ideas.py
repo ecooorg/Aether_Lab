@@ -35,6 +35,7 @@ revise    When an act changes things in another way than it did before, on the f
           that says otherwise is dropped: the world may have changed, and many old cases would outvote the new one.
 recheck   What it has not seen happen for a day is worth asking again: a law that was true may not be any more.
 glance    The same, but only on the way: worth doing where it stands, never worth a walk of its own.
+wary      `recheck` or `glance` only once the world has contradicted it: until then old answers are trusted.
 """
 
 import json
@@ -54,7 +55,7 @@ from .third import SCALE, Raised, Third, fit, keys_of, weighed
 from .world import DIRS
 
 PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
-         "inquest", "hindsight", "rested", "unstuck", "revise", "recheck", "glance")
+         "inquest", "hindsight", "rested", "unstuck", "revise", "recheck", "glance", "wary")
 TABLES = Path(__file__).with_name("ideas.json")
 OLD, AGAIN, GLANCE = 2400, 1.0, 0.5  # recheck, glance: steps until an answer is old; what asking again is then worth
 PACING, FEW, ASIDE = 60, 8, 40  # unstuck: steps looked back on, cells that are too few, steps aside
@@ -247,6 +248,7 @@ class Ideas(Third):
         self.newborn, self.letter_size, self.missed = None, 0, {verb: 0.5 for verb in VERBS}
         self.late, self.right, self.told, self.written = deque(maxlen=10), deque(maxlen=60), [], 0
         self.answered_at: dict = {}  # what an act asks -> the step at which it was last answered
+        self.shaken = False  # whether an older answer was ever contradicted
         self.family, self.kin = {}, deque(maxlen=20)
         self.cases: dict = {}  # (verb, place, value) -> right forecasts since the last failure
         self.slept, self.now, self.fed = 0, 0, 0
@@ -394,6 +396,7 @@ class Ideas(Third):
                 and all(holds(seen, key) for key in literals)]
         if not gone:
             return
+        self.shaken = True
         for memory in (self.model, self.other):
             for seen in gone:
                 memory.seen.get(verb, {}).pop(seen, None)
@@ -454,7 +457,7 @@ class Ideas(Third):
             self._worth[key] = 0.0 if self.model.tried(verb, *inputs) else self.worth(verb, inputs)
         worth = self._worth[key]
         again = AGAIN if "recheck" in self.parts else GLANCE if "glance" in self.parts else 0.0
-        if again and not self.model.tried(verb, *inputs):
+        if again and (self.shaken or "wary" not in self.parts) and not self.model.tried(verb, *inputs):
             asked = mark(self.model, verb, inputs)
             if self.now - self.answered_at.get(asked, self.now) > OLD:
                 worth += again
