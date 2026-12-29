@@ -126,3 +126,12 @@ and the three controls not yet written out were run again; no other life can rea
 eagerly (0.68), less disagreement (0.59 with none, 0.70 with half), weaker and stronger damping of the regression (0.65,
 0.68). None is better than the second learner, so no third learner was built from these; turning these knobs is not the way
 to goals 2, 4 and 7.
+
+### Screening for a third learner (29.12.2026, development seeds 1-6, one life each)
+
+Ideas taken from the Owner's works, mean share of the day-7 exam solved (second learner 0.72): distrust an act on
+which the two views disagree 0.73; favour values tried least 0.71; favour acts expected to make a thing never held
+0.66; prefer to carry made things on 0.60; trust more where the two views agree 0.56. None is a real gain over the
+second learner. Not yet tried: accept new knowledge only if it explains the own observation log no worse; own tasks
+with a forecast written before and compared after; replay of the log at night; a planted false law to be found by
+the agent itself.
