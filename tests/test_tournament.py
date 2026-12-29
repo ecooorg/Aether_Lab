@@ -266,6 +266,9 @@ def test_an_exam_of_its_own_uses_sequences_it_does_not_practise():
         "doubter",
         "granary",
         "granary3",
+        "handbook",
+        "advised",
+        "tutored",
     ],
 )
 def test_second_queue_lives_in_either_arm(name, arm):
@@ -464,3 +467,22 @@ def test_only_the_named_prototypes_may_keep_more_memory():
     assert bench.room("tournament.participants.granary5") == bench.room("small_participants:Granary3") == 100 << 20
     for place in ("tournament.participants.granary", "tournament.participants.library", "participants:Participant"):
         assert bench.room(place) == bench.MOST_MEMORY == 20 << 20
+
+
+def test_the_teacher_stays_with_what_yields_and_a_learner_takes_what_paid():
+    from tournament.participants.handbook import advice
+
+    ways = ["own", "table", "draw"]
+    assert advice(dict.fromkeys(ways, "untried"), ways) == "own"
+    assert advice({"own": "empty", "table": "untried", "draw": "found"}, ways) == "draw"
+    assert advice(dict.fromkeys(ways, "empty"), ["table", "draw"]) == "table"
+
+
+def test_a_handbook_goes_by_the_yield_it_saw(monkeypatch):
+    from tournament.participants import handbook
+
+    made = handbook.Participant(None, 1)
+    monkeypatch.setattr(handbook, "EXPLORE", 0.0)
+    made.numbers, made.last = np.random.default_rng(1), dict.fromkeys(handbook.WAYS, "found")
+    made.book = {"0:own:found": [1, 10.0], "0:table:found": [50, 10.0], "0:draw:found": [2, 10.0]}
+    assert made.pick(0, list(handbook.WAYS)) == "table"

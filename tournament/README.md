@@ -331,6 +331,18 @@ sizes are compared with each other.
 all three seeds in at least one world and not below on average in the other, with a false share no more than a tenth
 higher. If neither is, the base is not made bigger. A life that fails counts against its size.
 
+## A handbook of decisions (fixed on 2026-12-29 before its first full life)
+
+The Owner's idea: the agent meets few kinds of decisions and can carry what is best in each, taught both by its own lives
+and by a stronger model. First decision: which way to search next. P19 `advised` has the handbook from a teacher (a rule
+the assistant wrote beforehand, in `handbook.advice`), P20 `handbook` learns it from its own lives, P21 `tutored`
+starts with the teacher's and learns. No model is called while the agent runs. Both worlds, seeds 1 to 3, 900 s, exam
+60 s; full for all three, `without` (which is `library`) once, with `handbook`.
+
+**A handbook counts** when in the last exam its right answers are above `without` for all three seeds in at least one
+world and not below on average in the other. **Learning on top of teaching counts** when `tutored` is above `advised`
+in the same way.
+
 ## Running it
 
 `.github/workflows/tournament.yml` runs up to 256 lives side by side: `prepare` and `judge` read the private packs and run no
