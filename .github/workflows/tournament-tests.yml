@@ -1,0 +1,43 @@
+name: Tournament tests
+
+# The lives of the tournament's own tests take about twenty minutes. Every push used to wait for them, and the next push
+# cancelled them, so nothing was ever checked to the end. They run whenever something they read has changed.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tournament/**'
+      - 'world/**'
+      - tests/test_tournament.py
+      - tests/small_participants.py
+      - pyproject.toml
+      - .github/workflows/tournament-tests.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/data/*
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -q tests/test_tournament.py

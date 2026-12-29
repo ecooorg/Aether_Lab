@@ -17,7 +17,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60  # the lives of the tournament tests grow with every prototype and passed half an hour
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,4 +41,4 @@ jobs:
       - run: ruff check .
       - name: Lint the operations scripts published from ecooorg/Aether
         run: ruff check --config scripts/ruff.toml scripts/health_check.py .github/scripts
-      - run: python -m pytest -q
+      - run: python -m pytest -q --ignore=tests/test_tournament.py  # its lives take twenty minutes: tournament-tests.yml
