@@ -73,20 +73,17 @@ def test_lab_has_one_execution_queue_with_only_the_strategy() -> None:
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     next_doc = (ROOT / "NEXT.md").read_text(encoding="utf-8")
     architecture = (ROOT / "docs" / "ARCHITECTURE.md").read_text(encoding="utf-8")
-    ace_readme = (ROOT / "cognitive" / "README.md").read_text(encoding="utf-8")
     assert not (ROOT / "docs" / "PLAN.md").exists()
     assert not (ROOT / "docs" / "CONTINUITY.md").exists()
-    assert not list((ROOT / "cognitive").glob("docs/ACE_*.md"))
-    assert not (ROOT / "cognitive" / "Aether_Cognitive_Engine_Project_Proposal.md").exists()
     assert "the sole local execution queue" in agents
     assert "The ordered plan is `docs/PLAN.md`" not in agents
     assert "WORLD-07" in next_doc and "Package L6" not in next_doc
-    assert "Their tests run in CI, nothing\nstarts them." in architecture
-    assert "ACE research is retired" in ace_readme
+    assert "archive/retired-code/" in architecture
+    for retired in ("cognitive", "ops/arena"):
+        assert not (ROOT / retired).exists(), retired
 
 def test_release_notes_are_not_active_documents() -> None:
     assert not (ROOT / "CHANGELOG.md").exists()
-    assert not (ROOT / "cognitive" / "CHANGELOG.md").exists()
 
 
 def test_the_retired_suite_of_general_rules_does_not_return() -> None:

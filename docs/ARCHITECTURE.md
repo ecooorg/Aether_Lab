@@ -24,8 +24,9 @@ themselves are in ecooorg/Aether: [world](https://github.com/ecooorg/Aether/blob
 Every claimed solution is run again by the Lab's own interpreter; a result sent by an agent is never trusted. The process border in
 the tournament keeps terms apart. It is no sandbox for hostile code: prototypes are written by the assistant and are trusted code.
 
-## Kept, not run
+## Retired code
 
-`polygon/`, `ops/arena/`, `config/arena.json` and `cognitive/` are the retired research rounds, Arena and ACE. Their tests run in CI, nothing
-starts them. Their documents are in private `Aether-data` under `archive/`. The former exam of the twin copies is there under
+The retired research rounds (`polygon/`), the Arena (`ops/arena/`), ACE (`cognitive/`) and the closed prototypes are in private
+`Aether-data` under `archive/retired-code/`, with their tests (moved 2026-12-29 on the Owner's instruction). `polygon/` keeps only the
+shared synchronization contract `self_improvement_outcomes.py` and `evidence.py`, which enforces it. The former exam of the twin copies is under
 `archive/twin-stage-2026-12-26/`.

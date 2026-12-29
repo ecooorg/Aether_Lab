@@ -13,23 +13,21 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["polygon", "polygon.baselines"]
+packages = ["polygon"]
 
 [tool.setuptools.dynamic]
 version = {file = ["VERSION"]}
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-norecursedirs = ["cognitive", "data"]
+norecursedirs = ["data"]
 pythonpath = ["."]
 
 [tool.ruff]
 line-length = 120
-extend-exclude = ["cognitive", "data", "scripts/health_check.py", ".github/scripts"]  # ported as is; their tests live in cognitive/
+extend-exclude = ["data", "scripts/health_check.py", ".github/scripts"]  # linted with scripts/ruff.toml in CI
 target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
-[tool.ruff.lint.per-file-ignores]
-"polygon/baselines/*" = ["E501"]  # task baselines are judged artifacts; their text is part of the task digest

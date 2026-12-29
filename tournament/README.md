@@ -8,7 +8,8 @@ richer language for all of them, tasks by the rule of PowerPlay, and a measure o
 
 `register.json` has one entry for every module in `participants/`: the organ of the agent it is for, the part of the goal, what
 it is for, what is next, and its status: `counts` (passed its rule), `base` (did not or no longer counts by itself, others are
-built on it), `trial`, `rework`, `closed` (did not pass, nothing live uses it), `control` or `shared`. A new prototype gets its
+built on it), `trial`, `rework`, `closed` (did not pass, nothing live uses it), `archived` (closed and moved with its tests to private
+`Aether-data`, `archive/retired-code/`; the entry stays so that the idea is not tried again unknowingly), `control` or `shared`. A new prototype gets its
 entry, with what it is for, before it is written; `tests/test_register.py` fails without one. A status changes with its
 recorded outcome. The map for readers is [Agent map](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_MAP.md).
 
@@ -342,6 +343,12 @@ Outcome of P17 and P19 to P21 (runs 52463007939 and 52466950287 to 52466956416):
 wrong.** `without` of `doubter` gave itself its exam with the other arm, and `without` of `handbook` is the table of the
 shortest programs, not `library` as the rule says. Run again: `without` of `doubter` (`second-queue-1-plus-23`) and
 `library` itself as the control of the handbooks (`plus-24`). The lives of full stay, the rules stay.
+
+Outcome of P17 and P19 to P21 with the right controls (`plus-23`, `plus-24`, none failed; mean of three seeds). P19 to P21 counts:
+**`handbook` counts**: `sequences` 104.7 against 94.7 for `library`, above in all three seeds; `blocks` 478 against 472, not below on
+average. `tutored` does not count over `advised` (`sequences` 105 against 102, `blocks` 467 against 458, not above in every seed).
+P17 **`doubter` does not count**: right answers are higher (`sequences` 119 against 103, `blocks` 473 against 456), but the share of
+false claims is not a quarter lower (`sequences` 0.25 against 0.16). Back to rework, as are `advised` and `tutored`.
 
 P18 (runs 52466323173, 52466325600, 52466328048): `granary` 105 `sequences`, 481 `blocks`; 3 of 6 lives of `granary3`
 and all of `granary5` ended over time or memory. Sent back for rework: the sizes are not compared until they live.

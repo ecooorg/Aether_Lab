@@ -18,7 +18,6 @@ def load(name):
 
 
 store = load("store")
-pull_submissions = load("pull_submissions")
 
 
 def git(*args, cwd=None):
@@ -77,30 +76,6 @@ def test_get_put_round_trip_and_conflict(tmp_path, monkeypatch):
     git("clone", "-q", str(tmp_path / "remote.git"), str(check))
     assert (check / "code.py").exists() and (check / store.PREFIX / "checkpoints" / "x.json").exists()
     assert not (check / store.PREFIX / "checkpoints" / store.BASE).exists()
-
-
-def test_pull_submissions_reads_artifacts(tmp_path):
-    config = tmp_path / "projects.json"
-    config.write_text(json.dumps({"projects": {"p": {"repository": "o/p", "intake_workflow": "s.yml"}, "q": {}}}))
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w") as z:
-        z.writestr("a.json", "{}")
-        z.writestr("notes.txt", "x")
-
-    def api(path):
-        if path.startswith("repos/o/p/actions/workflows/s.yml/runs"):
-            return json.dumps({"workflow_runs": [{"id": 5, "created_at": "2026-12-24T04:10:26Z"}]}).encode()
-        if path == "repos/o/p/actions/runs/5/artifacts":
-            return json.dumps(
-                {"artifacts": [{"id": 9, "name": "lab-submissions"}, {"id": 8, "name": "other"}]}
-            ).encode()
-        if path == "repos/o/p/actions/artifacts/9/zip":
-            return buf.getvalue()
-        raise AssertionError(path)
-
-    assert pull_submissions.pull(config, tmp_path / "out", 5, api) == {"p": 1}
-    pulled = tmp_path / "out" / "p" / "submissions" / "a.json"
-    assert pulled.stat().st_mtime == 1798085426  # the run's time, which orders the intake
 
 
 def test_genesis_population_is_unpacked_once_per_artifact(tmp_path):

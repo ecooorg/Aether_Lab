@@ -9,7 +9,6 @@ import pytest
 
 from tournament import bench, lang3, reference3, workshop
 from tournament.bench import Device, Row
-from tournament.workshop import Table
 
 EXAM = [
     Row("e1", "f1", tuple(range(24))),
@@ -182,7 +181,7 @@ def test_the_bundle_for_lives_lacks_what_the_exam_hides(tmp_path):
     assert practice == PRACTICE and all(len(r.terms) == 15 for r in exam)
 
 
-@pytest.mark.parametrize("name", ["chance", "language", "analogy", "archive", "play", "network", "lists", "networks"])
+@pytest.mark.parametrize("name", ["chance", "archive", "network", "lists"])
 def test_prototypes_live_and_remember(name):
     practice = [Row(f"p{k}-{c}", "f", tuple(n * k + c for n in range(24))) for k in range(1, 9) for c in range(6)]
     report = bench.whole(f"tournament.participants.{name}", practice, EXAM, seed=1, life=14, sitting=3)
@@ -245,24 +244,15 @@ def test_an_exam_of_its_own_uses_sequences_it_does_not_practise():
     "name",
     [
         "library",
-        "neighbours",
         "descent",
-        "rewrite",
-        "double",
-        "compose",
-        "breeding",
         "chooser",
         "seeker",
-        "aimer",
-        "sifter",
         "renewer",
         "pruner",
         "gardener",
         "orchard",
-        "frontier",
         "thinner",
         "kin",
-        "relatives",
         "doubter",
         "granary",
         "granary3",
@@ -388,16 +378,6 @@ def test_goals_are_set_and_ended_and_stay_in_memory(tmp_path):
     assert again["failed"] is None and again["parts"][0]["note"]["set"] >= note["set"]
 
 
-@pytest.mark.parametrize("without", [False, True])
-def test_the_team_with_goals_takes_the_member_the_arm_asks_for(without):
-    from tournament.participants import library, seeker
-    from tournament.participants.team3 import Participant
-
-    made = Participant(None, 1, without=without)
-    assert made.MEMBERS["library"] is (library.Participant if without else seeker.Participant)
-    assert made.without is False and made.off is without
-
-
 def test_a_full_library_drops_only_what_was_of_no_use():
     from tests.small_participants import Renewer
 
@@ -421,38 +401,6 @@ def test_pruning_takes_the_longest_of_no_use():
     assert made.renew() == 2_400
     gone = set(texts) - set(made.texts)
     assert min(map(len, gone)) >= max(len(t) for t in made.texts[20_000:])
-
-
-def test_the_goal_of_one_member_goes_to_descent_first():
-    from types import SimpleNamespace
-
-    from tournament.participants.team4 import Participant
-
-    team = Participant(None, 1)
-    group = np.arange(30) % 3
-    library = SimpleNamespace(goal={"group": 2}, group=group)
-    descent = SimpleNamespace(numbers=np.random.default_rng(1), rows=list(range(30)), turn=7)
-    team.members, team.aimed, team.exam, team.without = {"library": library, "descent": descent}, None, False, False
-    team.exchange(library)
-    assert set(group[descent.order[:10]]) == {2} and sorted(descent.order) == list(range(30)) and descent.turn == 0
-
-    # without goals the keeper of the library is the plain one, which has none to hand on
-    plain = Participant(None, 1, without=True)
-    keeper = SimpleNamespace()
-    plain.members, plain.aimed, plain.exam = {"library": keeper, "descent": descent}, None, False
-    plain.exchange(keeper)
-
-
-def test_relatives_of_a_sequence_are_found_among_known_programs():
-    from tournament.participants.relatives import related
-
-    squares = np.array([[n * n for n in range(12)]], np.int64)
-    odd = np.array([[2 * n + 1 for n in range(12)]], np.int64)
-    listing = lang3.Listing(30_000, 10**10)
-    table = Table([listing.text(k) for k in range(listing.count)])
-    nothing = np.array([[5, 1, 93, 2, 77, 4, 61, 8, 45, 16, 29, 32]], np.int64)
-    found = related(table, np.concatenate([squares, odd, nothing]))
-    assert found.shape == (3, 7) and found[0][:3].all() and found[1][:3].all() and not found[2].any()
 
 
 def test_a_doubter_with_few_cases_judges_as_library_does():

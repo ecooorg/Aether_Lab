@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1] / "tournament"
 REGISTER = json.loads((ROOT / "register.json").read_text(encoding="utf-8"))
 ORGANS = {"memory", "search", "team", "self", "will", "decisions", "world", "control", "shared"}
-STATUSES = {"counts", "base", "trial", "rework", "closed", "control", "shared"}
+STATUSES = {"counts", "base", "trial", "rework", "closed", "archived", "control", "shared"}
 
 
 def built_on(name: str) -> set[str]:
@@ -21,7 +21,8 @@ def built_on(name: str) -> set[str]:
 
 
 def test_no_prototype_without_an_entry_and_no_entry_without_a_prototype():
-    assert set(REGISTER) == {path.stem for path in (ROOT / "participants").glob("*.py")} - {"__init__"}
+    present = {name for name, entry in REGISTER.items() if entry["status"] != "archived"}
+    assert present == {path.stem for path in (ROOT / "participants").glob("*.py")} - {"__init__"}
 
 
 def test_every_entry_is_complete():
@@ -32,7 +33,7 @@ def test_every_entry_is_complete():
 
 
 def test_base_is_used_and_closed_is_not():
-    used, waiting = set(), [n for n, e in REGISTER.items() if e["status"] not in {"closed", "base"}]
+    used, waiting = set(), [n for n, e in REGISTER.items() if e["status"] not in {"closed", "archived", "base"}]
     while waiting:
         for other in built_on(waiting.pop()) - used:
             used.add(other)
