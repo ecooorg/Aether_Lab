@@ -195,3 +195,14 @@ def test_the_steady_laws_are_those_of_the_third_learner_until_switched():
     for even, calm in ((True, False), (False, True)):
         effects, weights = steady_fit(samples, scale, even, calm)
         assert effects == plain[0] and set(weights) == set(plain[1]) and weights != plain[1]
+
+
+def test_a_chorus_of_part_memories_only_lowers_what_it_says_of_a_chain():
+    plain, sung = (make("learner", 5, LateIsland(5), s) for s in ("finder.hindsight", "finder.hindsight+chorus"))
+    for agent in (plain, sung):
+        for old, new in (((0, 0, 0), (0, 0, 1)), ((0, 1, 0), (0, 1, 1)), ((1, 0, 0), (1, 0, 1))):
+            agent.note("heat", (Thing(*old),), (Thing(*new),))
+    things, target = (Thing(2, 0, 0), Thing(0, 0, 0)), Thing(2, 0, 1)
+    dreams = sung.dreams.getstate()
+    assert 0 <= sung.forecast(things, target) <= plain.forecast(things, target)
+    assert sung.dreams.getstate() == dreams

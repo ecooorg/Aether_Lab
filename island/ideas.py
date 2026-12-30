@@ -60,6 +60,8 @@ young     Once an older answer was contradicted, what was seen since then counts
 even      The weights of its laws are the mean over the second half of the passes through its memory, not those of
           the last pass: the last few cases shown would otherwise tip what it says about things never seen.
 calm      Its laws are pulled three times harder towards knowing nothing: what only a few cases say stays quiet.
+chorus    Before saying how sure it is of a chain, it asks five worlds that each fit a random part of its memory
+          whether every step would come out the same there; the fewer agree, the less sure it says it is.
 """
 
 import json
@@ -71,7 +73,7 @@ from . import world as w
 from .agents import Explorer
 from .bench import act as after_act
 from .bench import operations
-from .hindsight import WEIGHTS, errors, forecast, holds
+from .hindsight import NO_CHAIN, WEIGHTS, errors, forecast, holds, surest
 from .model import Model, describe
 from .physics import VERBS, Thing
 from .second import DECAY, EPOCHS, RATE, Logistic, carried_out, effects_of, merge, quiet
@@ -81,7 +83,7 @@ from .world import DIRS
 PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
          "inquest", "hindsight", "rested", "unstuck", "revise", "recheck", "glance", "wary", "stirred", "out",
          "diary", "barren", "letgo", "doubt", "silence", "aged", "kin", "twice", "young",
-         "even", "calm")
+         "even", "calm", "chorus")
 TABLES = Path(__file__).with_name("ideas.json")
 OLD, AGAIN, GLANCE = 2400, 1.0, 0.5  # recheck, glance: steps until an answer is old; what asking again is then worth
 PACING, FEW, ASIDE = 60, 8, 40  # unstuck: steps looked back on, cells that are too few, steps aside
@@ -326,7 +328,7 @@ class Ideas(Third):
             for flat in flats:
                 asked = mark(self.model, verb, things_of(flat))
                 self.support[asked] = self.support.get(asked, 0) + 1
-        self._worth, self._voted, self.missteps = {}, {}, None
+        self._worth, self._voted, self.missteps, self.singers = {}, {}, None, None
 
     def _hold(self, seen, met):
         trust, loud = getattr(self.model, "capital", None), getattr(self.model, "loud", set())
@@ -571,7 +573,7 @@ class Ideas(Third):
         self.answered_at[asked] = self.now
         self.values.update(literal for thing in new if thing is not None for literal in enumerate(thing))
         self.told.append((verb, old, new))
-        self.missteps = None
+        self.missteps = self.singers = None
         super().note(verb, old, new)
         if first:
             self.fed = self.now
@@ -658,7 +660,23 @@ class Ideas(Third):
             self._voted[key] = (*best, "", votes[best] / 2)
         return self._voted[key]
 
+    def agreed(self, chain) -> float:
+        """Share of five worlds, each fitting a part of its memory, in which every step of the chain comes out alike."""
+        if self.singers is None:  # their own dice: an exam never changes how the life goes on
+            dice = random.Random(f"chorus {len(self.told)}")
+            self.singers = [self.imagined(0.7, dice) for _ in range(WORLDS)]
+        alike = sum(all(world.predict(verb, *inputs)[: len(inputs)] == outcome[: len(inputs)]
+                        for verb, inputs, outcome in chain) for world in self.singers)
+        return alike / WORLDS
+
     def forecast(self, things, target):
+        own = self.reckoned(things, target)
+        if "chorus" not in self.parts:
+            return own
+        chain = surest(self, things, target)
+        return NO_CHAIN if chain is None else own * (0.5 + 0.5 * self.agreed(chain))
+
+    def reckoned(self, things, target):
         if "hindsight" not in self.parts or WEIGHTS is None:
             return super().forecast(things, target)
         if self.missteps is None:
@@ -727,9 +745,10 @@ class Ideas(Third):
         return score
 
     # -- imagination ----------------------------------------------------------------------------------------------
-    def imagined(self, share: float = 0.7) -> Raised:
+    def imagined(self, share: float = 0.7, dice: random.Random | None = None) -> Raised:
         """A world that fits a random part of what it saw."""
-        seen = {verb: {flat: told for flat, told in flats.items() if self.dreams.random() < share}
+        dice = dice or self.dreams
+        seen = {verb: {flat: told for flat, told in flats.items() if dice.random() < share}
                 for verb, flats in self.model.seen.items()}
         return Raised(self.scale).recall({verb: flats for verb, flats in seen.items() if flats}, {})
 
