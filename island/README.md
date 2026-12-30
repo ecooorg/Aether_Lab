@@ -82,6 +82,17 @@ python -m island.run --seeds 1001 1002 1003 1004 1005 --arms learner --changes n
 python -m island.judge floor.json learner.json
 ```
 
+## The breeder
+
+`breeder.py` is a program that proposes the next mixtures of switches from the lives of earlier ones: it keeps the best four, crosses and
+changes the better half, and runs each on islands none has lived on. It ranks a mixture by the bar it holds least often among those one life
+can show (ranking, noise, no fall), then by the exam of day 7. What it finds is a candidate: the bars with controls are asked of it afterwards.
+The breeder, its ranking and the switches it mixes were written by the assistant.
+
+```
+python -m island.breeder --generation 1 --seeds 505-508 earlier.json
+```
+
 ## The learners
 
 Frozen in a commit, then judged once with unchanged bars. What came out is in one place: Aether

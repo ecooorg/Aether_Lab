@@ -1,0 +1,112 @@
+"""The breeder: a program, not the assistant, proposes which switches to try next (track E, step 1.7).
+
+`python -m island.breeder --generation 1 --seeds 501-504 --start ideas-names... [lives.json ...]`
+
+It reads every earlier life it is given, ranks the mixtures that lived, and prints the plan of the next generation
+for `island.yml`: the best mixtures again, on new islands, and children of the better half, each a crossing of two with
+a few switches changed. Nothing is kept beside the lives themselves, so the record of a run is the record of its lives.
+
+A mixture is ranked by what one life can show: first the bar it holds least often among the three that need no other
+agent (ranking of its own chances, steps beside the noise, no fall of a day's exam), then the exam of day 7. The other
+bars need their controls and are asked of the best mixtures afterwards, on islands the breeder has not seen.
+"""
+
+import argparse
+import json
+import random
+from pathlib import Path
+
+from .ideas import PARTS
+from .judge import EXACT
+
+PREFIX = "finder."
+SIZE, ELITE, PARENTS = 16, 4, 8
+
+
+def genes(learner: str) -> frozenset:
+    return frozenset(p for p in learner.removeprefix(PREFIX).split("+") if p)
+
+
+def name(parts) -> str:
+    return PREFIX + "+".join(p for p in PARTS if p in parts)
+
+
+def held(life: dict) -> tuple:
+    """What one life shows of the three bars: ranking (None: nothing to rank), noise, no fall."""
+    days = [life["exams"][d] for d in sorted(life["exams"], key=int)]
+    last, shares = days[-1], [d["all"] for d in days]
+    a, b = last["ranking"], last["ranking_by_simplicity"]
+    ranking = None if a is None and last["all"] == 1 else a is not None and a >= 0.70 and a >= b + 0.05
+    fall = max((x - y for i, x in enumerate(shares) for y in shares[i + 1:]), default=0.0)
+    return ranking, life["noise_share"] <= 0.02, fall <= 0.05 + EXACT
+
+
+def fitness(lives: list) -> tuple:
+    """(the weakest share of lives among the three bars, the mean exam of the last day); a broken life holds nothing."""
+    good = [r for r in lives if "failed" not in r]
+    if len(good) < len(lives) or not good:
+        return 0.0, 0.0
+    shares = []
+    for column in zip(*(held(r) for r in good), strict=True):
+        counted = [v for v in column if v is not None]
+        shares.append(sum(counted) / len(counted) if counted else 1.0)
+    exam = sum(r["exams"][max(r["exams"], key=int)]["all"] for r in good) / len(good)
+    return min(shares), round(exam, 4)
+
+
+def ranked(lives: list) -> list:
+    """Every mixture that lived, best first. Only the undisturbed lives of the learner itself are read."""
+    by: dict = {}
+    for r in lives:
+        if r.get("arm") == "learner" and not r.get("change") and r.get("learner", "").startswith(PREFIX):
+            by.setdefault(name(genes(r["learner"])), []).append(r)
+    return sorted(((m, fitness(rs), len(rs)) for m, rs in by.items()), key=lambda x: (x[1], x[2], x[0]), reverse=True)
+
+
+def mutate(parts: set, rng: random.Random) -> set:
+    for part in PARTS:
+        if rng.random() < 1.5 / len(PARTS):
+            parts ^= {part}
+    return parts
+
+
+def offspring(best: list, tried: set, rng: random.Random, count: int) -> list:
+    """`count` mixtures never tried: crossings of two of `best` (mixture names), then changed."""
+    out: list = []
+    while len(out) < count:
+        one, two = (genes(rng.choice(best)), genes(rng.choice(best))) if len(best) > 1 else (genes(best[0]),) * 2
+        child = {p for p in PARTS if p in (one if rng.random() < 0.5 else two)}
+        child = name(mutate(child, rng))
+        if child not in tried and genes(child):
+            tried.add(child)
+            out.append(child)
+    return out
+
+
+def proposal(lives: list, generation: int, start: list) -> list:
+    """The mixtures of the next generation."""
+    rng = random.Random(f"breeder {generation}")
+    table = ranked(lives)
+    if not table:
+        first = [name(genes(m)) for m in start]
+        return first + offspring(first, set(first), rng, SIZE - len(first))
+    elite = [m for m, _, _ in table[:ELITE]]
+    return elite + offspring([m for m, _, _ in table[:PARENTS]], {m for m, _, _ in table}, rng, SIZE - len(elite))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("lives", nargs="*")
+    parser.add_argument("--generation", type=int, required=True)
+    parser.add_argument("--seeds", required=True, help="islands no earlier generation lived on")
+    parser.add_argument("--start", nargs="*", default=[], help="mixtures of the first generation, chosen by hand")
+    args = parser.parse_args()
+    lives = [r for path in args.lives for r in json.loads(Path(path).read_text(encoding="utf-8"))]
+    for mixture, (weakest, exam), count in ranked(lives)[:PARENTS]:
+        print(f"# {weakest:.2f} {exam:.3f} {count:3d}  {mixture}")
+    chosen = proposal(lives, args.generation, args.start)
+    print(f"--learners {','.join(chosen)} --lives learner.none --seeds {args.seeds}")
+
+
+if __name__ == "__main__":
+    main()
