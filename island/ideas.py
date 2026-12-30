@@ -62,6 +62,9 @@ even      The weights of its laws are the mean over the second half of the passe
 calm      Its laws are pulled three times harder towards knowing nothing: what only a few cases say stays quiet.
 chorus    Before saying how sure it is of a chain, it asks five worlds that each fit a random part of its memory
           whether every step would come out the same there; the fewer agree, the less sure it says it is.
+tuner     A change of its own, tried and judged by itself: each night, for each act, it draws its laws in three ways
+          (as ever, `even`, `calm`) from two thirds of its memory, sees which foretells the third it did not see, and
+          draws them that way until the next night. A way takes over only if it foretells strictly more.
 """
 
 import json
@@ -83,7 +86,8 @@ from .world import DIRS
 PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
          "inquest", "hindsight", "rested", "unstuck", "revise", "recheck", "glance", "wary", "stirred", "out",
          "diary", "barren", "letgo", "doubt", "silence", "aged", "kin", "twice", "young",
-         "even", "calm", "chorus")
+         "even", "calm", "chorus",
+         "tuner")
 TABLES = Path(__file__).with_name("ideas.json")
 OLD, AGAIN, GLANCE = 2400, 1.0, 0.5  # recheck, glance: steps until an answer is old; what asking again is then worth
 PACING, FEW, ASIDE = 60, 8, 40  # unstuck: steps looked back on, cells that are too few, steps aside
@@ -174,13 +178,15 @@ class Asking(Raised):
         super().__init__(scale)
         self.loud: set = set()  # (verb, inputs) of forecasts that failed
         self.young: set = set()  # (verb, inputs) seen since an older answer was contradicted (`young`)
+        self.manner: dict = {}  # verb -> (even, calm), chosen at night (`tuner`)
 
     def _fit(self, verb):
         items = list(self.seen[verb].items())
         heavy = 2 * [(flat, told) for flat, told in items if (verb, flat) in self.loud]
         heavy += 2 * [(flat, told) for flat, told in items if (verb, flat) in self.young]
-        if self.even or self.calm:
-            return steady_fit(items + heavy, self.scale[verb], self.even, self.calm)
+        even, calm = self.manner.get(verb, (self.even, self.calm))
+        if even or calm:
+            return steady_fit(items + heavy, self.scale[verb], even, calm)
         return fit(items + heavy, self.scale[verb])
 
     def causes(self, verb: str, flat: tuple, label: int) -> set[int]:
@@ -332,9 +338,9 @@ class Ideas(Third):
 
     def _hold(self, seen, met):
         trust, loud = getattr(self.model, "capital", None), getattr(self.model, "loud", set())
-        young = getattr(self.model, "young", set())
+        young, manner = getattr(self.model, "young", set()), getattr(self.model, "manner", {})
         self.model = self.fresh().recall(seen, met)
-        self.model.loud, self.model.young = loud, young
+        self.model.loud, self.model.young, self.model.manner = loud, young, manner
         if trust:  # which mind is right is not a memory of the island
             self.model.capital = trust
         self._settle()
@@ -774,10 +780,12 @@ class Ideas(Third):
                 bench = after_act(bench, operation, lambda *_, t=told: t)
 
     def sleep(self):
-        if self.goals == "chance" and self.parts.isdisjoint({"dream", "immune"}):
+        if self.goals == "chance" and self.parts.isdisjoint({"dream", "immune", "tuner"}):
             return
         if "immune" in self.parts:
             self.audit()
+        if "tuner" in self.parts:
+            self.tune()
         if "dream" in self.parts:
             self.worlds = [self.imagined() for _ in range(WORLDS)]
             felt: dict = {}
@@ -790,6 +798,36 @@ class Ideas(Third):
         if "habit" in self.parts and self.goals != "chance":
             self.rehearse()
         self._worth, self._voted = {}, {}
+
+    def foretold(self, verb: str, items: list, way: tuple) -> int:
+        """How many observations the laws drawn this way from the other two thirds of the memory foretell."""
+        even, calm = way
+        right = 0
+        for fold in range(3):
+            effects, weights = steady_fit([item for n, item in enumerate(items) if n % 3 != fold],
+                                          self.scale[verb], even, calm)
+            for flat, told in items[fold::3]:
+                things = things_of(flat)
+                share = weighed(weights, keys_of(flat, self.scale[verb]), len(effects) + 1)
+                best = max(range(len(share)), key=share.__getitem__)
+                after = things if best == 0 else carried_out(things, effects[best - 1])
+                right += tuple(after) == tuple(things if quiet(told) else carried_out(things, told))
+        return right
+
+    def tune(self):
+        """It tries its own ways of drawing laws on its own memory and keeps, for each act, the one that does best."""
+        for verb, flats in self.model.seen.items():
+            items = list(flats.items())
+            if len(items) < 12:
+                continue
+            ways = [(False, False), (True, False), (False, True)]
+            way = max(ways, key=lambda w: self.foretold(verb, items, w))  # of equals the first: as ever
+            if way != self.model.manner.get(verb, (False, False)):
+                self.model.manner[verb] = way
+                self.model._trees.pop(verb, None)
+                self.model._trees.pop(("answered", verb), None)
+                self.model._cache.clear()
+                self.missteps = self.singers = None
 
     def write(self):
         """The book: which untried acts do most of its own plans rest on?"""

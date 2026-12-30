@@ -206,3 +206,20 @@ def test_a_chorus_of_part_memories_only_lowers_what_it_says_of_a_chain():
     dreams = sung.dreams.getstate()
     assert 0 <= sung.forecast(things, target) <= plain.forecast(things, target)
     assert sung.dreams.getstate() == dreams
+
+
+def test_the_tuner_changes_how_laws_are_drawn_only_when_another_way_foretells_more():
+    agent = make("learner", 5, LateIsland(5), "finder.tuner")
+    for colour in range(3):
+        for shape in range(3):
+            for surface in range(2):
+                old = Thing(colour, shape, surface)
+                agent.note("heat", (old,), (Thing(colour, shape, 1),))
+    scores = {way: agent.foretold("heat", list(agent.model.seen["heat"].items()), way)
+              for way in ((False, False), (True, False), (False, True))}
+    agent.tune()
+    chosen = agent.model.manner.get("heat", (False, False))
+    assert scores[chosen] == max(scores.values())
+    assert chosen == (False, False) or scores[chosen] > scores[False, False]
+    agent._hold(agent.model.seen, agent.model.met)
+    assert agent.model.manner.get("heat", (False, False)) == chosen
