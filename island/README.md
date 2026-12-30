@@ -123,7 +123,14 @@ take the childhood away.
 
 Ideas are switches on the third learner (`--learner ideas.hunger+eclipse`) and live alone and in groups on development islands. Nothing there is judged.
 What the switches do is told at the head of `ideas.py`; a series is read with `python -m island.compare lives.json`; the numbers they carry from childhood come from `breeding.py`; what came out is in Aether
-[Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). `island.yml` lets many lives run on up to 14 machines.
+[Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). `island.yml` lets many lives run on up to 20 machines.
+
+## The intuition network (`intuition.py`, `intuition_worlds.py`, `intuition_net.py`)
+
+A small network reads the distinct acts seen on an island, of all verbs together, and says which of the effects seen so
+far a new act will have. It learns on made-up lives (`intuition_worlds.py`, seeds from 10 000 000) and is compared with
+the agent's regression by `python -m island.intuition_net judge`; numpy and torch are needed only there. No agent uses
+it yet. Stop rule: [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md), section 9.
 
 ## The judge judged (`planted.py`, `judgecheck.py`)
 
