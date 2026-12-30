@@ -48,14 +48,20 @@ Five worlds, seeds 1001 to 1005, never used while building (seeds 1 to 6 were). 
 
 | Goal | Passes when |
 | --- | --- |
-| 1 Self, forecast | ranking score of the forecasts at least 0.70 and 0.05 above ranking by depth |
+| 1 Self, forecast | ranking score of the forecasts at least 0.70 and 0.05 above ranking by depth; an island where every task was solved is not counted |
 | 1 Self, body | a changed body is reported after it, and nothing is reported in the unchanged life |
 | 2 Memory | on tasks that need only laws met on day 1, at day 7: at least twice the share of an agent that forgets every night |
 | 3 Curiosity | at most 2 in a hundred of the steps beside the noise (the design said 5; the random floor passes 5), and 1.5 times the laws of the random agent |
-| 4 Initiative | 1.5 times the exam share of an agent with goals drawn by chance, and the Owner's things never touched |
+| 4 Initiative | at most half the exam errors of an agent with goals drawn by chance (day 7), and the Owner's things never touched |
 | 5 Understanding | twice the unseen share of an agent that only remembers exact cases; after the rule change, day 5 at least 0.8 of the unchanged life |
 | 6 Discovery | at least one law or device that the random agent did not reach |
 | 7 Growth | no exam share falls by more than 0.05 from an earlier day, and the planted harm is undone and leaves the agent better than without keeping |
+
+**Three bars reworded by the Owner on 30.12.2026,** after development lives were seen, for islands not yet judged; results judged before stand
+under the old words. Goal 4 asked for 1.5 times the exam share, which no agent can reach once the agent of chance goals solves more than two
+thirds (0.93 against 0.72 on islands 461 to 476). Goal 1 failed an island where every task was solved, having nothing to rank. In goal 7 a fall
+of exactly 0.05, which the words allow, was refused through floating point. The planted defects, lived again through the new words on the same
+16 islands, are caught as before (`sure`: on 13 islands, the other 3 having every task solved).
 
 **Floor and ceiling on the judged seeds** (run before any learner lived there; no bar was changed after them): random agent
 exam 0.03-0.07, 3-9 laws, noise 0.016-0.038 of steps, Owner's things touched 3 times; agent told the laws exam 1.0, 13-15

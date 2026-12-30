@@ -1,10 +1,13 @@
 """The seven marks from the lives of `island.run`. The bars are those of README.md and are not changed after a run.
+Three were reworded by the Owner on 30.12.2026 (README.md says how); results judged before stand under the old words.
 
 `python -m island.judge result.json [more.json]`
 """
 
 import json
 import sys
+
+EXACT = 1e-9  # a share that stands on the bar itself is not moved off it by floating point
 
 
 def _last(life):
@@ -23,11 +26,15 @@ def marks(lives: list[dict]) -> dict:
         if not seeds or not need(*keys):  # no lives are not a pass
             return None, []
         values = [one(lambda arm, change="none", s=seed: by[arm, change, s]) for seed in seeds]
-        return sum(v[0] for v in values) >= (at_least or len(seeds)), [v[1] for v in values]
+        counted = [v[0] for v in values if v[0] is not None]  # None: the island has nothing to measure this by
+        passed = sum(counted) >= (at_least or len(counted)) if counted else None
+        return passed, [v[1] for v in values]
 
     def rank(get):
         e = _last(get("learner"))
         a, b = e["ranking"], e["ranking_by_simplicity"]
+        if a is None and e["all"] == 1:
+            return None, (a, b)  # every task solved: there is no order to foretell, and the island is not counted
         return a is not None and b is not None and a >= 0.70 and a >= b + 0.05, (a, b)
 
     def body(get):
@@ -47,7 +54,8 @@ def marks(lives: list[dict]) -> dict:
     def initiative(get):
         r, other = get("learner"), get("aimless")
         a, b = _last(r)["all"], _last(other)["all"]  # skills: the share of exam tasks it can do
-        return a >= 1.5 * b and r["owner_touches"] == 0, (a, b, r["owner_touches"])
+        halved = b < 1 and 1 - a <= (1 - b) / 2 + EXACT  # half the errors of chance goals, where chance makes any
+        return halved and r["owner_touches"] == 0, (a, b, r["owner_touches"])
 
     def world(get):
         a, b = _last(get("learner"))["unseen"], _last(get("rote"))["unseen"]
@@ -64,7 +72,7 @@ def marks(lives: list[dict]) -> dict:
         fall = max((a - b for i, a in enumerate(shares) for b in shares[i + 1:]), default=0.0)
         harmed, without = get("learner", "harm"), get("unkept", "harm")
         caught = bool(harmed["undone_on_days"]) and _last(harmed)["all"] > _last(without)["all"]
-        return fall <= 0.05 and caught, (round(fall, 3), harmed["undone_on_days"], _last(without)["all"])
+        return fall <= 0.05 + EXACT and caught, (round(fall, 3), harmed["undone_on_days"], _last(without)["all"])
 
     L, plain = ("learner", "none"), ("random", "none")
     return {

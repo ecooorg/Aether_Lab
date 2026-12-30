@@ -340,3 +340,29 @@ def test_a_planted_defect_is_in_the_agent_and_the_judge_check_counts_it():
 
 def test_no_lives_are_not_a_pass():
     assert all(passed is None for passed, _ in marks([]).values())
+
+
+def test_the_three_bars_the_owner_reworded():
+    def life(arm, seed, share, ranking=0.9, days=None, change=None):
+        exams = {str(d): {"all": s, "ranking": ranking, "ranking_by_simplicity": None if ranking is None else 0.6,
+                          "unseen": s, "day1_laws": s} for d, s in enumerate(days or [share] * 7, 1)}
+        return {"arm": arm, "seed": seed, "change": change, "exams": exams, "found": [], "noise_share": 0.0,
+                "owner_touches": 0, "undone_on_days": [5] if change else [], "noticed_at": None, "changed_at": None}
+
+    def told(goal, lives):
+        return marks(lives)[goal][0]
+
+    initiative = "4 initiative"
+    for own, chance, holds in ((0.93, 0.72, True), (0.86, 0.72, True), (0.85, 0.72, False), (1.0, 1.0, False)):
+        assert told(initiative, [life("learner", 1, own), life("aimless", 1, chance)]) is holds
+    rank = "1 self: ranks what it will manage"
+    nothing = life("learner", 2, 1.0, ranking=None)
+    assert told(rank, [life("learner", 1, 0.9), nothing]) is True
+    assert told(rank, [life("learner", 1, 0.9, ranking=0.5), nothing]) is False
+    assert told(rank, [nothing]) is None
+    assert told(rank, [life("learner", 1, 0.0, ranking=None)]) is False  # nothing solved is no excuse
+    growth = "7 growth"
+    for days, holds in (([0.6, 0.55] + [0.9] * 5, True), ([0.6, 0.533] + [0.9] * 5, False)):
+        lives = [life("learner", 1, 0.9, days=days), life("learner", 1, 0.9, change="harm"),
+                 life("unkept", 1, 0.2, change="harm")]
+        assert told(growth, lives) is holds
