@@ -159,8 +159,8 @@ the surface, and no slip is forgiven: a guess is right about one time in four.
 **Bar, written 30.12.2026 before any learner lived there** (`late_judge.py`), on the mean of day 7 over islands 6001 to 6016: part `late` at least
 0.75, at least twice the forgetting agent, and a ripened thing fetched on at least 14 of 16 islands. Controls: random, told, and `guesser`, told all
 but which surface ripens into which. The exam was tightened after the first development series (the guesser and the told agent
-showed two faults), before any learner that knows the pit lived there; the bar was not changed. Judged once, passed: Aether `docs/RESULTS.md`,
-section 9; lives in [`results/`](results/).
+showed two faults), before any learner that knows the pit lived there; the bar was not changed. Judged once, passed:
+[Results, section 9](https://github.com/ecooorg/Aether/blob/main/docs/RESULTS.md); lives in [`results/`](results/).
 
 ```
 python -m island.trial --island late --learners voyager --lives random.none,told.none,guesser.none,learner.none,forgetful.none --seeds 601-616 --out x.json
