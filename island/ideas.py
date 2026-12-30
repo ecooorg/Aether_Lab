@@ -45,6 +45,8 @@ out       Walled in by loose things: it lays one thing down, takes the one that 
           would walk about inside for days.
 letgo     What it put down to make room is not taken up again for a while: two things, each worth more than the other
           once the other is carried, held it on one spot for a hundred steps.
+doubt     For `stirred`: an observation that contradicts an older one also makes every earlier answer old. One law has
+          been seen to change, so what was learned before is worth asking again.
 """
 
 import json
@@ -65,7 +67,7 @@ from .world import DIRS
 
 PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
          "inquest", "hindsight", "rested", "unstuck", "revise", "recheck", "glance", "wary", "stirred", "out",
-         "diary", "barren", "letgo")
+         "diary", "barren", "letgo", "doubt")
 TABLES = Path(__file__).with_name("ideas.json")
 OLD, AGAIN, GLANCE = 2400, 1.0, 0.5  # recheck, glance: steps until an answer is old; what asking again is then worth
 PACING, FEW, ASIDE = 60, 8, 40  # unstuck: steps looked back on, cells that are too few, steps aside
@@ -503,6 +505,10 @@ class Ideas(Third):
                 self.right.append(right)
             if "inquest" in self.parts:
                 self.inquire(verb, flat_of(old), right)
+        if "doubt" in self.parts:  # the very same act on the very same things came out otherwise
+            had = self.model.seen.get(verb, {}).get(flat_of(old))
+            if had is not None and merge(had, describe(old, new)) is None:
+                self.stirred_at = self.now
         if "revise" in self.parts:
             self.refuted(verb, old, new)
         asked = mark(self.model, verb, old)
@@ -535,6 +541,8 @@ class Ideas(Third):
         if not gone:
             return
         self.shaken = True
+        if "doubt" in self.parts:
+            self.stirred_at = self.now
         for memory in (self.model, self.other):
             for seen in gone:
                 memory.seen.get(verb, {}).pop(seen, None)

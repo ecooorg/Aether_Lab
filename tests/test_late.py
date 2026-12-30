@@ -123,3 +123,13 @@ def test_what_was_put_down_to_make_room_is_left_lying_for_a_while():
     assert agent.wanted_again("other")
     agent.now = 100 + LETGO
     assert agent.wanted_again("thing")
+
+
+def test_a_contradiction_makes_earlier_answers_old_only_with_doubt():
+    for switches, doubted in (("finder.revise+stirred+doubt", True), ("finder.revise+stirred", False)):
+        agent = make("learner", 5, LateIsland(5), switches)
+        old, was, now = (Thing(0, 0, 0),), (Thing(0, 0, 1),), (Thing(0, 0, 2),)
+        agent.note("heat", old, was)
+        agent.now = 50
+        agent.note("heat", old, now)
+        assert (agent.stirred_at == 50) is doubted
