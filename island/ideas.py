@@ -38,8 +38,9 @@ glance    The same, but only on the way: worth doing where it stands, never wort
 wary      `recheck` or `glance` only once the world has contradicted it: until then old answers are trusted.
 stirred   For `recheck` or `glance`, an answer is old when the world has since shown something new: a value on a thing
           lying about that it never saw and never made (after the first day, and seen twice alike, so not noise).
-out       Walled in by loose things, with no way home: it lays one thing down, takes the one that bars the way and goes.
-          With a full bag it would otherwise walk about inside for days.
+out       Walled in by loose things: it lays one thing down, takes the one that bars the way and goes; with nowhere to
+          lay it, it eats one thing to free a hand. It never lays down the thing that would close it in. Without this it
+          would walk about inside for days.
 """
 
 import json
