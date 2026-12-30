@@ -408,8 +408,9 @@ class Ideas(Third):
             return "take", self.side(senses, door)
         inside = self.open_cells(at)[0]
         free = [n for n, (dx, dy) in DIRS.items() if (at[0] + dx, at[1] + dy) in inside]
-        if not free:
-            return None
+        if not free:  # no room to lay anything down: a hand is freed by eating what it holds, food or not
+            harm = [self.food.get((t.colour, t.surface), (None, 0))[1] for t in bag]
+            return "eat", min(range(len(bag)), key=lambda i: (harm[i] > 0, self.interest(bag[i], bag)))
         return "put", min(range(len(bag)), key=lambda i: self.interest(bag[i], bag)), free[0]
 
     def choose(self, senses):

@@ -161,3 +161,17 @@ def test_it_does_not_wall_itself_in_at_home():
     island.things[x, y + 1], island.bag = things[3], [*things[4:7], None]
     agent.look(island.senses())
     assert agent.way_out(island.senses())[0] == "take"  # walled in on its own doorstep: it takes one away
+
+
+def test_walled_in_with_full_hands_it_eats_one_to_take_one():
+    agent, island = Ideas(11, ["out"]), w.Island(11)
+    x, y = w.SHELTER
+    things = list(island.things.values())
+    island.things = {(a, b): thing for (a, b), thing in island.things.items() if abs(a - x) + abs(b - y) > 3}
+    island.things |= {(x - 1, y): things[0], (x + 1, y): things[1], (x, y - 1): things[2], (x, y + 1): things[3]}
+    island.x, island.y, island.bag = x, y, things[4:8]
+    agent.look(island.senses())
+    first = agent.way_out(island.senses())
+    assert first[0] == "eat"
+    agent.look(island.step(first))
+    assert agent.way_out(island.senses())[0] == "take"
