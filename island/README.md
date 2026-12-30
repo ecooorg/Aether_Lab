@@ -93,6 +93,11 @@ The breeder, its ranking and the switches it mixes were written by the assistant
 python -m island.breeder --generation 1 --seeds 505-508 earlier.json
 ```
 
+`conveyor.py` is the same choice without generations: every machine takes up the next mixture as soon as it has room,
+picks it from what has been lived so far, and visits a leader again on further islands every fourth time
+(`--conveyor 65` for `island.trial`). Its lives are development lives; what it ranks first is asked again, with every
+control, on islands it never saw.
+
 ## The learners
 
 Frozen in a commit, then judged once with unchanged bars. What came out is in one place: Aether

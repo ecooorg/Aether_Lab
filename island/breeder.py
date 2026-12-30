@@ -23,6 +23,7 @@ from .judge import EXACT
 PREFIX = "finder."
 LIVES = "learner.none,learner.rule,aimless.none"  # what each mixture lives on each island
 SIZE, ELITE, PARENTS = 16, 4, 8
+SLOW = {"market"}  # a life takes two to three times as long, and one such part held a whole generation back
 
 
 def genes(learner: str) -> frozenset:
@@ -77,14 +78,15 @@ def ranked(lives: list) -> list:
                 and r.get("learner", "").startswith(PREFIX):
             by.setdefault(name(genes(r["learner"])), []).append(r)
     table = [(m, fitness(rs), len({r["seed"] for r in rs})) for m, rs in by.items()]
-    return sorted(table, key=lambda x: (x[1], x[2], x[0]), reverse=True)
+    # one more island held and one more missed are imagined, so that four lucky islands do not outrank twelve good ones
+    return sorted(table, key=lambda x: ((x[1][0] * x[2] + 1) / (x[2] + 2), x[1][1], x[2], x[0]), reverse=True)
 
 
 def mutate(parts: set, rng: random.Random) -> set:
     for part in PARTS:
         if rng.random() < 1.5 / len(PARTS):
             parts ^= {part}
-    return parts
+    return parts - SLOW
 
 
 def offspring(best: list, tried: set, rng: random.Random, count: int) -> list:

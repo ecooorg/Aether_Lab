@@ -5,6 +5,7 @@ in place of `--learners` a balanced choice of 128 mixtures of the first eleven s
 them, every pair meets in all four ways, so that the worth of each and of each pair can be read from all lives at once.
 `--cases` adds the memory behind the forecasts of day 7 (`foretell.py`; ideas learners only).
 `--part 3 --parts 20` lives the share of one machine; `--join folder` puts the shares together again.
+`--conveyor 65` starts from `--learners` and breeds, lives and selects for that many minutes (`conveyor.py`).
 """
 
 import argparse
@@ -12,7 +13,7 @@ import json
 import multiprocessing
 from pathlib import Path
 
-from . import far_run, late_run
+from . import conveyor, far_run, late_run
 from .foretell import noted
 from .ideas import PARTS
 from .run import CHANGES, life
@@ -71,11 +72,15 @@ def main() -> None:
     parser.add_argument("--days", type=int, default=WEEK, help="how long a life lasts")
     parser.add_argument("--cases", action="store_true", help="keep the memory behind the forecasts of the last exam")
     parser.add_argument("--island", choices=("near", "far", "late"), default="near", help="see far_run.py, late_run.py")
+    parser.add_argument("--conveyor", type=float, help="minutes of breeding from --learners; --seeds gives the start")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     if args.join:
         results = [life_ for path in sorted(Path(args.join).glob("*.json"))
                    for life_ in json.loads(path.read_text(encoding="utf-8"))]
+    elif args.conveyor:
+        results = conveyor.run(args.learners.split(","), numbers(args.seeds)[0], args.conveyor, args.part, args.out,
+                               _life, args.days)
     else:
         learners = mixtures(args.design) if args.design else args.learners.split(",")
         pairs = [tuple(p.split(".")) for p in args.lives.split(",")] if args.lives else [
