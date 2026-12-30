@@ -83,3 +83,16 @@ def test_the_bar_of_late_causes_can_fail():
     assert not late_judge.marks(lives("learner", 0.8, ()) + lives("forgetful", 0.2))["bar"]["holds"]
     with pytest.raises(ValueError):
         late_judge.marks(lives("learner", 0.8)[1:] + lives("forgetful", 0.2))
+
+
+def test_the_diary_pairs_what_comes_up_with_what_it_buried():
+    agent = make("learner", 5, LateIsland(5), "finder.diary")
+    thing = Thing(1, 2, 3)
+    agent.sent = [(Thing(4, 4, 4), "ripen", 0), (thing, "ripen", 0)]
+    agent.acts = (*agent.acts, "ripen")
+    agent.model.scale = {**agent.model.scale, "ripen": {(0,): 1.0, (1,): 1.0, (2,): 1.0}}
+    agent.scale = {**agent.scale, "ripen": {(0,): 1.0, (1,): 1.0, (2,): 1.0}}
+    agent.recall(Thing(9, 9, 9), (1, 1), 100)  # unlike everything it gave: not its own
+    assert len(agent.sent) == 2
+    agent.recall(thing._replace(surface=RIPE[0]), (1, 1), 100)
+    assert [t for t, *_ in agent.sent] == [Thing(4, 4, 4)] and agent.yields == {(1, 1): 100}
