@@ -86,6 +86,7 @@ Frozen in a commit, then judged once with unchanged bars. What came out is in on
 | First | `agents.py`, `model.py` | Memory of every act, a decision tree, a kept copy | 1001 to 1005 |
 | Second (`--learner second`) | `second.py` | A logistic regression over feature values; acts on which the two disagree are worth trying; at the exam the surest chain | 2001 to 2005 |
 | Third (`--learner third`) | `third.py`, `childhood.py`, `childhood.json` | A childhood on 24 other islands (seeds 101 to 124) | 3001 to 3005 |
+| Voyager (far island) | `voyager.py`, `finder.py` | Finds the places of the far island; nine switches of `ideas.py` | 5001 to 5016 |
 
 **What the childhood carries over:** one number for each feature and each pair of features of every act, learned from the errors of its own forecasts. It
 carries no law, no effect, nothing about the island it wakes on; but the islands of its childhood have laws of the same **form** as the judged ones, and
@@ -108,7 +109,7 @@ its own mark and on which marks a clean copy came out otherwise than the origina
 
 ## The far island (`far_laws.py`, `far_world.py`, `far_exam.py`, `far_run.py`)
 
-The second island, beside the first one, which is not changed. **Under construction: no bar is written, nothing is judged.**
+The second island, beside the first one, which is not changed. **Bars fixed on 30.12.2026 (below).**
 Same body, same acts and senses, so a learner of the first island lives there as it is.
 
 | What is new | How |
@@ -131,16 +132,18 @@ at every spot it does not know, adds an offered act to what it remembers and cha
 act was offered and returns for what it left. Switch `rested` (of `ideas.py`): once spent it rests until recovered. Found on
 29.12.2026: without it a spent agent walks a few steps, falls under the line, turns home and repeats that for days.
 
-**Draft bars, not fixed (29.12.2026).** For the Owner to see first; nothing is judged by them. To be held on the **mean of 16 new
-islands**, because two identical agents differ too much on one island. Goals 2 and 6, as the plan says.
+**Bars, fixed 30.12.2026**, accepted by the Owner before the judged islands were lived on; the marks are `far_judge.py`. They
+hold on the **mean of 16 new islands** (5001 to 5016), because two identical agents differ too much on one island. Goal 2
+holds when Memory, Causes in time and Out-of-date law hold; goal 6 when Discovery holds. "Bog used" is counted as the law
+the bog teaches being learnt.
 
-| Draft bar, exam of day 7 | Floor | Ceiling | Why it can fail |
+| Bar, exam of day 7 | Floor | Ceiling | Why it can fail |
 | --- | --- | --- | --- |
 | Memory: parts A, B, C together at least 0.70 and twice the forgetting agent | 0.05 | 1.0 | Forgetting loses the earlier seasons |
 | Causes in time: part `steep` at least 0.50 | 0.00 | 1.0 | The cause lies half a day before the effect |
 | Discovery: kiln lit and bog used on 14 of 16 islands, part `smelt` at least 0.50 | 0 of 16 | 16 of 16 | The acts exist only at places it has to find |
 | Out-of-date law: part `stale` at least 0.75 and 1.5 times the forgetting agent | 0.02 | 1.0 | Old records say otherwise |
 
-Said openly: these were written after agents had lived on development islands, not before as the rules of the island ask; new seeds
-are needed. Not yet on the island, though the design asks for it: a cause that acts days later (here at most about a day).
+Said openly: these were written after agents had lived on development islands, not before as the rules of the island ask; the
+judged islands are therefore new ones. Not yet on the island, though the design asks for it: a cause that acts days later (here at most about a day).
 

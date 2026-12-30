@@ -2,7 +2,8 @@
 
 `python -m island.trial --island far --learners ideas.hard+hunger --lives random.none,told.none,learner.none ...`
 
-A learner of the first island lives here unchanged: it knows nothing of the kiln and the bog. No bar is written yet.
+A learner of the first island lives here unchanged: it knows nothing of the kiln and the bog. The bars and the marks
+are in `far_judge.py`.
 """
 
 import time

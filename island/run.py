@@ -14,13 +14,14 @@ from .ideas import Ideas
 from .planted import planted
 from .second import Second
 from .third import Third
+from .voyager import Voyager
 
 ARMS = ("random", "told", "learner", "forgetful", "unguarded", "aimless", "rote", "unkept")
 CHANGES = ("none", "body", "rule", "harm")
 ALLOWED_FALL = 0.05
 
 
-LEARNERS = {"first": Explorer, "second": Second, "third": Third}
+LEARNERS = {"first": Explorer, "second": Second, "third": Third, "voyager": Voyager}
 _made: dict = {}
 
 
