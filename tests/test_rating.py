@@ -38,3 +38,22 @@ def test_a_bar_not_held_still_says_how_near_it_came_and_what_was_missing():
     assert noise[0] == 0.5 and abs(noise[1] - 0.02) < 1e-9
     assert abs(anew[0] - 0.75 / 0.8) < 1e-9 and abs(anew[1] - 0.05) < 1e-9
     assert abs(initiative[0] - 0.5) < 1e-9 and abs(initiative[1] - 0.1) < 1e-9
+
+
+def test_the_other_goals_are_counted_where_every_life_beside_was_lived():
+    exams = {str(d): {"all": 0.8, "day1_laws": 0.4, "unseen": 0.9} for d in range(1, 8)}
+    lived = {}
+    for seed in range(rating.ENOUGH):
+        for arm, change in (("learner", None), *rating.BESIDE):
+            r = {"exams": exams, "found": ["a", "b"] if arm == "learner" and change != "harm" else ["a"],
+                 "noticed_at": 9 if change == "body" else None, "changed_at": 5, "undone_on_days": [5]}
+            if arm in ("forgetful", "rote"):
+                r["exams"] = {"7": {"all": 0.8, "day1_laws": 0.3, "unseen": 0.1}}
+            if arm == "unkept":
+                r["exams"] = {"7": {"all": 0.2}}
+            lived["near", "finder.hard", arm, change, seed] = r
+    (row,) = rating.complete(lived, "near")
+    body, memory, unseen, discovery, harm = row["cells"]
+    assert body == unseen == discovery == harm == (rating.ENOUGH, 1.0)
+    assert memory[0] == 0 and abs(memory[1] - 0.4 / 0.6) < 1e-9
+    assert not rating.complete({k: v for k, v in lived.items() if k[2] != "rote"}, "near")

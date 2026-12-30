@@ -148,6 +148,44 @@ def written(rows: list, numbers: dict) -> str:
     return "\n".join(lines)
 
 
+FULL = ("body", "memory", "unseen", "discovery", "harm")
+# the lives each of them is judged beside, as (arm, change)
+BESIDE = (("learner", "body"), ("forgetful", None), ("rote", None), ("random", None), ("learner", "harm"),
+          ("unkept", "harm"))
+
+
+def rest(learner: dict, body: dict, forgetful: dict, rote: dict, random: dict, harmed: dict, without: dict) -> tuple:
+    """For each bar of `FULL`: (held, how much of the way to it), by the rules of `judge`."""
+
+    def last(life: dict) -> dict:
+        return life["exams"][max(life["exams"], key=int)]
+
+    def times_two(had: float, other: float) -> tuple:
+        held = had > 0 and had >= 2 * other
+        return held, 1.0 if held else (had / (2 * other) if other else 0.0)
+
+    seen = body["noticed_at"] is not None and body["noticed_at"] >= body["changed_at"]
+    seen = seen and learner["noticed_at"] is None
+    new = bool(set(learner["found"]) - set(random["found"]))
+    caught = bool(harmed["undone_on_days"]) and last(harmed)["all"] > last(without)["all"]
+    return ((seen, float(seen)), times_two(last(learner)["day1_laws"], last(forgetful)["day1_laws"]),
+            times_two(last(learner)["unseen"], last(rote)["unseen"]), (new, float(new)), (caught, float(caught)))
+
+
+def complete(lives: dict, kind: str) -> list:
+    """For the agents whose every arm was lived: islands held of each bar of `FULL`, and the mean way to it."""
+    found: dict = defaultdict(list)
+    for (k, who, arm, change, seed), r in lives.items():
+        if k != kind or arm != "learner" or change:
+            continue
+        beside = [lives.get((kind, who, a, c, seed)) for a, c in BESIDE]
+        if all(beside):
+            found[who].append(rest(r, *beside))
+    return [{"agent": who, "islands": len(rows),
+             "cells": [(sum(r[i][0] for r in rows), sum(r[i][1] for r in rows) / len(rows)) for i in range(len(FULL))]}
+            for who, rows in found.items() if len(rows) >= ENOUGH]
+
+
 def label(who: str, numbers: dict) -> str:
     return NAMES.get(who) or f"A{numbers[who]}"
 
@@ -158,7 +196,8 @@ def page(lives: dict) -> str:
     best = rated(near)
     others = [r for r in near if r not in best]
     first = best[:30] + others[:15]
-    every = [r for kind in KINDS for r in (first if kind == "near" else tables[kind][:15])]
+    whole = sorted(complete(lives, "near"), key=lambda r: (sum(c[1] for c in r["cells"]), r["agent"]), reverse=True)
+    every = [r for kind in KINDS for r in (first if kind == "near" else tables[kind][:15])] + whole
     numbers: dict = {}
     for r in every:
         numbers.setdefault(r["agent"], len(numbers) + 1)
@@ -181,6 +220,12 @@ def page(lives: dict) -> str:
            "## First island: not yet comparable (few islands, or a bar not measured)",
            "",
            written(others[:15], numbers)]
+    out += ["", "## First island: the other goals, for agents whose every life was lived", "",
+            "Islands held of islands lived, and the mean way to the bar. The five bars above are in the tables above.",
+            "", "| Agent | " + " | ".join(FULL) + " | Islands |", "| --- |" + " --- |" * (len(FULL) + 1)]
+    out += [f"| {label(r['agent'], numbers)} | "
+            + " | ".join(f"{held}/{r['islands']} {int(100 * way + 1e-9)}%" for held, way in r["cells"])
+            + f" | {r['islands']} |" for r in whole]
     for kind, title in (("far", "Far island"), ("late", "Island of late causes")):
         out += ["", f"## {title}", "", written(tables[kind][:15], numbers)]
     out += ["", "## Who is who", ""]
