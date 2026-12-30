@@ -7,7 +7,7 @@ from island import world as w
 from island.bench import operations
 from island.far_exam import far_tasks
 from island.far_laws import FarLaws
-from island.ideas import LETGO
+from island.ideas import LETGO, OLD, flat_of
 from island.late_exam import LATE_TASKS, late_tasks
 from island.late_laws import RIPE, LateLaws, Thing
 from island.late_run import LateGuesser, LateTold, life, make
@@ -133,3 +133,19 @@ def test_a_contradiction_makes_earlier_answers_old_only_with_doubt():
         agent.now = 50
         agent.note("heat", old, now)
         assert (agent.stirred_at == 50) is doubted
+
+
+def test_an_answer_grows_old_after_a_day_only_with_aged():
+    for switches, old in (("finder.recheck+stirred+aged", True), ("finder.recheck+stirred", False)):
+        agent = make("learner", 5, LateIsland(5), switches)
+        agent.answered_at["asked"], agent.now = 1, 2 + OLD
+        assert agent.outdated("asked") is old
+
+
+def test_nothing_happening_contradicts_an_older_change_only_with_silence():
+    for switches, dropped in (("finder.revise+silence", True), ("finder.revise", False)):
+        agent = make("learner", 5, LateIsland(5), switches)
+        first, second = (Thing(0, 0, 0),), (Thing(0, 1, 0),)
+        agent.note("heat", first, (Thing(0, 0, 1),))
+        agent.note("heat", second, second)
+        assert (flat_of(first) not in agent.model.seen["heat"]) is dropped

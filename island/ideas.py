@@ -47,6 +47,10 @@ letgo     What it put down to make room is not taken up again for a while: two t
           once the other is carried, held it on one spot for a hundred steps.
 doubt     For `stirred`: an observation that contradicts an older one also makes every earlier answer old. One law has
           been seen to change, so what was learned before is worth asking again.
+silence   For `revise`: that nothing happened is an outcome too. It drops the older changes it contradicts, and a change
+          drops the older silences. Without it a law that stops acting is never unlearned.
+aged      For `stirred`: an answer is also old after a day, whether or not the world has shown anything new. A law can
+          change with nothing new in sight, and what is never tried again is never unlearned.
 """
 
 import json
@@ -67,7 +71,7 @@ from .world import DIRS
 
 PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
          "inquest", "hindsight", "rested", "unstuck", "revise", "recheck", "glance", "wary", "stirred", "out",
-         "diary", "barren", "letgo", "doubt")
+         "diary", "barren", "letgo", "doubt", "silence", "aged")
 TABLES = Path(__file__).with_name("ideas.json")
 OLD, AGAIN, GLANCE = 2400, 1.0, 0.5  # recheck, glance: steps until an answer is old; what asking again is then worth
 PACING, FEW, ASIDE = 60, 8, 40  # unstuck: steps looked back on, cells that are too few, steps aside
@@ -347,7 +351,9 @@ class Ideas(Third):
         when = self.answered_at.get(asked)
         if when is None:
             return False
-        return when < self.stirred_at if "stirred" in self.parts else self.now - when > OLD
+        if "stirred" not in self.parts:
+            return self.now - when > OLD
+        return when < self.stirred_at or ("aged" in self.parts and self.now - when > OLD)
 
     def open_cells(self, at, shut=()) -> tuple[list, list]:
         """Every cell that can be walked to from `at`, and the loose things that stand at its edge."""
@@ -532,12 +538,18 @@ class Ideas(Third):
     def refuted(self, verb, old, new):
         """Drop the older changes that the newest one contradicts on the features that count."""
         flat, now = flat_of(old), describe(old, new)
-        if quiet(now):
+        silent, heard = quiet(now), "silence" in self.parts
+        if silent and not heard:
             return
         literals = mark(self.model, verb, old)[1:]
+
+        def contradicts(told) -> bool:
+            if quiet(told) != silent:  # one says that nothing happens, the other that something does
+                return heard
+            return not silent and merge(told, now) is None
+
         gone = [seen for seen, told in self.model.seen.get(verb, {}).items()
-                if seen != flat and not quiet(told) and merge(told, now) is None
-                and all(holds(seen, key) for key in literals)]
+                if seen != flat and contradicts(told) and all(holds(seen, key) for key in literals)]
         if not gone:
             return
         self.shaken = True
@@ -546,6 +558,8 @@ class Ideas(Third):
         for memory in (self.model, self.other):
             for seen in gone:
                 memory.seen.get(verb, {}).pop(seen, None)
+            if not memory.seen.get(verb, True):  # nothing left of this act: as if never tried
+                del memory.seen[verb]
         self.other._trees.clear()
         self.other._cache.clear()
         self._hold(self.model.seen, self.model.met)
