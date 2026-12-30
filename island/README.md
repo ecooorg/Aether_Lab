@@ -99,7 +99,7 @@ picks it from what has been lived so far, and visits a leader again on further i
 control, on islands it never saw.
 
 `report.py` counts, agent by agent, the islands each bar was held on in any set of lives, and names the marks `judge` passes. `rating.py` sets
-every agent ever lived beside every other (Aether `docs/AGENT_RATING.md`).
+every agent ever lived beside every other (Aether [rating](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_RATING.md)).
 
 ## The learners
 
