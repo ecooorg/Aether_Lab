@@ -7,6 +7,7 @@ from island import world as w
 from island.bench import operations
 from island.far_exam import far_tasks
 from island.far_laws import FarLaws
+from island.ideas import LETGO
 from island.late_exam import LATE_TASKS, late_tasks
 from island.late_laws import RIPE, LateLaws, Thing
 from island.late_run import LateGuesser, LateTold, life, make
@@ -112,3 +113,13 @@ def test_the_far_islands_can_house_the_agent_of_chance_goals_and_the_one_that_co
     assert make("rote", 3, island, "keeper").rote
     own = make("learner", 3, island, "keeper")
     assert own.goals == "own" and not own.rote
+
+
+def test_what_was_put_down_to_make_room_is_left_lying_for_a_while():
+    agent, plain = make("learner", 5, LateIsland(5), "finder.letgo"), make("learner", 5, LateIsland(5), "finder.diary")
+    for one in (agent, plain):
+        one.dropped["thing"], one.now = 100, 110
+    assert not agent.wanted_again("thing") and plain.wanted_again("thing")
+    assert agent.wanted_again("other")
+    agent.now = 100 + LETGO
+    assert agent.wanted_again("thing")

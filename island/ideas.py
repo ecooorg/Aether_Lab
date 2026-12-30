@@ -43,6 +43,8 @@ stirred   For `recheck` or `glance`, an answer is old when the world has since s
 out       Walled in by loose things: it lays one thing down, takes the one that bars the way and goes; with nowhere to
           lay it, it eats one thing to free a hand. It never lays down the thing that would close it in. Without this it
           would walk about inside for days.
+letgo     What it put down to make room is not taken up again for a while: two things, each worth more than the other
+          once the other is carried, held it on one spot for a hundred steps.
 """
 
 import json
@@ -63,12 +65,13 @@ from .world import DIRS
 
 PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
          "inquest", "hindsight", "rested", "unstuck", "revise", "recheck", "glance", "wary", "stirred", "out",
-         "diary", "barren")
+         "diary", "barren", "letgo")
 TABLES = Path(__file__).with_name("ideas.json")
 OLD, AGAIN, GLANCE = 2400, 1.0, 0.5  # recheck, glance: steps until an answer is old; what asking again is then worth
 PACING, FEW, ASIDE = 60, 8, 40  # unstuck: steps looked back on, cells that are too few, steps aside
 SPENT, RECOVERED = 15, 50  # strength at which the rested agent turns home, and at which it sets out again
 BARREN = 2  # barren: tastes of one surface that gave nothing before it stops tasting that surface
+LETGO = 200  # letgo: steps for which a thing it put down to make room is not taken up again
 ROOMY = 30  # fewer cells than this to walk in is being walled in, at home as much as anywhere
 CLEAR = 6  # steps walked towards home after a way was opened, so that the gap is not filled again at once
 WORLDS, FLOOR = 5, 0.03
@@ -264,6 +267,7 @@ class Ideas(Third):
         self.values, self.stirred_at = set(), 0  # (feature, value) it saw or made; when the world last showed a new one
         self.family, self.kin = {}, deque(maxlen=20)
         self.cases: dict = {}  # (verb, place, value) -> right forecasts since the last failure
+        self.dropped: dict[Thing, int] = {}  # letgo: thing put down to make room -> when
         self.slept, self.now, self.fed = 0, 0, 0
         self.missteps = None  # what the memory says about its own guesses; built when first asked
         self._settle()
@@ -479,7 +483,12 @@ class Ideas(Third):
             del self.map[cell]
         chosen = super().gather(senses)
         self.map.update(unripe)
+        if "letgo" in self.parts and chosen and chosen[0] == "put":
+            self.dropped[senses["bag"][chosen[1]]] = self.now
         return chosen
+
+    def wanted_again(self, thing) -> bool:
+        return "letgo" not in self.parts or self.now - self.dropped.get(thing, -LETGO) >= LETGO
 
     def note(self, verb, old, new):
         if self.model.tried(verb, *old):

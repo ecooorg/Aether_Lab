@@ -231,6 +231,9 @@ class Explorer:
         gain, harm = self.food.get((thing.colour, thing.surface), (None, 0))
         return gain is not None and gain > 0 and harm == 0
 
+    def wanted_again(self, thing) -> bool:
+        return True
+
     def worth_tasting(self, thing) -> bool:
         return (thing.colour, thing.surface) not in self.food
 
@@ -301,7 +304,8 @@ class Explorer:
             worth = [self.interest(t, bag) for t in bag]
             worst = min(range(w.SLOTS), key=worth.__getitem__)
             better = any(label[0] == "thing" and not self.noisy(cell) and label[1] not in bag
-                         and self.interest(label[1], bag) > worth[worst] + 0.3 for cell, label in self.map.items())
+                         and self.wanted_again(label[1]) and self.interest(label[1], bag) > worth[worst] + 0.3
+                         for cell, label in self.map.items())
             free = [n for n, (dx, dy) in w.DIRS.items() if (at[0] + dx, at[1] + dy) not in self.map]
             return ("put", worst, self.rng.choice(free)) if better and free else self.wander()
         have = {t for t in bag if t is not None}
@@ -318,7 +322,8 @@ class Explorer:
                     return step
             self.aim = None
         options = [(cell, label[1]) for cell, label in self.map.items()
-                   if label[0] == "thing" and not self.noisy(cell) and label[1] not in have]
+                   if label[0] == "thing" and not self.noisy(cell) and label[1] not in have
+                   and self.wanted_again(label[1])]
         options.sort(key=lambda o: self.interest(o[1], bag) - 0.08 * (abs(o[0][0] - at[0]) + abs(o[0][1] - at[1])),
                      reverse=True)
         for cell, _ in options[:5]:
