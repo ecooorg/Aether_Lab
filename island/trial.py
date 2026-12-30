@@ -80,7 +80,7 @@ def main() -> None:
                    for life_ in json.loads(path.read_text(encoding="utf-8"))]
     elif args.conveyor:
         results = conveyor.run(args.learners.split(","), numbers(args.seeds)[0], args.conveyor, args.part, args.out,
-                               _life, args.days)
+                               _life, args.days, parts=args.parts)
     else:
         learners = mixtures(args.design) if args.design else args.learners.split(",")
         pairs = [tuple(p.split(".")) for p in args.lives.split(",")] if args.lives else [

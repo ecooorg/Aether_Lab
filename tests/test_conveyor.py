@@ -34,3 +34,11 @@ def test_the_given_mixtures_come_first_and_every_fourth_pick_is_a_leader():
     assert conveyor.pick(2, start, [], {"finder.hard": 1}, None) == "finder.out"
     lived = [json.loads(json.dumps(made(j[:5] + (7,) + j[6:]))) for j in conveyor.jobs_of("finder.out", 0, 1)]
     assert conveyor.pick(4, start, lived, {"finder.hard": 1, "finder.out": 1}, None) == "finder.out"
+
+
+def test_machines_share_out_the_given_mixtures_and_revisit_on_islands_of_their_own():
+    start = ["finder.hard", "finder.out", "finder.diary"]
+    assert conveyor.pick(1, start, [], {}, None, start[1::2]) == "finder.out"
+    assert [conveyor.block(0, p, 3) for p in range(3)] == [0, 0, 0]
+    later = [conveyor.block(v, p, 3) for v in (1, 2) for p in range(3)]
+    assert later == [1, 2, 3, 4, 5, 6]
