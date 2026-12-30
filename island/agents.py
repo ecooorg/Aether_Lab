@@ -231,6 +231,9 @@ class Explorer:
         gain, harm = self.food.get((thing.colour, thing.surface), (None, 0))
         return gain is not None and gain > 0 and harm == 0
 
+    def worth_tasting(self, thing) -> bool:
+        return (thing.colour, thing.surface) not in self.food
+
     def choose(self, senses):
         bag = senses["bag"]
         held = [i for i, t in enumerate(bag) if t is not None]
@@ -240,7 +243,7 @@ class Explorer:
                     return "eat", i
         if senses["strength"] < 70:  # try a thing never eaten: the only way to learn what feeds
             for i in held:
-                if (bag[i].colour, bag[i].surface) not in self.food:
+                if self.worth_tasting(bag[i]):
                     return "eat", i
         if senses["strength"] < 15 or (senses["damage"] > 60 and senses["night"]):
             return self.towards(senses, w.SHELTER) or ("rest",)

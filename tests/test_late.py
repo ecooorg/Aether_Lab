@@ -96,3 +96,11 @@ def test_the_diary_pairs_what_comes_up_with_what_it_buried():
     assert len(agent.sent) == 2
     agent.recall(thing._replace(surface=RIPE[0]), (1, 1), 100)
     assert [t for t, *_ in agent.sent] == [Thing(4, 4, 4)] and agent.yields == {(1, 1): 100}
+
+
+def test_a_surface_that_twice_gave_nothing_is_not_tasted_again():
+    agent, plain = make("learner", 5, LateIsland(5), "finder.barren"), make("learner", 5, LateIsland(5), "finder.diary")
+    for each in (agent, plain):
+        each.food = {(1, 7): (0, 5), (2, 7): (0, 5), (1, 8): (0, 5), (2, 9): (25, 0), (3, 9): (0, 5)}
+    assert not agent.worth_tasting(Thing(3, 0, 7)) and plain.worth_tasting(Thing(3, 0, 7))
+    assert agent.worth_tasting(Thing(3, 0, 8)) and agent.worth_tasting(Thing(4, 0, 9))

@@ -27,6 +27,8 @@ hindsight Its forecasts at the exam come from what its own memory says about eac
           (`hindsight.py`); what it does is not changed.
 inquest   Every failed forecast opens a case on the features it had to do with. The failure speaks louder than what went
           as expected, and the case is closed only by three right forecasts in a row about the same feature.
+barren    A surface of which two tastes gave no strength is not tasted again: what is not food hurts a little
+          each time, and every new surface made by its acts was tasted in every colour.
 rested    Once spent it rests until it has recovered, instead of setting out again the moment it can stand: without
           this it walks a few steps, falls back under the line and turns home, for days on end.
 unstuck   When a long stretch of walking, taking and laying has covered only a few cells, it drops what it meant to
@@ -61,11 +63,12 @@ from .world import DIRS
 
 PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
          "inquest", "hindsight", "rested", "unstuck", "revise", "recheck", "glance", "wary", "stirred", "out",
-         "diary")
+         "diary", "barren")
 TABLES = Path(__file__).with_name("ideas.json")
 OLD, AGAIN, GLANCE = 2400, 1.0, 0.5  # recheck, glance: steps until an answer is old; what asking again is then worth
 PACING, FEW, ASIDE = 60, 8, 40  # unstuck: steps looked back on, cells that are too few, steps aside
 SPENT, RECOVERED = 15, 50  # strength at which the rested agent turns home, and at which it sets out again
+BARREN = 2  # barren: tastes of one surface that gave nothing before it stops tasting that surface
 ROOMY = 30  # fewer cells than this to walk in is being walled in, at home as much as anywhere
 CLEAR = 6  # steps walked towards home after a way was opened, so that the gap is not filled again at once
 WORLDS, FLOOR = 5, 0.03
@@ -414,6 +417,14 @@ class Ideas(Third):
             harm = [self.food.get((t.colour, t.surface), (None, 0))[1] for t in bag]
             return "eat", min(range(len(bag)), key=lambda i: (harm[i] > 0, self.interest(bag[i], bag)))
         return "put", min(range(len(bag)), key=lambda i: self.interest(bag[i], bag)), free[0]
+
+    def worth_tasting(self, thing) -> bool:
+        if not super().worth_tasting(thing):
+            return False
+        if "barren" not in self.parts:
+            return True
+        gains = [gain for (_, surface), (gain, _) in self.food.items() if surface == thing.surface]
+        return len(gains) < BARREN or any(gain > 0 for gain in gains)
 
     def choose(self, senses):
         if "out" not in self.parts:
