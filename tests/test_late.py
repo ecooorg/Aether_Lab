@@ -7,11 +7,12 @@ from island import world as w
 from island.bench import operations
 from island.far_exam import far_tasks
 from island.far_laws import FarLaws
-from island.ideas import LETGO, OLD, flat_of
+from island.ideas import LETGO, OLD, flat_of, steady_fit
 from island.late_exam import LATE_TASKS, late_tasks
 from island.late_laws import RIPE, LateLaws, Thing
 from island.late_run import LateGuesser, LateTold, life, make
 from island.late_world import LAG, PIT, SHELF, LateIsland
+from island.third import SCALE, fit
 
 
 def test_every_season_ripens_its_surfaces_each_into_another_and_the_far_laws_stay():
@@ -149,3 +150,48 @@ def test_nothing_happening_contradicts_an_older_change_only_with_silence():
         agent.note("heat", first, (Thing(0, 0, 1),))
         agent.note("heat", second, second)
         assert (flat_of(first) not in agent.model.seen["heat"]) is dropped
+
+
+def test_a_contradiction_makes_old_the_answers_about_the_same_act_only_with_kin():
+    for switches, old in (("finder.recheck+revise+kin", True), ("finder.recheck+revise", False)):
+        agent = make("learner", 5, LateIsland(5), switches)
+        thing, was, now = (Thing(0, 0, 0),), (Thing(0, 0, 1),), (Thing(0, 0, 2),)
+        agent.answered_at = {("heat", "other"): 1, ("wet", "other"): 1}
+        agent.note("heat", thing, was)
+        agent.now = 50
+        agent.note("heat", thing, now)
+        assert agent.outdated(("heat", "other")) is old and not agent.outdated(("wet", "other"))
+
+
+def test_one_odd_case_costs_no_older_record_with_twice():
+    for switches, kept in (("finder.revise+twice", True), ("finder.revise", False)):
+        agent = make("learner", 5, LateIsland(5), switches)
+        first, second, third = (Thing(0, 0, 0),), (Thing(0, 1, 0),), (Thing(0, 2, 0),)
+        agent.note("heat", first, (Thing(0, 0, 1),))
+        agent.note("heat", second, (Thing(0, 1, 2),))
+        assert (flat_of(first) in agent.model.seen["heat"]) is kept
+        agent.note("heat", third, (Thing(0, 2, 2),))
+        assert flat_of(first) not in agent.model.seen["heat"]
+
+
+def test_what_is_seen_after_a_contradiction_is_held_as_young_only_with_young():
+    for switches, held in (("finder.revise+young", True), ("finder.revise", False)):
+        agent = make("learner", 5, LateIsland(5), switches)
+        thing, was = (Thing(0, 0, 0),), (Thing(0, 0, 1),)
+        agent.note("heat", thing, was)
+        assert not agent.model.young
+        agent.note("heat", (Thing(0, 1, 0),), (Thing(0, 1, 2),))
+        assert (("heat", flat_of((Thing(0, 1, 0),))) in agent.model.young) is held
+
+
+def test_the_steady_laws_are_those_of_the_third_learner_until_switched():
+    agent = make("learner", 5, LateIsland(5), "finder.even")
+    for old, new in (((0, 0, 0), (0, 0, 1)), ((0, 1, 0), (0, 1, 0)), ((1, 0, 0), (1, 0, 1))):
+        agent.note("heat", (Thing(*old),), (Thing(*new),))
+    assert agent.model.even and not agent.model.calm
+    samples, scale = list(agent.model.seen["heat"].items()), SCALE["heat"]
+    plain = fit(samples, scale)
+    assert steady_fit(samples, scale, False, False) == plain
+    for even, calm in ((True, False), (False, True)):
+        effects, weights = steady_fit(samples, scale, even, calm)
+        assert effects == plain[0] and set(weights) == set(plain[1]) and weights != plain[1]

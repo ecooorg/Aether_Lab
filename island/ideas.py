@@ -51,6 +51,15 @@ silence   For `revise`: that nothing happened is an outcome too. It drops the ol
           drops the older silences. Without it a law that stops acting is never unlearned.
 aged      For `stirred`: an answer is also old after a day, whether or not the world has shown anything new. A law can
           change with nothing new in sight, and what is never tried again is never unlearned.
+kin       For `recheck` with `revise`: a contradiction makes old every earlier answer about the same act, and only
+          those. `doubt` asks everything again, which costs more than one changed law is worth.
+twice     For `revise`: one contradiction is remembered, the second about the same features drops the older record. A
+          single odd case must not cost what was learned from many.
+young     Once an older answer was contradicted, what was seen since then counts three times when its laws are drawn
+          from the memory: in a changed world many old cases would otherwise outvote a few new ones.
+even      The weights of its laws are the mean over the second half of the passes through its memory, not those of
+          the last pass: the last few cases shown would otherwise tip what it says about things never seen.
+calm      Its laws are pulled three times harder towards knowing nothing: what only a few cases say stays quiet.
 """
 
 import json
@@ -65,13 +74,14 @@ from .bench import operations
 from .hindsight import WEIGHTS, errors, forecast, holds
 from .model import Model, describe
 from .physics import VERBS, Thing
-from .second import Logistic, carried_out, effects_of, merge, quiet
+from .second import DECAY, EPOCHS, RATE, Logistic, carried_out, effects_of, merge, quiet
 from .third import SCALE, Raised, Third, fit, keys_of, weighed
 from .world import DIRS
 
 PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
          "inquest", "hindsight", "rested", "unstuck", "revise", "recheck", "glance", "wary", "stirred", "out",
-         "diary", "barren", "letgo", "doubt", "silence", "aged")
+         "diary", "barren", "letgo", "doubt", "silence", "aged", "kin", "twice", "young",
+         "even", "calm")
 TABLES = Path(__file__).with_name("ideas.json")
 OLD, AGAIN, GLANCE = 2400, 1.0, 0.5  # recheck, glance: steps until an answer is old; what asking again is then worth
 PACING, FEW, ASIDE = 60, 8, 40  # unstuck: steps looked back on, cells that are too few, steps aside
@@ -129,18 +139,47 @@ class Near(Model):
         return after[0], after[1] if b is not None else None, "", 0.9 * best[0] / whole
 
 
+def steady_fit(samples: list, scale: dict, even: bool, calm: bool) -> tuple[list, dict]:
+    """`third.fit` with the mean of the later passes (`even`) or a harder pull towards zero (`calm`)."""
+    effects, labels = effects_of(samples)
+    rows = [(keys_of(flat, scale), label) for (flat, _), label in zip(samples, labels, strict=True)]
+    classes, weights, rng = len(effects) + 1, {}, random.Random(0)
+    total, counted, decay = {}, 0, DECAY * (3 if calm else 1)
+    for epoch in range(EPOCHS):
+        rate = RATE / (1 + 0.05 * epoch)
+        rng.shuffle(rows)
+        for keys, label in rows:
+            share = weighed(weights, keys, classes)
+            for key, size in keys:
+                weight = weights.setdefault(key, [0.0] * classes)
+                for c in range(classes):
+                    weight[c] += rate * (size * ((c == label) - share[c]) - decay * weight[c])
+        if even and epoch >= EPOCHS // 2:
+            counted += 1
+            for key, weight in weights.items():
+                total[key] = [a + b for a, b in zip(total.get(key, [0.0] * classes), weight, strict=True)]
+    if counted:
+        weights = {key: [value / counted for value in weight] for key, weight in total.items()}
+    return effects, weights
+
+
 class Asking(Raised):
     """The model of the third learner; with `eclipse` it knows which of its questions were really answered."""
 
-    eclipse = False
+    eclipse = even = calm = False
 
     def __init__(self, scale=None):
         super().__init__(scale)
         self.loud: set = set()  # (verb, inputs) of forecasts that failed
+        self.young: set = set()  # (verb, inputs) seen since an older answer was contradicted (`young`)
 
     def _fit(self, verb):
         items = list(self.seen[verb].items())
-        return fit(items + 2 * [(flat, told) for flat, told in items if (verb, flat) in self.loud], self.scale[verb])
+        heavy = 2 * [(flat, told) for flat, told in items if (verb, flat) in self.loud]
+        heavy += 2 * [(flat, told) for flat, told in items if (verb, flat) in self.young]
+        if self.even or self.calm:
+            return steady_fit(items + heavy, self.scale[verb], self.even, self.calm)
+        return fit(items + heavy, self.scale[verb])
 
     def causes(self, verb: str, flat: tuple, label: int) -> set[int]:
         """The places of the inputs that carry the effect `label`: the strongest and any at least half as strong."""
@@ -260,6 +299,7 @@ class Ideas(Third):
     def fresh(self) -> Raised:
         model = (Market if "market" in self.parts else Asking)(self.scale)
         model.eclipse = "eclipse" in self.parts
+        model.even, model.calm = "even" in self.parts, "calm" in self.parts
         return model
 
     def _begin(self):
@@ -274,6 +314,7 @@ class Ideas(Third):
         self.family, self.kin = {}, deque(maxlen=20)
         self.cases: dict = {}  # (verb, place, value) -> right forecasts since the last failure
         self.dropped: dict[Thing, int] = {}  # letgo: thing put down to make room -> when
+        self.odd: set = set()  # twice: (verb, features) contradicted once
         self.slept, self.now, self.fed = 0, 0, 0
         self.missteps = None  # what the memory says about its own guesses; built when first asked
         self._settle()
@@ -289,17 +330,18 @@ class Ideas(Third):
 
     def _hold(self, seen, met):
         trust, loud = getattr(self.model, "capital", None), getattr(self.model, "loud", set())
+        young = getattr(self.model, "young", set())
         self.model = self.fresh().recall(seen, met)
-        self.model.loud = loud
+        self.model.loud, self.model.young = loud, young
         if trust:  # which mind is right is not a memory of the island
             self.model.capital = trust
         self._settle()
 
     def restore(self, kept):
-        trust, loud = getattr(self.model, "capital", None), self.model.loud
+        trust, loud, young = getattr(self.model, "capital", None), self.model.loud, self.model.young
         Explorer.restore(self, kept)
         self._hold(self.model.seen, self.model.met)
-        self.model.loud = loud
+        self.model.loud, self.model.young = loud, young
         if trust:
             self.model.capital = trust
 
@@ -351,6 +393,8 @@ class Ideas(Third):
         when = self.answered_at.get(asked)
         if when is None:
             return False
+        if when < 0:  # kin
+            return True
         if "stirred" not in self.parts:
             return self.now - when > OLD
         return when < self.stirred_at or ("aged" in self.parts and self.now - when > OLD)
@@ -511,12 +555,18 @@ class Ideas(Third):
                 self.right.append(right)
             if "inquest" in self.parts:
                 self.inquire(verb, flat_of(old), right)
-        if "doubt" in self.parts:  # the very same act on the very same things came out otherwise
-            had = self.model.seen.get(verb, {}).get(flat_of(old))
-            if had is not None and merge(had, describe(old, new)) is None:
+        had = self.model.seen.get(verb, {}).get(flat_of(old))
+        if had is not None and merge(had, describe(old, new)) is None:  # the very same act came out otherwise
+            if "doubt" in self.parts:
                 self.stirred_at = self.now
+            if "kin" in self.parts:
+                self.age(verb)
+            if "young" in self.parts:
+                self.shaken = True
         if "revise" in self.parts:
             self.refuted(verb, old, new)
+        if "young" in self.parts and self.shaken:
+            self.model.young.add((verb, flat_of(old)))
         asked = mark(self.model, verb, old)
         self.answered_at[asked] = self.now
         self.values.update(literal for thing in new if thing is not None for literal in enumerate(thing))
@@ -552,7 +602,12 @@ class Ideas(Third):
                 if seen != flat and contradicts(told) and all(holds(seen, key) for key in literals)]
         if not gone:
             return
+        if "twice" in self.parts and (verb, literals) not in self.odd:
+            self.odd.add((verb, literals))
+            return
         self.shaken = True
+        if "kin" in self.parts:
+            self.age(verb)
         if "doubt" in self.parts:
             self.stirred_at = self.now
         for memory in (self.model, self.other):
@@ -563,6 +618,10 @@ class Ideas(Third):
         self.other._trees.clear()
         self.other._cache.clear()
         self._hold(self.model.seen, self.model.met)
+
+    def age(self, verb):
+        """Every answer about this act is old (`kin`)."""
+        self.answered_at.update({asked: -1 for asked in self.answered_at if asked[0] == verb})
 
     def inquire(self, verb, flat, right):
         if not right:
