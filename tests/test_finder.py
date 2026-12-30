@@ -126,6 +126,8 @@ def test_cases_asked_for_are_kept_with_a_life():
 
 
 def test_walled_in_by_loose_things_it_takes_one_and_leaves():
+    takes = []
+
     def furthest(parts):
         agent, island = Ideas(11, parts), w.Island(11)
         ring = [(x, y) for x in range(2, 7) for y in range(5, 10) if x in (2, 6) or y in (5, 9)]
@@ -133,10 +135,14 @@ def test_walled_in_by_loose_things_it_takes_one_and_leaves():
         island.things = {(x, y): thing for (x, y), thing in island.things.items() if not (2 <= x <= 6 and 5 <= y <= 9)}
         island.things |= {cell: things[i % len(things)] for i, cell in enumerate(ring)}
         island.x, island.y, island.bag = 4, 7, things[:4]
-        senses, out = island.senses(), 0
+        senses, out, took = island.senses(), 0, 0
         for _ in range(300):
-            senses = island.step(agent.act(senses))
+            action = agent.act(senses)
+            took += action[0] == "take"
+            senses = island.step(action)
             out = max(out, max(abs(island.x - 4), abs(island.y - 7)))
+        takes.append(took)
         return out
 
     assert furthest(["out"]) > 2
+    assert takes[0] < 20  # not the same gap opened and filled over and over

@@ -64,6 +64,7 @@ TABLES = Path(__file__).with_name("ideas.json")
 OLD, AGAIN, GLANCE = 2400, 1.0, 0.5  # recheck, glance: steps until an answer is old; what asking again is then worth
 PACING, FEW, ASIDE = 60, 8, 40  # unstuck: steps looked back on, cells that are too few, steps aside
 SPENT, RECOVERED = 15, 50  # strength at which the rested agent turns home, and at which it sets out again
+CLEAR = 6  # steps walked towards home after a way was opened, so that the gap is not filled again at once
 WORLDS, FLOOR = 5, 0.03
 HABIT = {"new": 2.0, "unsure": 0.5, "change": 0.3, "threshold": 0.45}
 
@@ -237,6 +238,7 @@ class Ideas(Third):
         self.unripe: dict = {}  # cell -> step before which taking is not tried again
         self.spent = False
         self.trail, self.aside = deque(maxlen=PACING), 0
+        self.leaving_pocket = 0
         self._begin()
 
     # -- what is held, and what is lost with it ------------------------------------------------------------------
@@ -371,6 +373,7 @@ class Ideas(Third):
             return self.towards(senses, stand)
         if None in bag:
             self.walls.pop(door, None)
+            self.leaving_pocket = CLEAR
             return "take", self.side(senses, door)
         free = [n for n, (dx, dy) in DIRS.items() if (at[0] + dx, at[1] + dy) not in barred]
         if not free:
@@ -380,6 +383,9 @@ class Ideas(Third):
     def choose(self, senses):
         if "out" in self.parts and senses["strength"] >= SPENT:
             step = self.way_out(senses)
+            if not step and self.leaving_pocket:
+                self.leaving_pocket -= 1
+                step = self.towards(senses, w.SHELTER)
             if step:
                 self.aim = None
                 return step
