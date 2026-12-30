@@ -25,7 +25,7 @@ NOT_PLACES = ("thing", "owned", "sea", "crop", "fire")
 EVEN = {(0,): 1.0, (1,): 1.0, (2,): 1.0}  # of an act never met, no feature counts more than another
 LEFT_AT_ONCE = 3  # things it leaves in one place at most
 BACK_AFTER = 1500  # steps after which it goes to look even if the place seemed unchanged from afar
-AWAY_AT_ONCE = 8  # diary: things given away and not met again, at most
+AWAY_AT_ONCE = 12  # diary: things given away and not met again, at most
 LOOK_AGAIN = 600  # diary: steps before it looks again at a spot where nothing lay
 
 
@@ -144,8 +144,14 @@ class Finder(Ideas):
 
     def worth_trying(self, senses, act, floor) -> list:
         bag = senses["bag"]
-        return [(self.novelty((act, i), bag), i) for i, t in enumerate(bag)
+        return [(self.novelty((act, i), bag) + self.unsent(act, t), i) for i, t in enumerate(bag)
                 if t is not None and self.tellable(act, t) and self.novelty((act, i), bag) > floor]
+
+    def unsent(self, act, thing) -> int:
+        """Diary: how many of its features nothing it waits for has: what it gives away should differ."""
+        if "diary" not in self.parts or act not in self.spots or self.spots[act][1] != "away":
+            return 0
+        return sum(all(old[n] != value for old, _, _ in self.sent) for n, value in enumerate(thing))
 
     def tellable(self, act, thing) -> bool:
         """Whether what comes back of it could be told from what it already waits for."""
