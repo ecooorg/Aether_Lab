@@ -44,6 +44,9 @@ def test_the_late_part_has_no_way_without_the_pit_and_the_told_agent_passes_it()
     told, guesser = LateTold(601, island.laws), LateGuesser(601, island.laws)
     laws = island.laws.after_the_turn()
     assert all(t.solved_by(told.attempt, laws) for t in tasks)
+    for task in tasks:
+        if task.depth == 1:  # four things look like the source of the target: naming the act is not enough
+            assert sum(t[:2] == task.target[:2] for t in task.things) >= 4
     assert sum(t.solved_by(guesser.attempt, laws) for t in tasks) < 0.75 * LATE_TASKS
     assert not any(t.solved_by(lambda things, *_, t=t: next(operations(things)), laws) for t in tasks if t.depth == 3)
 

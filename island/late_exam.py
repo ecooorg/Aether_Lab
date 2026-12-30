@@ -1,7 +1,8 @@
 """The part `late` of the exam: 12 benches with no way that leaves out burying.
 
 Four things of a bench share colour and shape and differ in the surface, so that naming the act is not enough: which
-surface ripens into which has to be known. A guess among the four, with one slip forgiven, is right about half the time.
+surface ripens into which has to be known. No slip is forgiven: a guess among
+the four is right about one time in four.
 """
 
 import random
@@ -18,6 +19,10 @@ LIMIT = 20_000  # benches a search may look at: every chain of two acts, with ei
 class LateTask(FarTask):
     verbs = LATE_VERBS
 
+    @property
+    def budget(self) -> int:
+        return self.depth  # no slip is forgiven: with one, ripening at random solves too much
+
 
 def _task(rng: random.Random, laws: LateLaws, depth: int) -> LateTask | None:
     season = rng.randrange(SEASONS)
@@ -26,9 +31,11 @@ def _task(rng: random.Random, laws: LateLaws, depth: int) -> LateTask | None:
     bench = [Thing(colour, shape, surface) for surface in surfaces]
     bench.append(Thing(rng.choice(colours), rng.choice(shapes), rng.choice(surfaces)))
     rng.shuffle(bench)
+    alike = {n for n, t in enumerate(bench) if (t.colour, t.shape) == (colour, shape)}
     things, used = list(bench), set()
     for _ in range(depth):
-        choices = [op for op in operations(things, LATE_VERBS) if act(things, op, laws.apply) != things]
+        choices = [op for op in operations(things, LATE_VERBS) if act(things, op, laws.apply) != things
+                   and (op[0] != "ripen" or op[1] in alike)]  # the fifth thing alone would be no question
         special = [op for op in choices if op[0] == "ripen"]
         choices = special if special and "ripen" not in used and rng.random() < 0.6 else choices
         if not choices:

@@ -3,7 +3,7 @@
 `python -m island.late_judge lives.json ...`: files that `island.trial --island late` wrote. On the mean of the day-7
 exam over 16 islands used by no life before:
 
-* part `late` at least 0.75 (a guess among the four surfaces is right about half the time);
+* part `late` at least 0.75 (a guess among the four surfaces is right about one time in four);
 * at least twice the share of the agent that forgets every night;
 * a ripened thing fetched from the shelf on at least 14 of the 16 islands.
 

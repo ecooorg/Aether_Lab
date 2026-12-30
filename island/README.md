@@ -154,7 +154,7 @@ The far island with a pit and a shelf; the far island itself, its exam and its b
 Cause and effect lie in two places two days apart, so only one who remembers what it buried can pair them.
 
 **Exam part `late`:** 12 tasks of depth 1 and 2 whose target has a ripe surface, so no way leaves out the pit. Four things of a bench differ only in
-the surface: a guess is right about half the time.
+the surface, and no slip is forgiven: a guess is right about one time in four.
 
 **Bar, written 30.12.2026 before any learner lived there** (`late_judge.py`), on the mean of day 7 over islands 6001 to 6016: part `late` at least
 0.75, at least twice the forgetting agent, and a ripened thing fetched on at least 14 of 16 islands. Controls: random, told, and `guesser`, told all
