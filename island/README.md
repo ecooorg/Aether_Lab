@@ -163,3 +163,6 @@ but which surface ripens into which.
 ```
 python -m island.trial --island late --learners voyager --lives random.none,told.none,guesser.none,learner.none,forgetful.none --seeds 601-616 --out x.json
 ```
+
+**Keeper** (`keeper.py`): `voyager` with the switch `diary` of `finder.py`: it writes down what a place took away and when, pairs what comes back with it,
+and goes there again. Chosen on islands 633 to 648 and confirmed on 649 to 664; frozen before any life on 6001 to 6016.

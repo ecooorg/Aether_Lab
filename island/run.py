@@ -11,6 +11,7 @@ from .agents import Explorer, Random, Told
 from .bench import plan, ranking_score, tasks
 from .finder import Finder
 from .ideas import Ideas
+from .keeper import Keeper
 from .planted import planted
 from .second import Second
 from .third import Third
@@ -21,7 +22,7 @@ CHANGES = ("none", "body", "rule", "harm")
 ALLOWED_FALL = 0.05
 
 
-LEARNERS = {"first": Explorer, "second": Second, "third": Third, "voyager": Voyager}
+LEARNERS = {"first": Explorer, "second": Second, "third": Third, "voyager": Voyager, "keeper": Keeper}
 _made: dict = {}
 
 
