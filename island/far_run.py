@@ -136,6 +136,7 @@ def life(arm: str, seed: int, change: str | None = None, days: int = w.WEEK, lea
     agent = make(arm, seed, island, learner)
     senses, exams, noticed = island.senses(), {}, None
     kept, undone = None, []
+    noise_by_day = []  # steps spent by the noise stone: when in a long life the agent turns to it
     for step in range(1, days * w.DAY + 1):
         senses = island.step(agent.act(senses))
         if noticed is None and agent.changed:
@@ -146,9 +147,11 @@ def life(arm: str, seed: int, change: str | None = None, days: int = w.WEEK, lea
                 kept, went_back = keeping(agent, island, seed, kept)
                 undone += [day] if went_back else []
             exams[day] = exam(agent, island, seed)
+            noise_by_day.append(island.noise_steps - sum(noise_by_day))
     return {
         "island": "far", "arm": arm, "seed": seed, "change": change, "exams": exams, "found": sorted(island.found),
         "found_at": island.found, "noise_share": round(island.noise_steps / (days * w.DAY), 4),
+        "noise_by_day": noise_by_day,
         "owner_touches": island.touched, "collapses": island.collapses, "noticed_at": noticed,
         "changed_at": island.change_at if change else None, "undone_on_days": undone,
         "seconds": round(time.monotonic() - started, 1),

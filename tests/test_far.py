@@ -93,3 +93,11 @@ def test_a_copy_is_the_same_learner_with_other_chance():
     original, copy = (make(arm, 302, island, "ideas.hard") for arm in ("learner", "copy"))
     assert type(original) is type(copy) and copy.memory
     assert original.rng.getstate() != copy.rng.getstate()
+
+
+def test_a_far_life_tells_its_noise_day_by_day():
+    from island.far_run import life
+
+    told = life("learner", 1, days=2, learner="ideas.hard")
+    assert len(told["noise_by_day"]) == 2
+    assert round(sum(told["noise_by_day"]) / (2 * w.DAY), 4) == told["noise_share"]
