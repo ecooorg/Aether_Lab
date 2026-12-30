@@ -27,3 +27,14 @@ def test_a_life_lived_twice_counts_once_and_switch_order_does_not_make_another_a
     assert rows[0]["held"]["noise"] == (2, 2) and not rating.rated(rows)
     text = rating.page(lives)
     assert "A1**: `finder.hard+out`" in text and "not yet comparable" in text
+
+
+def test_a_bar_not_held_still_says_how_near_it_came_and_what_was_missing():
+    own = life("finder.hard", 1, 0.8, noise_share=0.04, owner_touches=0)
+    rule = life("finder.hard", 1, 0.6) | {"change": "rule"}
+    chance = life("finder.hard", 1, 0.8) | {"arm": "aimless"}
+    ranking, noise, fall, anew, initiative = rating.margins(own, rule, chance)
+    assert ranking == fall == (1.0, 0.0)
+    assert noise[0] == 0.5 and abs(noise[1] - 0.02) < 1e-9
+    assert abs(anew[0] - 0.75 / 0.8) < 1e-9 and abs(anew[1] - 0.05) < 1e-9
+    assert abs(initiative[0] - 0.5) < 1e-9 and abs(initiative[1] - 0.1) < 1e-9

@@ -5,8 +5,9 @@
 Islands differ in how hard they are, so the exam of day 7 is not compared as it stands: each island's own hardness is
 taken out first (every exam is read as agent plus island, fitted over all lives of one kind of island). The bars are
 shares of islands held, with one island more imagined held and one missed, so that a few lucky islands do not lead. An
-agent is a learner with its switches; the same life lived twice counts once. Code changed between series, so an old row
-tells of the agent as it was then. This rating chooses whom to ask again; it proves nothing by itself.
+agent is a learner with its switches; the same life lived twice counts once. Beside whether a bar was held, how far the
+agent came towards it is kept (1 where held), and by how much it missed where it did not. Code changed between series,
+so an old row tells of the agent as it was then. This rating chooses whom to ask again; it proves nothing by itself.
 """
 
 import argparse
@@ -15,12 +16,15 @@ from collections import defaultdict
 from pathlib import Path
 
 from . import breeder
+from .judge import EXACT
 
 BARS = ("ranking", "noise", "no fall", "anew", "initiative")
 ENOUGH = 16  # islands before an agent is rated beside the others and not only listed
 KINDS = ("near", "far", "late")
 # Names of leaders, given once and never moved to another agent: a number changes with each rating, a name does not
 NAMES = {
+    # Polaris is the mixture chosen by hand, the one every series is set beside
+    "finder.barren+diary+hard+hindsight+hunger+out+recheck+rested+revise+stirred+unstuck": "Polaris",
     "finder.barren+births+diary+habit+hard+hindsight+hunger+out+r"
     "echeck+revise+stirred+unstuck": "Vega",
     "finder.barren+diary+eclipse+hard+hindsight+hunger+inquest+le"
@@ -66,6 +70,39 @@ def levels(scores: dict, rounds: int = 200) -> dict:
     return level
 
 
+def margins(life: dict, rule: dict | None = None, aimless: dict | None = None) -> tuple:
+    """For each bar of `BARS`: (how much of the way to it, what was missing), or None where `held` says None.
+
+    Missing is in the bar's own measure: ranking score, share of steps beside the noise, fall of a day's exam, share
+    held after the change, share of exam tasks failed beyond the half allowed.
+    """
+    def towards(had: float, needed: float) -> tuple:  # more is better
+        return (1.0, 0.0) if had >= needed - EXACT else (max(0.0, had / needed), needed - had)
+
+    def within(had: float, allowed: float) -> tuple:  # less is better
+        return (1.0, 0.0) if had <= allowed + EXACT else (max(0.0, allowed / had), had - allowed)
+
+    held = breeder.held(life, rule, aimless)
+    days = [life["exams"][d] for d in sorted(life["exams"], key=int)]
+    last, shares = days[-1], [d["all"] for d in days]
+    out: list = [None] * len(BARS)
+    if held[0] is not None:
+        a, b = last["ranking"], last["ranking_by_simplicity"]
+        out[0] = (0.0, 0.70) if a is None else towards(a, max(0.70, b + 0.05))
+    out[1] = within(life["noise_share"], 0.02)
+    fall = max((x - y for i, x in enumerate(shares) for y in shares[i + 1:]), default=0.0)
+    out[2] = (1.0, 0.0) if fall <= 0.05 + EXACT else (max(0.0, 1 - (fall - 0.05) / 0.95), fall - 0.05)
+    if held[3] is not None:
+        usual = life["exams"]["5"]["all"]
+        out[3] = towards(rule["exams"]["5"]["all"] / usual, 0.8) if usual else (0.0, 0.8)
+    if held[4] is not None:
+        other = aimless["exams"][max(aimless["exams"], key=int)]["all"]
+        errors, allowed = 1 - last["all"], (1 - other) / 2
+        out[4] = (1.0, 0.0) if held[4] else (min(1.0, allowed / errors) if errors else 0.0,
+                                             max(0.0, errors - allowed))
+    return tuple(out)
+
+
 def table(lives: dict, kind: str) -> list:
     """One row for each agent that lived unchanged on this kind of island."""
     own = {(a, s): r for (k, a, arm, change, s), r in lives.items() if k == kind and arm == "learner" and not change}
@@ -73,19 +110,24 @@ def table(lives: dict, kind: str) -> list:
         return []
     exam = levels({key: r["exams"]["7"]["all"] for key, r in own.items()})
     held: dict = defaultdict(lambda: defaultdict(list))
+    way: dict = defaultdict(lambda: defaultdict(list))
     for (who, seed), r in own.items():
-        values = breeder.held(r, lives.get((kind, who, "learner", "rule", seed)),
-                              lives.get((kind, who, "aimless", None, seed)))
-        for bar, value in zip(BARS, values, strict=True):
+        beside = lives.get((kind, who, "learner", "rule", seed)), lives.get((kind, who, "aimless", None, seed))
+        for bar, value, margin in zip(BARS, breeder.held(r, *beside), margins(r, *beside), strict=True):
             if value is not None:
                 held[who][bar].append(value)
+                way[who][bar].append(margin)
     rows = []
     for who, level in exam.items():
         shares = {bar: (sum(v) + 1) / (len(v) + 2) for bar, v in held[who].items()}
         islands = sum(a == who for a, _ in own)
-        whole = sum(shares.values()) + level
+        near_ = {bar: (sum(m for m, _ in v) + 1) / (len(v) + 2) for bar, v in way[who].items()}
+        whole = sum((shares[b] + near_[b]) / 2 for b in shares) + level
+        missed = {bar: [short for _, short in v if short > 0] for bar, v in way[who].items()}
         rows.append({"agent": who, "islands": islands, "exam": level, "held": {b: (sum(v), len(v))
                      for b, v in held[who].items()}, "full": len(shares) == len(BARS),
+                     "way": {b: sum(m for m, _ in v) / len(v) for b, v in way[who].items()},
+                     "missed": {b: sum(v) / len(v) for b, v in missed.items() if v},
                      "score": whole / (len(shares) + 1)})
     return sorted(rows, key=lambda r: (r["score"], r["islands"], r["agent"]), reverse=True)
 
@@ -99,7 +141,8 @@ def written(rows: list, numbers: dict) -> str:
     lines = ["| # | Agent | Score | Exam | " + " | ".join(BARS) + " | Islands |",
              "| --- | --- | --- | --- |" + " --- |" * (len(BARS) + 1)]
     for place, r in enumerate(rows, 1):
-        cells = [f"{r['held'][b][0]}/{r['held'][b][1]}" if b in r["held"] else "-" for b in BARS]
+        cells = [f"{r['held'][b][0]}/{r['held'][b][1]} {int(100 * r['way'][b] + 1e-9)}%"
+                 + (f" (-{r['missed'][b]:.3f})" if b in r["missed"] else "") if b in r["held"] else "-" for b in BARS]
         lines.append(f"| {place} | {label(r['agent'], numbers)} | {r['score']:.3f} | {r['exam']:.3f} "
                      f"| {' | '.join(cells)} | {r['islands']} |")
     return "\n".join(lines)
@@ -123,7 +166,10 @@ def page(lives: dict) -> str:
            "",
            "Made by the Lab's `island/rating.py` from every life kept; do not edit by hand. **Score** is the mean of",
            "the exam and the five bars' shares. **Exam** is the exam of day 7 with each island's hardness taken out.",
-           "The other columns are islands held of islands measured. A place here chooses whom to ask again, it proves",
+           "A bar's cell reads: islands held of islands measured, how much of the way to the bar on the mean (100%",
+           "where held), and in brackets what was missing on the mean of the islands not held, in the bar's own",
+           "measure.",
+           "Score takes the share held and the way in equal parts. A place here chooses whom to ask again, it proves",
            "nothing by itself: series were lived by different versions of the code, and many agents on few islands.",
            "",
            f"Lives counted: {len(lives)}. Agents on the first island: {len(near)}, of them rated: {len(best)}.",
