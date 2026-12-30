@@ -61,6 +61,7 @@ class Raised(Logistic):
         super().__init__()
         self.scale = scale or SCALE
         self.asked: dict[str, set] = {}  # verb -> the literals that count and were already tried
+        self._counted: dict = {}  # (verb, inputs) -> (the sizes it was told by, what `counting` gave, its sum)
 
     def _fit(self, verb):
         return fit(list(self.seen[verb].items()), self.scale[verb])
@@ -82,18 +83,27 @@ class Raised(Logistic):
 
     def counting(self, verb: str, flat: tuple) -> list[tuple]:
         """What there is to ask about these inputs: single literals for one thing, pairs across the things for two."""
+        return self._counting(verb, flat)[1]
+
+    def _counting(self, verb: str, flat: tuple) -> tuple:
+        """Told once for each inputs: a fifth of a life and more went into telling it again. Nobody changes the list."""
         scale = self.scale[verb]
-        if len(flat) == 3:
-            asked = [((i, flat[i]), scale.get((i,), 0.0)) for i in range(3)]
-        else:
-            asked = [((i, j, flat[i], flat[j]), scale.get((i, j), 0.0) + scale.get((i,), 0.0) * scale.get((j,), 0.0))
-                     for i in range(3) for j in range(3, 6)]
-        return [(key, size) for key, size in asked if size]
+        told = self._counted.get((verb, flat))
+        if told is None or told[0] is not scale:  # another table of sizes was taken up: tell it anew
+            if len(flat) == 3:
+                asked = [((i, flat[i]), scale.get((i,), 0.0)) for i in range(3)]
+            else:
+                asked = [((i, j, flat[i], flat[j]),
+                          scale.get((i, j), 0.0) + scale.get((i,), 0.0) * scale.get((j,), 0.0))
+                         for i in range(3) for j in range(3, 6)]
+            asked = [(key, size) for key, size in asked if size]
+            told = self._counted[verb, flat] = (scale, asked, sum(size for _, size in asked))
+        return told
 
     def uncovered(self, verb, *things):
-        keys = self.counting(verb, tuple(value for thing in things for value in thing))
+        _, keys, whole = self._counting(verb, tuple(value for thing in things for value in thing))
         met = self.asked.get(verb, ())
-        return sum(size for key, size in keys if key not in met) / sum(size for _, size in keys)
+        return sum([size for key, size in keys if key not in met]) / whole
 
     def note(self, verb, before, after):
         surprise = super().note(verb, before, after)
