@@ -25,7 +25,7 @@ NOT_PLACES = ("thing", "owned", "sea", "crop", "fire")
 EVEN = {(0,): 1.0, (1,): 1.0, (2,): 1.0}  # of an act never met, no feature counts more than another
 LEFT_AT_ONCE = 3  # things it leaves in one place at most
 BACK_AFTER = 1500  # steps after which it goes to look even if the place seemed unchanged from afar
-AWAY_AT_ONCE = 12  # diary: things given away and not met again, at most
+AWAY_AT_ONCE = 24  # diary: things given away and not met again, at most
 LOOK_AGAIN = 600  # diary: steps before it looks again at a spot where nothing lay
 
 
