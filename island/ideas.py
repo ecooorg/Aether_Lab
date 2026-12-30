@@ -64,6 +64,7 @@ TABLES = Path(__file__).with_name("ideas.json")
 OLD, AGAIN, GLANCE = 2400, 1.0, 0.5  # recheck, glance: steps until an answer is old; what asking again is then worth
 PACING, FEW, ASIDE = 60, 8, 40  # unstuck: steps looked back on, cells that are too few, steps aside
 SPENT, RECOVERED = 15, 50  # strength at which the rested agent turns home, and at which it sets out again
+ROOMY = 30  # fewer cells than this to walk in is being walled in, at home as much as anywhere
 CLEAR = 6  # steps walked towards home after a way was opened, so that the gap is not filled again at once
 WORLDS, FLOOR = 5, 0.03
 HABIT = {"new": 2.0, "unsure": 0.5, "change": 0.3, "threshold": 0.45}
@@ -337,15 +338,13 @@ class Ideas(Third):
             return False
         return when < self.stirred_at if "stirred" in self.parts else self.now - when > OLD
 
-    def way_out(self, senses):
-        """The next act of getting out from among loose things, or None when a way home is open."""
-        at, bag = senses["at"], senses["bag"]
-        if at == w.SHELTER or self.path(at, w.SHELTER):
-            return None
+    def open_cells(self, at, shut=()) -> tuple[list, list]:
+        """Every cell that can be walked to from `at`, and the loose things that stand at its edge."""
         barred = {c for c, label in self.map.items() if label[0] not in ("shelter", "soil", "cave")}
         barred |= {c for c, since in self.walls.items() if self.moves - since < 400}
+        barred |= set(shut)
         pocket, doors, seen = [at], [], {at}
-        for x, y in pocket:  # grows while it is walked: every cell that can be reached
+        for x, y in pocket:  # grows while it is walked
             for dx, dy in DIRS.values():
                 cell = (x + dx, y + dy)
                 label = self.map.get(cell)
@@ -354,12 +353,44 @@ class Ideas(Third):
                 elif cell not in seen and cell not in barred and 0 < cell[0] < w.SIZE - 1 and 0 < cell[1] < w.SIZE - 1:
                     seen.add(cell)
                     pocket.append(cell)
+        return pocket, doors
+
+    def walled(self, at) -> bool:
+        if len(self.open_cells(at)[0]) < ROOMY:
+            return True
+        return at != w.SHELTER and self.path(at, w.SHELTER) is None
+
+    def keeping_a_way(self, senses, action):
+        """Never lay down the thing that would wall it in: another side, or walk on and lay it elsewhere."""
+        if action[0] != "put":
+            return action
+        x, y = at = senses["at"]
+        beside = {name: (x + dx, y + dy) for name, (dx, dy) in DIRS.items()}
+        now = self.open_cells(at)[0]
+
+        def shuts(name) -> bool:
+            then = self.open_cells(at, (beside[name],))[0]
+            return len(then) < ROOMY or (w.SHELTER in now and w.SHELTER not in then)
+
+        if not shuts(action[2]):
+            return action
+        for name, cell in beside.items():
+            if name != action[2] and cell in now and cell not in self.map and not shuts(name):
+                return "put", action[1], name
+        return self.wander()
+
+    def way_out(self, senses):
+        """The next act of getting out from among loose things, or None when it is not walled in."""
+        at, bag = senses["at"], senses["bag"]
+        if not self.walled(at):
+            return None
+        doors = self.open_cells(at)[1]
         if not doors:
             return None
 
         def opens(door) -> bool:
             label, since = self.map.pop(door), self.walls.pop(door, None)
-            found = self.path(at, w.SHELTER) is not None
+            found = not self.walled(at)
             self.map[door] = label
             if since is not None:
                 self.walls[door] = since
@@ -375,13 +406,16 @@ class Ideas(Third):
             self.walls.pop(door, None)
             self.leaving_pocket = CLEAR
             return "take", self.side(senses, door)
-        free = [n for n, (dx, dy) in DIRS.items() if (at[0] + dx, at[1] + dy) not in barred]
+        inside = self.open_cells(at)[0]
+        free = [n for n, (dx, dy) in DIRS.items() if (at[0] + dx, at[1] + dy) in inside]
         if not free:
             return None
         return "put", min(range(len(bag)), key=lambda i: self.interest(bag[i], bag)), free[0]
 
     def choose(self, senses):
-        if "out" in self.parts and senses["strength"] >= SPENT:
+        if "out" not in self.parts:
+            return self.busy(senses)
+        if senses["strength"] >= SPENT:
             step = self.way_out(senses)
             if not step and self.leaving_pocket:
                 self.leaving_pocket -= 1
@@ -389,6 +423,10 @@ class Ideas(Third):
             if step:
                 self.aim = None
                 return step
+        return self.keeping_a_way(senses, self.busy(senses))
+
+    def busy(self, senses):
+        """What it does when nothing is in its way."""
         if "unstuck" in self.parts and self.pacing(senses):
             return self.wander() if self.aside > ASIDE // 2 else self.gather(senses)
         chosen = self.cared(senses)

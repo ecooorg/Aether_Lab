@@ -146,3 +146,18 @@ def test_walled_in_by_loose_things_it_takes_one_and_leaves():
 
     assert furthest(["out"]) > 2
     assert takes[0] < 20  # not the same gap opened and filled over and over
+
+
+def test_it_does_not_wall_itself_in_at_home():
+    agent, island = Ideas(11, ["out"]), w.Island(11)
+    x, y = w.SHELTER
+    things = list(island.things.values())
+    island.things = {(a, b): thing for (a, b), thing in island.things.items() if abs(a - x) + abs(b - y) > 3}
+    island.things |= {(x - 1, y): things[0], (x + 1, y): things[1], (x, y - 1): things[2]}
+    island.x, island.y, island.bag = x, y, things[3:7]
+    agent.look(island.senses())
+    assert agent.keeping_a_way(island.senses(), ("put", 0, "south"))[0] == "move"  # the only way out stays open
+
+    island.things[x, y + 1], island.bag = things[3], [*things[4:7], None]
+    agent.look(island.senses())
+    assert agent.way_out(island.senses())[0] == "take"  # walled in on its own doorstep: it takes one away
