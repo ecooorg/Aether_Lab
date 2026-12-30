@@ -104,3 +104,11 @@ def test_a_surface_that_twice_gave_nothing_is_not_tasted_again():
         each.food = {(1, 7): (0, 5), (2, 7): (0, 5), (1, 8): (0, 5), (2, 9): (25, 0), (3, 9): (0, 5)}
     assert not agent.worth_tasting(Thing(3, 0, 7)) and plain.worth_tasting(Thing(3, 0, 7))
     assert agent.worth_tasting(Thing(3, 0, 8)) and agent.worth_tasting(Thing(4, 0, 9))
+
+
+def test_the_far_islands_can_house_the_agent_of_chance_goals_and_the_one_that_copies():
+    island = LateIsland(3)
+    assert make("aimless", 3, island, "keeper").goals == "chance"
+    assert make("rote", 3, island, "keeper").rote
+    own = make("learner", 3, island, "keeper")
+    assert own.goals == "own" and not own.rote

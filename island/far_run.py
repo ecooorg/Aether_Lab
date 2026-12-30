@@ -97,7 +97,8 @@ def make(arm: str, seed: int, island: FarIsland, learner: str):
     if arm == "told":
         return FarTold(seed, island.laws)
     own = seed + COPY if arm == "copy" else seed
-    return raised_by(learner)(own, memory=arm != "forgetful", noise_guard=True, goals="own", rote=False)
+    goals = "chance" if arm == "aimless" else "own"
+    return raised_by(learner)(own, memory=arm != "forgetful", noise_guard=True, goals=goals, rote=arm == "rote")
 
 
 def old_tasks(agent, island: FarIsland, seed: int) -> float:
