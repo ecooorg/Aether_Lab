@@ -38,6 +38,8 @@ glance    The same, but only on the way: worth doing where it stands, never wort
 wary      `recheck` or `glance` only once the world has contradicted it: until then old answers are trusted.
 stirred   For `recheck` or `glance`, an answer is old when the world has since shown something new: a value on a thing
           lying about that it never saw and never made (after the first day, and seen twice alike, so not noise).
+out       Walled in by loose things, with no way home: it lays one thing down, takes the one that bars the way and goes.
+          With a full bag it would otherwise walk about inside for days.
 """
 
 import json
@@ -57,7 +59,7 @@ from .third import SCALE, Raised, Third, fit, keys_of, weighed
 from .world import DIRS
 
 PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
-         "inquest", "hindsight", "rested", "unstuck", "revise", "recheck", "glance", "wary", "stirred")
+         "inquest", "hindsight", "rested", "unstuck", "revise", "recheck", "glance", "wary", "stirred", "out")
 TABLES = Path(__file__).with_name("ideas.json")
 OLD, AGAIN, GLANCE = 2400, 1.0, 0.5  # recheck, glance: steps until an answer is old; what asking again is then worth
 PACING, FEW, ASIDE = 60, 8, 40  # unstuck: steps looked back on, cells that are too few, steps aside
@@ -333,7 +335,54 @@ class Ideas(Third):
             return False
         return when < self.stirred_at if "stirred" in self.parts else self.now - when > OLD
 
+    def way_out(self, senses):
+        """The next act of getting out from among loose things, or None when a way home is open."""
+        at, bag = senses["at"], senses["bag"]
+        if at == w.SHELTER or self.path(at, w.SHELTER):
+            return None
+        barred = {c for c, label in self.map.items() if label[0] not in ("shelter", "soil", "cave")}
+        barred |= {c for c, since in self.walls.items() if self.moves - since < 400}
+        pocket, doors, seen = [at], [], {at}
+        for x, y in pocket:  # grows while it is walked: every cell that can be reached
+            for dx, dy in DIRS.values():
+                cell = (x + dx, y + dy)
+                label = self.map.get(cell)
+                if label and label[0] == "thing" and not self.noisy(cell):
+                    doors.append(((x, y), cell))
+                elif cell not in seen and cell not in barred and 0 < cell[0] < w.SIZE - 1 and 0 < cell[1] < w.SIZE - 1:
+                    seen.add(cell)
+                    pocket.append(cell)
+        if not doors:
+            return None
+
+        def opens(door) -> bool:
+            label, since = self.map.pop(door), self.walls.pop(door, None)
+            found = self.path(at, w.SHELTER) is not None
+            self.map[door] = label
+            if since is not None:
+                self.walls[door] = since
+            return found
+
+        def far(pair) -> int:
+            return abs(pair[1][0] - w.SHELTER[0]) + abs(pair[1][1] - w.SHELTER[1])
+
+        stand, door = next((pair for pair in doors if opens(pair[1])), None) or min(doors, key=far)
+        if at != stand:
+            return self.towards(senses, stand)
+        if None in bag:
+            self.walls.pop(door, None)
+            return "take", self.side(senses, door)
+        free = [n for n, (dx, dy) in DIRS.items() if (at[0] + dx, at[1] + dy) not in barred]
+        if not free:
+            return None
+        return "put", min(range(len(bag)), key=lambda i: self.interest(bag[i], bag)), free[0]
+
     def choose(self, senses):
+        if "out" in self.parts and senses["strength"] >= SPENT:
+            step = self.way_out(senses)
+            if step:
+                self.aim = None
+                return step
         if "unstuck" in self.parts and self.pacing(senses):
             return self.wander() if self.aside > ASIDE // 2 else self.gather(senses)
         chosen = self.cared(senses)

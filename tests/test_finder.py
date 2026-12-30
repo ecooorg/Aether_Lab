@@ -123,3 +123,20 @@ def test_cases_asked_for_are_kept_with_a_life():
 
     life_ = _life(("learner", 1, None, "ideas.hard", True, 1, "near"))
     assert life_["exams"][1]["behind"]["forecasts"]
+
+
+def test_walled_in_by_loose_things_it_takes_one_and_leaves():
+    def furthest(parts):
+        agent, island = Ideas(11, parts), w.Island(11)
+        ring = [(x, y) for x in range(2, 7) for y in range(5, 10) if x in (2, 6) or y in (5, 9)]
+        things = list(island.things.values())
+        island.things = {(x, y): thing for (x, y), thing in island.things.items() if not (2 <= x <= 6 and 5 <= y <= 9)}
+        island.things |= {cell: things[i % len(things)] for i, cell in enumerate(ring)}
+        island.x, island.y, island.bag = 4, 7, things[:4]
+        senses, out = island.senses(), 0
+        for _ in range(300):
+            senses = island.step(agent.act(senses))
+            out = max(out, max(abs(island.x - 4), abs(island.y - 7)))
+        return out
+
+    assert furthest(["out"]) > 2
