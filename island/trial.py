@@ -12,7 +12,7 @@ import json
 import multiprocessing
 from pathlib import Path
 
-from . import far_run
+from . import far_run, late_run
 from .foretell import noted
 from .ideas import PARTS
 from .run import CHANGES, life
@@ -48,8 +48,9 @@ def numbers(text: str) -> list[int]:
 
 def _life(job):
     try:
-        if job[6:] == ("far",):
-            return far_run.life(*job[:3], learner=job[3], days=job[5]) | {"learner": job[3]}
+        if job[6:] in (("far",), ("late",)):
+            runner = far_run if job[6] == "far" else late_run
+            return runner.life(*job[:3], learner=job[3], days=job[5]) | {"learner": job[3]}
         watch = noted if job[4] and job[0] == "learner" else None
         return life(*job[:3], learner=job[3], watch=watch, days=job[5]) | {"learner": job[3]}
     except Exception as fault:  # one fault must not lose the lives of a whole machine
@@ -69,7 +70,7 @@ def main() -> None:
     parser.add_argument("--join")
     parser.add_argument("--days", type=int, default=WEEK, help="how long a life lasts")
     parser.add_argument("--cases", action="store_true", help="keep the memory behind the forecasts of the last exam")
-    parser.add_argument("--island", choices=("near", "far"), default="near", help="far: the second island (far_run.py)")
+    parser.add_argument("--island", choices=("near", "far", "late"), default="near", help="see far_run.py, late_run.py")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     if args.join:

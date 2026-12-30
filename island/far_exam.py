@@ -17,6 +17,8 @@ PARTS = {"A": 12, "B": 12, "C": 12, "stale": 8, "smelt": 8, "steep": 8}
 
 
 class FarTask(Task):
+    verbs = FAR_VERBS
+
     def __init__(self, things: list[Thing], target: Thing, depth: int, part: str):
         super().__init__(things, target, depth, unseen=False)
         self.part = part
@@ -25,7 +27,7 @@ class FarTask(Task):
         bench = list(self.things)
         for left in range(self.budget, 0, -1):
             operation = attempt(tuple(bench), self.target, left)
-            if operation not in set(operations(bench, FAR_VERBS)):
+            if operation not in set(operations(bench, self.verbs)):
                 return False
             bench = act(bench, operation, laws.apply)
             if self.target in bench:

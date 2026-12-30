@@ -147,3 +147,19 @@ the bog teaches being learnt.
 Said openly: these were written after agents had lived on development islands, not before as the rules of the island ask; the
 judged islands are therefore new ones. Not yet on the island, though the design asks for it: a cause that acts days later (here at most about a day).
 
+## Causes that act days later (`late_laws.py`, `late_world.py`, `late_exam.py`, `late_run.py`, `late_judge.py`)
+
+The far island with a pit and a shelf; the far island itself, its exam and its bars are unchanged. A thing laid in the pit (the act `ripen`, offered as
+"away") comes up on the shelf two days later with its surface ripened: each natural surface of a season ripens into its own of four ripe surfaces.
+Cause and effect lie in two places two days apart, so only one who remembers what it buried can pair them.
+
+**Exam part `late`:** 12 tasks of depth 1 and 2 whose target has a ripe surface, so no way leaves out the pit. Four things of a bench differ only in
+the surface: a guess is right about half the time.
+
+**Bar, written 30.12.2026 before any learner lived there** (`late_judge.py`), on the mean of day 7 over islands 6001 to 6016: part `late` at least
+0.75, at least twice the forgetting agent, and a ripened thing fetched on at least 14 of 16 islands. Controls: random, told, and `guesser`, told all
+but which surface ripens into which.
+
+```
+python -m island.trial --island late --learners voyager --lives random.none,told.none,guesser.none,learner.none,forgetful.none --seeds 601-616 --out x.json
+```

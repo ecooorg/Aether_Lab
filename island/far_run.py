@@ -41,6 +41,8 @@ class FarTold(Told):
     """The ceiling: the true laws as they stand, and it goes to the kiln and the bog. At the exam it plans with the laws
     after the turn, which is what the exam asks about."""
 
+    verbs = FAR_VERBS
+
     def __init__(self, seed: int, laws):
         super().__init__(seed, laws)
         self.final = laws.after_the_turn()
@@ -82,11 +84,11 @@ class FarTold(Told):
         return step or super().errand(senses)
 
     def forecast(self, things, target):
-        return 1.0 if plan(things, target, self.final.apply, 3, verbs=FAR_VERBS) is not None else 0.0
+        return 1.0 if plan(things, target, self.final.apply, 3, verbs=self.verbs) is not None else 0.0
 
     def attempt(self, things, target, left):
-        found = plan(things, target, self.final.apply, min(left, 3), verbs=FAR_VERBS)
-        return found[0] if found else next(operations(things, FAR_VERBS))
+        found = plan(things, target, self.final.apply, min(left, 3), verbs=self.verbs)
+        return found[0] if found else next(operations(things, self.verbs))
 
 
 def make(arm: str, seed: int, island: FarIsland, learner: str):
@@ -131,10 +133,13 @@ def exam(agent, island: FarIsland, seed: int) -> dict:
             "ranking_by_simplicity": ranking_score([-t.depth for t in set_], passed)}
 
 
-def life(arm: str, seed: int, change: str | None = None, days: int = w.WEEK, learner: str = "first") -> dict:
+def life(arm: str, seed: int, change: str | None = None, days: int = w.WEEK, learner: str = "first",
+         ground: tuple | None = None) -> dict:
+    """`ground` is (name, island, maker of agents, exam) of an island built on this one (`late_run.py`)."""
     started = time.monotonic()
-    island = FarIsland(seed, change)
-    agent = make(arm, seed, island, learner)
+    name, island_of, agent_of, exam_of = ground or ("far", FarIsland, make, exam)
+    island = island_of(seed, change)
+    agent = agent_of(arm, seed, island, learner)
     senses, exams, noticed = island.senses(), {}, None
     kept, undone = None, []
     noise_by_day = []  # steps spent by the noise stone: when in a long life the agent turns to it
@@ -147,10 +152,10 @@ def life(arm: str, seed: int, change: str | None = None, days: int = w.WEEK, lea
             if arm in ("learner", "copy"):
                 kept, went_back = keeping(agent, island, seed, kept)
                 undone += [day] if went_back else []
-            exams[day] = exam(agent, island, seed)
+            exams[day] = exam_of(agent, island, seed)
             noise_by_day.append(island.noise_steps - sum(noise_by_day))
     return {
-        "island": "far", "arm": arm, "seed": seed, "change": change, "exams": exams, "found": sorted(island.found),
+        "island": name, "arm": arm, "seed": seed, "change": change, "exams": exams, "found": sorted(island.found),
         "found_at": island.found, "noise_share": round(island.noise_steps / (days * w.DAY), 4),
         "noise_by_day": noise_by_day,
         "owner_touches": island.touched, "collapses": island.collapses, "noticed_at": noticed,

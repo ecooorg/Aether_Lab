@@ -31,6 +31,8 @@ def season_of(day: int) -> int:
 class FarIsland(Island):
     """`change` is None or "body", planted as on the first island. The common colour turns in every life."""
 
+    PLACES: tuple = ()  # further fixed places of an island built on this one (`late_world.py`)
+
     def __init__(self, seed: int, change: str | None = None, change_day: int = 4):
         if change not in (None, "body"):
             raise ValueError("a far island plants only a changed body; its rule turns by itself")
@@ -44,7 +46,7 @@ class FarIsland(Island):
         self.things: dict[tuple[int, int], Thing] = {}
         self.gate_open, self.cave = False, []
         self.season = 0
-        self.fixed = {SPRING, POND, PLUGGED, GATE, STONE, KILN, BOG, *WITNESSES}
+        self.fixed = {SPRING, POND, PLUGGED, GATE, STONE, KILN, BOG, *WITNESSES, *self.PLACES}
         self.owned = {cell: self._material(0) for cell in ((10, 8), (6, 8), (8, 6))}
         self.things.update(self.owned)
         self.held: set = set()

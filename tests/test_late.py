@@ -1,0 +1,82 @@
+"""The island with causes that act days later: the pit, the shelf, the exam part and the bar."""
+
+import pytest
+
+from island import late_judge
+from island import world as w
+from island.bench import operations
+from island.far_exam import far_tasks
+from island.far_laws import FarLaws
+from island.late_exam import LATE_TASKS, late_tasks
+from island.late_laws import RIPE, LateLaws, Thing
+from island.late_run import LateGuesser, LateTold, life, make
+from island.late_world import LAG, PIT, SHELF, LateIsland
+
+
+def test_every_season_ripens_its_surfaces_each_into_another_and_the_far_laws_stay():
+    laws, far = LateLaws(5), FarLaws(5)
+    assert (laws.thermal, laws.nature, laws.smelts, laws.tans) == (far.thermal, far.nature, far.smelts, far.tans)
+    for surfaces in laws.surfaces:
+        assert sorted(laws.ripens[s] for s in surfaces) == list(RIPE)
+
+
+def test_what_is_buried_comes_up_two_days_later_and_waits_through_a_season():
+    island = LateIsland(5)
+    island.x, island.y = PIT[0] - 1, PIT[1]
+    island.things.pop((island.x, island.y), None)
+    thing = Thing(island.laws.colours[0][0], island.laws.shapes[0][0], island.laws.surfaces[0][0])
+    island.bag[0] = thing
+    assert ("ripen", "away") in island.senses()["offers"]
+    island.step(("put", 0, "east"))
+    assert island.bag[0] is None and SHELF not in island.things
+    island.step_count += LAG - 2
+    island.step(("rest",))
+    assert island.things[SHELF] == thing._replace(surface=island.laws.ripens[thing.surface])
+    island.step_count = 4 * w.DAY - 1
+    island.step(("rest",))
+    assert island.season == 2 and island.things[SHELF].surface in RIPE
+
+
+def test_the_late_part_has_no_way_without_the_pit_and_the_told_agent_passes_it():
+    tasks = late_tasks(601)
+    assert len(tasks) == LATE_TASKS
+    island = LateIsland(601)
+    told, guesser = LateTold(601, island.laws), LateGuesser(601, island.laws)
+    laws = island.laws.after_the_turn()
+    assert all(t.solved_by(told.attempt, laws) for t in tasks)
+    assert sum(t.solved_by(guesser.attempt, laws) for t in tasks) < 0.75 * LATE_TASKS
+    assert not any(t.solved_by(lambda things, *_, t=t: next(operations(things)), laws) for t in tasks if t.depth == 3)
+
+
+def test_the_far_exam_is_not_changed_by_the_new_island():
+    before = [(t.things, t.target) for t in far_tasks(302)]
+    late_tasks(302)
+    assert before == [(t.things, t.target) for t in far_tasks(302)]
+
+
+def test_the_told_agent_buries_and_fetches_in_a_week():
+    out = life("told", 601)
+    assert {"bury", "ripen"} <= set(out["found"]) and out["exams"][7]["late"] == 1.0
+
+
+def test_a_learner_that_knows_nothing_of_the_pit_lives_there_unchanged():
+    island = LateIsland(5)
+    agent = make("learner", 5, island, "voyager")
+    senses = island.senses()
+    for _ in range(400):
+        senses = island.step(agent.act(senses))
+    assert island.step_count == 400
+
+
+def lives(arm, late, found=("ripen",)):
+    return [{"island": "late", "arm": arm, "seed": seed, "change": None, "learner": "x", "found": list(found),
+             "exams": {"7": {"late": late}}} for seed in late_judge.SEEDS]
+
+
+def test_the_bar_of_late_causes_can_fail():
+    assert late_judge.marks(lives("learner", 0.8) + lives("forgetful", 0.2))["bar"]["holds"]
+    for learner, forgetful in ((0.6, 0.1), (0.8, 0.5)):
+        assert not late_judge.marks(lives("learner", learner) + lives("forgetful", forgetful))["bar"]["holds"]
+    assert not late_judge.marks(lives("learner", 0.8, ()) + lives("forgetful", 0.2))["bar"]["holds"]
+    with pytest.raises(ValueError):
+        late_judge.marks(lives("learner", 0.8)[1:] + lives("forgetful", 0.2))
