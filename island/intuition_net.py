@@ -195,7 +195,6 @@ def train(args) -> None:
     loader = torch.utils.data.DataLoader(Worlds(args.batch, args.width), batch_size=None, num_workers=args.loaders,
                                          prefetch_factor=4 if args.loaders else None)
     optimiser = torch.optim.AdamW(net.parameters(), lr=args.rate, weight_decay=0.01)
-    scaler = torch.amp.GradScaler(enabled=device != "cpu")
     start, step = time.monotonic(), 0
     for batch in loader:
         done = (time.monotonic() - start) / (60 * args.minutes)
@@ -205,14 +204,11 @@ def train(args) -> None:
         for group in optimiser.param_groups:
             group["lr"] = args.rate * warm * 0.5 * (1 + math.cos(math.pi * max(done, 0)))
         b = tensors({k: v.numpy() if torch.is_tensor(v) else v for k, v in batch.items()}, device)
-        with torch.autocast("cuda" if device != "cpu" else "cpu", enabled=device != "cpu"):
-            loss, *_ = scored(net, b)
+        loss, *_ = scored(net, b)  # full precision: the gathered weights overflow half precision
         optimiser.zero_grad()
-        scaler.scale(loss).backward()
-        scaler.unscale_(optimiser)
+        loss.backward()
         nn.utils.clip_grad_norm_(net.parameters(), 1.0)
-        scaler.step(optimiser)
-        scaler.update()
+        optimiser.step()
         step += 1
         if step % args.every == 0 or step == args.steps:
             with torch.no_grad():
