@@ -6,9 +6,10 @@ It reads every earlier life it is given, ranks the mixtures that lived, and prin
 for `island.yml`: the best mixtures again, on new islands, and children of the better half, each a crossing of two with
 a few switches changed. Nothing is kept beside the lives themselves, so the record of a run is the record of its lives.
 
-A mixture is ranked by what one life can show: first the bar it holds least often among the three that need no other
-agent (ranking of its own chances, steps beside the noise, no fall of a day's exam), then the exam of day 7. The other
-bars need their controls and are asked of the best mixtures afterwards, on islands the breeder has not seen.
+A mixture is ranked first by the bar it holds least often, then by the exam of day 7. Read from its own life: ranking of
+its chances, steps beside the noise, no fall of a day's exam. Read where two more lives were lived beside it: learning
+anew after a changed law (`learner.rule`) and initiative (`aimless.none`). Generations measured in different ways are
+not to be ranked together. The bars on islands the breeder has not seen are asked of its best mixtures afterwards.
 """
 
 import argparse
@@ -20,6 +21,7 @@ from .ideas import PARTS
 from .judge import EXACT
 
 PREFIX = "finder."
+LIVES = "learner.none,learner.rule,aimless.none"  # what each mixture lives on each island
 SIZE, ELITE, PARENTS = 16, 4, 8
 
 
@@ -31,36 +33,51 @@ def name(parts) -> str:
     return PREFIX + "+".join(p for p in PARTS if p in parts)
 
 
-def held(life: dict) -> tuple:
-    """What one life shows of the three bars: ranking (None: nothing to rank), noise, no fall."""
+def held(life: dict, rule: dict | None = None, aimless: dict | None = None) -> tuple:
+    """Ranking (None: nothing to rank), noise, no fall, learning anew, initiative (None: that life was not lived)."""
     days = [life["exams"][d] for d in sorted(life["exams"], key=int)]
     last, shares = days[-1], [d["all"] for d in days]
     a, b = last["ranking"], last["ranking_by_simplicity"]
     ranking = None if a is None and last["all"] == 1 else a is not None and a >= 0.70 and a >= b + 0.05
     fall = max((x - y for i, x in enumerate(shares) for y in shares[i + 1:]), default=0.0)
-    return ranking, life["noise_share"] <= 0.02, fall <= 0.05 + EXACT
+    anew = None
+    if rule is not None:  # as the judge: day 5 after the change at least 0.8 of the unchanged life
+        usual = life["exams"]["5"]["all"]
+        anew = bool(usual) and rule["exams"]["5"]["all"] / usual >= 0.8
+    own = None
+    if aimless is not None:  # half the errors of chance goals, where chance makes any
+        other = aimless["exams"][max(aimless["exams"], key=int)]["all"]
+        own = other < 1 and 1 - last["all"] <= (1 - other) / 2 + EXACT and life["owner_touches"] == 0
+    return ranking, life["noise_share"] <= 0.02, fall <= 0.05 + EXACT, anew, own
 
 
 def fitness(lives: list) -> tuple:
-    """(the weakest share of lives among the three bars, the mean exam of the last day); a broken life holds nothing."""
+    """(the weakest share of islands among the bars, the mean exam of the last day); a broken life holds nothing."""
     good = [r for r in lives if "failed" not in r]
     if len(good) < len(lives) or not good:
         return 0.0, 0.0
+    beside = {(r.get("arm"), r.get("change"), r["seed"]): r for r in good}
+    own = [r for r in good if r.get("arm") == "learner" and not r.get("change")]
+    if not own:
+        return 0.0, 0.0
     shares = []
-    for column in zip(*(held(r) for r in good), strict=True):
+    for column in zip(*(held(r, beside.get(("learner", "rule", r["seed"])), beside.get(("aimless", None, r["seed"])))
+                        for r in own), strict=True):
         counted = [v for v in column if v is not None]
         shares.append(sum(counted) / len(counted) if counted else 1.0)
-    exam = sum(r["exams"][max(r["exams"], key=int)]["all"] for r in good) / len(good)
+    exam = sum(r["exams"][max(r["exams"], key=int)]["all"] for r in own) / len(own)
     return min(shares), round(exam, 4)
 
 
 def ranked(lives: list) -> list:
-    """Every mixture that lived, best first. Only the undisturbed lives of the learner itself are read."""
+    """Every mixture that lived, best first, with the number of islands it lived on."""
     by: dict = {}
     for r in lives:
-        if r.get("arm") == "learner" and not r.get("change") and r.get("learner", "").startswith(PREFIX):
+        if (r.get("arm"), r.get("change")) in (("learner", None), ("learner", "rule"), ("aimless", None)) \
+                and r.get("learner", "").startswith(PREFIX):
             by.setdefault(name(genes(r["learner"])), []).append(r)
-    return sorted(((m, fitness(rs), len(rs)) for m, rs in by.items()), key=lambda x: (x[1], x[2], x[0]), reverse=True)
+    table = [(m, fitness(rs), len({r["seed"] for r in rs})) for m, rs in by.items()]
+    return sorted(table, key=lambda x: (x[1], x[2], x[0]), reverse=True)
 
 
 def mutate(parts: set, rng: random.Random) -> set:
@@ -108,7 +125,7 @@ def main() -> None:
     for mixture, (weakest, exam), count in ranked(lives)[:PARENTS]:
         print(f"# {weakest:.2f} {exam:.3f} {count:3d}  {mixture}")
     chosen = proposal(lives, args.generation, args.start)
-    print(f"--learners {','.join(chosen)} --lives learner.none --seeds {args.seeds}")
+    print(f"--learners {','.join(chosen)} --lives {LIVES} --seeds {args.seeds}")
 
 
 if __name__ == "__main__":

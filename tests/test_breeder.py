@@ -19,10 +19,21 @@ def test_the_weakest_bar_ranks_before_the_exam():
     assert breeder.held(life("finder.hard", 0.0, ranking=None))[0] is False
 
 
-def test_a_broken_life_holds_nothing_and_controls_are_not_read():
+def test_learning_anew_and_initiative_are_read_where_those_lives_were_lived():
+    own = life("finder.hard", 0.9, owner_touches=0)
+    rule = life("finder.hard", 0.75) | {"change": "rule"}
+    chance = life("finder.hard", 0.75) | {"arm": "aimless"}
+    assert breeder.held(own, rule, chance)[3:] == (True, True)
+    assert breeder.held(own, life("finder.hard", 0.7), life("finder.hard", 0.85))[3:] == (False, False)
+    assert breeder.fitness([own, rule, chance]) == (1.0, 0.9)
+    assert breeder.fitness([own, life("finder.hard", 0.5) | {"change": "rule"}, chance]) == (0.0, 0.9)
+    assert breeder.ranked([own, rule, chance])[0][2] == 1
+
+
+def test_a_broken_life_holds_nothing_and_other_controls_are_not_read():
     broken = {"arm": "learner", "change": None, "seed": 2, "learner": "finder.hard", "failed": "x"}
     assert breeder.fitness([life("finder.hard"), broken]) == (0.0, 0.0)
-    assert breeder.ranked([life("finder.hard") | {"arm": "aimless"}, life("finder.out") | {"change": "body"}]) == []
+    assert breeder.ranked([life("finder.hard") | {"arm": "rote"}, life("finder.out") | {"change": "body"}]) == []
 
 
 def test_a_generation_keeps_the_best_and_proposes_only_new_mixtures():
