@@ -132,6 +132,12 @@ far a new act will have. It learns on made-up lives (`intuition_worlds.py`, seed
 the agent's regression by `python -m island.intuition_net judge`; numpy and torch are needed only there. No agent uses
 it yet. Stop rule: [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md), section 9.
 
+## The doctor (`doctor.py`)
+
+`python -m island.doctor --learner X --seeds a-b` lives the agent and tells for every failed task of its last exam what
+stood in the way: a law never met, a law foretold wrong, a wrong shortcut believed, or a chain its search missed. It
+reads the laws and is the assistant's tool, not a part of any agent.
+
 ## The judge judged (`planted.py`, `judgecheck.py`)
 
 `planted.<defect>.<learner>` is a learner with one planted defect (`forgets`, `touches`, `noise`, `sure`, `copies-exam`) or a clean copy (`copy-1` to
