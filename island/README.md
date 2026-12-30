@@ -98,6 +98,9 @@ picks it from what has been lived so far, and visits a leader again on further i
 (`--conveyor 65` for `island.trial`). Its lives are development lives; what it ranks first is asked again, with every
 control, on islands it never saw.
 
+`report.py` counts, agent by agent, the islands each bar was held on in any set of lives, and names the marks `judge` passes. `rating.py` sets
+every agent ever lived beside every other (Aether `docs/AGENT_RATING.md`).
+
 ## The learners
 
 Frozen in a commit, then judged once with unchanged bars. What came out is in one place: Aether

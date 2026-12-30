@@ -33,6 +33,7 @@ NAMES = {
     "+recheck+rested+silence+stirred+unstuck": "Sirius",
     "ideas.hard+hindsight+hunger+out+rested": "Rigel",
     "ideas.hard+hindsight+hunger+rested": "Capella",
+    "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred": "Mizar",
     "finder.diary+hindsight+hunger+inquest+letter+out+recheck+revise+stirred+unstuck": "Deneb",
 }
 
