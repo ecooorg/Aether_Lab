@@ -55,7 +55,9 @@ def main():
                 break
             prompt = subprocess.check_output(["python", "-m", "island.proposer", "prompt", "--goal", goal], text=True)
             body = {"messages": [{"role": "user", "content": prompt}], "max_tokens": 20000, "temperature": 0.8,
-                    "seed": 100 + sample, "cache_prompt": True}
+                    "seed": 100 + sample, "cache_prompt": True,
+                    # thinking off: the first run spent all 20000 tokens of every reply thinking and wrote no code
+                    "chat_template_kwargs": {"enable_thinking": False}}
             request = urllib.request.Request("http://127.0.0.1:8080/v1/chat/completions", json.dumps(body).encode(),
                                              {"Content-Type": "application/json"})
             start = time.time()
@@ -73,6 +75,9 @@ def main():
             print(goal, sample, one["seconds"], one.get("finish"), one["faults"], flush=True)
             with open("/kaggle/working/replies.json", "w") as out:
                 json.dump(done, out, indent=1)
+            if one.get("finish") == "length" and not code:  # cut off again: do not spend the hours on the rest
+                server.kill()
+                return
     server.kill()
 
 
