@@ -148,6 +148,8 @@
         "gen5-screen",
         "gen5-screen-b"
       ],
+      "result": "no candidate passed. Closest: curio without hard, initiative 38 of 40 against 30 (10 gained, 2 lost) and growth 40 against 37; curio+revise+sentry, initiative 37 and understanding 35 against 30; revise+sentry, understanding 36 (6 gained, none lost). None better below 0.01. Growth worse for bored+revise+sentry and for the base without hard; without rested memory is not measured",
+      "probe": "probe-initiative-parts on 63001-63040: initiative 27 of 40 as is, 37 without hard, 35 without rested, 32 without out, 31 without letter; kin, hindsight and stirred change nothing",
       "candidates": [
         {
           "by": "assistant",
@@ -193,8 +195,49 @@
           "by": "assistant",
           "learner": "ideas.barren+curio+hindsight+hunger+kin+letter+out+revise+sentry+stirred"
         }
+      ]
+    },
+    {
+      "generation": 6,
+      "islands": "65001-65040",
+      "series": [
+        "gen6-screen",
+        "gen6-screen-b"
       ],
-      "probe": "probe-initiative-parts on 63001-63040: initiative 27 of 40 as is, 37 without hard, 35 without rested, 32 without out, 31 without letter; kin, hindsight and stirred change nothing"
+      "candidates": [
+        {
+          "by": "program",
+          "learner": "ideas.barren+hard+hunger+kin+letter+out+rested+stirred"
+        },
+        {
+          "by": "program",
+          "learner": "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+unstuck"
+        },
+        {
+          "by": "assistant",
+          "learner": "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+revise+stirred"
+        },
+        {
+          "by": "assistant",
+          "learner": "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+sentry+stirred"
+        },
+        {
+          "by": "assistant",
+          "learner": "ideas.barren+curio+hindsight+hunger+kin+letter+out+rested+stirred"
+        },
+        {
+          "by": "assistant",
+          "learner": "ideas.barren+curio+hindsight+hunger+kin+letter+out+rested+revise+stirred"
+        },
+        {
+          "by": "assistant",
+          "learner": "ideas.barren+curio+hard+hindsight+hunger+kin+letter+out+rested+revise+stirred"
+        },
+        {
+          "by": "assistant",
+          "learner": "ideas.barren+curio+hard+hindsight+hunger+kin+letter+out+rested+sentry+stirred"
+        }
+      ]
     }
   ]
 }
