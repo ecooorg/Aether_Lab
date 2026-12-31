@@ -222,3 +222,11 @@ and goes there again. Chosen on islands 633 to 648 and confirmed on 649 to 664; 
 text is untrusted: `proposer.check` refuses imports outside a short list, file and network access, introspection and
 any reach for the laws; each file is also read before it is kept, and it runs only in the jobs without secrets. The
 check is a filter, not a sandbox. A candidate made this way counts as a program proposal.
+
+## The agent's own proposer
+
+`rules.py` is a small language for three places of the agent's behaviour; `ruled.<round-number>.ideas.a+b` names the
+agent with one kept set of rules (`rulesets/`). `rulesmith.py` draws new sets by chance and by a small network of its
+own, taught only on what earlier sets did in the agent's lives: no model from outside takes part. A round is searched
+on practice islands (58001 and up); a winner is confirmed on unseen islands like any candidate.
+

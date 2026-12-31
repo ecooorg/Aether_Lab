@@ -6,7 +6,7 @@ import multiprocessing
 import random
 import time
 
-from . import proposed
+from . import proposed, rules
 from . import world as w
 from .agents import Explorer, Random, Told
 from .bench import plan, ranking_score, tasks
@@ -14,6 +14,7 @@ from .finder import Finder
 from .ideas import Ideas
 from .keeper import Keeper
 from .planted import planted
+from .rules import Ruled
 from .second import Second
 from .third import Third
 from .voyager import Voyager
@@ -38,6 +39,10 @@ def raised_by(learner: str):
         parts = [part for part in base.removeprefix("ideas.").split("+") if part]
         made = type(name, (proposed.load(name), Ideas), {})
         return lambda seed, made=made, parts=parts, **kinds: made(seed, parts, **kinds)
+    if learner.startswith("ruled."):  # ruled.<round-number>.ideas.a+b: the agent with a kept set of rules (`rules.py`)
+        _, name, base = learner.split(".", 2)
+        told, parts = rules.load(name), [part for part in base.removeprefix("ideas.").split("+") if part]
+        return lambda seed, told=told, parts=parts, **kinds: Ruled(seed, told, parts, **kinds)
     for family, raised in (("ideas.", Ideas), ("finder.", Finder)):
         if learner.startswith(family):
             parts = [part for part in learner.removeprefix(family).split("+") if part]
