@@ -1,0 +1,10 @@
+{"rules": [
+{},
+{"again": ["f", "fresh"]},
+{"again": ["mul", ["c", 4.0], ["f", "fresh"]]},
+{"drop": ["c", 1.0]},
+{"drop": ["c", 1.0], "again": ["mul", ["c", 4.0], ["f", "fresh"]]},
+{"weight": ["mul", ["c", 4.0], ["f", "recency"]]},
+{"weight": ["mul", ["c", 4.0], ["f", "recency"]], "drop": ["c", 1.0], "again": ["mul", ["c", 4.0], ["f", "fresh"]]},
+{"worth": ["add", ["f", "own"], ["mul", ["c", 4.0], ["f", "fresh"]]], "drop": ["c", 1.0]}
+]}
