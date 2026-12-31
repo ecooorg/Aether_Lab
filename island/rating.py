@@ -162,6 +162,8 @@ def rest(learner: dict, body: dict, forgetful: dict, rote: dict, random: dict, h
         return life["exams"][max(life["exams"], key=int)]
 
     def times_two(had: float, other: float) -> tuple:
+        if had is None or other is None:  # as `judge`: not measured when neither life has such a task, else not held
+            return (None if had is None and other is None else False), 0.0
         held = had > 0 and had >= 2 * other
         return held, 1.0 if held else (had / (2 * other) if other else 0.0)
 
@@ -183,7 +185,8 @@ def complete(lives: dict, kind: str) -> list:
         if all(beside):
             found[who].append(rest(r, *beside))
     return [{"agent": who, "islands": len(rows),
-             "cells": [(sum(r[i][0] for r in rows), sum(r[i][1] for r in rows) / len(rows)) for i in range(len(FULL))]}
+             "cells": [(sum(bool(r[i][0]) for r in rows), sum(r[i][1] for r in rows) / len(rows))
+                       for i in range(len(FULL))]}
             for who, rows in found.items() if len(rows) >= ENOUGH]
 
 

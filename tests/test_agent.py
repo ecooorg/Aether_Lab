@@ -25,3 +25,15 @@ def test_the_history_ends_with_the_agent_of_the_passport() -> None:
     last = json.loads((agent.HOME / "history.json").read_text(encoding="utf-8"))[-1]
     told = agent.passport()
     assert (last["generation"], last["core"], last["learner"]) == (told["generation"], told["core"], told["learner"])
+
+
+def test_an_island_with_no_day_one_task_does_not_stop_the_count() -> None:
+    from island import rating
+
+    def life(day1: float | None) -> dict:
+        return {"exams": {"7": {"day1_laws": day1, "unseen": 0.5, "all": 0.5}}, "noticed_at": None, "changed_at": 0,
+                "found": [], "undone_on_days": []}
+
+    other = life(0.5)
+    assert rating.rest(life(None), other, life(None), other, other, other, other)[1][0] is None
+    assert rating.rest(life(None), other, other, other, other, other, other)[1][0] is False
