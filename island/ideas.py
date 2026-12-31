@@ -60,6 +60,11 @@ young     Once an older answer was contradicted, what was seen since then counts
 even      The weights of its laws are the mean over the second half of the passes through its memory, not those of
           the last pass: the last few cases shown would otherwise tip what it says about things never seen.
 calm      Its laws are pulled three times harder towards knowing nothing: what only a few cases say stays quiet.
+curio     When nothing new has turned up for a while, any act never tried becomes worth trying, however sure it is of
+          the outcome: it goes back to the special places too. A belief never put to the test stays unfound.
+bored     The same moment, but it then acts for a while as if every act were as good as any other.
+sentry    An act not done for a day is worth doing again, the same things and all: the only way to notice that a law
+          has changed. When one comes out otherwise, every act of that kind is due again.
 chorus    Before saying how sure it is of a chain, it asks five worlds that each fit a random part of its memory
           whether every step would come out the same there; the fewer agree, the less sure it says it is.
 tuner     A change of its own, tried and judged by itself: each night, for each act, it draws its laws in three ways
@@ -91,8 +96,9 @@ from .world import DIRS
 PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
          "inquest", "hindsight", "rested", "unstuck", "revise", "recheck", "glance", "wary", "stirred", "out",
          "diary", "barren", "letgo", "doubt", "silence", "aged", "kin", "twice", "young",
-         "even", "calm", "chorus",
+         "even", "calm", "chorus", "curio", "bored", "sentry",
          "tuner")
+CALM, SPELL = 1200, 600  # curio, bored: steps without anything new that are enough; how long a bored spell lasts
 TABLES = Path(__file__).with_name("ideas.json")
 OLD, AGAIN, GLANCE = 2400, 1.0, 0.5  # recheck, glance: steps until an answer is old; what asking again is then worth
 PACING, FEW, ASIDE = 60, 8, 40  # unstuck: steps looked back on, cells that are too few, steps aside
@@ -360,6 +366,7 @@ class Ideas(Third):
         self.answered_at: dict = {}  # what an act asks -> the step at which it was last answered
         self.shaken = False  # whether an older answer was ever contradicted
         self.values, self.stirred_at = set(), 0  # (feature, value) it saw or made; when the world last showed a new one
+        self.news_at, self.spell, self.tested = 0, 0, {}  # curio, bored, sentry
         self.family, self.kin = {}, deque(maxlen=20)
         self.cases: dict = {}  # (verb, place, value) -> right forecasts since the last failure
         self.dropped: dict[Thing, int] = {}  # letgo: thing put down to make room -> when
@@ -426,9 +433,26 @@ class Ideas(Third):
         if "book" in self.parts and self.goals != "chance" and senses["step"] >= self.written:
             self.written = senses["step"] + 400
             self.write()
+        if not self.parts.isdisjoint({"curio", "bored"}) and self.now - max(self.news_at, self.spell) > CALM:
+            self.spell = self.now + SPELL
+            self.visited.clear()  # the special places are worth another call
+        if "bored" in self.parts and self.now < self.spell and self.goals != "chance":
+            own, self.goals = self.goals, "chance"
+            try:
+                return Explorer.act(self, senses)
+            finally:
+                self.goals = own
         return Explorer.act(self, senses)
 
     def look(self, senses):
+        if not self.parts.isdisjoint({"curio", "bored"}):
+            seen = [label[1] for cell, label in senses["seen"].items()
+                    if label[0] == "thing" and self.map.get(cell) == label]
+            new = {literal for thing in seen for literal in enumerate(thing)} - self.values
+            if new:
+                self.news_at = senses["step"]
+                if "stirred" not in self.parts:
+                    self.values |= new
         if "stirred" in self.parts:
             self.values.update(literal for thing in senses["bag"] if thing is not None for literal in enumerate(thing))
             for cell, label in senses["seen"].items():
@@ -609,7 +633,10 @@ class Ideas(Third):
             if "inquest" in self.parts:
                 self.inquire(verb, flat_of(old), right)
         had = self.model.seen.get(verb, {}).get(flat_of(old))
+        self.tested[verb, *old] = self.now
         if had is not None and merge(had, describe(old, new)) is None:  # the very same act came out otherwise
+            if "sentry" in self.parts:
+                self.tested.update({key: -OLD - 1 for key in self.tested if key[0] == verb and key != (verb, *old)})
             if "doubt" in self.parts:
                 self.stirred_at = self.now
             if "kin" in self.parts:
@@ -622,7 +649,10 @@ class Ideas(Third):
             self.model.young.add((verb, flat_of(old)))
         asked = mark(self.model, verb, old)
         self.answered_at[asked] = self.now
-        self.values.update(literal for thing in new if thing is not None for literal in enumerate(thing))
+        made = {literal for thing in new if thing is not None for literal in enumerate(thing)}
+        if made - self.values:
+            self.news_at = self.now
+        self.values |= made
         self.told.append((verb, old, new))
         self.missteps = self.singers = None
         super().note(verb, old, new)
@@ -749,7 +779,11 @@ class Ideas(Third):
             if self.outdated(mark(self.model, verb, inputs)):
                 worth += again
         if "hunger" in self.parts:
-            return worth * 2 ** min(4.0, (self.now - self.fed) / 200)
+            worth *= 2 ** min(4.0, (self.now - self.fed) / 200)
+        if "curio" in self.parts and self.now < self.spell and not self.model.tried(verb, *inputs):
+            worth += 1.0
+        if "sentry" in self.parts and self.model.tried(verb, *inputs) and self.now - self.tested.get(key, 0) > OLD:
+            worth = max(worth, 0.46)  # just above what is worth an act: done when nothing teaches more
         return worth
 
     def worth(self, verb, inputs) -> float:
