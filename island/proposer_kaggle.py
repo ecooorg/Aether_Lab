@@ -20,7 +20,11 @@ def main():
     began = time.time()
     sh(f"git clone -q https://github.com/ecooorg/Aether_Lab.git lab && git -C lab checkout -q {SHA}")
     sh("git clone -q --depth 1 https://github.com/ggml-org/llama.cpp")
-    sh("cmake -S llama.cpp -B llama.cpp/build -DGGML_CUDA=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF > cmake.log")
+    drivers = subprocess.check_output("find /usr /opt -name 'libcuda.so*' 2>/dev/null | sort", shell=True, text=True)
+    print("drivers:", drivers.split(), flush=True)  # the image keeps the driver where cmake does not look
+    driver = f" -DCUDA_cuda_driver_LIBRARY={drivers.split()[0]}" if drivers.split() else ""
+    sh("cmake -S llama.cpp -B llama.cpp/build -DGGML_CUDA=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF"
+       + driver + " > cmake.log")
     sh("cmake --build llama.cpp/build -j 4 --target llama-server > build.log")
     from huggingface_hub import hf_hub_download, list_repo_files
 
