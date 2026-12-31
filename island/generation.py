@@ -1,4 +1,4 @@
-"""Generations: when a new agent takes the place of the base (Aether `docs/DEVELOPMENT_PLAN.md`, section 4).
+"""Generations: when a new agent takes the place of the base (Aether `docs/DEVELOPMENT_PLAN.md`, section 6).
 
     python -m island.generation propose --base ideas.a+b --tried ideas.a --count 2 --generation 1
     python -m island.generation compare --base ideas.a+b lives.json [...]
