@@ -936,9 +936,10 @@
      "52993583211",
      "52995860241",
      "52998937923",
-     "53000529621"
+     "53000529621",
+     "53007161774"
     ],
-    "lives": 39584,
+    "lives": 41744,
     "candidates": [
      "changed.qwengrow0.ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred",
      "changed.qwengrow1.ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred",
@@ -1641,6 +1642,10 @@
      "ideas.aged+barren+hard+hindsight+hunger+kin+letter+out+rested+stirred",
      "ideas.barren+births+hard+hindsight+hunger+kin+letter+out+rested+stirred",
      "ideas.barren+book+hard+hindsight+hunger+kin+letter+out+rested+stirred",
+     "ideas.barren+bored+hard+hindsight+hunger+kin+letter+out+rested+revise+sentry+stirred",
+     "ideas.barren+bored+hard+hindsight+hunger+kin+letter+out+rested+stirred",
+     "ideas.barren+curio+hard+hindsight+hunger+kin+letter+out+rested+revise+sentry+stirred",
+     "ideas.barren+curio+hard+hindsight+hunger+kin+letter+out+rested+stirred",
      "ideas.barren+diary+hard+hindsight+hunger+kin+letter+out+rested+stirred",
      "ideas.barren+doubt+hard+hindsight+hunger+kin+letter+out+rested+stirred",
      "ideas.barren+eclipse+hard+hindsight+hunger+kin+letter+lone+out+rested+stirred",
@@ -1650,6 +1655,7 @@
      "ideas.barren+hard+hindsight+hunger+kin+letter+lone+out+rested+stirred",
      "ideas.barren+hard+hindsight+hunger+kin+letter+out+recheck+rested+revise+stirred",
      "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested",
+     "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+revise+sentry+stirred",
      "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+glance",
      "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+glance+revise",
      "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+recheck",
@@ -2307,6 +2313,77 @@
      }
     }
    ]
+  },
+  "gen5": {
+   "day": "2026-12-31",
+   "agent": "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred",
+   "copies": [
+    {
+     "learner": "ideas.barren+bored+hard+hindsight+hunger+kin+letter+out+rested+revise+sentry+stirred",
+     "replaces": false,
+     "moved": {
+      "1": -1,
+      "2": 1,
+      "3": 1,
+      "4": 8,
+      "5": 3,
+      "6": 0,
+      "7": -10
+     }
+    },
+    {
+     "learner": "ideas.barren+bored+hard+hindsight+hunger+kin+letter+out+rested+stirred",
+     "replaces": false,
+     "moved": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 5,
+      "5": 0,
+      "6": 0,
+      "7": -6
+     }
+    },
+    {
+     "learner": "ideas.barren+curio+hard+hindsight+hunger+kin+letter+out+rested+revise+sentry+stirred",
+     "replaces": false,
+     "moved": {
+      "1": -1,
+      "2": 1,
+      "3": 0,
+      "4": 7,
+      "5": 5,
+      "6": 0,
+      "7": -2
+     }
+    },
+    {
+     "learner": "ideas.barren+curio+hard+hindsight+hunger+kin+letter+out+rested+stirred",
+     "replaces": false,
+     "moved": {
+      "1": -1,
+      "2": 0,
+      "3": 1,
+      "4": 6,
+      "5": 1,
+      "6": 0,
+      "7": -4
+     }
+    },
+    {
+     "learner": "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+revise+sentry+stirred",
+     "replaces": false,
+     "moved": {
+      "1": 0,
+      "2": -1,
+      "3": -1,
+      "4": 0,
+      "5": 6,
+      "6": 0,
+      "7": -3
+     }
+    }
+   ]
   }
  },
  "focus": {
@@ -2322,7 +2399,7 @@
      "day": "2026-12-29",
      "share": 0.775
     },
-    "best_copy": 2
+    "best_copy": 8
    },
    {
     "goal": 5,
@@ -2330,7 +2407,7 @@
     "of": 40,
     "short": 4,
     "proven_worse": false,
-    "best_copy": 2
+    "best_copy": 6
    },
    {
     "goal": 1,
@@ -2350,7 +2427,7 @@
      "day": "2026-12-29",
      "share": 0.793
     },
-    "best_copy": 0
+    "best_copy": 1
    },
    {
     "goal": 7,
@@ -2369,8 +2446,8 @@
    3,
    6
   ],
-  "copies": 23,
-  "rounds": 4,
+  "copies": 28,
+  "rounds": 5,
   "replaced": 0
  }
 }
