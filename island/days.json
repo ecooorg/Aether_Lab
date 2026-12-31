@@ -939,9 +939,10 @@
      "53000529621",
      "53007161774",
      "53009511421",
-     "53026566967"
+     "53026566967",
+     "53026569857"
     ],
-    "lives": 45704,
+    "lives": 47144,
     "candidates": [
      "changed.qwengrow0.ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred",
      "changed.qwengrow1.ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred",
@@ -1647,6 +1648,8 @@
      "ideas.barren+bored+hard+hindsight+hunger+kin+letter+out+rested+revise+sentry+stirred",
      "ideas.barren+bored+hard+hindsight+hunger+kin+letter+out+rested+stirred",
      "ideas.barren+curio+hard+hindsight+hunger+kin+letter+out+rested+revise+sentry+stirred",
+     "ideas.barren+curio+hard+hindsight+hunger+kin+letter+out+rested+revise+stirred",
+     "ideas.barren+curio+hard+hindsight+hunger+kin+letter+out+rested+sentry+stirred",
      "ideas.barren+curio+hard+hindsight+hunger+kin+letter+out+rested+stirred",
      "ideas.barren+curio+hindsight+hunger+kin+letter+out+rested+revise+sentry+stirred",
      "ideas.barren+curio+hindsight+hunger+kin+letter+out+rested+revise+stirred",
@@ -1675,6 +1678,7 @@
      "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+revise+silence+young",
      "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+revise+young",
      "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+tuner",
+     "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+unstuck",
      "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+young",
      "ideas.barren+hard+hindsight+hunger+kin+letter+out+stirred",
      "ideas.barren+hard+hindsight+hunger+kin+letter+rested+stirred",
@@ -2473,6 +2477,30 @@
    "agent": "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred",
    "copies": [
     {
+     "learner": "ideas.barren+curio+hard+hindsight+hunger+kin+letter+out+rested+revise+stirred",
+     "replaces": false,
+     "moved": {
+      "1": 0,
+      "3": 0,
+      "4": 0,
+      "5": 1,
+      "6": 0,
+      "7": 3
+     }
+    },
+    {
+     "learner": "ideas.barren+curio+hard+hindsight+hunger+kin+letter+out+rested+sentry+stirred",
+     "replaces": false,
+     "moved": {
+      "1": 0,
+      "3": 2,
+      "4": -3,
+      "5": 1,
+      "6": 0,
+      "7": 1
+     }
+    },
+    {
      "learner": "ideas.barren+curio+hindsight+hunger+kin+letter+out+rested+revise+stirred",
      "replaces": false,
      "moved": {
@@ -2520,6 +2548,31 @@
       "5": 2,
       "6": 0,
       "7": -2
+     }
+    },
+    {
+     "learner": "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+unstuck",
+     "replaces": false,
+     "moved": {
+      "1": 0,
+      "3": -2,
+      "4": -1,
+      "5": 3,
+      "6": 0,
+      "7": 3
+     }
+    },
+    {
+     "learner": "ideas.barren+hard+hunger+kin+letter+out+rested+stirred",
+     "replaces": false,
+     "moved": {
+      "1": -20,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0
      }
     }
    ]
@@ -2585,7 +2638,7 @@
    3,
    6
   ],
-  "copies": 37,
+  "copies": 41,
   "rounds": 6,
   "replaced": 0
  }
