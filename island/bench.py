@@ -26,11 +26,13 @@ def operations(things, verbs=VERBS):
 
 def act(things: list, operation: tuple, apply) -> list:
     """The bench after `operation`, as `apply` (the true laws or a model of them) says."""
-    verb, *slots = operation
-    first, second = apply(verb, *(things[s] for s in slots))[:2]
     after = list(things)
-    for slot, thing in zip(slots, (first, second), strict=False):
-        after[slot] = thing
+    if len(operation) == 2:  # written out for one and two things: the exam search comes here millions of times
+        verb, one = operation
+        after[one] = apply(verb, things[one])[0]
+    else:
+        verb, one, two = operation
+        after[one], after[two] = apply(verb, things[one], things[two])[:2]
     return after
 
 

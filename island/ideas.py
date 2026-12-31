@@ -455,15 +455,17 @@ class Ideas(Third):
         barred = {c for c, label in self.map.items() if label[0] not in ("shelter", "soil", "cave")}
         barred |= {c for c, since in self.walls.items() if self.moves - since < 400}
         barred |= set(shut)
-        pocket, doors, seen = [at], [], {at}
+        barred.add(at)  # from here on: not to be walked to, or walked to already
+        pocket, doors = [at], []
+        known, steps, last = self.map.get, tuple(DIRS.values()), w.SIZE - 1
         for x, y in pocket:  # grows while it is walked
-            for dx, dy in DIRS.values():
+            for dx, dy in steps:
                 cell = (x + dx, y + dy)
-                label = self.map.get(cell)
+                label = known(cell)
                 if label and label[0] == "thing" and not self.noisy(cell):
                     doors.append(((x, y), cell))
-                elif cell not in seen and cell not in barred and 0 < cell[0] < w.SIZE - 1 and 0 < cell[1] < w.SIZE - 1:
-                    seen.add(cell)
+                elif cell not in barred and 0 < x + dx < last and 0 < y + dy < last:
+                    barred.add(cell)
                     pocket.append(cell)
         return pocket, doors
 

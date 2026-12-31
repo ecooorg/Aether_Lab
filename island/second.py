@@ -11,7 +11,7 @@ import math
 import random
 
 from .agents import Explorer
-from .bench import act, operations
+from .bench import operations
 from .model import Model, merge
 
 EPOCHS, RATE, DECAY = 15, 0.5, 0.02
@@ -65,9 +65,15 @@ def shares(weights: dict, keys: list, classes: int) -> list[float]:
         if key in weights:
             for c, weight in enumerate(weights[key]):
                 score[c] += weight
-    top = max(score)
-    raised = [math.exp(s - top) for s in score]
-    return [r / sum(raised) for r in raised]
+    return softened(score)
+
+
+def softened(score: list[float]) -> list[float]:
+    """The shares of these scores."""
+    top, exp = max(score), math.exp
+    raised = [exp(s - top) for s in score]
+    whole = sum(raised)
+    return [r / whole for r in raised]
 
 
 class Logistic(Model):
@@ -142,9 +148,16 @@ class Second(Explorer):
         while stack:
             bench, chance, first, done = stack.pop()
             for operation in operations(bench, self.acts):
-                verb, *slots = operation
-                outcome = self.apply(verb, *(bench[s] for s in slots))
-                after = tuple(act(list(bench), operation, lambda *_, o=outcome: o))
+                after = list(bench)
+                if len(operation) == 2:
+                    verb, one = operation
+                    outcome = self.apply(verb, bench[one])
+                    after[one] = outcome[0]
+                else:
+                    verb, one, two = operation
+                    outcome = self.apply(verb, bench[one], bench[two])
+                    after[one], after[two] = outcome[0], outcome[1]
+                after = tuple(after)
                 if after == bench:
                     continue
                 likely, start = chance * outcome[3], first or operation

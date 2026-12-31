@@ -12,7 +12,7 @@ import random
 from pathlib import Path
 
 from .model import Model
-from .second import DECAY, EPOCHS, RATE, Logistic, Second, carried_out, effects_of, quiet, shares
+from .second import DECAY, EPOCHS, RATE, Logistic, Second, carried_out, effects_of, quiet, softened
 
 CHILDHOOD = Path(__file__).with_name("childhood.json")
 
@@ -35,8 +35,13 @@ def keys_of(flat: tuple, scale: dict) -> list[tuple]:
 
 
 def weighed(weights: dict, keys: list, classes: int) -> list[float]:
-    return shares({key: [size * w for w in weights[key]] for key, size in keys if key in weights},
-                  [key for key, _ in keys], classes)
+    score = [0.0] * classes
+    for key, size in keys:
+        row = weights.get(key)
+        if row is not None:
+            for c, weight in enumerate(row):
+                score[c] += size * weight
+    return softened(score)
 
 
 def fit(samples: list, scale: dict) -> tuple[list, dict]:
@@ -48,11 +53,13 @@ def fit(samples: list, scale: dict) -> tuple[list, dict]:
         rate = RATE / (1 + 0.05 * epoch)
         rng.shuffle(rows)
         for keys, label in rows:
-            share = weighed(weights, keys, classes)
+            wrong = [(c == label) - share for c, share in enumerate(weighed(weights, keys, classes))]
             for key, size in keys:
-                weight = weights.setdefault(key, [0.0] * classes)
-                for c in range(classes):
-                    weight[c] += rate * (size * ((c == label) - share[c]) - DECAY * weight[c])
+                weight = weights.get(key)
+                if weight is None:
+                    weight = weights[key] = [0.0] * classes
+                for c, off in enumerate(wrong):
+                    weight[c] += rate * (size * off - DECAY * weight[c])
     return effects, weights
 
 
