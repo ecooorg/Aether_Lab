@@ -20,18 +20,17 @@ import urllib.parse
 import urllib.request
 
 API = "https://api.github.com"
-REPOSITORIES = (
-    "ecooorg/Aether_Reverse",
-    "ecooorg/Aether_Genesis",
-    "ecooorg/Aether_Lab",
-    "ecooorg/Aether-data",
-)
+# Owner, 2026-12-31: at most this much each, 3 GiB for all six together.
 LIMIT_KIB = {
-    "ecooorg/Aether_Reverse": 20 * 1024,
-    "ecooorg/Aether_Genesis": 20 * 1024,
-    "ecooorg/Aether_Lab": 20 * 1024,
-    "ecooorg/Aether-data": 500 * 1024,  # same limit as ops/store.py DATA_LIMIT_BYTES
+    "ecooorg/Aether": 100 * 1024,
+    "ecooorg/Aether_Lab": 500 * 1024,
+    "ecooorg/Aether_Train": 1024 * 1024,
+    "ecooorg/Aether_Genesis": 50 * 1024,
+    "ecooorg/Aether_Reverse": 50 * 1024,
+    "ecooorg/Aether-data": 1024 * 1024,  # same limit as ops/store.py DATA_LIMIT_BYTES
 }
+TOTAL_LIMIT_KIB = 3 * 1024 * 1024
+REPOSITORIES = tuple(LIMIT_KIB)
 # The cross-repository hygiene audit includes private Aether-data. Prefer its
 # dedicated read token when present; a same-repo GITHUB_TOKEN cannot inspect it.
 TOKEN = (
@@ -139,6 +138,8 @@ def audit(repo: str, prune: bool) -> dict:
 def main() -> int:
     prune = os.environ.get("PRUNE_MERGED_DEPENDABOT_BRANCHES") == "true"
     report = {"mode": "prune" if prune else "audit", "repositories": [audit(repo, prune) for repo in REPOSITORIES]}
+    total = sum(item.get("github_size_kib", 0) for item in report["repositories"])
+    report["total"] = {"github_size_kib": total, "limit_kib": TOTAL_LIMIT_KIB, "within_limit": total <= TOTAL_LIMIT_KIB}
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 1 if any("error" in item for item in report["repositories"]) else 0
 

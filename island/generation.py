@@ -12,6 +12,7 @@ import json
 import random
 from math import comb
 
+from . import series
 from .ideas import PARTS
 from .judge import marks
 
@@ -100,8 +101,7 @@ def main() -> None:
         return
     lives = []
     for path in args.files:
-        with open(path, encoding="utf-8") as source:
-            lives += json.load(source)
+        lives += series.read(path)
     base = table(lives, args.base)
     print("base", {mark: f"{sum(v.values())}/{len(v)}" for mark, v in base.items()})
     for learner in sorted({r["learner"] for r in lives if "learner" in r} - {args.base}):

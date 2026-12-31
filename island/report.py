@@ -7,10 +7,8 @@ and names the marks `judge` passes where all the arms were lived. A bar no life 
 """
 
 import argparse
-import json
-from pathlib import Path
 
-from . import breeder, judge, rating
+from . import breeder, judge, rating, series
 
 
 def counts(lives: list[dict]) -> dict:
@@ -53,7 +51,7 @@ def written(table: dict) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("lives", nargs="+")
-    lives = [r for path in parser.parse_args().lives for r in json.loads(Path(path).read_text(encoding="utf-8"))]
+    lives = [r for path in parser.parse_args().lives for r in series.read(path)]
     print(written(counts(lives)))
 
 

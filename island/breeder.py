@@ -13,10 +13,9 @@ not to be ranked together. The bars on islands the breeder has not seen are aske
 """
 
 import argparse
-import json
 import random
-from pathlib import Path
 
+from . import series
 from .ideas import PARTS
 from .judge import EXACT
 
@@ -123,7 +122,7 @@ def main() -> None:
     unknown = [m for m in args.start if not m.startswith(PREFIX) or not genes(m) <= set(PARTS)]
     if unknown:  # `--start` takes every word after it, so a file of lives put there would pass for a mixture
         parser.error(f"not mixtures: {unknown}")
-    lives = [r for path in args.lives for r in json.loads(Path(path).read_text(encoding="utf-8"))]
+    lives = [r for path in args.lives for r in series.read(path)]
     for mixture, (weakest, exam), count in ranked(lives)[:PARENTS]:
         print(f"# {weakest:.2f} {exam:.3f} {count:3d}  {mixture}")
     chosen = proposal(lives, args.generation, args.start)

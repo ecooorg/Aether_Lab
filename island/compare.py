@@ -5,10 +5,10 @@ and, where the lives needed are there, on how many islands each bar of the judge
 """
 
 import argparse
-import json
 import random
 import statistics
 
+from . import series
 from .judge import _last, marks
 
 DRAWS = 4000
@@ -57,8 +57,7 @@ def main() -> None:
     args = parser.parse_args()
     lives = []
     for path in args.files:
-        with open(path, encoding="utf-8") as source:
-            lives += json.load(source)
+        lives += series.read(path)
     print(len(lives), "lives, failed:", sum("failed" in r for r in lives))
     for row in table(lives, args.against):
         low, high = row["interval"] or (0.0, 0.0)

@@ -8,8 +8,8 @@ For each goal, the islands that hold it out of those that measure it, counted as
 
 import argparse
 import json
-from pathlib import Path
 
+from . import series
 from .generation import table
 
 
@@ -31,7 +31,7 @@ def main() -> None:
     parser.add_argument("--learner", required=True)
     parser.add_argument("lives", nargs="+")
     args = parser.parse_args()
-    lives = [life for path in args.lives for life in json.loads(Path(path).read_text(encoding="utf-8"))]
+    lives = [life for path in args.lives for life in series.read(path)]
     print(json.dumps(entry(lives, args.learner)))
 
 

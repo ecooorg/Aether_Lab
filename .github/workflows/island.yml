@@ -107,7 +107,7 @@ jobs:
             rm -rf store
             python ops/store.py get island store
             mkdir -p "store/$LABEL-$GITHUB_RUN_ID"
-            cp lives.json "store/$LABEL-$GITHUB_RUN_ID/"
+            gzip -9 -n -c lives.json > "store/$LABEL-$GITHUB_RUN_ID/lives.json.gz"
             code=0; python ops/store.py put island store "island: lives of $LABEL" || code=$?
             if [ "$code" = 0 ]; then exit 0; fi
             if [ "$code" != 3 ]; then exit "$code"; fi

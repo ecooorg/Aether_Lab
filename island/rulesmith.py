@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import rules
+from . import rules, series
 
 ARMS = "learner.none,learner.rule"
 
@@ -152,7 +152,7 @@ def main() -> None:
     else:
         lives = []
         for path in args.lives:
-            lives += json.loads(Path(path).read_text(encoding="utf-8"))
+            lives += series.read(path)
         points, history = score(lives), []
         for name in args.kept:
             kept = json.loads((rules.SETS / f"{name}.json").read_text(encoding="utf-8"))["rules"]

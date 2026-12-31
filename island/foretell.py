@@ -12,6 +12,7 @@ import argparse
 import json
 import math
 
+from . import series
 from . import world as w
 from .hindsight import NUMBERS, SIGNALS, errors, signals, surest, trust
 from .ideas import Ideas, flat_of, things_of
@@ -107,8 +108,7 @@ def main() -> None:
     parser.add_argument("lives", help="lives.json of a series run with --cases")
     parser.add_argument("--seeds", default="101-124", help="the islands to learn from: those of the childhood")
     args = parser.parse_args()
-    with open(args.lives, encoding="utf-8") as source:
-        lives = json.load(source)
+    lives = series.read(args.lives)
     chosen, samples = set(numbers(args.seeds)), []
     for life in lives:
         if life["seed"] in chosen and "failed" not in life:

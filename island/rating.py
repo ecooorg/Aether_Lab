@@ -1,6 +1,6 @@
 """The rating of every agent that ever lived on the island, over all the lives kept.
 
-`python -m island.rating store/*/lives.json > AGENT_RATING.md`
+`python -m island.rating store/*/lives.json* > AGENT_RATING.md`
 
 Islands differ in how hard they are, so the exam of day 7 is not compared as it stands: each island's own hardness is
 taken out first (every exam is read as agent plus island, fitted over all lives of one kind of island). The bars are
@@ -11,11 +11,10 @@ so an old row tells of the agent as it was then. This rating chooses whom to ask
 """
 
 import argparse
-import json
 from collections import defaultdict
 from pathlib import Path
 
-from . import breeder
+from . import breeder, series
 from .judge import EXACT
 
 BARS = ("ranking", "noise", "no fall", "anew", "initiative")
@@ -47,7 +46,7 @@ def read(paths: list) -> dict:
     """(kind of island, agent, arm, change, seed) -> life: the usual week only, the last copy of a life lived twice."""
     out: dict = {}
     for path in sorted(paths, key=lambda p: Path(p).parent.name.rsplit("-", 1)[-1]):
-        for r in json.loads(Path(path).read_text(encoding="utf-8")):
+        for r in series.read(path):
             if "failed" in r or "learner" not in r or len(r.get("exams", {})) != 7:
                 continue
             kind = r.get("island", "near")

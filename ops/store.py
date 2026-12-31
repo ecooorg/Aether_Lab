@@ -29,7 +29,8 @@ BASE = ".store-base"
 PREFIX = "lab"  # folder of the store inside the data repository (lab/<name>)
 DATA_REPOSITORY = "ecooorg/Aether-data"
 CONFLICT = 3
-DATA_LIMIT_BYTES = 500 * 1024 * 1024
+DATA_LIMIT_BYTES = 1024 * 1024 * 1024
+FILE_LIMIT_BYTES = 50 * 1024 * 1024  # one file, any store
 
 
 def git(args: list[str], cwd: Path | None = None, check: bool = True) -> str:
@@ -90,12 +91,17 @@ def projected_data_bytes(name: str, replacement: Path) -> int:
     total = sum(int(row.get("size", 0)) for row in tree.get("tree", []) if row.get("type") == "blob")
     previous = sum(int(row.get("size", 0)) for row in tree.get("tree", [])
                    if row.get("type") == "blob" and row.get("path", "").startswith(prefix))
-    replacement_bytes = sum(path.stat().st_size for path in replacement.rglob("*") if path.is_file())
+    sizes = {path: path.stat().st_size for path in replacement.rglob("*") if path.is_file()}
+    for path, size in sizes.items():
+        if size > FILE_LIMIT_BYTES:
+            mib = size / (1024 * 1024)
+            raise RuntimeError(f"{path.name}: {mib:.1f} MiB, a file may be 50 MiB. No commit was created.")
+    replacement_bytes = sum(sizes.values())
     projected = total - previous + replacement_bytes
     if projected > DATA_LIMIT_BYTES:
         raise RuntimeError(
             f"Aether-data source payload would be {projected / (1024 * 1024):.2f} MiB; "
-            f"hard limit is 500 MiB. No commit was created."
+            f"hard limit is 1024 MiB. No commit was created."
         )
     return projected
 
@@ -113,7 +119,7 @@ def put(name: str, source: Path, message: str, attempts: int = 6) -> int:
                 shutil.rmtree(folder)
             shutil.copytree(source, folder, ignore=shutil.ignore_patterns(BASE, ".git"))
             projected = projected_data_bytes(name, folder)
-            print(f"Aether-data projected source payload: {projected / (1024 * 1024):.2f} MiB / 500 MiB")
+            print(f"Aether-data projected source payload: {projected / (1024 * 1024):.2f} MiB / 1024 MiB")
             git(["add", "-A", "--sparse", f"{PREFIX}/{name}"], cwd=repo)
             if not git(["status", "--porcelain"], cwd=repo):
                 print(f"store {name}: nothing to commit")

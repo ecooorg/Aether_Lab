@@ -13,6 +13,7 @@ The bars of the far island are not changed and are not judged here.
 import json
 import sys
 
+from . import series
 from .far_judge import ISLANDS, mean
 
 SEEDS = range(6001, 6001 + ISLANDS)
@@ -48,8 +49,7 @@ def marks(lives: list) -> dict:
 def main() -> None:
     lives = []
     for path in sys.argv[1:]:
-        with open(path, encoding="utf-8") as file:
-            lives += json.load(file)
+        lives += series.read(path)
     print(json.dumps(marks(lives), indent=1))
 
 

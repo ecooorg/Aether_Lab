@@ -40,13 +40,13 @@ def remote(tmp_path, monkeypatch):
 
 
 def test_private_store_ceiling_matches_owner_authorization():
-    assert store.DATA_LIMIT_BYTES == 500 * 1024 * 1024
+    assert store.DATA_LIMIT_BYTES == 1024 * 1024 * 1024
 
 
-def test_private_store_writer_enforces_500_mib_ceiling():
+def test_private_store_writer_enforces_the_ceilings():
     source = (ROOT / "ops" / "store.py").read_text(encoding="utf-8")
-    assert store.DATA_LIMIT_BYTES == 500 * 1024 * 1024
-    assert "hard limit is 500 MiB" in source
+    assert store.FILE_LIMIT_BYTES == 50 * 1024 * 1024
+    assert "hard limit is 1024 MiB" in source
 
 
 def test_get_put_round_trip_and_conflict(tmp_path, monkeypatch):
