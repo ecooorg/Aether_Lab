@@ -17,7 +17,7 @@ HERE = Path(__file__).parent
 MODULES = {"math", "random", "collections", "itertools", "functools", "heapq"}  # nothing that opens or reaches out
 CALLS = {"eval", "exec", "compile", "open", "input", "getattr", "setattr", "delattr", "globals", "locals", "vars",
          "dir", "breakpoint", "__import__", "memoryview", "type", "object", "help", "exit", "quit", "print"}
-NAMES = {"laws", "island", "islands", "builtins", "modules", "judge_marks", "f_back", "f_globals", "gi_frame"}
+NAMES = {"laws", "island", "islands", "seed", "builtins", "modules", "judge_marks", "f_back", "f_globals", "gi_frame"}
 CODE = ("agents.py", "model.py", "second.py", "third.py", "ideas.py")  # what the model reads of the agent
 GOALS = {
     "understanding": (

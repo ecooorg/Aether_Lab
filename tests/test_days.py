@@ -1,8 +1,11 @@
 import datetime
+import json
 import re
 from pathlib import Path
 
-from island import days
+import pytest
+
+from island import control, days, proposer
 from island.trial import numbers
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,3 +34,16 @@ def test_the_plan_is_taken_by_the_island_workflow():
 def test_the_day_is_the_owners():
     late = datetime.datetime(2026, 12, 31, 23, 30, tzinfo=datetime.UTC)
     assert days.today(late) == "2027-01-01"
+
+
+def test_nothing_is_chosen_from_the_control_islands():
+    assert control.closed([life(seed=1)]) == [life(seed=1)]
+    with pytest.raises(ValueError):
+        control.closed([life(seed=1), life(seed=62040)])
+    screens = json.loads((ROOT / "island" / "generations.json").read_text(encoding="utf-8"))["screens"]
+    assert not any(set(numbers(s["islands"])) & set(numbers(control.SEEDS)) for s in screens)
+
+
+def test_a_proposed_change_cannot_ask_which_island_it_is_on():
+    source = "class Change:\n    def look(self):\n        return self.seed\n"
+    assert "reaches for .seed" in proposer.check(source)

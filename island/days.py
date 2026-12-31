@@ -20,12 +20,12 @@ from statistics import median
 from zoneinfo import ZoneInfo
 
 from . import series
+from .control import SEEDS
 from .progress import entry
 
 ROOT = Path(__file__).resolve().parent
 PATH = ROOT / "days.json"
 PASSPORT = ROOT.parent / "agent" / "passport.json"
-SEEDS = "62001-62040"
 ARMS = ("forgetful.none,learner.none,random.none,learner.rule,unkept.harm,learner.harm,learner.body,rote.none,"
         "aimless.none")
 

@@ -13,6 +13,7 @@ import random
 from math import comb
 
 from . import series
+from .control import closed
 from .ideas import PARTS
 from .judge import marks
 
@@ -102,7 +103,7 @@ def main() -> None:
     lives = []
     for path in args.files:
         lives += series.read(path)
-    base = table(lives, args.base)
+    base = table(closed(lives), args.base)
     print("base", {mark: f"{sum(v.values())}/{len(v)}" for mark, v in base.items()})
     for learner in sorted({r["learner"] for r in lives if "learner" in r} - {args.base}):
         new = table(lives, learner)

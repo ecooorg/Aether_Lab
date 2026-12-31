@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from . import rules, series
+from .control import closed
 
 ARMS = "learner.none,learner.rule"
 
@@ -154,7 +155,7 @@ def main() -> None:
         lives = []
         for path in args.lives:
             lives += series.read(path)
-        points, history = score(lives), []
+        points, history = score(closed(lives)), []
         for name in args.kept:
             kept = json.loads((rules.SETS / f"{name}.json").read_text(encoding="utf-8"))["rules"]
             history += [(kept[n], gain) for n, gain in gains(name, args.base, points).items()]
