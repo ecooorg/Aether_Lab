@@ -106,6 +106,9 @@ control, on islands it never saw.
 `report.py` counts, agent by agent, the islands each bar was held on in any set of lives, and names the marks `judge` passes. `rating.py` sets
 every agent ever lived beside every other (Aether [rating](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_RATING.md)).
 
+`seeds.py` lists which island numbers have been lived on: `python -m island.seeds store/*/lives.json*`. A judged series takes numbers that are
+in no list and in no document (the map: Aether [MAP](https://github.com/ecooorg/Aether/blob/main/docs/MAP.md)).
+
 ## The learners
 
 Frozen in a commit, then judged once with unchanged bars. What came out is in one place: Aether
