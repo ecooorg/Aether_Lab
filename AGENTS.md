@@ -155,15 +155,18 @@ The Owner communicates requirements and decisions only through AI chat. AI agent
 - Shared rules and the synchronization contract are published from `ecooorg/Aether`; the copies here are mirrors. Change them there.
 - Implementation truth is current code, configuration, workflows, tests and exact-SHA CI evidence. Architecture and benchmark documents define contracts, not current implementation status.
 
-### Current program (Owner decisions, 2026-12-29)
+### Current program (Owner decisions, 2026-12-29 and 2026-12-31)
 
-**The main work is the seven goals** in [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), checked on the [islands](https://github.com/ecooorg/Aether/blob/main/docs/NEW_WORLD.md) of Aether_Lab. The stages are in the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md), their state only in [`AETHER_PROGRESS.json`](https://github.com/ecooorg/Aether/blob/main/AETHER_PROGRESS.json); how the agent is built in [Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md); every idea with its number in [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). Read goals and plan before planning any work.
+**The main work is one agent that improves itself toward the seven goals** ([Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 0), checked on the [islands](https://github.com/ecooorg/Aether/blob/main/docs/NEW_WORLD.md) of Aether_Lab. The stages are in the [development plan](https://github.com/ecooorg/Aether/blob/main/docs/DEVELOPMENT_PLAN.md), their state only in [`AETHER_PROGRESS.json`](https://github.com/ecooorg/Aether/blob/main/AETHER_PROGRESS.json); how the agent is built in [Agent architecture](https://github.com/ecooorg/Aether/blob/main/docs/AGENT_ARCHITECTURE.md); every idea with its number in [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). Read goals and plan before planning any work.
 
-This repository holds the islands, their judge and the workshop in which the agent grows (`island/`). The program of number sequences (champion in two halves, tournament, relays) was closed on 2026-12-29: its code is kept and checked, nothing in it is developed or restarted; its documents are in `ecooorg/Aether-data` under `archive/documentation-cleanup/2026-12-29/Aether/`. The stage with twin copies is closed and kept in `ecooorg/Aether-data` under `archive/twin-stage-2026-12-26/`. Do not restart any retired program or process.
+This repository holds the home of the agent (`agent/`), the islands, their judge and the workshop in which the agent grows (`island/`). The program of number sequences (champion in two halves, tournament, relays) was closed on 2026-12-29: its code is kept and checked, nothing in it is developed or restarted; its documents are in `ecooorg/Aether-data` under `archive/documentation-cleanup/2026-12-29/Aether/`. The stage with twin copies is closed and kept in `ecooorg/Aether-data` under `archive/twin-stage-2026-12-26/`. Do not restart any retired program or process.
 
-## What is being researched (Owner decisions, 2026-12-24 and 2026-12-28)
+## What the project is after
 
-The subject is motivation, initiative and pseudo-consciousness arising inside the agent: an agent that notices, asks and proposes by itself. Growth means the seven goals, each with its own mark. The project does not create or train a self-improving language model, and the agent does not compete with outside models. Only functional signs are claimed (choices of its own, persistence, a measurable difference from chance), never subjective consciousness. Work done by an outside model or an assistant is labelled as such and is not credited to the agent. The originals of Genesis and Reverse were two independent agents; they are frozen and no longer compete.
+Stated in one place: [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 0; no other document restates it. Rules that follow: no language model is trained or put
+inside the agent; only functional signs are claimed (choices of its own, persistence, a measurable difference from chance), never subjective
+experience; work done by an outside model or an assistant is labelled as such and is not credited to the agent. The originals of Genesis and
+Reverse are frozen and do not compete.
 
 ### First steps
 
@@ -178,7 +181,7 @@ Aether Lab is where the agent of the seven goals grows and is judged, on islands
 
 ### Non-negotiable rules
 
-1. No copy of either agent's code lives here; a task, metric or default that favours one agent is a bug.
+1. No copy of the code of Genesis or Reverse lives here; a task, metric or default that favours one agent is a bug.
 2. Code of a champion or challenger runs only in the jobs `run` of `world-session.yml` and `live` of `world-compare.yml`: no secret, no network (`unshare --net`), an empty environment, shown first by a probe. Jobs that read hidden terms or secrets load no agent code.
 3. Refused, failed and malformed results are never passes.
 4. Never weaken, skip or delete tests or checks. Never print or commit secrets.
@@ -202,6 +205,7 @@ Aether Lab is where the agent of the seven goals grows and is judged, on islands
 
 ### Map
 
+- `agent/` — the home of the agent that evolution by generations replaces: passport, history, memory. The judge and the worlds are not in it.
 - `island/` — the islands, the judge, the learners and the workshop of ideas; contract in `island/README.md`. `.github/workflows/island.yml` lets lives run on up to 14 machines, so that the checks of all repositories keep some (`python -m island.trial`) and keeps them in `lab/island/` of `ecooorg/Aether-data`.
 
 - `world/` — closed line: the world of the united agent: language, pack builder and manifest, formats, checker, sessions, comparisons. The pack itself is private data in `ecooorg/Aether-data` at `lab/world-pack/`; only jobs without agent code may read it.
@@ -221,4 +225,4 @@ Connectors the AI assistant should have enabled for this project:
 
 ## Goal and approach
 
-In [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), sections 2 and 4.
+In [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md): section 0 is the goal, sections 3 and 4 how it is checked.
