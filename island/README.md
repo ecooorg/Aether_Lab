@@ -221,7 +221,7 @@ and goes there again. Chosen on islands 633 to 648 and confirmed on 649 to 664; 
 (`proposed/`, one file each). `changed.<name>.ideas.a+b` names the agent with that change in front of its parts. The
 text is untrusted: `proposer.check` refuses imports outside a short list, file and network access, introspection and
 any reach for the laws; each file is also read before it is kept, and it runs only in the jobs without secrets. The
-check is a filter, not a sandbox. A candidate made this way counts as a program proposal.
+check is a filter, not a sandbox. A candidate made this way counts as outside work, not as the program's (Owner, 31.12).
 
 ## The agent's own proposer
 
