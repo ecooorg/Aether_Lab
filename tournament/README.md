@@ -1,7 +1,7 @@
 # Tournament of concepts
 
 **Closed on 29.12.2026** ([goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 1). The code is kept and checked; no prototype, relay, round
-or final is started. The check of the exam (`examcheck.py`) belongs to the main work. The text below keeps the tense of the time when it ran.
+or final is started. The private data pack that rounds read was removed on 31.12.2026 (Owner). The check of the exam (`examcheck.py`) belongs to the main work. The text below keeps the tense of the time when it ran.
 
 One bench for prototypes built on different ideas about how knowledge accumulates. It is separate from the champion:
 nothing here changes `world/`, a pack or the memory of either half. Agreed by the Owner on 2026-12-28: nine participants, a

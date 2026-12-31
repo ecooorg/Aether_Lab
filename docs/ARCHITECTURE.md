@@ -11,7 +11,7 @@ private `Aether-data` (`archive/documentation-cleanup/2026-12-29/Aether/docs/`).
 | Part | What it does | Started by |
 |---|---|---|
 | [`agent/`](../agent/README.md) | The home of the agent: generation, core, history. No judge, no world | `python -m island.trial --learners aether` |
-| [`island/`](../island/README.md) | **The main work.** Islands with unknown laws, their judge, the learners and the workshop of ideas | `island.yml`, up to 14 machines |
+| [`island/`](../island/README.md) | **The main work.** Islands with unknown laws, their judge, the learners and the workshop of ideas | `island.yml`, up to 20 machines |
 | `world/` | Closed line, kept working: language 2, packs, checker, sessions and comparisons of the champion | `world-session.yml`, `world-compare.yml` |
 | [`tournament/`](../tournament/README.md) | Closed line, kept working: bench, language 3 and the prototypes | `tournament.yml`, `relay.yml`; its tests in `tournament-tests.yml` |
 | `ops/store.py` | The only way to the private stores in `Aether-data`; refuses to overwrite a store that changed and stops at 1024 MiB (50 MiB a file) | the jobs above |

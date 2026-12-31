@@ -47,9 +47,9 @@ the day's memory is kept: a fall of more than 5 in a hundred against the kept co
 ## Marks and bars
 
 Five worlds, seeds 1001 to 1005, never used while building (seeds 1 to 6 were). A mark holds only in all five (changed body: four).
-This is the rule of the verdicts given up to 31.12.2026 and of `judge.py`. From then on a goal is counted on 90% of 32 islands
-([Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 0; `holds` of `generation.py`). Since then (Owner, 31.12)
-an island where the forgetful copy solves more than half does not measure memory, and exams are on 40 islands.
+This is the rule of the verdicts given up to 31.12.2026 and of `judge.py`. From then on a goal is counted as
+[Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 0, says: on 90% of the islands that measure it (`holds` of
+`generation.py`). An island where the forgetful copy solves more than half does not measure memory (Owner, 31.12).
 
 | Goal | Passes when |
 | --- | --- |
@@ -132,6 +132,16 @@ take the childhood away.
 Ideas are switches on the third learner (`--learner ideas.hunger+eclipse`) and live alone and in groups on development islands. Nothing there is judged.
 What the switches do is told at the head of `ideas.py`; a series is read with `python -m island.compare lives.json`; the numbers they carry from childhood come from `breeding.py`; what came out is in Aether
 [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). `island.yml` lets many lives run on up to 20 machines.
+
+## Generations and the Owner's page
+
+| File | What it does |
+| --- | --- |
+| `generation.py` | Counts each mark island by island and applies the replacement rule (Aether plan, section 6); `compare` sets candidates beside the base. `generations.json` holds every screen and its result |
+| `seeds.py` | Which island numbers have been lived on |
+| `control.py` | The control islands 62001 to 62040: only shown; whatever chooses or learns refuses their lives |
+| `days.py`, `day.yml` | Every night the agent lives on the control islands, and every finished series is counted; writes `days.json`, with `focus`: what to work on now |
+| `progress.py` | The entry of one agent for the page (`goals.json` of Aether) |
 
 ## The intuition network (`intuition.py`, `intuition_model.py`, `intuition_worlds.py`, `intuition_net.py`)
 
