@@ -15,3 +15,12 @@ def test_a_bar_is_counted_only_where_its_lives_were_lived():
     assert row["islands"] == 2 and row["held"]["noise"] == (2, 2) and row["held"]["anew"] == (1, 1)
     assert "memory" not in row["held"] and "initiative" not in row["held"]
     assert "finder.hard+out" in report.written(table)
+
+
+def test_memory_is_not_measured_where_the_exam_has_no_first_day_share():
+    lives = [life("learner", 1), life("forgetful", 1)]
+    for one in lives:
+        for exam in one["exams"].values():
+            del exam["day1_laws"]
+    row = report.counts(lives)["finder.hard+out"]
+    assert "memory" not in row["held"] and "2 memory" not in row["passed"]

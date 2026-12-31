@@ -43,7 +43,9 @@ def marks(lives: list[dict]) -> dict:
         return ok, (r["noticed_at"], r["changed_at"], quiet["noticed_at"])
 
     def memory(get):
-        a, b = _last(get("learner"))["day1_laws"], _last(get("forgetful"))["day1_laws"]
+        a, b = _last(get("learner")).get("day1_laws"), _last(get("forgetful")).get("day1_laws")
+        if a is None and b is None:  # the far island's exam has no such share
+            return None, (a, b)
         return a is not None and b is not None and a > 0 and a >= 2 * b, (a, b)
 
     def curiosity(get):
