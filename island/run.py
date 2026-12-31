@@ -6,6 +6,7 @@ import multiprocessing
 import random
 import time
 
+from . import proposed
 from . import world as w
 from .agents import Explorer, Random, Told
 from .bench import plan, ranking_score, tasks
@@ -28,10 +29,15 @@ _made: dict = {}
 
 def raised_by(learner: str):
     """The class named by `first`, `second`, `third`, or `ideas.` with switches of `ideas.py` joined by `+`;
-    `planted.<defect>.` before a name plants a defect in it (`planted.py`)."""
+    `planted.<defect>.` before a name plants a defect in it (`planted.py`), `changed.<name>.` a proposed change."""
     if learner.startswith("planted."):
         _, defect, base = learner.split(".", 2)
         return planted(defect, raised_by(base))
+    if learner.startswith("changed."):  # changed.<name>.ideas.a+b: a proposed change before the parts of `Ideas`
+        _, name, base = learner.split(".", 2)
+        parts = [part for part in base.removeprefix("ideas.").split("+") if part]
+        made = type(name, (proposed.load(name), Ideas), {})
+        return lambda seed, made=made, parts=parts, **kinds: made(seed, parts, **kinds)
     for family, raised in (("ideas.", Ideas), ("finder.", Finder)):
         if learner.startswith(family):
             parts = [part for part in learner.removeprefix(family).split("+") if part]

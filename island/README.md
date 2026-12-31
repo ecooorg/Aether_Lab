@@ -214,3 +214,11 @@ python -m island.trial --island late --learners voyager --lives random.none,told
 
 **Keeper** (`keeper.py`): `voyager` with the switch `diary` of `finder.py`: it writes down what a place took away and when, pairs what comes back with it,
 and goes there again. Chosen on islands 633 to 648 and confirmed on 649 to 664; frozen before any life on 6001 to 6016.
+
+## Changes written by a language model
+
+`proposer.py` shows a model the agent's own code and one thing it does badly, and takes back one `class Change`
+(`proposed/`, one file each). `changed.<name>.ideas.a+b` names the agent with that change in front of its parts. The
+text is untrusted: `proposer.check` refuses imports outside a short list, file and network access, introspection and
+any reach for the laws; each file is also read before it is kept, and it runs only in the jobs without secrets. The
+check is a filter, not a sandbox. A candidate made this way counts as a program proposal.
