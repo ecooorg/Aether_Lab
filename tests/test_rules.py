@@ -51,3 +51,12 @@ def test_the_network_learns_which_changes_gain():
     made = rulesmith.following(list(zip(sets, gain, strict=True)), 12, 1)
     assert made[0] == rules.DEFAULT and len(made) == 13 and all(rules.check(s) == [] for s in made)
     assert sum("lone" in json.dumps(s) for s in made[1:]) >= 8
+
+
+def test_the_agent_can_be_told_to_forget_what_is_contradicted(tmp_path, monkeypatch):
+    (tmp_path / "t.json").write_text(json.dumps({"rules": [{"drop": ["c", 1], "again": ["f", "fresh"]}]}))
+    monkeypatch.setattr(rules, "SETS", tmp_path)
+    dropped = []
+    monkeypatch.setattr(rules.Ruled, "refuted", lambda self, verb, old, new: dropped.append(verb))
+    short(f"ruled.t-0.{BASE}")
+    assert dropped

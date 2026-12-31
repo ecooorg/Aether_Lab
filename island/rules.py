@@ -1,10 +1,13 @@
 """A small language of the agent's own behaviour (Owner, 31.12.2026: a narrow proposer inside the agent).
 
-Three places where the agent chose by a hand-written rule are now told by an expression that can be changed:
+Four places where the agent chose by a hand-written rule are now told by an expression that can be changed:
 
 worth   what an untried act is worth to its curiosity (`own`: as written by hand)
 again   what asking a tried act once more is worth (as written: nothing)
 weight  how many extra times a remembered act counts when laws are drawn from the memory (as written: none)
+drop    whether the older records that a new observation contradicts are forgotten (above 0.5: yes; as written: no)
+
+Beside what belongs to one place, a rule may see the agent itself: `NOW`.
 
 An expression is ["f", feature], ["c", number] or [operation, expression, expression]. Nothing of it is run as code.
 With `DEFAULT` the agent behaves exactly as without this file. `rulesmith.py` proposes new expressions and learns from
@@ -17,19 +20,22 @@ import random
 from pathlib import Path
 
 from .ideas import OLD, Asking, Ideas, flat_of, mark, steady_fit
-from .second import quiet
+from .model import describe
+from .second import merge, quiet
 from .third import fit
 
+NOW = ("strength", "day", "missed", "fresh")  # strength, day, late errors, new contradiction
 SLOTS = {
-    "worth": ("own", "uncovered", "unsure", "changes", "disagree", "lone", "support", "suspected", "fed"),
-    "again": ("age", "stirred", "shaken", "sure", "support", "suspected"),
-    "weight": ("recency", "loud", "young", "shaken", "silent"),
+    "worth": ("own", "uncovered", "unsure", "changes", "disagree", "lone", "support", "suspected", "fed", *NOW),
+    "again": ("age", "stirred", "shaken", "sure", "support", "suspected", *NOW),
+    "weight": ("recency", "loud", "young", "shaken", "silent", *NOW),
+    "drop": ("silent", "shaken", *NOW),
 }
-DEFAULT = {"worth": ["f", "own"], "again": ["c", 0.0], "weight": ["c", 0.0]}
+DEFAULT = {"worth": ["f", "own"], "again": ["c", 0.0], "weight": ["c", 0.0], "drop": ["c", 0.0]}
 OPS = {"add": lambda a, b: a + b, "sub": lambda a, b: a - b, "mul": lambda a, b: a * b, "min": min, "max": max,
        "gt": lambda a, b: 1.0 if a > b else 0.0}
 NUMBERS = (-1.0, 0.0, 0.25, 0.5, 1.0, 2.0, 4.0)
-LIMITS = {"worth": 100.0, "again": 10.0, "weight": 4.0}
+LIMITS = {"worth": 100.0, "again": 10.0, "weight": 4.0, "drop": 1.0}
 SIZE = 15  # nodes of one expression at most
 SETS = Path(__file__).with_name("rulesets")
 
@@ -153,6 +159,29 @@ class Ruled(Ideas):
         self.rules = DEFAULT | rules
         super().__init__(seed, parts, **kinds)
 
+    def _begin(self):
+        self.felt, self.contradicted_at = 1.0, None
+        super()._begin()
+
+    def act(self, senses):
+        self.felt = min(1.0, max(0.0, senses["strength"] / 100))
+        return super().act(senses)
+
+    def _now(self, verb) -> dict:
+        return {
+            "strength": self.felt, "day": min(1.0, max(0, self.day or 0) / 7), "missed": self.missed.get(verb, 0.0),
+            "fresh": self.contradicted_at is not None and self.now - self.contradicted_at <= OLD}
+
+    def note(self, verb, old, new):
+        had = self.model.seen.get(verb, {}).get(flat_of(old))
+        if had is not None and merge(had, describe(old, new)) is None:
+            self.contradicted_at = self.now
+        if self.rules["drop"] != DEFAULT["drop"] and "revise" not in self.parts:
+            seen = self._now(verb) | {"silent": quiet(describe(old, new)), "shaken": self.shaken}
+            if self._told("drop", seen) > 0.5:
+                self.refuted(verb, old, new)
+        super().note(verb, old, new)
+
     def fresh(self):
         made = super().fresh()
         if type(made) is not Asking or self.rules["weight"] == DEFAULT["weight"]:
@@ -168,7 +197,7 @@ class Ruled(Ideas):
     def _weight(self, verb, flat, told, recency) -> int:
         return round(self._told("weight", {
             "recency": recency, "loud": (verb, flat) in self.model.loud, "young": (verb, flat) in self.model.young,
-            "shaken": self.shaken, "silent": quiet(told)}))
+            "shaken": self.shaken, "silent": quiet(told), **self._now(verb)}))
 
     def worth(self, verb, inputs) -> float:
         own = super().worth(verb, inputs)
@@ -180,7 +209,7 @@ class Ruled(Ideas):
             "changes": told[: len(inputs)] != inputs,
             "disagree": told[:2] != self.other.predict(verb, *inputs)[:2], "lone": self.support.get(asked, 0) == 1,
             "support": min(5, self.support.get(asked, 0)) / 5, "suspected": self.suspected(verb, flat_of(inputs)),
-            "fed": min(4.0, (self.now - self.fed) / 200) / 4})
+            "fed": min(4.0, (self.now - self.fed) / 200) / 4, **self._now(verb)})
 
     def novelty(self, operation, bag):
         out = super().novelty(operation, bag)
@@ -196,4 +225,4 @@ class Ruled(Ideas):
             "age": 0.0 if when is None else 1.0 if when < 0 else min(3.0, (self.now - when) / OLD),
             "stirred": when is not None and when < self.stirred_at, "shaken": self.shaken,
             "sure": self.apply(verb, *inputs)[3], "support": min(5, self.support.get(asked, 0)) / 5,
-            "suspected": self.suspected(verb, flat_of(inputs))})
+            "suspected": self.suspected(verb, flat_of(inputs)), **self._now(verb)})
