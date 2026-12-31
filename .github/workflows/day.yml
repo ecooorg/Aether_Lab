@@ -95,8 +95,21 @@ jobs:
           for attempt in 1 2 3 4 5; do
             git fetch -q origin main && git reset -q --hard origin/main
             python -m island.days work --run "$RUN" --day "$day" "$found"
+            if [[ "$label" =~ ^(gen[0-9]+)- ]]; then
+              python -m island.days screen --day "$day" --label "${BASH_REMATCH[1]}" store/"${BASH_REMATCH[1]}"-*/lives.json*
+            fi
             if [[ "$label" =~ ^day-([0-9]{4}-[0-9]{2}-[0-9]{2})$ ]]; then
-              python -m island.days result --day "${BASH_REMATCH[1]}" "$found"
+              night=${BASH_REMATCH[1]}
+              # the version before, if the agent has changed since an earlier night: its lives on the same islands
+              was=$(jq -r --arg d "$night" '[.days | to_entries[] | select(.key < $d and .value.result) | .value.result.agent] as $a
+                | $a | map(select(. != $now)) | last // empty' --arg now "$(python -c 'from island import days; print(days.base())')" island/days.json)
+              before=""
+              if [ -n "$was" ]; then
+                for f in $(ls store/day-*/lives.json.gz | sort -r); do
+                  if python -c 'import sys; from island import series; sys.exit(0 if any(r.get("learner") == sys.argv[2] for r in series.read(sys.argv[1])) else 1)' "$f" "$was"; then before=$f; break; fi
+                done
+              fi
+              python -m island.days result --day "$night" ${before:+--before "$before" --was "$was"} "$found"
             fi
             git add island/days.json
             if git diff --cached --quiet; then exit 0; fi

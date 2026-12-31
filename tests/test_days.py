@@ -47,3 +47,19 @@ def test_nothing_is_chosen_from_the_control_islands():
 def test_a_proposed_change_cannot_ask_which_island_it_is_on():
     source = "class Change:\n    def look(self):\n        return self.seed\n"
     assert "reaches for .seed" in proposer.check(source)
+
+
+def test_the_focus_names_the_largest_gap_first_and_what_a_copy_did_for_it():
+    def made(agent, four, five):
+        return {"agent": agent, "islands": {"3": [[40, 40]], "4": [[four, 40]], "5": [[five, 40]]}}
+
+    book = {"days": {"2026-12-29": {"result": made("a", 31, 28)}, "2026-12-30": {"result": made("b", 26, 32)}},
+            "screens": {"gen5": {"agent": "b", "copies": [
+                {"learner": "c", "replaces": False, "moved": {"4": -2, "5": 1}},
+                {"learner": "d", "replaces": False, "moved": {"4": 0, "5": 3}}]}}}
+    told = days.focus(book)
+    assert told["reached"] == [3]
+    assert [(g["goal"], g["short"], g["best_copy"]) for g in told["gaps"]] == [(4, 10, 0), (5, 4, 3)]
+    assert told["gaps"][0]["was"] == {"day": "2026-12-29", "share": 0.775}
+    assert "was" not in told["gaps"][1]
+    assert (told["copies"], told["rounds"], told["replaced"]) == (2, 1, 0)
