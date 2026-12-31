@@ -60,3 +60,8 @@ def test_the_agent_can_be_told_to_forget_what_is_contradicted(tmp_path, monkeypa
     monkeypatch.setattr(rules.Ruled, "refuted", lambda self, verb, old, new: dropped.append(verb))
     short(f"ruled.t-0.{BASE}")
     assert dropped
+
+
+def test_a_round_follows_one_drawn_in_an_older_language():
+    old = [({"worth": ["f", "own"], "again": ["c", 0.0], "weight": ["c", n % 3]}, n % 2) for n in range(30)]
+    assert all(rules.check(s) == [] for s in rulesmith.following(old, 20, 1))

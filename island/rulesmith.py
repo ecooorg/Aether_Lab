@@ -108,6 +108,7 @@ def first(count: int, seed: int) -> list[dict]:
 def following(history: list[tuple[dict, float]], count: int, seed: int) -> list[dict]:
     """The hand-written rules, then children of the best so far: most picked by the network, some left to chance."""
     dice = random.Random(seed)
+    history = [(rules.DEFAULT | s, gain) for s, gain in history]  # a set of an older language lacks the newer places
     net = Net([s for s, _ in history], [g for _, g in history], seed)
     parents = [s for s, _ in sorted(history, key=lambda h: -h[1])[:8]]
     tried = [s for s, _ in history]
