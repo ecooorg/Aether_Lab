@@ -58,6 +58,15 @@ def _life(job):
         return {"arm": job[0], "seed": job[1], "change": job[2], "learner": job[3], "failed": repr(fault)}
 
 
+def named(learners: str) -> list[str]:
+    names = learners.split(",")
+    if "aether" in names:  # the agent's home is read only when it is asked for
+        from agent import resolve
+
+        names = [resolve(name) for name in names]
+    return names
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--learners", default="third")
@@ -79,10 +88,10 @@ def main() -> None:
         results = [life_ for path in sorted(Path(args.join).glob("*.json"))
                    for life_ in json.loads(path.read_text(encoding="utf-8"))]
     elif args.conveyor:
-        results = conveyor.run(args.learners.split(","), numbers(args.seeds)[0], args.conveyor, args.part, args.out,
+        results = conveyor.run(named(args.learners), numbers(args.seeds)[0], args.conveyor, args.part, args.out,
                                _life, args.days, parts=args.parts)
     else:
-        learners = mixtures(args.design) if args.design else args.learners.split(",")
+        learners = mixtures(args.design) if args.design else named(args.learners)
         pairs = [tuple(p.split(".")) for p in args.lives.split(",")] if args.lives else [
             (arm, change) for arm in args.arms.split(",") for change in args.changes.split(",")]
         if any(change not in CHANGES for _, change in pairs):
