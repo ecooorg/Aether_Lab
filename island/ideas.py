@@ -96,9 +96,10 @@ from .world import DIRS
 PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
          "inquest", "hindsight", "rested", "unstuck", "revise", "recheck", "glance", "wary", "stirred", "out",
          "diary", "barren", "letgo", "doubt", "silence", "aged", "kin", "twice", "young",
-         "even", "calm", "chorus", "curio", "bored", "sentry",
+         "even", "calm", "chorus", "curio", "bored", "sentry", "rare", "edge",
          "tuner")
 CALM, SPELL = 1200, 600  # curio, bored: steps without anything new that are enough; how long a bored spell lasts
+RARE = 8  # rare, edge: a change seen fewer times than this is not yet well known
 TABLES = Path(__file__).with_name("ideas.json")
 OLD, AGAIN, GLANCE = 2400, 1.0, 0.5  # recheck, glance: steps until an answer is old; what asking again is then worth
 PACING, FEW, ASIDE = 60, 8, 40  # unstuck: steps looked back on, cells that are too few, steps aside
@@ -368,6 +369,7 @@ class Ideas(Third):
         self.values, self.stirred_at = set(), 0  # (feature, value) it saw or made; when the world last showed a new one
         self.news_at, self.spell, self.tested = 0, 0, {}  # curio, bored, sentry
         self.family, self.kin = {}, deque(maxlen=20)
+        self.often: dict = {}  # (verb, what changed) -> times it was seen (rare, edge)
         self.cases: dict = {}  # (verb, place, value) -> right forecasts since the last failure
         self.dropped: dict[Thing, int] = {}  # letgo: thing put down to make room -> when
         self.odd: set = set()  # twice: (verb, features) contradicted once
@@ -647,6 +649,9 @@ class Ideas(Third):
             self.refuted(verb, old, new)
         if "young" in self.parts and self.shaken:
             self.model.young.add((verb, flat_of(old)))
+        if new != old:
+            change = verb, signature(old, new)
+            self.often[change] = self.often.get(change, 0) + 1
         asked = mark(self.model, verb, old)
         self.answered_at[asked] = self.now
         made = {literal for thing in new if thing is not None for literal in enumerate(thing)}
@@ -807,6 +812,10 @@ class Ideas(Third):
         asked = mark(self.model, verb, inputs)
         if "lone" in parts and uncovered == 0 and self.support.get(asked, 0) == 1:
             worth += 0.5
+        if "rare" in parts and changes:  # an experiment on a change it has hardly seen
+            worth += self.scarce(verb, inputs, outcome)
+        if "edge" in parts and not changes:  # one feature away from such a change: does its condition hold here too?
+            worth += 0.5 * self.near_rare(verb, flat_of(inputs))
         if "inquest" in parts:
             worth += 0.6 * self.suspected(verb, flat_of(inputs))
         if "dream" in parts:
@@ -814,6 +823,18 @@ class Ideas(Third):
         if "book" in parts and self.wanted:
             worth *= (0.6 + 1.2 * self.wanted.get(asked, 0.0)) * (0.8 + 0.4 * self.missed[verb])
         return worth * HABIT["threshold"] / self.habit["threshold"]
+
+    def scarce(self, verb, inputs, outcome) -> float:
+        """How little a change is known: 1 for one never seen, 0 from `RARE` sightings on."""
+        return max(0.0, 1 - self.often.get((verb, signature(inputs, outcome)), 0) / RARE)
+
+    def near_rare(self, verb, flat) -> float:
+        best = 0.0
+        for seen, told in self.model.seen.get(verb, {}).items():
+            if len(seen) == len(flat) and sum(x != y for x, y in zip(seen, flat, strict=True)) == 1 and not quiet(told):
+                before = things_of(seen)
+                best = max(best, self.scarce(verb, before, carried_out(before, told)))
+        return best
 
     def interest(self, thing, bag=()):
         score = super().interest(thing, bag)
