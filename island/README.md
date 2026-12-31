@@ -125,12 +125,15 @@ Ideas are switches on the third learner (`--learner ideas.hunger+eclipse`) and l
 What the switches do is told at the head of `ideas.py`; a series is read with `python -m island.compare lives.json`; the numbers they carry from childhood come from `breeding.py`; what came out is in Aether
 [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). `island.yml` lets many lives run on up to 20 machines.
 
-## The intuition network (`intuition.py`, `intuition_worlds.py`, `intuition_net.py`)
+## The intuition network (`intuition.py`, `intuition_model.py`, `intuition_worlds.py`, `intuition_net.py`)
 
 A small network reads the distinct acts seen on an island, of all verbs together, and says which of the effects seen so
 far a new act will have. It learns on made-up lives (`intuition_worlds.py`, seeds from 10 000 000) and is compared with
-the agent's regression by `python -m island.intuition_net judge`; numpy and torch are needed only there. No agent uses
-it yet. Stop rule: [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md), section 9.
+the agent's regression by `python -m island.intuition_net judge`; numpy and torch are needed only for the network.
+
+The switch `intuit` (`intuit.py`) lets an agent ask it about acts it never tried. The weights are private and are named
+by `AETHER_INTUITION_NET`, so such lives run outside the public jobs. One life takes minutes instead of seconds, almost
+all of it in the network. Stop rule: [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md), section 9.
 
 ## The doctor (`doctor.py`)
 

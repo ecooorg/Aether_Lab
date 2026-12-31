@@ -65,6 +65,8 @@ chorus    Before saying how sure it is of a chain, it asks five worlds that each
 tuner     A change of its own, tried and judged by itself: each night, for each act, it draws its laws in three ways
           (as ever, `even`, `calm`) from two thirds of its memory, sees which foretells the third it did not see, and
           draws them that way until the next night. A way takes over only if it foretells strictly more.
+intuit    What an act never tried will do is told by the intuition network (`intuit.py`), which reads everything
+          remembered, of all verbs together. Its weights are private; not one of `PARTS`.
 """
 
 import json
@@ -77,6 +79,9 @@ from .agents import Explorer
 from .bench import act as after_act
 from .bench import operations
 from .hindsight import NO_CHAIN, WEIGHTS, errors, forecast, holds, surest
+from .intuit import prepared as intuition_context
+from .intuit import required as intuition_weights
+from .intuit import shares as intuition_shares
 from .model import Model, describe
 from .physics import VERBS, Thing
 from .second import DECAY, EPOCHS, RATE, Logistic, carried_out, effects_of, merge, quiet
@@ -172,13 +177,15 @@ def steady_fit(samples: list, scale: dict, even: bool, calm: bool) -> tuple[list
 class Asking(Raised):
     """The model of the third learner; with `eclipse` it knows which of its questions were really answered."""
 
-    eclipse = even = calm = False
+    eclipse = even = calm = intuit = False
 
     def __init__(self, scale=None):
         super().__init__(scale)
         self.loud: set = set()  # (verb, inputs) of forecasts that failed
         self.young: set = set()  # (verb, inputs) seen since an older answer was contradicted (`young`)
         self.manner: dict = {}  # verb -> (even, calm), chosen at night (`tuner`)
+        self.order: dict = {}  # (verb, inputs) in the order last seen (`intuit`)
+        self._held = None  # `intuit`: what the network was last given, until the memory changes
 
     def _fit(self, verb):
         items = list(self.seen[verb].items())
@@ -228,9 +235,40 @@ class Asking(Raised):
         return min(1.0, open_ / max(size for _, size in keys))  # one open question is worth the walk
 
     def note(self, verb, before, after):
+        flat = flat_of(before)
+        had = self.seen.get(verb, {}).get(flat)
         surprise = super().note(verb, before, after)
         self._trees.pop(("answered", verb), None)
+        if self.intuit:  # the network reads all verbs together: what one shows changes what it says of another
+            self.order.pop((verb, flat), None)
+            self.order[verb, flat] = None
+            if had != self.seen[verb][flat]:
+                self._held = None
+                self._cache.clear()
         return surprise
+
+    def recall(self, seen, met):
+        self._held = None
+        return super().recall(seen, met)
+
+    def context(self) -> list:
+        """Every distinct act remembered, of all verbs, the one seen last at the end."""
+        known = [(verb, flat) for verb, flat in self.order if verb in VERBS and flat in self.seen.get(verb, {})]
+        older = [(verb, flat) for verb, flats in self.seen.items() if verb in VERBS
+                 for flat in flats if (verb, flat) not in self.order]
+        return [(verb, flat, self.seen[verb][flat]) for verb, flat in older + known]
+
+    def _predict(self, verb, a, b):
+        inputs = (a,) if b is None else (a, b)
+        flat = flat_of(inputs)
+        if not self.intuit or verb not in self.seen or flat in self.seen[verb] or verb not in VERBS:
+            return super()._predict(verb, a, b)
+        if self._held is None:
+            self._held = intuition_context(self.context())
+        effects, share = intuition_shares(self._held, verb, flat)
+        best = max(range(len(share)), key=share.__getitem__)
+        after = inputs if best == 0 else carried_out(inputs, effects[best - 1])
+        return after[0], after[1] if b is not None else None, "", share[best]
 
 
 class Market(Asking):
@@ -289,7 +327,9 @@ class Ideas(Third):
 
     def __init__(self, seed: int, parts=(), **kinds):
         self.parts = frozenset(parts)
-        unknown = self.parts - set(PARTS)
+        unknown = self.parts - set(PARTS) - {"intuit"}  # not in PARTS: the breeder has no weights to give it
+        if "intuit" in self.parts:
+            intuition_weights()
         if unknown:
             raise ValueError(f"no such idea: {sorted(unknown)}")
         self.scale = HARD if "hard" in self.parts else SCALE
@@ -308,6 +348,7 @@ class Ideas(Third):
         model = (Market if "market" in self.parts else Asking)(self.scale)
         model.eclipse = "eclipse" in self.parts
         model.even, model.calm = "even" in self.parts, "calm" in self.parts
+        model.intuit = "intuit" in self.parts
         return model
 
     def _begin(self):
@@ -339,17 +380,19 @@ class Ideas(Third):
     def _hold(self, seen, met):
         trust, loud = getattr(self.model, "capital", None), getattr(self.model, "loud", set())
         young, manner = getattr(self.model, "young", set()), getattr(self.model, "manner", {})
+        order = getattr(self.model, "order", {})
         self.model = self.fresh().recall(seen, met)
-        self.model.loud, self.model.young, self.model.manner = loud, young, manner
+        self.model.loud, self.model.young, self.model.manner, self.model.order = loud, young, manner, order
         if trust:  # which mind is right is not a memory of the island
             self.model.capital = trust
         self._settle()
 
     def restore(self, kept):
         trust, loud, young = getattr(self.model, "capital", None), self.model.loud, self.model.young
+        order = self.model.order
         Explorer.restore(self, kept)
         self._hold(self.model.seen, self.model.met)
-        self.model.loud, self.model.young = loud, young
+        self.model.loud, self.model.young, self.model.order = loud, young, order
         if trust:
             self.model.capital = trust
 

@@ -242,7 +242,8 @@ def test_learners_do_not_import_the_laws_the_judge_or_the_exam():
 
     folder = Path(w.__file__).parent
     looks = {"Thing", "TWO_HANDED", "VERBS", "COOKED", "FIRED"}
-    for name in ("agents", "model", "second", "third", "ideas", "hindsight", "finder", "voyager"):
+    for name in ("agents", "model", "second", "third", "ideas", "hindsight", "finder", "voyager",
+                 "intuit", "intuition", "intuition_model"):
         for node in ast.walk(ast.parse((folder / f"{name}.py").read_text(encoding="utf-8"))):
             if isinstance(node, ast.Import):
                 assert not any("island" in alias.name for alias in node.names), name
