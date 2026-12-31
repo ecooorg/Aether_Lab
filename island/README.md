@@ -1,5 +1,7 @@
 # The island workshop: exact specification
 
+What the project is after and when a goal is held: [Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 0. The agent that evolution replaces lives in [`agent/`](../agent/README.md).
+
 Why an own world, and the plan of the next island: [Aether `docs/NEW_WORLD.md`](https://github.com/ecooorg/Aether/blob/main/docs/NEW_WORLD.md).
 This file says exactly what is built. The code is the authority: `physics.py` (laws), `world.py` (island), `bench.py` (exam),
 `run.py` (lives), `judge.py` (marks), `agents.py` and `model.py` (floor, ceiling, first learner).
@@ -45,6 +47,8 @@ the day's memory is kept: a fall of more than 5 in a hundred against the kept co
 ## Marks and bars
 
 Five worlds, seeds 1001 to 1005, never used while building (seeds 1 to 6 were). A mark holds only in all five (changed body: four).
+This is the rule of the verdicts given up to 31.12.2026 and of `judge.py`. From then on a goal is counted on 90% of 32 islands
+([Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 0; `holds` of `generation.py`).
 
 | Goal | Passes when |
 | --- | --- |
