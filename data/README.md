@@ -1,6 +1,6 @@
 # Aether Lab data layout
 
-The public `ecooorg/Aether_Lab` repository is the neutral evaluator. Its permanent public data is limited to the Genesis Stage B shadow population under `evolution/genesis/` and this directory's `MANIFEST.json`. The public repository has a 100 MB size budget.
+The public `ecooorg/Aether_Lab` repository is the home of the Aether agent (`agent/`) and of its judge. Besides them, its permanent public data is limited to the Genesis Stage B shadow population under `evolution/genesis/` and this directory's `MANIFEST.json`. The public repository has a 100 MB size budget.
 
 ## Private operational data
 
