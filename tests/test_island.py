@@ -113,6 +113,17 @@ def test_harmed_memory_is_given_back():
     assert undone and agent.keep()[0] == kept[0]
 
 
+def test_memory_is_not_counted_where_the_forgetful_copy_leaves_no_room():
+    def seen(forgetful):
+        lives = [{"arm": arm, "change": None, "seed": 1,
+                  "exams": {"7": {"day1_laws": share, "ranking": None, "ranking_by_simplicity": None, "all": 1}}}
+                 for arm, share in (("learner", 1.0), ("forgetful", forgetful))]
+        return marks(lives)["2 memory"][0]
+
+    assert seen(0.5) is True
+    assert seen(0.6) is None  # twice as much is more than there is
+
+
 def test_ranking_score():
     assert ranking_score([0.9, 0.1], [True, False]) == 1.0
     assert ranking_score([1, 1], [True, True]) is None

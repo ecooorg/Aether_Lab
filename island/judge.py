@@ -1,5 +1,7 @@
 """The seven marks from the lives of `island.run`. The bars are those of README.md and are not changed after a run.
 Three were reworded by the Owner on 30.12.2026 (README.md says how); results judged before stand under the old words.
+On 31.12.2026 the Owner stopped counting memory where it cannot be met: there the forgetful copy solves more than half,
+so twice its share is more than all.
 
 `python -m island.judge result.json [more.json]`
 """
@@ -45,6 +47,8 @@ def marks(lives: list[dict]) -> dict:
     def memory(get):
         a, b = _last(get("learner")).get("day1_laws"), _last(get("forgetful")).get("day1_laws")
         if a is None and b is None:  # the far island's exam has no such share
+            return None, (a, b)
+        if b is not None and b > 0.5 + EXACT:  # twice the forgetful copy's share is more than there is
             return None, (a, b)
         return a is not None and b is not None and a > 0 and a >= 2 * b, (a, b)
 

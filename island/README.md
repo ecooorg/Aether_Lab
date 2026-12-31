@@ -48,7 +48,8 @@ the day's memory is kept: a fall of more than 5 in a hundred against the kept co
 
 Five worlds, seeds 1001 to 1005, never used while building (seeds 1 to 6 were). A mark holds only in all five (changed body: four).
 This is the rule of the verdicts given up to 31.12.2026 and of `judge.py`. From then on a goal is counted on 90% of 32 islands
-([Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 0; `holds` of `generation.py`).
+([Goals](https://github.com/ecooorg/Aether/blob/main/docs/GOALS.md), section 0; `holds` of `generation.py`). Since then (Owner, 31.12)
+an island where the forgetful copy solves more than half does not measure memory, and exams are on 40 islands.
 
 | Goal | Passes when |
 | --- | --- |
