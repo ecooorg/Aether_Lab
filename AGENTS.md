@@ -191,7 +191,7 @@ Aether Lab is where the agent of the seven goals grows and is judged, on islands
 
 ### Project notes on Core C2 and C3
 
-- C2: the private stores (`lab-ledger`, `ace-ledger`, `ace-history`, exam verdicts, `twin-history`, archives) live in `ecooorg/Aether-data`; workflows reach them through `ops/store.py` with `ECOOORG_DATA_TOKEN`. A file in a store is not a public raw URL: agents read the private store only from `AETHER_LAB_LEDGER_DIR`, and no public raw-URL fallback exists. The data and log archive workflows are kept and started by hand.
+- C2: the private stores (`lab-ledger`, exam verdicts, `twin-history`, archives) live in `ecooorg/Aether-data`; workflows reach them through `ops/store.py` with `ECOOORG_DATA_TOKEN`. A file in a store is not a public raw URL: agents read the private store only from `AETHER_LAB_LEDGER_DIR`, and no public raw-URL fallback exists. The data and log archive workflows are kept and started by hand.
 - C3: Lab CI runs on push. The `ecooorg-scheduler` Cloudflare Worker starts `world-session.yml` only on a wish written by the Control Center; its page has no button for it since 2026-12-29.
 
 ### Working rules
@@ -209,9 +209,9 @@ Aether Lab is where the agent of the seven goals grows and is judged, on islands
 ### Map
 
 - `agent/` — the home of the agent that evolution by generations replaces: passport, history, memory. The judge and the worlds are not in it.
-- `island/` — the islands, the judge, the learners and the workshop of ideas; contract in `island/README.md`. `.github/workflows/island.yml` lets lives run on up to 14 machines, so that the checks of all repositories keep some (`python -m island.trial`) and keeps them in `lab/island/` of `ecooorg/Aether-data`.
+- `island/` — the islands, the judge, the learners and the workshop of ideas; contract in `island/README.md`. `.github/workflows/island.yml` lets lives run on up to 20 machines, shared with the checks of all repositories (`python -m island.trial`) and keeps them in `lab/island/` of `ecooorg/Aether-data`.
 
-- `world/` — closed line: the world of the united agent: language, pack builder and manifest, formats, checker, sessions, comparisons. The pack itself is private data in `ecooorg/Aether-data` at `lab/world-pack/`; only jobs without agent code may read it.
+- `world/` — closed line: the world of the united agent: language, pack builder and manifest, formats, checker, sessions, comparisons. Its private data pack (`lab/world-pack/` of `ecooorg/Aether-data`) was removed on 31.12.2026 at the Owner's word, so the sessions, comparisons, rounds and relays that read it cannot run without restoring it from the history of that repository.
 - `.github/workflows/world-session.yml` — one session: `prepare` and `verify` read the pack and load no agent code; `run` loads both halves without network, secrets or the job's environment; `archive` keeps the board.
 - `tournament/` — closed line: bench, language 3 and prototypes of the tournament; rules in `tournament/README.md`. Every prototype has an entry in `tournament/register.json` (what it is for, where it stands).
 - `.github/workflows/tournament.yml` — one round: `prepare` and `judge` read the private packs and run no participant; `live` has no secret, no network and no term that the exam hides.
