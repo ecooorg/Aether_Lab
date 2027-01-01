@@ -135,7 +135,7 @@ What the switches do is told at the head of `ideas.py`; a series is read with `p
 
 **The reader** (`reader_model.py`, `reader_worlds.py`, `reader_net.py`; needs torch). A small network that reads all acts seen and says what an act never tried
 will do. It knows values, acts and effects only by where they were met, so the same weights read an island with other values. It learns on made-up worlds, and the laws
-of the far island are not among them. Rule and results: Aether `docs/IDEAS.md`, section 16.
+of the far island are not among them. Rule and results: Aether [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md), section 16.
 
 **Quick tests first.** Before a long series an idea is tried on used islands: `python -m island.trial --learners ideas.a,theorist.a --lives learner.none --days 3
 --seeds 71001-71080` takes about ten minutes on the machines, and `python -m island.quick lives.json.gz` sets each learner beside the first, day by day. It finds faults and chooses nothing.
