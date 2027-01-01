@@ -14,6 +14,7 @@ It is told no law, no place that matters and nothing of other islands, only this
 
 import math
 import random
+from functools import cache
 
 from .ideas import things_of
 from .model import merge
@@ -30,6 +31,15 @@ CHAINS, STEPS, MANY_STEPS, KEPT = 6, 250, 2500, 4
 ANEW, LONG = 12, 10_000  # theories begun from nothing each night, and how long each is thought over
 SURE = 0.97  # the most a forecast of something never tried is trusted
 UNSEEN = 0.9  # and each value never seen in such an outcome takes a tenth away
+
+
+@cache
+def told_in(size: int, chosen: int) -> float:
+    """What it takes to name so many of the values that a feature can show."""
+    return math.log(size + 1) + math.log(math.comb(size, chosen))
+
+
+log = cache(math.log)  # of small whole numbers, asked for a thousand times a second
 
 
 class Record:
@@ -128,12 +138,16 @@ class Theory:
         for name in used(rules):
             feature, kind = kinds[name]
             named[feature] += 1
-            out -= math.log(self.sizes[feature] + 1) + math.log(math.comb(self.sizes[feature], kind.bit_count()))
+            out -= told_in(self.sizes[feature], kind.bit_count())
         for act, told in rules.items():
+            if not told:
+                continue
+            record = self.acts[act]
+            rule, width = 1.5 + log(len(record.effects)), log(record.width)
             for _, conditions in told:
-                out -= 1.5 + math.log(len(self.acts[act].effects))
+                out -= rule
                 for name in conditions.values():
-                    out -= math.log(self.acts[act].width) + math.log(1 + named[kinds[name][0]]) + 0.5
+                    out -= width + log(1 + named[kinds[name][0]]) + 0.5
         return SHORT * out
 
     def worth(self) -> float:
@@ -447,20 +461,6 @@ class View:
         number = self._numbers[act].get(flat)
         return number is not None and sum(
             say for say, _, _, turned in self.voices if act in turned and turned[act][0] > number) > 0.5 * self.whole
-
-    def foretells(self, rules: dict, kinds: dict, act: str, flat: tuple) -> tuple:
-        """What one theory says an act makes of its things."""
-        inputs = things_of(flat)
-        made = [carried_out(inputs, effect) for effect in self.acts[act].effects]
-        return next((made[effect] for effect, conditions in rules[act] if made[effect] != inputs
-                     and all(kinds[name][1] >> flat[place] & 1 for place, name in conditions.items())), inputs)
-
-    def agreed(self, chain: list) -> float:
-        """The share of the voices in which every step of a plan comes out as planned."""
-        steps = [(act, tuple(value for thing in inputs for value in thing), outcome[:len(inputs)])
-                 for act, inputs, outcome in chain if act in self.acts]
-        return sum(say for say, rules, kinds, _ in self.voices if all(
-            self.foretells(rules, kinds, act, flat) == after for act, flat, after in steps)) / self.whole
 
     def outcomes(self, act: str, flat: tuple) -> dict:
         """outcome -> how far it is trusted, for an act never tried or whose answer is stale."""

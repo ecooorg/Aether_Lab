@@ -12,6 +12,7 @@ In `--lives` a pair may begin with the island it is for: `learner.none,far.learn
 import argparse
 import json
 import multiprocessing
+import random
 from pathlib import Path
 
 from . import conveyor, far_run, late_run
@@ -108,6 +109,7 @@ def main() -> None:
             raise SystemExit(f"islands are {KINDS}, changes are {CHANGES}")
         jobs = [(arm, seed, None if change == "none" else change, learner, args.cases, args.days, kind)
                 for seed in numbers(args.seeds) for learner in learners for kind, arm, change in pairs]
+        random.Random(len(jobs)).shuffle(jobs)  # else one machine gets the slow learner only, and all wait for it
         with multiprocessing.Pool() as pool:
             results = []
             for told in pool.imap_unordered(_life, jobs[args.part::args.parts], chunksize=1):

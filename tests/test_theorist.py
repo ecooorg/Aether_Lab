@@ -140,29 +140,29 @@ def test_theories_given_back_after_a_night_do_not_reuse_a_name():
 
 
 def test_the_switches_on_trial_change_what_they_name():
-    from island.theorist import CORNER, UNLIKE, UNSURE, Theorist
+    from island.theorist import DISPUTED, HALVED, Theorist
     from island.theory import ANEW, CHAINS
 
     base = {"hard", "hindsight", "hunger"}
-    plain, mended = Theorist(3, base), Theorist(3, base | {"corners", "counsel", "many"})
+    plain, mended = Theorist(3, base), Theorist(3, base | {"check", "dispute", "many"})
     assert (mended.model.theories.chains, mended.model.theories.anew) == (2 * CHAINS, 2 * ANEW)
     assert len(mended.model.theories.held) == 2 * CHAINS and len(plain.model.theories.held) == CHAINS
-    laws, dice = Laws(4), random.Random(5)
-    seen = seen_of(laws, [("strike", *things(dice, 2)) for _ in range(40)])
-    for agent in (plain, mended):
-        agent.model.seen = {act: dict(told) for act, told in seen.items()}
-        agent.model.ponder()
-    asked = [tuple(things(dice, 2)) for _ in range(60)]
-    strange = [pair for pair in asked if mended.model.unlike("strike", pair) > 0]
-    assert strange
-    for pair in strange:
-        doubt = UNSURE * max(0.0, 0.97 - mended.apply("strike", *pair)[3])
-        assert mended.open("strike", pair) - doubt == pytest.approx(CORNER * mended.model.unlike("strike", pair))
-    assert CORNER > UNLIKE
-    view = mended.model.view()
-    for pair in asked:
-        outcome = mended.apply("strike", *pair)
-        assert 0 <= view.agreed([("strike", pair, tuple(outcome[:3]))]) <= 1.0001
+    laws, dice = Laws(7), random.Random(5)
+    mended.model.seen = seen_of(laws, [("strike", *things(dice, 2)) for _ in range(40)])
+    asked = [tuple(things(dice, 2)) for _ in range(200)]
+    disputed = {pair: mended.model.disputed("strike", pair) for pair in asked}
+    assert 0 < sum(disputed.values()) < len(asked)
+    for pair, differ in disputed.items():
+        worth = mended.open("strike", pair)
+        mended.own -= {"dispute"}
+        assert worth - mended.open("strike", pair) == pytest.approx(DISPUTED * differ)
+        mended.own |= {"dispute"}
+    pair = next(pair for pair in asked if disputed[pair])
+    target = mended.apply("strike", *pair)[0]
+    if target != pair[0]:
+        with_check = mended.reckoned(pair, target)
+        mended.own -= {"check"}
+        assert with_check <= mended.reckoned(pair, target) <= with_check / HALVED**3 + 1e-9
 
 
 def test_an_unknown_switch_is_still_refused():

@@ -7,9 +7,9 @@ way, and what was seen before a law changed is no longer believed.
 
 `theorist.<switches of ideas.py>`, such as `theorist.hard+hunger+hindsight`. Switches of its own, each on trial:
 
-corners   A corner of a theory (a pair of values it joins, never met together) is worth more as a question. In lives of
-          generation 10 lived again, every task that failed led through one, and its theories were sure of it.
-counsel   What it foretells of a task is taken down by the theories that gainsay its plan and the corners on its way.
+check     A plan is believed half as much for each step of which the regression it grew up with (`hindsight.py`) says
+          something else. On day 1 a guessed step came true in 96% of cases where the two agreed, in 58% where not.
+dispute   An act of which the two say different things is a question worth asking.
 many      Twice as many theories are thought out anew at night, and twice as many are kept.
 
 Written by the assistant (outside work).
@@ -24,9 +24,9 @@ UNSURE, UNLIKE = 2.0, 1.2  # what a question is worth when the theories say noth
 CARRY = 1.5  # and how much of that the things it needs are worth
 TEST = 0.46  # a law to be tested again: just above what is worth an act
 NEAR = 12  # things lying about that are thought of as the other half of an experiment
-CORNER = 3.0  # with `corners`, in place of UNLIKE
-DOUBT = 0.3  # with `counsel`, what one step wholly unlike all tried takes from a forecast
-OWN = frozenset({"corners", "counsel", "many"})
+HALVED = 0.5  # with `check`: 0.3 to 0.9 did alike
+DISPUTED = 1.0  # with `dispute`, as much as an act of which the theories say nothing sure by half
+OWN = frozenset({"check", "dispute", "many"})
 MATTERS = 0.05  # a feature that childhood found to count more than this may matter
 
 
@@ -35,6 +35,7 @@ class Reasoning(Asking):
         super().__init__(scale)
         self.theories = Theories()
         self._view = None
+        self._matter: dict = {}  # (act, number of things) -> (the scale it was read from, the places that may matter)
 
     def view(self):
         if self._view is None:
@@ -62,16 +63,30 @@ class Reasoning(Asking):
 
     def counting_places(self, verb: str, things: int) -> list:
         size, out = self.scale[verb], []
+        known = self._matter.get((verb, things))
+        if known and known[0] is size:
+            return known[1]
         for side in range(things):
             own = range(3 * side, 3 * side + 3)
             out.append([p for p in own if size.get((p,), 0.0) > MATTERS
                         or any(s > MATTERS and len(key) == 2 and p in key for key, s in size.items())] or list(own))
+        self._matter[verb, things] = size, out
         return out
 
     def unlike(self, verb: str, things) -> float:
         if verb not in self.seen or verb not in VERBS:
             return 0.0
         return self.view().unlike(verb, flat_of(things), self.counting_places(verb, len(things)))
+
+    def disputed(self, verb: str, things: tuple) -> bool:
+        """Do the theories and the regression say different things of an act never tried?"""
+        a, b = things if len(things) == 2 else (*things, None)
+        if verb not in self.seen or verb not in VERBS or self.tried(verb, *things):
+            return False
+        key = (verb, a, b, "disputed")
+        if key not in self._cache:
+            self._cache[key] = self.predict(verb, a, b)[:2] != super()._predict(verb, a, b)[:2]
+        return self._cache[key]
 
     def _predict(self, verb, a, b):
         inputs = (a,) if b is None else (a, b)
@@ -132,16 +147,13 @@ class Theorizing:
         return self.open(verb, inputs)
 
     def open(self, verb, inputs) -> float:
-        return UNSURE * max(0.0, SURE - self.apply(verb, *inputs)[3]) + (
-            CORNER if "corners" in self.own else UNLIKE) * self.model.unlike(verb, inputs)
+        return UNSURE * max(0.0, SURE - self.apply(verb, *inputs)[3]) + UNLIKE * self.model.unlike(
+            verb, inputs) + (DISPUTED if "dispute" in self.own and self.model.disputed(verb, inputs) else 0.0)
 
     def reckoned(self, things, target):
         own = super().reckoned(things, target)
-        chain = surest(self, things, target) if "counsel" in self.own and self.model.seen else None
-        guessed = [step for step in chain or () if not self.model.tried(step[0], *step[1])]
-        for verb, inputs, _ in guessed:
-            own *= 1 - DOUBT * self.model.unlike(verb, inputs)
-        return own * self.model.view().agreed(guessed) if guessed else own
+        chain = surest(self, things, target) if "check" in self.own else None
+        return own * HALVED ** sum(self.model.disputed(verb, inputs) for verb, inputs, _ in chain or ())
 
     def worth(self, verb, inputs):
         own = super().worth(verb, inputs)
