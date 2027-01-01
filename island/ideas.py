@@ -96,7 +96,7 @@ from .world import DIRS
 PARTS = ("dream", "book", "market", "habit", "immune", "hard", "births", "letter", "lone", "eclipse", "hunger",
          "inquest", "hindsight", "rested", "unstuck", "revise", "recheck", "glance", "wary", "stirred", "out",
          "diary", "barren", "letgo", "doubt", "silence", "aged", "kin", "twice", "young",
-         "even", "calm", "chorus", "curio", "bored", "sentry", "rare", "edge",
+         "even", "calm", "chorus", "curio", "bored", "sentry", "rare", "edge", "thorough",
          "tuner")
 CALM, SPELL = 1200, 600  # curio, bored: steps without anything new that are enough; how long a bored spell lasts
 RARE = 8  # rare, edge: a change seen fewer times than this is not yet well known
@@ -787,6 +787,8 @@ class Ideas(Third):
             worth *= 2 ** min(4.0, (self.now - self.fed) / 200)
         if "curio" in self.parts and self.now < self.spell and not self.model.tried(verb, *inputs):
             worth += 1.0
+        if "thorough" in self.parts and not self.model.tried(verb, *inputs):
+            worth = max(worth, 0.46)  # never tried: done when nothing teaches more, whatever it is expected to do
         if "sentry" in self.parts and self.model.tried(verb, *inputs) and self.now - self.tested.get(key, 0) > OLD:
             worth = max(worth, 0.46)  # just above what is worth an act: done when nothing teaches more
         return worth
