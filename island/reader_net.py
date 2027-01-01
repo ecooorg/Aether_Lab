@@ -110,9 +110,9 @@ def part(log: dict, rows: torch.Tensor) -> dict:
     return {key: value[rows] for key, value in log.items()}
 
 
-def worlds(size: int, g, first: float) -> dict:
+def worlds(size: int, g, first: float, skew: float = 0.0, grown: float = 0.0) -> dict:
     with torch.no_grad():
-        w = mixed(size, g, first)
+        w = mixed(size, g, first, skew, grown)
         return lived(w, STEPS) | {"two": w["two"]}
 
 
@@ -140,15 +140,24 @@ def main() -> None:
     parser.add_argument("--rate", type=float, default=1e-3)
     parser.add_argument("--first", type=float, default=0.3, help="share of worlds of the first island")
     parser.add_argument("--mean", type=float, default=0.999, help="how slowly the kept weights follow the trained ones")
+    parser.add_argument("--skew", type=float, default=0.0, help="share of drawn worlds whose seasons differ in kind")
+    parser.add_argument("--grown", type=float, default=0.0, help="share of first islands with more materials")
+    parser.add_argument("--begin", help="weights to go on from; their width and turns hold")
     parser.add_argument("--gpu", type=int, default=0)
     parser.add_argument("--out", default="reader.pt")
     args = parser.parse_args()
     g = torch.device(f"cuda:{args.gpu}" if torch.cuda.is_available() else "cpu")
-    torch.manual_seed(1000 + args.width)
-    held = {"first": worlds(256, g, 0.999), "any": worlds(256, g, 0.004)}
+    before = torch.load(args.begin, map_location=g, weights_only=True) if args.begin else None
+    if before:
+        args.width, args.turns = before["width"], before["turns"]
+    torch.manual_seed(1000 + args.width + (before["step"] if before else 0))
+    held = {"first": worlds(256, g, 0.999), "any": worlds(256, g, 0.004), "seasons": worlds(256, g, 0.004, 1.0),
+            "grown": worlds(256, g, 0.004, 0.0, 0.992)}
     checked = {name: [asked(pool, torch.arange(k, k + 64, device=g)) for k in range(0, 256, 64)]
                for name, pool in held.items()}
     net = Reader(args.width, turns=args.turns).to(g)
+    if before:
+        net.load_state_dict(before["state"])
     print(f"# {sum(p.numel() for p in net.parameters())} weights on {g}", flush=True)
     optimiser = torch.optim.AdamW(net.parameters(), lr=args.rate, weight_decay=0.01, betas=(0.9, 0.98))
     mean = torch.optim.swa_utils.AveragedModel(net, multi_avg_fn=torch.optim.swa_utils.get_ema_multi_avg_fn(args.mean))
@@ -165,10 +174,12 @@ def main() -> None:
         if done >= 1:
             break
         if left == 0:
-            pool, left = worlds(args.worlds, g, args.first), args.reuse * args.worlds // args.batch
+            pool = worlds(args.worlds, g, args.first, args.skew, args.grown)
+            left = args.reuse * args.worlds // args.batch
         left -= 1
         for group in optimiser.param_groups:
-            group["lr"] = args.rate * min(1.0, (step + 1) / 1000) * (0.02 + 0.98 * 0.5 * (1 + math.cos(math.pi * done)))
+            warm = min(1.0, (step + 1) / (100 if before else 1000))
+            group["lr"] = args.rate * warm * (0.02 + 0.98 * 0.5 * (1 + math.cos(math.pi * done)))
         loss, _ = told(net, asked(pool, torch.randint(args.worlds, (args.batch,), device=g)))
         optimiser.zero_grad(set_to_none=True)
         loss.backward()

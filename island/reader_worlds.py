@@ -106,13 +106,77 @@ def first_island(size: int, g) -> dict:
     return w
 
 
-def any_world(size: int, g) -> dict:
-    """Worlds drawn at random: hidden kinds of values that several acts share, and rules over them."""
+def grown_island(size: int, g) -> dict:
+    """The first island's sorts of laws with any number of materials, which come by seasons: 6 to 14 colours, 4 to 10
+    shapes, 5 to 14 surfaces, every kind dealt by chance and liked differently by each season."""
+    w, row, ids = empty(size, g), torch.arange(size, device=g), torch.arange(WIDE, device=g)
+    count = torch.stack([torch.randint(a, b + 1, (size,), device=g) for a, b in ((6, 14), (4, 10), (5, 14))], 1)
+    w["natural"] = ids < count[:, :, None]
+    w["season"] = torch.randint(1, 4, (size, 3, WIDE), device=g) * (torch.rand(size, 3, WIDE, device=g) < 0.95)
+    w["season"] *= chosen(0.85, row)[:, None, None]
+    w["two"][:, :2] = True
+    w["share"][:, :4] = torch.tensor([0.37, 0.44, 0.13, 0.06], device=g)
+    w["allow"][:] = True
+
+    def dealt(f, classes):
+        liking = torch.rand(size, 4, classes, device=g).clamp(min=1e-6).log().neg() ** 1.5
+        leaning = liking.gather(1, w["season"][:, f, :, None].expand(-1, -1, classes)).reshape(-1, classes)
+        drawn = torch.multinomial(leaning, 1).reshape(size, WIDE)
+        first = torch.rand(size, WIDE, device=g).masked_fill(~w["natural"][:, f], 2.0).argsort(1).argsort(1)
+        return torch.where(first < classes, first, drawn).masked_fill(~w["natural"][:, f], -1)
+
+    thermal, hardness, nature = dealt(0, 4), dealt(1, 3), dealt(2, 4)
+    after = thermal.clone()
+    one = torch.rand(size, WIDE, device=g).masked_fill(~w["natural"][:, 0], -1.0).argmax(1)
+    differs = (thermal != thermal.gather(1, one[:, None])) & w["natural"][:, 0]
+    other = (torch.rand(size, WIDE, device=g) * differs).argmax(1)
+    after[row, one], after[row, other] = thermal[row, other], thermal[row, one]
+    shard, ingot, bound = (count[:, 1] + n for n in range(3))
+    fired, swollen, cooked, charred = (count[:, 2] + n for n in range(4))
+
+    def only(*values):
+        return torch.stack([ids == value[:, None] for value in values]).any(0)
+
+    def rule(act, n, conditions, effects=(), gone=()):
+        w["on"][:, act, n] = True
+        for place, allowed in conditions.items():
+            w["allow"][:, :, act, n, place] &= allowed if allowed.dim() == 3 else allowed[:, None]
+        for place, (way, value) in dict(effects).items():
+            w["way"][:, act, n, place] = way
+            w["value"][:, act, n, place] = value
+        for slot in gone:
+            w["gone"][:, act, n, slot] = True
+
+    def heat(kind):
+        return torch.stack([thermal == kind, after == kind], 1)
+
+    brittle, plain = hardness == 2, ~only(fired, swollen)
+    rule(0, 0, {1: brittle, 2: plain}, {1: (FIXED, shard)})
+    for n, tool in enumerate(({2: only(fired)}, {1: only(shard, ingot, bound)},
+                              {1: (hardness == 1) | only(shard, ingot, bound), 2: ~only(swollen)}), 1):
+        rule(0, n, {**tool, 4: brittle, 5: plain}, {4: (FIXED, shard)})
+    rule(1, 0, {2: nature == 0, 4: ~only(bound)}, {0: (OTHER, 0), 1: (FIXED, bound), 2: (OTHER, 0)}, (1,))
+    rule(1, 1, {1: only(shard), 5: nature == 1}, {1: (FIXED, bound), 2: (OTHER, 0)}, (1,))
+    rule(3, 0, {2: nature == 1}, {2: (FIXED, swollen)})
+    rule(2, 0, {2: nature == 2}, {2: (FIXED, cooked)})
+    rule(2, 1, {2: only(swollen)}, {2: (FIXED, (nature == 1).long().argmax(1))})
+    rule(2, 2, {0: heat(0), 2: ~only(charred)}, {2: (FIXED, charred)})
+    rule(2, 3, {0: heat(1), 1: ~only(ingot)}, {1: (FIXED, ingot)})
+    rule(2, 4, {0: heat(3), 2: ~only(fired)}, {2: (FIXED, fired)})
+    return w
+
+
+def any_world(size: int, g, skew: float = 0.0) -> dict:
+    """Worlds drawn at random: hidden kinds of values that several acts share, and rules over them. In a share `skew`
+    of them new materials come mostly by seasons, and each season has its own favourite kinds: what the old ones did
+    says less about the new ones."""
     w, row = empty(size, g), torch.arange(size, device=g)
     ids = torch.arange(WIDE, device=g)
     kinds = 2  # partitions of the values of each feature into hidden kinds
     made_from, top = [], []
     member = torch.zeros(size, 2, 3, kinds, 6, WIDE, dtype=torch.bool, device=g)  # turn, feature, partition, class
+    skewed = chosen(skew, row)
+    favoured = torch.randint(1, 4, (size, 3, WIDE), device=g) * (torch.rand(size, 3, WIDE, device=g) < 0.95)
     for f, (least, most, made) in enumerate(((4, 14, 1), (3, 10, 4), (4, 14, 7))):
         natural = torch.randint(least, most + 1, (size,), device=g)
         new = torch.randint(0 if f == 0 else 1, made + 1, (size,), device=g)
@@ -123,6 +187,10 @@ def any_world(size: int, g) -> dict:
             classes = torch.randint(2, 6, (size, 1), device=g)
             order = torch.where(ids < natural[:, None], torch.rand(size, WIDE, device=g), 9.0).argsort(1).argsort(1)
             drawn = torch.where(order < classes, order, (torch.rand(size, WIDE, device=g) * classes).long())
+            liking = torch.rand(size, 4, 5, device=g).clamp(min=1e-6).log().neg() ** 3  # a few kinds lead each season
+            liking = liking * (torch.arange(5, device=g) < classes)[:, None]
+            leaning = torch.multinomial(liking.gather(1, favoured[:, f, :, None].expand(-1, -1, 5)).reshape(-1, 5), 1)
+            drawn = torch.where(skewed[:, None], leaning.reshape(size, WIDE), drawn)
             own = (ids >= natural[:, None]) & chosen(0.5, row)[:, None]
             drawn = torch.where(own, torch.full_like(drawn, 5), drawn)  # made values are often of no kind
             turned = drawn.clone()
@@ -135,6 +203,7 @@ def any_world(size: int, g) -> dict:
                 member[:, t, f, k] = (kind[:, None] == torch.arange(6, device=g)[:, None]) & there[:, None]
         w["season"][:, f] = torch.randint(1, 4, (size, WIDE), device=g) * (torch.rand(size, WIDE, device=g) < 0.9)
     w["season"] *= chosen(0.5, row)[:, None, None]
+    w["season"] = torch.where(skewed[:, None, None], favoured, w["season"])
     acts = torch.randint(3, ACTS + 1, (size, 1), device=g)
     w["two"] = torch.rand(size, ACTS, device=g) < 0.5
     w["two"][:, 0] = True
@@ -184,9 +253,10 @@ def any_world(size: int, g) -> dict:
     return w
 
 
-def mixed(size: int, g, first: float = 0.3) -> dict:
-    a, b = first_island(max(1, int(size * first)), g), any_world(size - max(1, int(size * first)), g)
-    return {key: torch.cat([a[key], b[key]]) for key in a}
+def mixed(size: int, g, first: float = 0.3, skew: float = 0.0, grown: float = 0.0) -> dict:
+    a, b = max(1, int(size * first)), int(size * grown)
+    parts = [first_island(a, g), *([grown_island(b, g)] if b else []), any_world(size - a - b, g, skew)]
+    return {key: torch.cat([part[key] for part in parts]) for key in parts[0]}
 
 
 def applied(w: dict, act: torch.Tensor, x: torch.Tensor, turned: torch.Tensor) -> tuple:

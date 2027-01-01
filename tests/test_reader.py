@@ -117,3 +117,14 @@ def test_the_theorist_asks_the_reader(tmp_path, monkeypatch):
         assert half[tuple(said[:2])] == pytest.approx(max(half.values()), abs=1e-3)
     made = plain.apply("heat", thing())[0]
     assert reading.reckoned((thing(), thing()), made) <= plain.reckoned((thing(), thing()), made) + 1
+
+
+def test_grown_islands_keep_the_sorts_of_laws_and_all_their_kinds():
+    torch.manual_seed(1)
+    w = reader_worlds.grown_island(60, torch.device("cpu"))
+    life = reader_worlds.lived(w, 200)
+    for act in range(3):
+        assert ((life["act"] == act) & (life["effect"] >= 0)).any(1).all()
+    brittle = w["allow"][:, 0, 0, 0, 1]  # what shatters by itself: some natural shapes, never all
+    natural = w["natural"][:, 1]
+    assert ((brittle & natural).any(1) & (~brittle & natural).any(1)).all()
