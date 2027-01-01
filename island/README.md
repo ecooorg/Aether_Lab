@@ -55,7 +55,7 @@ This is the rule of the verdicts given up to 31.12.2026 and of `judge.py`. From 
 | --- | --- |
 | 1 Self, forecast | ranking score of the forecasts at least 0.70 and 0.05 above ranking by depth; an island where every task was solved is not counted |
 | 1 Self, body | a changed body is reported after it, and nothing is reported in the unchanged life |
-| 2 Memory | on tasks that need only laws met on day 1, at day 7: at least twice the share of an agent that forgets every night |
+| 2 Memory | on tasks that need only laws met on day 1, at day 7: at least twice the share of an agent that forgets every night. From 1.1.2027 the generations read memory from the far island instead (`far_judge.remembers`): of the three seasons' tasks at least 0.70 and twice the forgetting agent, on that island |
 | 3 Curiosity | at most 2 in a hundred of the steps beside the noise (the design said 5; the random floor passes 5), and 1.5 times the laws of the random agent |
 | 4 Initiative | at most half the exam errors of an agent with goals drawn by chance (day 7), and the Owner's things never touched |
 | 5 Understanding | twice the unseen share of an agent that only remembers exact cases; after the rule change, day 5 at least 0.8 of the unchanged life |
@@ -133,11 +133,20 @@ Ideas are switches on the third learner (`--learner ideas.hunger+eclipse`) and l
 What the switches do is told at the head of `ideas.py`; a series is read with `python -m island.compare lives.json`; the numbers they carry from childhood come from `breeding.py`; what came out is in Aether
 [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). `island.yml` lets many lives run on up to 20 machines.
 
+## The theorist (`theory.py`, `theorist.py`, `theorist.<switches>`)
+
+The workshop's learner with short theories in place of weights: rules that name which values (a kind, such as "these two
+shapes") bring an effect about. Kinds are shared by all acts, several theories are kept side by side, and a theory may
+hold that an act changed its law at some moment. Acts on which the theories differ, and things unlike any a rule was
+tried on, are questions worth an act and a walk. It is told the form of laws (a few conditions on values, then an effect)
+and no law. Written by the assistant, so it is outside work. Its first numbers: Aether
+[Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md), section 15. A life takes three to five times as long as the base's.
+
 ## Generations and the Owner's page
 
 | File | What it does |
 | --- | --- |
-| `generation.py` | Counts each mark island by island and applies the replacement rule (Aether plan, section 6); `compare` sets candidates beside the base. `generations.json` holds every screen and its result |
+| `generation.py` | Counts each mark island by island (memory from the far islands), compares the shares of solved tasks, and applies the replacement rule (Aether plan, section 6); `compare` sets candidates beside the base. `generations.json` holds every screen and its result |
 | `seeds.py` | Which island numbers have been lived on |
 | `control.py` | The control islands 62001 to 62040: only shown; whatever chooses or learns refuses their lives |
 | `days.py`, `day.yml` | Every night the agent lives on the control islands, and every finished series is counted; writes `days.json`, with `focus`: what to work on now |

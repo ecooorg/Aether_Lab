@@ -3,6 +3,7 @@
 A learner is `first`, `second`, `third` or `ideas.` with the switches of `ideas.py` joined by `+`. `--design 128` takes
 in place of `--learners` a balanced choice of 128 mixtures of the first eleven switches: every switch is on in half of
 them, every pair meets in all four ways, so that the worth of each and of each pair can be read from all lives at once.
+In `--lives` a pair may begin with the island it is for: `learner.none,far.learner.none` lives on both kinds of island.
 `--cases` adds the memory behind the forecasts of day 7 (`foretell.py`; ideas learners only).
 `--part 3 --parts 20` lives the share of one machine; `--join folder` puts the shares together again.
 `--conveyor 65` starts from `--learners` and breeds, lives and selects for that many minutes (`conveyor.py`).
@@ -22,6 +23,15 @@ from .world import WEEK
 # the switches after the seventh are products of the first seven (resolution 5: no switch, no pair hidden by a pair)
 DESIGNED = PARTS[:11]  # `inquest` came after this choice was made
 PRODUCTS = ((0, 1, 2, 6), (1, 2, 3, 4), (0, 2, 3, 5), (0, 1, 2, 3, 4, 5, 6))
+
+
+KINDS = ("near", "far", "late")
+
+
+def placed(pair: str, island: str) -> tuple[str, str, str]:
+    """(island, arm, change) of `arm.change` or `island.arm.change`."""
+    parts = pair.split(".")
+    return (island, *parts) if len(parts) == 2 else tuple(parts)
 
 
 def mixtures(count: int = 128) -> list[str]:
@@ -80,7 +90,7 @@ def main() -> None:
     parser.add_argument("--join")
     parser.add_argument("--days", type=int, default=WEEK, help="how long a life lasts")
     parser.add_argument("--cases", action="store_true", help="keep the memory behind the forecasts of the last exam")
-    parser.add_argument("--island", choices=("near", "far", "late"), default="near", help="see far_run.py, late_run.py")
+    parser.add_argument("--island", choices=KINDS, default="near", help="see far_run.py, late_run.py")
     parser.add_argument("--conveyor", type=float, help="minutes of breeding from --learners; --seeds gives the start")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
@@ -92,12 +102,12 @@ def main() -> None:
                                _life, args.days, parts=args.parts)
     else:
         learners = mixtures(args.design) if args.design else named(args.learners)
-        pairs = [tuple(p.split(".")) for p in args.lives.split(",")] if args.lives else [
-            (arm, change) for arm in args.arms.split(",") for change in args.changes.split(",")]
-        if any(change not in CHANGES for _, change in pairs):
-            raise SystemExit(f"changes are {CHANGES}")
-        jobs = [(arm, seed, None if change == "none" else change, learner, args.cases, args.days, args.island)
-                for seed in numbers(args.seeds) for learner in learners for arm, change in pairs]
+        pairs = [placed(pair, args.island) for pair in args.lives.split(",")] if args.lives else [
+            (args.island, arm, change) for arm in args.arms.split(",") for change in args.changes.split(",")]
+        if any(kind not in KINDS or change not in CHANGES for kind, _, change in pairs):
+            raise SystemExit(f"islands are {KINDS}, changes are {CHANGES}")
+        jobs = [(arm, seed, None if change == "none" else change, learner, args.cases, args.days, kind)
+                for seed in numbers(args.seeds) for learner in learners for kind, arm, change in pairs]
         with multiprocessing.Pool() as pool:
             results = []
             for told in pool.imap_unordered(_life, jobs[args.part::args.parts], chunksize=1):

@@ -39,3 +39,56 @@ def test_the_program_proposes_one_part_more_or_less_and_nothing_twice():
     assert all(len(g.parts_of(name) ^ g.parts_of(base)) == 1 for name in made)
     assert not set(made) & set(g.proposals(base, made, 5, 2))
     assert not any(set(g.HARMFUL) & g.parts_of(name) for name in made)
+
+
+def life(learner, arm, seed, change=None, share=0.5, island=None, **more):
+    exam = {"all": share, "unseen": share, "ranking": None, "ranking_by_simplicity": None, "day1_laws": share,
+            "A": share, "B": share, "C": share}
+    made = {"learner": learner, "arm": arm, "seed": seed, "change": change, "found": [], "noise_share": 0.0,
+            "owner_touches": 0, "noticed_at": None, "changed_at": None, "undone_on_days": [],
+            "exams": {str(day): dict(exam) for day in range(1, 8)}, **more}
+    return made | ({"island": island} if island else {})
+
+
+def test_memory_is_read_from_the_far_islands_alone():
+    lives = [life("a", arm, seed, island=island, share=share) for seed in (1, 2, 3) for island, arm, share in (
+        (None, "learner", 0.9), (None, "forgetful", 0.9), ("far", "learner", 0.9 if seed < 3 else 0.6),
+        ("far", "forgetful", 0.3))]
+    assert g.table(lives, "a")[g.MEMORY] == {1: True, 2: True, 3: False}
+    near = [r for r in lives if not r.get("island")]
+    assert g.table(near, "a")[g.MEMORY] == {}
+    unmeasured = [life("a", "learner", 1, island="far", share=0.9), life("a", "forgetful", 1, island="far", share=0.6)]
+    assert g.table(unmeasured, "a")[g.MEMORY] == {}
+
+
+def test_memory_left_unmeasured_forbids_replacing_even_if_the_base_did_not_measure_it():
+    out = g.verdict({"a": islands(20), g.MEMORY: {}}, {"a": islands(31), g.MEMORY: {}})
+    assert out["better"] == ["a"] and out["missing"] == [g.MEMORY] and not out["replaces"]
+
+
+def test_a_small_gain_on_most_islands_is_seen_in_the_shares_and_not_in_the_marks():
+    marks = {"a": islands(25), g.MEMORY: islands(30)}
+    before = {"exam": {seed: 0.8 + 0.01 * (seed % 5) for seed in range(32)}}
+    after = {"exam": {seed: share + (0.06 if seed % 4 else -0.03) for seed, share in before["exam"].items()}}
+    out = g.verdict(marks, marks, before, after)
+    assert out["better"] == ["exam"] and out["replaces"]
+    back = g.verdict(marks, marks, after, before)
+    assert back["worse"] == ["exam"] and not back["replaces"]
+    assert not g.verdict(marks, marks, before, before)["replaces"]
+    assert g.verdict(marks, marks, before, {"exam": {}})["missing"] == ["exam"]
+
+
+def test_the_shares_are_of_the_learners_own_lives_on_the_right_island_and_day():
+    lives = [life("a", "learner", 1, share=0.7), life("a", "aimless", 1, share=0.1),
+             life("a", "learner", 1, change="rule", share=0.6), life("a", "learner", 1, change="harm", share=0.2),
+             life("a", "learner", 9, island="far", share=0.8), life("b", "learner", 1, share=1.0)]
+    told = g.shares(lives, "a")
+    assert told["exam, day 7"] == {1: 0.7} and told["after a changed law, day 5"] == {1: 0.6}
+    assert {seed: round(share, 3) for seed, share in told["three seasons, far island"].items()} == {9: 0.8}
+
+
+def test_equal_learners_are_rarely_told_apart():
+    import random
+    dice = random.Random(3)
+    told = [g.by_signs([dice.gauss(0, 0.1) for _ in range(40)]) < 0.05 for _ in range(40)]
+    assert sum(told) <= 6

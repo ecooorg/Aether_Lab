@@ -4,7 +4,9 @@
     python -m island.generation compare --base ideas.a+b lives.json [...]
 
 The rule and its numbers were written down before the first generation lived. The judge's marks are used unchanged,
-one island at a time; this file only counts islands.
+one island at a time; this file only counts islands. Changed by the Owner's decision of 1.1.2027, before any life of
+generation 10: memory is read from the far island, where one day does not teach the week, and beside the marks the
+shares of solved tasks are compared, which show a gain that pass or fail hides. The bars of the goals did not move.
 """
 
 import argparse
@@ -12,7 +14,7 @@ import json
 import random
 from math import comb
 
-from . import series
+from . import far_judge, series
 from .control import closed
 from .ideas import PARTS
 from .judge import marks
@@ -22,18 +24,48 @@ COUNTED = 24  # fewer islands than this measure it: not measured
 LOSS = 0.05  # a mark is worse when the islands lost against the base are this unlikely to be chance
 GAIN = 0.01  # and better when the islands gained are this unlikely to be chance (eight marks are looked at)
 HARMFUL = ("even", "chorus")  # did harm as written (docs/AGENT_LEADERS.md)
+MEMORY = "2 memory"
+DRAWS = 20_000  # of the signs, when two shares are compared
+
+
+def lived(lives: list[dict], learner: str, kind: str | None = None) -> list[dict]:
+    """The lives of one learner on the first island, or on the island named by `kind`."""
+    return [r for r in lives if r.get("learner") == learner and "failed" not in r and r.get("island") == kind]
 
 
 def table(lives: list[dict], learner: str) -> dict:
-    """mark -> {island: held} for one learner; an island that does not measure a mark is left out."""
-    own = [r for r in lives if r.get("learner") == learner and "failed" not in r]
-    held: dict = {}
+    """mark -> {island: held} for one learner; an island that does not measure a mark is left out. Memory is read from
+    the far islands alone; the other marks from the first ones."""
+    own = lived(lives, learner)
+    held: dict = {MEMORY: {}}
     for seed in sorted({r["seed"] for r in own}):
         for mark, (passed, _) in marks([r for r in own if r["seed"] == seed]).items():
             held.setdefault(mark, {})
-            if passed is not None:
+            if passed is not None and mark != MEMORY:
                 held[mark][seed] = passed
-    return held
+    far = {(r["arm"], r["seed"]): r for r in lived(lives, learner, "far") if not r.get("change")}
+    for arm, seed in sorted(far):
+        if arm == "learner" and ("forgetful", seed) in far:
+            passed = far_judge.remembers(far[arm, seed], far["forgetful", seed])
+            if passed is not None:
+                held[MEMORY][seed] = passed
+    return dict(sorted(held.items()))
+
+
+def shares(lives: list[dict], learner: str) -> dict:
+    """share -> {island: part of the exam tasks solved}: what the marks are made of, before pass and fail."""
+    near = [r for r in lived(lives, learner) if r["arm"] == "learner"]
+    far = [r for r in lived(lives, learner, "far") if r["arm"] == "learner" and not r.get("change")]
+
+    def day(life, number):
+        return next((e for d, e in life["exams"].items() if int(d) == number), None)
+
+    return {
+        "exam, day 7": {r["seed"]: day(r, 7)["all"] for r in near if not r.get("change") and day(r, 7)},
+        "after a changed law, day 5": {r["seed"]: day(r, 5)["all"] for r in near if r.get("change") == "rule"
+                                       and day(r, 5)},
+        "three seasons, far island": {r["seed"]: far_judge.seasons([r]) for r in far},
+    }
 
 
 def holds(islands: dict) -> bool | None:
@@ -49,14 +81,26 @@ def chance(more: int, less: int) -> float:
     return sum(comb(total, k) for k in range(more, total + 1)) / 2**total if total else 1.0
 
 
-def verdict(base: dict, new: dict) -> dict:
-    """Island by island against the base. `replaces`: no mark worse and at least one better, both beyond chance."""
+def by_signs(differences: list[float]) -> float:
+    """One-sided sign-flip test: how likely a sum at least this large is when every difference could as well be its
+    opposite. Nothing is assumed about how the shares are spread."""
+    total, dice = sum(differences), random.Random(0)
+    moved = [d for d in differences if d]
+    if not moved:
+        return 1.0
+    hits = sum(sum(d if dice.random() < 0.5 else -d for d in moved) >= total - 1e-9 for _ in range(DRAWS))
+    return (hits + 1) / (DRAWS + 1)
+
+
+def verdict(base: dict, new: dict, base_shares: dict | None = None, new_shares: dict | None = None) -> dict:
+    """Island by island against the base. `replaces`: nothing worse and at least one mark or share better, beyond
+    chance, and nothing that the base measures (nor memory in any case) left unmeasured."""
     rows, worse, better, missing = {}, [], [], []
     for mark, before in base.items():
         after = new.get(mark, {})
         shared = sorted(set(before) & set(after))
         if len(shared) < COUNTED:
-            if len(before) >= COUNTED:
+            if len(before) >= COUNTED or mark == MEMORY:
                 missing.append(mark)  # the base is measured and the new one is not: nothing is taken on trust
             continue
         lost = sum(before[s] and not after[s] for s in shared)
@@ -67,8 +111,29 @@ def verdict(base: dict, new: dict) -> dict:
             worse.append(mark)
         if chance(gained, lost) < GAIN:
             better.append(mark)
-    return {"marks": rows, "worse": worse, "better": better, "missing": missing,
+    told = {}
+    for name, before in (base_shares or {}).items():
+        after = (new_shares or {}).get(name, {})
+        shared = sorted(set(before) & set(after))
+        if len(shared) < COUNTED:
+            missing.append(name)
+            continue
+        gains = [after[s] - before[s] for s in shared]
+        up, down = by_signs(gains), by_signs([-g for g in gains])
+        told[name] = {"islands": len(shared), "base": round(sum(before[s] for s in shared) / len(shared), 3),
+                      "new": round(sum(after[s] for s in shared) / len(shared), 3),
+                      "better_by_chance": round(up, 4), "worse_by_chance": round(down, 4)}
+        if down < LOSS:
+            worse.append(name)
+        if up < GAIN:
+            better.append(name)
+    return {"marks": rows, "shares": told, "worse": worse, "better": better, "missing": missing,
             "replaces": bool(better) and not worse and not missing}
+
+
+def compared(lives: list[dict], base: str, new: str) -> dict:
+    """The whole verdict on `new` from the lives of both."""
+    return verdict(table(lives, base), table(lives, new), shares(lives, base), shares(lives, new))
 
 
 def parts_of(learner: str) -> frozenset:
@@ -106,9 +171,8 @@ def main() -> None:
     base = table(closed(lives), args.base)
     print("base", {mark: f"{sum(v.values())}/{len(v)}" for mark, v in base.items()})
     for learner in sorted({r["learner"] for r in lives if "learner" in r} - {args.base}):
-        new = table(lives, learner)
-        print(learner, json.dumps(verdict(base, new)))
-        print("  held on 90%:", [mark for mark, v in new.items() if holds(v)])
+        print(learner, json.dumps(compared(lives, args.base, learner)))
+        print("  held on 90%:", [mark for mark, v in table(lives, learner).items() if holds(v)])
 
 
 if __name__ == "__main__":

@@ -26,14 +26,14 @@ from zoneinfo import ZoneInfo
 
 from . import series
 from .control import SEEDS
-from .generation import COUNTED, NEEDED, table, verdict
+from .generation import COUNTED, NEEDED, compared, lived, table, verdict
 from .progress import entry
 
 ROOT = Path(__file__).resolve().parent
 PATH = ROOT / "days.json"
 PASSPORT = ROOT.parent / "agent" / "passport.json"
 ARMS = ("forgetful.none,learner.none,random.none,learner.rule,unkept.harm,learner.harm,learner.body,rote.none,"
-        "aimless.none")
+        "aimless.none,far.learner.none,far.forgetful.none")
 
 
 def base() -> str:
@@ -54,8 +54,7 @@ def load(path: Path) -> dict:
 
 def result(book: dict, day: str, lives: list[dict], learner: str, before: tuple | None = None) -> None:
     """The day's measurement of the agent; a later one of the same day takes its place."""
-    plain = [r for r in lives if r.get("learner") == learner and r.get("arm") == "learner" and not r.get("change")
-             and "failed" not in r]
+    plain = [r for r in lived(lives, learner) if r.get("arm") == "learner" and not r.get("change")]
     seconds = [r["seconds"] for r in plain if "seconds" in r]
     made = {"agent": learner, **entry(lives, learner)}
     if seconds:
@@ -74,14 +73,15 @@ def screen(book: dict, day: str, label: str, lives: list[dict], agent: str) -> N
     others = sorted({r["learner"] for r in good if r.get("learner")} - {agent})
     if not label.startswith("gen") or not others or not any(r.get("learner") == agent for r in good):
         return
-    base, copies = table(good, agent), []
+    copies = []
     for name in others:
-        judged = verdict(base, table(good, name))
+        judged = compared(good, agent, name)
         moved: dict = {}
         for mark, row in judged["marks"].items():
             goal, change = mark.split()[0], row["new"] - row["base"]
             moved[goal] = min(change, moved.get(goal, change))  # a goal with two halves: the worse of the two
-        copies.append({"learner": name, "replaces": judged["replaces"], "moved": moved})
+        told = {share: round(row["new"] - row["base"], 3) for share, row in judged["shares"].items()}
+        copies.append({"learner": name, "replaces": judged["replaces"], "moved": moved, "shares": told})
     book.setdefault("screens", {})[label.split("-")[0]] = {"day": day, "agent": agent, "copies": copies}
 
 

@@ -16,6 +16,7 @@ from .keeper import Keeper
 from .planted import planted
 from .rules import Ruled
 from .second import Second
+from .theorist import Theorist
 from .third import Third
 from .voyager import Voyager
 
@@ -43,7 +44,7 @@ def raised_by(learner: str):
         _, name, base = learner.split(".", 2)
         told, parts = rules.load(name), [part for part in base.removeprefix("ideas.").split("+") if part]
         return lambda seed, told=told, parts=parts, **kinds: Ruled(seed, told, parts, **kinds)
-    for family, raised in (("ideas.", Ideas), ("finder.", Finder)):
+    for family, raised in (("ideas.", Ideas), ("finder.", Finder), ("theorist.", Theorist)):
         if learner.startswith(family):
             parts = [part for part in learner.removeprefix(family).split("+") if part]
             return lambda seed, raised=raised, parts=parts, **kinds: raised(seed, parts, **kinds)

@@ -15,7 +15,7 @@ def counts(lives: list[dict]) -> dict:
     """agent -> {"islands", "exam", "held": {bar: (held, measured)}, "passed": [marks of `judge`]}."""
     by: dict = {}
     for r in lives:
-        if "failed" not in r and "learner" in r:
+        if "failed" not in r and "learner" in r and not r.get("island"):
             by.setdefault(rating.agent(r["learner"]), {})[r["arm"], r.get("change"), r["seed"]] = r
     out = {}
     for who, own in by.items():

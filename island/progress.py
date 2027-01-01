@@ -10,13 +10,12 @@ import argparse
 import json
 
 from . import series
-from .generation import table
+from .generation import lived, table
 
 
 def entry(lives: list[dict], learner: str) -> dict:
     """{"exam": mean share, "islands": {goal number: [[held, measured], ...]}}; the first goal has two halves."""
-    plain = [r for r in lives if r.get("learner") == learner and "failed" not in r and r["arm"] == "learner"
-             and not r.get("change")]
+    plain = [r for r in lived(lives, learner) if r["arm"] == "learner" and not r.get("change")]
     if not plain:
         raise ValueError(f"no plain life of {learner}")
     islands: dict = {}

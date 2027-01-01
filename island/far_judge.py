@@ -7,17 +7,29 @@ on the mean of the day-7 exam over the judged islands. It needs the learner and 
 import json
 import sys
 
+from .judge import EXACT
+
 ISLANDS = 16
 SEEDS = range(5001, 5001 + ISLANDS)  # used by no life before the judged series
+REMEMBERED = 0.70  # of the tasks of the three seasons, and twice the forgetting agent
 GOALS = {"2 Memory": ("memory", "causes", "out of date"), "6 Discovery": ("discovery",)}
 
 
 def mean(lives: list, part: str) -> float:
-    return sum(life["exams"]["7"][part] for life in lives) / len(lives)
+    return sum(next(exam[part] for day, exam in life["exams"].items() if int(day) == 7) for life in lives) / len(lives)
 
 
 def seasons(lives: list) -> float:
     return sum(mean(lives, part) for part in "ABC") / 3
+
+
+def remembers(own: dict, forgetful: dict) -> bool | None:
+    """The bar of memory on one island, for the rule of the generations (`generation.py`). None: the forgetting agent
+    solves more than half, and twice that is more than there is."""
+    old, lost = seasons([own]), seasons([forgetful])
+    if lost > 0.5 + EXACT:
+        return None
+    return old >= REMEMBERED - EXACT and old >= 2 * lost - EXACT
 
 
 def bars(learner: list, forgetful: list) -> dict:
@@ -26,7 +38,7 @@ def bars(learner: list, forgetful: list) -> dict:
     old, lost = seasons(learner), seasons(forgetful)
     stale, forgot = mean(learner, "stale"), mean(forgetful, "stale")
     return {
-        "memory": {"A+B+C": old, "forgetting": lost, "holds": old >= 0.70 and old >= 2 * lost},
+        "memory": {"A+B+C": old, "forgetting": lost, "holds": old >= REMEMBERED and old >= 2 * lost},
         "causes": {"steep": mean(learner, "steep"), "holds": mean(learner, "steep") >= 0.50},
         "discovery": {"islands with kiln and bog": held, "smelt": mean(learner, "smelt"),
                       "holds": held >= 14 and mean(learner, "smelt") >= 0.50},

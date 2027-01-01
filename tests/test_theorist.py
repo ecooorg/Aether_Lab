@@ -1,0 +1,121 @@
+"""Theories of the island: what they find, what they ask, and that what is kept comes back whole."""
+
+import random
+
+from island import world as w
+from island.physics import Laws, Thing
+from island.run import make
+from island.theory import Record, Theories, records
+
+NAME = "theorist.hard+hunger"
+
+
+def seen_of(laws, acts):
+    from island.ideas import flat_of
+    from island.model import describe
+
+    out: dict = {}
+    for verb, *things in acts:
+        after = laws.apply(verb, *things)[: len(things)]
+        out.setdefault(verb, {})[flat_of(things)] = describe(tuple(things), tuple(after))
+    return out
+
+
+def things(dice, count):
+    return [Thing(dice.randrange(5), dice.randrange(4), dice.randrange(5)) for _ in range(count)]
+
+
+def test_what_one_act_shows_about_a_surface_is_known_for_things_never_tried():
+    laws, dice = Laws(3), random.Random(1)
+    acts = [("wet", thing) for thing in things(dice, 14)] + [("heat", thing) for thing in things(dice, 30)]
+    view = Theories().revise(seen_of(laws, acts))
+    tried = {(verb, thing) for verb, thing in acts}
+    right = total = 0
+    for colour in range(5):
+        for shape in range(4):
+            for surface in range(5):
+                thing = Thing(colour, shape, surface)
+                if ("wet", thing) in tried:
+                    continue
+                told = view.outcomes("wet", tuple(thing))
+                right += max(told, key=told.get) == laws.apply("wet", thing)[:1]
+                total += 1
+    assert right / total > 0.95
+
+
+def test_values_of_another_island_fit_in():
+    acts, sizes = records({"wet": {(12, 11, 17): ((frozenset({"same"}),) * 3,)}})
+    assert sizes == [13, 12, 18] and isinstance(acts["wet"], Record)
+    assert acts["wet"].covered(2, 1 << 17) == 1
+
+
+def test_a_thing_unlike_all_that_was_tried_is_a_question():
+    laws, dice = Laws(3), random.Random(2)
+    sticky = laws.nature.index("sticky")
+    acts = [("combine", Thing(c, 0, sticky), Thing(c, 1, s)) for c in range(5) for s in range(5)]
+    acts += [("combine", *things(dice, 2)) for _ in range(20)]
+    acts = [a for a in acts if a[1].surface != sticky or a[1].shape == 0]
+    view = Theories().revise(seen_of(laws, acts))
+    places = [[0, 1, 2], [3, 4, 5]]
+    known = view.unlike("combine", (1, 0, sticky, 1, 1, 2), places)
+    new = view.unlike("combine", (1, 3, sticky, 1, 1, 2), places)
+    assert known == 0.0 and new > 0
+
+
+def test_what_is_kept_comes_back_with_the_theories():
+    island = w.Island(7)
+    agent = make("learner", 7, island, NAME)
+    senses = island.senses()
+    for _ in range(900):
+        senses = island.step(agent.act(senses))
+    kept = agent.keep()
+    probes = [("strike", *things(random.Random(n), 2)) for n in range(40)]
+    before = [agent.model.predict(*probe) for probe in probes]
+    rules = [theory.rules for theory in agent.model.theories.held]
+    agent.harm(random.Random(1))
+    assert [agent.model.predict(*probe) for probe in probes] != before
+    agent.restore(kept)
+    assert [agent.model.predict(*probe) for probe in probes] == before
+    assert [theory.rules for theory in agent.model.theories.held] == rules
+
+
+def test_who_forgets_at_night_loses_the_theories_too():
+    island = w.Island(7)
+    agent = make("forgetful", 7, island, NAME)
+    senses = island.senses()
+    for _ in range(500):
+        senses = island.step(agent.act(senses))
+    had = agent.model.theories
+    agent.day = -1
+    agent.act(senses)
+    assert agent.model.theories is not had and not agent.model.theories.acts
+
+
+def test_its_choices_do_not_hang_on_the_run():
+    import os
+    import subprocess
+    import sys
+
+    code = ("from island import world as w\nfrom island.run import make\ni = w.Island(5)\n"
+            f"a = make('learner', 5, i, '{NAME}')\ns = i.senses()\n"
+            "for _ in range(700): s = i.step(a.act(s))\nprint(s['at'], s['bag'], len(i.found))")
+    told = {subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True,
+                           env={**os.environ, "PYTHONHASHSEED": seed}).stdout for seed in ("1", "2")}
+    assert len(told) == 1
+
+
+def test_a_night_of_thinking_never_leaves_it_with_a_worse_theory():
+    laws, dice = Laws(4), random.Random(5)
+    acts = [("strike", *things(dice, 2)) for _ in range(40)] + [("heat", thing) for thing in things(dice, 25)]
+    theories = Theories()
+    theories.revise(seen_of(laws, acts))
+    before = max(theory.score for theory in theories.held)
+    theories.begin_anew()
+    assert len(theories.held) == 6 and max(theory.score for theory in theories.held) >= before - 12
+
+
+def test_lives_on_both_kinds_of_island_can_be_asked_for_together():
+    from island.trial import placed
+
+    assert placed("learner.none", "near") == ("near", "learner", "none")
+    assert placed("far.forgetful.none", "near") == ("far", "forgetful", "none")
