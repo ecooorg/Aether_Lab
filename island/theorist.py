@@ -11,7 +11,7 @@ check     A plan is believed half as much for each step of which the regression 
           something else. On day 1 a guessed step came true in 96% of cases where the two agreed, in 58% where not.
 dispute   An act of which the two say different things is a question worth asking.
 reader    A plan is believed as far as the reader (`reader.py`), taught on many made-up worlds, believes each step
-          never tried. Its weights are named by the environment variable `AETHER_READER`.
+          never tried. Its weights: `reader.npz`, or the file named by the environment variable `AETHER_READER`.
 blend     What an act never tried will do is told by the theories and the reader together, each with half the say.
 many      Twice as many theories are thought out anew at night, and twice as many are kept.
 
@@ -19,6 +19,7 @@ Written by the assistant (outside work).
 """
 
 import os
+from pathlib import Path
 
 from .hindsight import surest
 from .ideas import OLD, Asking, Ideas, flat_of
@@ -34,13 +35,14 @@ HALVED = 0.5  # with `check`: 0.3 to 0.9 did alike
 DISPUTED = 1.0  # with `dispute`, as much as an act of which the theories say nothing sure by half
 OWN = frozenset({"blend", "check", "dispute", "many", "reader"})
 READER = "AETHER_READER"
+WEIGHTS = Path(__file__).with_name("reader.npz")  # taught on made-up worlds alone (`reader_net.py`)
 MATTERS = 0.05  # a feature that childhood found to count more than this may matter
 
 
 def required() -> str:
-    path = os.environ.get(READER)
-    if not path:
-        raise ValueError(f"the switches reader and blend need the weights named by {READER}")
+    path = os.environ.get(READER) or str(WEIGHTS)
+    if not Path(path).exists():
+        raise ValueError(f"the switches reader and blend need the weights: {WEIGHTS.name} or the file named by {READER}")
     return path
 
 
