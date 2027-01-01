@@ -354,8 +354,9 @@ class Theory:
 class Theories:
     """Several theories kept through a life and gone over whenever something new was seen."""
 
-    def __init__(self):
-        self.held = [Theory(random.Random(f"0 {number}")) for number in range(CHAINS)]
+    def __init__(self, chains: int = CHAINS, anew: int = ANEW):
+        self.chains, self.anew = chains, anew
+        self.held = [Theory(random.Random(f"0 {number}")) for number in range(chains)]
         self.acts: dict = {}
         self.count, self.nights = 0, 0
 
@@ -364,13 +365,13 @@ class Theories:
         grew with its first cases can be a dead end that small changes do not leave."""
         self.nights += 1
         sizes, thoughts = self.held[0].sizes, []
-        new = [Theory(random.Random(f"night {self.nights} {number}")) for number in range(ANEW)]
+        new = [Theory(random.Random(f"night {self.nights} {number}")) for number in range(self.anew)]
         for theory in new:
             theory.acts, theory.sizes = self.acts, sizes
             theory.rules = {act: [] for act in self.acts}
             theory.fit = {act: theory.fitting(act, [], {}, {}) for act in self.acts}
             theory.think(LONG, 4.0)
-        self.held = sorted((*self.held, *new), key=lambda theory: -theory.score)[:CHAINS]
+        self.held = sorted((*self.held, *new), key=lambda theory: -theory.score)[:self.chains]
         for theory in self.held:
             thoughts += theory.think(STEPS, 1.0)
         return View(self.acts, thoughts)
@@ -413,12 +414,14 @@ class Theories:
 
     def keep(self) -> tuple:
         """Nothing in a theory is changed in place, so its parts are enough."""
-        return self.acts, self.count, [(t.acts, t.sizes, t.rules, t.kinds, t.turned, t.fit, t.score) for t in self.held]
+        return self.acts, self.count, [
+            (t.acts, t.sizes, t.rules, t.kinds, t.turned, t.fit, t.score, t.names) for t in self.held]
 
     def restore(self, kept: tuple) -> None:
         self.acts, self.count, parts = kept
         for theory, held in zip(self.held, parts, strict=True):
-            theory.acts, theory.sizes, theory.rules, theory.kinds, theory.turned, theory.fit, theory.score = held
+            (theory.acts, theory.sizes, theory.rules, theory.kinds, theory.turned, theory.fit, theory.score,
+             theory.names) = held  # the names too: a new kind under a name in use would overwrite a known one
 
 
 class View:
@@ -444,6 +447,20 @@ class View:
         number = self._numbers[act].get(flat)
         return number is not None and sum(
             say for say, _, _, turned in self.voices if act in turned and turned[act][0] > number) > 0.5 * self.whole
+
+    def foretells(self, rules: dict, kinds: dict, act: str, flat: tuple) -> tuple:
+        """What one theory says an act makes of its things."""
+        inputs = things_of(flat)
+        made = [carried_out(inputs, effect) for effect in self.acts[act].effects]
+        return next((made[effect] for effect, conditions in rules[act] if made[effect] != inputs
+                     and all(kinds[name][1] >> flat[place] & 1 for place, name in conditions.items())), inputs)
+
+    def agreed(self, chain: list) -> float:
+        """The share of the voices in which every step of a plan comes out as planned."""
+        steps = [(act, tuple(value for thing in inputs for value in thing), outcome[:len(inputs)])
+                 for act, inputs, outcome in chain if act in self.acts]
+        return sum(say for say, rules, kinds, _ in self.voices if all(
+            self.foretells(rules, kinds, act, flat) == after for act, flat, after in steps)) / self.whole
 
     def outcomes(self, act: str, flat: tuple) -> dict:
         """outcome -> how far it is trusted, for an act never tried or whose answer is stale."""

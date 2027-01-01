@@ -5,17 +5,28 @@ worth trying where they differ, and where the best of them foretells something f
 thing that is half of such an experiment is worth carrying. A law not put to the test for a day is worth one act on the
 way, and what was seen before a law changed is no longer believed.
 
-`theorist.<switches of ideas.py>`, such as `theorist.hard+hunger+hindsight`. Written by the assistant (outside work).
+`theorist.<switches of ideas.py>`, such as `theorist.hard+hunger+hindsight`. Switches of its own, each on trial:
+
+corners   A corner of a theory (a pair of values it joins, never met together) is worth more as a question. In lives of
+          generation 10 lived again, every task that failed led through one, and its theories were sure of it.
+counsel   What it foretells of a task is taken down by the theories that gainsay its plan and the corners on its way.
+many      Twice as many theories are thought out anew at night, and twice as many are kept.
+
+Written by the assistant (outside work).
 """
 
+from .hindsight import surest
 from .ideas import OLD, Asking, Ideas, flat_of
 from .physics import VERBS
-from .theory import SURE, Theories
+from .theory import ANEW, CHAINS, SURE, Theories
 
 UNSURE, UNLIKE = 2.0, 1.2  # what a question is worth when the theories say nothing, and for a thing unlike all tried
 CARRY = 1.5  # and how much of that the things it needs are worth
 TEST = 0.46  # a law to be tested again: just above what is worth an act
 NEAR = 12  # things lying about that are thought of as the other half of an experiment
+CORNER = 3.0  # with `corners`, in place of UNLIKE
+DOUBT = 0.3  # with `counsel`, what one step wholly unlike all tried takes from a forecast
+OWN = frozenset({"corners", "counsel", "many"})
 MATTERS = 0.05  # a feature that childhood found to count more than this may matter
 
 
@@ -76,8 +87,14 @@ class Reasoning(Asking):
 class Theorizing:
     """Before `Ideas` or a learner made from it."""
 
+    def __init__(self, seed: int, parts=(), **kinds):
+        self.own = OWN & frozenset(parts)
+        super().__init__(seed, frozenset(parts) - OWN, **kinds)
+
     def fresh(self):
         model = Reasoning(self.scale)
+        if "many" in self.own:
+            model.theories = Theories(2 * CHAINS, 2 * ANEW)
         model.eclipse = "eclipse" in self.parts
         return model
 
@@ -115,7 +132,16 @@ class Theorizing:
         return self.open(verb, inputs)
 
     def open(self, verb, inputs) -> float:
-        return UNSURE * max(0.0, SURE - self.apply(verb, *inputs)[3]) + UNLIKE * self.model.unlike(verb, inputs)
+        return UNSURE * max(0.0, SURE - self.apply(verb, *inputs)[3]) + (
+            CORNER if "corners" in self.own else UNLIKE) * self.model.unlike(verb, inputs)
+
+    def reckoned(self, things, target):
+        own = super().reckoned(things, target)
+        chain = surest(self, things, target) if "counsel" in self.own and self.model.seen else None
+        guessed = [step for step in chain or () if not self.model.tried(step[0], *step[1])]
+        for verb, inputs, _ in guessed:
+            own *= 1 - DOUBT * self.model.unlike(verb, inputs)
+        return own * self.model.view().agreed(guessed) if guessed else own
 
     def worth(self, verb, inputs):
         own = super().worth(verb, inputs)

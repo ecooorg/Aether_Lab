@@ -2,6 +2,8 @@
 
 import random
 
+import pytest
+
 from island import world as w
 from island.physics import Laws, Thing
 from island.run import make
@@ -119,3 +121,52 @@ def test_lives_on_both_kinds_of_island_can_be_asked_for_together():
 
     assert placed("learner.none", "near") == ("near", "learner", "none")
     assert placed("far.forgetful.none", "near") == ("far", "forgetful", "none")
+
+
+def test_theories_given_back_after_a_night_do_not_reuse_a_name():
+    laws, dice = Laws(4), random.Random(5)
+    acts = [("strike", *things(dice, 2)) for _ in range(40)] + [("heat", thing) for thing in things(dice, 25)]
+    theories = Theories()
+    theories.revise(seen_of(laws, acts))
+    for theory in theories.held:
+        theory.names += 1000
+        theory.kinds = {name + 1000: kind for name, kind in theory.kinds.items()}
+        theory.rules = {act: [(e, {p: n + 1000 for p, n in c.items()}) for e, c in told]
+                        for act, told in theory.rules.items()}
+    kept = theories.keep()
+    theories.begin_anew()
+    theories.restore(kept)
+    assert all(theory.names >= max(theory.kinds, default=0) for theory in theories.held)
+
+
+def test_the_switches_on_trial_change_what_they_name():
+    from island.theorist import CORNER, UNLIKE, UNSURE, Theorist
+    from island.theory import ANEW, CHAINS
+
+    base = {"hard", "hindsight", "hunger"}
+    plain, mended = Theorist(3, base), Theorist(3, base | {"corners", "counsel", "many"})
+    assert (mended.model.theories.chains, mended.model.theories.anew) == (2 * CHAINS, 2 * ANEW)
+    assert len(mended.model.theories.held) == 2 * CHAINS and len(plain.model.theories.held) == CHAINS
+    laws, dice = Laws(4), random.Random(5)
+    seen = seen_of(laws, [("strike", *things(dice, 2)) for _ in range(40)])
+    for agent in (plain, mended):
+        agent.model.seen = {act: dict(told) for act, told in seen.items()}
+        agent.model.ponder()
+    asked = [tuple(things(dice, 2)) for _ in range(60)]
+    strange = [pair for pair in asked if mended.model.unlike("strike", pair) > 0]
+    assert strange
+    for pair in strange:
+        doubt = UNSURE * max(0.0, 0.97 - mended.apply("strike", *pair)[3])
+        assert mended.open("strike", pair) - doubt == pytest.approx(CORNER * mended.model.unlike("strike", pair))
+    assert CORNER > UNLIKE
+    view = mended.model.view()
+    for pair in asked:
+        outcome = mended.apply("strike", *pair)
+        assert 0 <= view.agreed([("strike", pair, tuple(outcome[:3]))]) <= 1.0001
+
+
+def test_an_unknown_switch_is_still_refused():
+    from island.theorist import Theorist
+
+    with pytest.raises(ValueError, match="no such idea"):
+        Theorist(3, {"corner"})
