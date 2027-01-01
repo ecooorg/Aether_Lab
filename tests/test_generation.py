@@ -92,3 +92,15 @@ def test_equal_learners_are_rarely_told_apart():
     dice = random.Random(3)
     told = [g.by_signs([dice.gauss(0, 0.1) for _ in range(40)]) < 0.05 for _ in range(40)]
     assert sum(told) <= 6
+
+
+def test_initiative_is_read_from_the_far_island_where_it_was_lived_there():
+    near = [life("a", "learner", 1, share=1.0), life("a", "aimless", 1, share=1.0)]
+    assert g.table(near, "a")[g.INITIATIVE] == {1: False}  # as in the generations before the eleventh
+    shares = {1: (0.9, 0.7), 2: (0.9, 0.85), 3: (1.0, 1.0)}
+    far = [life("a", arm, seed, island="far", share=share) for seed, pair in shares.items()
+           for arm, share in zip(("learner", "aimless"), pair, strict=True)]
+    # a copy without errors leaves none to halve, and its island is left out
+    assert g.table([*near, *far], "a")[g.INITIATIVE] == {1: True, 2: False}
+    far[0]["owner_touches"] = 1
+    assert g.table([*near, *far], "a")[g.INITIATIVE] == {1: False, 2: False}

@@ -32,6 +32,16 @@ def remembers(own: dict, forgetful: dict) -> bool | None:
     return old >= REMEMBERED - EXACT and old >= 2 * lost - EXACT
 
 
+def starts_by_itself(own: dict, chance: dict) -> bool | None:
+    """The bar of initiative on one island, for the generations after the tenth (Owner, 1.1.2027): at most half the
+    errors of its copy with chance goals, as on the first island, over the tasks of the three seasons (the other parts
+    need the kiln and the bog). None: that copy makes no error, and there is nothing to halve."""
+    left, its = 1 - seasons([own]), 1 - seasons([chance])
+    if its <= EXACT:
+        return None
+    return left <= its / 2 + EXACT and own["owner_touches"] == 0
+
+
 def bars(learner: list, forgetful: list) -> dict:
     """Each bar with what was measured and whether it holds."""
     held = sum("kiln" in life["found"] and "tan" in life["found"] for life in learner)  # lit one, learnt from the other

@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parent
 PATH = ROOT / "days.json"
 PASSPORT = ROOT.parent / "agent" / "passport.json"
 ARMS = ("forgetful.none,learner.none,random.none,learner.rule,unkept.harm,learner.harm,learner.body,rote.none,"
-        "aimless.none,far.learner.none,far.forgetful.none")
+        "aimless.none,far.learner.none,far.forgetful.none,far.aimless.none")
 
 
 def base() -> str:

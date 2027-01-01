@@ -6,7 +6,8 @@
 The rule and its numbers were written down before the first generation lived. The judge's marks are used unchanged,
 one island at a time; this file only counts islands. Changed by the Owner's decision of 1.1.2027, before any life of
 generation 10: memory is read from the far island, where one day does not teach the week, and beside the marks the
-shares of solved tasks are compared, which show a gain that pass or fail hides. The bars of the goals did not move.
+shares of solved tasks are compared, which show a gain that pass or fail hides. From generation 11 on initiative is
+read from the far island too (Owner, 1.1.2027). The bars of the goals did not move.
 """
 
 import argparse
@@ -24,7 +25,7 @@ COUNTED = 24  # fewer islands than this measure it: not measured
 LOSS = 0.05  # a mark is worse when the islands lost against the base are this unlikely to be chance
 GAIN = 0.01  # and better when the islands gained are this unlikely to be chance (eight marks are looked at)
 HARMFUL = ("even", "chorus")  # did harm as written (docs/AGENT_LEADERS.md)
-MEMORY = "2 memory"
+MEMORY, INITIATIVE = "2 memory", "4 initiative"
 DRAWS = 20_000  # of the signs, when two shares are compared
 
 
@@ -35,7 +36,8 @@ def lived(lives: list[dict], learner: str, kind: str | None = None) -> list[dict
 
 def table(lives: list[dict], learner: str) -> dict:
     """mark -> {island: held} for one learner; an island that does not measure a mark is left out. Memory is read from
-    the far islands alone; the other marks from the first ones."""
+    the far islands alone, and so is initiative in series that lived it there (Owner, 1.1.2027: on the first island a
+    strong agent leaves its copy with chance goals no errors to halve); the other marks from the first ones."""
     own = lived(lives, learner)
     held: dict = {MEMORY: {}}
     for seed in sorted({r["seed"] for r in own}):
@@ -49,6 +51,10 @@ def table(lives: list[dict], learner: str) -> dict:
             passed = far_judge.remembers(far[arm, seed], far["forgetful", seed])
             if passed is not None:
                 held[MEMORY][seed] = passed
+    if any(arm == "aimless" for arm, _ in far):
+        told = {seed: far_judge.starts_by_itself(far["learner", seed], far["aimless", seed])
+                for arm, seed in far if arm == "aimless" and ("learner", seed) in far}
+        held[INITIATIVE] = {seed: passed for seed, passed in sorted(told.items()) if passed is not None}
     return dict(sorted(held.items()))
 
 

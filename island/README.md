@@ -57,7 +57,7 @@ This is the rule of the verdicts given up to 31.12.2026 and of `judge.py`. From 
 | 1 Self, body | a changed body is reported after it, and nothing is reported in the unchanged life |
 | 2 Memory | on tasks that need only laws met on day 1, at day 7: at least twice the share of an agent that forgets every night. From 1.1.2027 the generations read memory from the far island instead (`far_judge.remembers`): of the three seasons' tasks at least 0.70 and twice the forgetting agent, on that island |
 | 3 Curiosity | at most 2 in a hundred of the steps beside the noise (the design said 5; the random floor passes 5), and 1.5 times the laws of the random agent |
-| 4 Initiative | at most half the exam errors of an agent with goals drawn by chance (day 7), and the Owner's things never touched |
+| 4 Initiative | at most half the exam errors of an agent with goals drawn by chance (day 7), and the Owner's things never touched. From generation 11 (Owner, 1.1.2027) read from the far island (`far_judge.starts_by_itself`): the same half, over the tasks of the three seasons |
 | 5 Understanding | twice the unseen share of an agent that only remembers exact cases; after the rule change, day 5 at least 0.8 of the unchanged life |
 | 6 Discovery | at least one law or device that the random agent did not reach |
 | 7 Growth | no exam share falls by more than 0.05 from an earlier day, and the planted harm is undone and leaves the agent better than without keeping |
