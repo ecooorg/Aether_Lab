@@ -200,7 +200,7 @@ Aether Lab is where the agent of the seven goals grows and is judged, on islands
 
 ### Rules of the island
 
-1. World and judge (`physics.py`, `world.py`, `bench.py`, `judge.py`) and learners (`agents.py`, `model.py`, `second.py`, `third.py`, `ideas.py`) are kept apart; a learner never imports the laws. A test checks it.
+1. World and judge (`physics.py`, `world.py`, `bench.py`, `judge.py`) and learners (`agents.py`, `model.py`, `second.py`, `third.py`, `ideas.py`, `theory.py`, `theorist.py`) are kept apart; a learner never imports the laws. A test checks it.
 2. A learner is frozen in a commit before the judge's islands are used, and is judged once with unchanged bars. Which seeds are used up is written in the development plan, section 3.
 3. A choice between ideas is made on at least twelve fresh development islands and confirmed on others; differences are reported with their spread.
 
