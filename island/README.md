@@ -133,6 +133,9 @@ Ideas are switches on the third learner (`--learner ideas.hunger+eclipse`) and l
 What the switches do is told at the head of `ideas.py`; a series is read with `python -m island.compare lives.json`; the numbers they carry from childhood come from `breeding.py`; what came out is in Aether
 [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). `island.yml` lets many lives run on up to 20 machines.
 
+**Quick tests first.** Before a long series an idea is tried on used islands: `python -m island.trial --learners ideas.a,theorist.a --lives learner.none --days 3
+--seeds 71001-71080` takes about ten minutes on the machines, and `python -m island.quick lives.json.gz` sets each learner beside the first, day by day. It finds faults and chooses nothing.
+
 ## The theorist (`theory.py`, `theorist.py`, `theorist.<switches>`)
 
 The workshop's learner with short theories in place of weights: rules that name which values (a kind, such as "these two
