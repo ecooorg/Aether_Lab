@@ -42,7 +42,7 @@ MATTERS = 0.05  # a feature that childhood found to count more than this may mat
 def required() -> str:
     path = os.environ.get(READER) or str(WEIGHTS)
     if not Path(path).exists():
-        raise ValueError(f"the switches reader and blend need the weights: {WEIGHTS.name} or the file named by {READER}")
+        raise ValueError(f"the switches reader and blend need weights: {WEIGHTS.name} or the file named by {READER}")
     return path
 
 
