@@ -140,6 +140,9 @@ of the far island are not among them. Rule and results: Aether [Ideas](https://g
 **Quick tests first.** Before a long series an idea is tried on used islands: `python -m island.trial --learners ideas.a,theorist.a --lives learner.none --days 3
 --seeds 71001-71080` takes about ten minutes on the machines, and `python -m island.quick lives.json.gz` sets each learner beside the first, day by day. It finds faults and chooses nothing.
 
+**The workshop of its own code** (`workshop.py`). The program rewrites one piece of the agent as a formula and tries thousands of them on recorded lives in a minute
+or two, without a model from outside. First place: how far to believe a step of a plan. What it keeps is only a candidate; the judge and the worlds are out of its reach.
+
 ## The theorist (`theory.py`, `theorist.py`, `theorist.<switches>`)
 
 The workshop's learner with short theories in place of weights: rules that name which values (a kind, such as "these two
