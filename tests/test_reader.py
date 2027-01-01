@@ -7,8 +7,10 @@ import pytest
 torch = pytest.importorskip("torch")
 
 from island import physics, reader_worlds  # noqa: E402
+from island.model import describe  # noqa: E402
+from island.reader import Held, packed_weights, weights_of  # noqa: E402
 from island.reader_model import EFFECTS, NODES, OFFSET, Reader  # noqa: E402
-from island.reader_net import asked, cuts, worlds  # noqa: E402
+from island.reader_net import asked, cuts, laid_out, worlds  # noqa: E402
 
 
 def test_the_rules_of_the_first_island_are_its_laws():
@@ -49,3 +51,33 @@ def test_every_answer_is_open_and_numbers_do_not_matter():
     with torch.no_grad():
         assert torch.allclose(net(b), net(other), atol=1e-3)
     assert cuts(50, torch.device("cpu")).min() >= 5
+
+
+def test_numpy_alone_says_what_the_network_says(tmp_path):
+    torch.manual_seed(4)
+    net = Reader(32, turns=2).half().float().eval()
+    torch.save({"width": 32, "turns": 2, "state": net.state_dict()}, tmp_path / "net.pt")
+    packed_weights(tmp_path / "net.pt", tmp_path / "net.npz")
+    pool, cut, compared = worlds(3, torch.device("cpu"), 0.5), 120, 0
+    b = laid_out(pool, pool["two"], torch.full((3,), cut))
+    with torch.no_grad():
+        shares = net(b).softmax(-1)
+    for n in range(3):
+        context = []
+        for at in range(cut):
+            if b["valid"][n, at]:
+                x, y = pool["x"][n, at].tolist(), pool["y"][n, at].tolist()
+                slots = (0, 3) if x[3] >= 0 else (0,)
+                old = tuple(tuple(x[slot:slot + 3]) for slot in slots)
+                new = tuple(tuple(y[slot:slot + 3]) if y[slot] >= 0 else None for slot in slots)
+                context.append((int(pool["act"][n, at]), tuple(v for v in x if v >= 0), describe(old, new)))
+        held = Held(weights_of(str(tmp_path / "net.npz")), context)
+        for asked_ in range(b["qact"].shape[1]):
+            act = int(b["qact"][n, asked_])
+            if act in held.acts:
+                flat = tuple(v - OFFSET[place % 3] for place, v in enumerate(b["qx"][n, asked_].tolist()) if v >= 0)
+                _, told = held.shares(act, [flat])
+                assert abs(told[0, 0] - shares[n, asked_, act]) < 0.02
+                assert abs(told[0, -1] - shares[n, asked_, -1]) < 0.02
+                compared += 1
+    assert compared > 50
