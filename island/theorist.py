@@ -10,14 +10,20 @@ way, and what was seen before a law changed is no longer believed.
 check     A plan is believed half as much for each step of which the regression it grew up with (`hindsight.py`) says
           something else. On day 1 a guessed step came true in 96% of cases where the two agreed, in 58% where not.
 dispute   An act of which the two say different things is a question worth asking.
+reader    A plan is believed as far as the reader (`reader.py`), taught on many made-up worlds, believes each step
+          never tried. Its weights are named by the environment variable `AETHER_READER`.
+blend     What an act never tried will do is told by the theories and the reader together, each with half the say.
 many      Twice as many theories are thought out anew at night, and twice as many are kept.
 
 Written by the assistant (outside work).
 """
 
+import os
+
 from .hindsight import surest
 from .ideas import OLD, Asking, Ideas, flat_of
 from .physics import VERBS
+from .second import carried_out
 from .theory import ANEW, CHAINS, SURE, Theories
 
 UNSURE, UNLIKE = 2.0, 1.2  # what a question is worth when the theories say nothing, and for a thing unlike all tried
@@ -26,8 +32,16 @@ TEST = 0.46  # a law to be tested again: just above what is worth an act
 NEAR = 12  # things lying about that are thought of as the other half of an experiment
 HALVED = 0.5  # with `check`: 0.3 to 0.9 did alike
 DISPUTED = 1.0  # with `dispute`, as much as an act of which the theories say nothing sure by half
-OWN = frozenset({"check", "dispute", "many"})
+OWN = frozenset({"blend", "check", "dispute", "many", "reader"})
+READER = "AETHER_READER"
 MATTERS = 0.05  # a feature that childhood found to count more than this may matter
+
+
+def required() -> str:
+    path = os.environ.get(READER)
+    if not path:
+        raise ValueError(f"the switches reader and blend need the weights named by {READER}")
+    return path
 
 
 class Reasoning(Asking):
@@ -35,6 +49,8 @@ class Reasoning(Asking):
         super().__init__(scale)
         self.theories = Theories()
         self._view = None
+        self.blend = False
+        self._read = None  # the memory as the reader read it, until the memory changes
         self._matter: dict = {}  # (act, number of things) -> (the scale it was read from, the places that may matter)
 
     def view(self):
@@ -46,14 +62,33 @@ class Reasoning(Asking):
         flat = flat_of(before)
         had = self.seen.get(verb, {}).get(flat)
         surprise = super().note(verb, before, after)
+        self.order.pop((verb, flat), None)
+        self.order[verb, flat] = None
         if had != self.seen[verb][flat]:  # the theories read all acts together
-            self._view = None
+            self._view = self._read = None
             self._cache.clear()
         return surprise
 
     def recall(self, seen, met):
-        self._view = None
+        self._view = self._read = None
         return super().recall(seen, met)
+
+    def read(self, verb: str, things: tuple) -> dict:
+        """outcome -> the share that the reader gives it, for an act never tried."""
+        key = (verb, *things, "read")
+        if key not in self._cache:
+            from .reader import Held, weights_of
+
+            if self._read is None:
+                self._read = Held(weights_of(required()), self.context())
+            numbers, shares = self._read.shares(verb, [flat_of(things)])
+            out: dict = {}
+            for number, share in zip(numbers, shares[0].tolist(), strict=False):
+                effect = self._read.effects[number][1]
+                after = tuple(things) if effect is None else carried_out(tuple(things), effect)
+                out[after] = out.get(after, 0.0) + share
+            self._cache[key] = out
+        return self._cache[key]
 
     def ponder(self):
         if any(verb in VERBS for verb in self.seen):
@@ -95,6 +130,9 @@ class Reasoning(Asking):
                 flat in self.seen[verb] and not self.view().stale(verb, flat)):
             return super()._predict(verb, a, b)
         told = self.view().outcomes(verb, flat)
+        if self.blend:
+            read = self.read(verb, inputs)
+            told = {after: 0.5 * told.get(after, 0.0) + 0.5 * read.get(after, 0.0) for after in {**told, **read}}
         best = max(told, key=told.__getitem__)
         return best[0], best[1] if b is not None else None, "", told[best] * (1 - 0.3 * self.unlike(verb, inputs))
 
@@ -104,13 +142,15 @@ class Theorizing:
 
     def __init__(self, seed: int, parts=(), **kinds):
         self.own = OWN & frozenset(parts)
+        if self.own & {"blend", "reader"}:
+            required()
         super().__init__(seed, frozenset(parts) - OWN, **kinds)
 
     def fresh(self):
         model = Reasoning(self.scale)
         if "many" in self.own:
             model.theories = Theories(2 * CHAINS, 2 * ANEW)
-        model.eclipse = "eclipse" in self.parts
+        model.eclipse, model.blend = "eclipse" in self.parts, "blend" in self.own
         return model
 
     def _begin(self):
@@ -152,8 +192,15 @@ class Theorizing:
 
     def reckoned(self, things, target):
         own = super().reckoned(things, target)
-        chain = surest(self, things, target) if "check" in self.own else None
-        return own * HALVED ** sum(self.model.disputed(verb, inputs) for verb, inputs, _ in chain or ())
+        chain = surest(self, things, target) if self.own & {"check", "reader"} else None
+        for verb, inputs, outcome in chain or ():
+            if verb not in VERBS or verb not in self.model.seen or self.model.tried(verb, *inputs):
+                continue
+            if "check" in self.own and self.model.disputed(verb, inputs):
+                own *= HALVED
+            if "reader" in self.own:
+                own *= max(0.01, self.model.read(verb, tuple(inputs)).get(tuple(outcome[:len(inputs)]), 0.0))
+        return own
 
     def worth(self, verb, inputs):
         own = super().worth(verb, inputs)

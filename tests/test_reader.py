@@ -81,3 +81,39 @@ def test_numpy_alone_says_what_the_network_says(tmp_path):
                 assert abs(told[0, -1] - shares[n, asked_, -1]) < 0.02
                 compared += 1
     assert compared > 50
+
+
+def test_the_theorist_asks_the_reader(tmp_path, monkeypatch):
+    from island.physics import Laws, Thing
+    from island.theorist import Theorist
+
+    torch.manual_seed(2)
+    torch.save({"width": 32, "turns": 2, "state": Reader(32, turns=2).state_dict()}, tmp_path / "net.pt")
+    packed_weights(tmp_path / "net.pt", tmp_path / "net.npz")
+    base = {"hard", "hindsight", "hunger"}
+    monkeypatch.delenv("AETHER_READER", raising=False)
+    with pytest.raises(ValueError, match="AETHER_READER"):
+        Theorist(1, base | {"reader"})
+    monkeypatch.setenv("AETHER_READER", str(tmp_path / "net.npz"))
+    agents = [Theorist(1, base | own) for own in (set(), {"reader"}, {"blend"})]
+    laws, dice = Laws(4), random.Random(3)
+    thing = lambda: Thing(dice.randrange(6), dice.randrange(4), dice.randrange(5))  # noqa: E731
+    acts = [("strike", thing(), thing()) for _ in range(25)] + [("heat", thing()) for _ in range(12)]
+    for verb, *old in acts:
+        new = laws.apply(verb, *old)[: len(old)]
+        for agent in agents:
+            agent.model.note(verb, tuple(old), tuple(new))
+    plain, reading, blending = agents
+    for _ in range(20):
+        pair = thing(), thing()
+        if plain.model.tried("strike", *pair):
+            continue
+        shares = reading.model.read("strike", pair)
+        assert 0 < sum(shares.values()) <= 1.0001
+        assert reading.apply("strike", *pair) == plain.apply("strike", *pair)
+        said = blending.apply("strike", *pair)
+        both = blending.model.view().outcomes("strike", tuple(v for t in pair for v in t))
+        half = {k: 0.5 * both.get(k, 0) + 0.5 * shares.get(k, 0) for k in {**both, **shares}}
+        assert half[tuple(said[:2])] == pytest.approx(max(half.values()), abs=1e-3)
+    made = plain.apply("heat", thing())[0]
+    assert reading.reckoned((thing(), thing()), made) <= plain.reckoned((thing(), thing()), made) + 1
