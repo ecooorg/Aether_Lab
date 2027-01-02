@@ -3,13 +3,32 @@
  "start": "pathfinder.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+blend+reader",
  "ground": "far",
  "base": "pathfinder.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+blend+reader",
- "round": 0,
- "next_island": 400001,
+ "round": 1,
+ "next_island": 400025,
  "next_judged": 250001,
  "rounds": [
-  
+  {"round": 1, "day": "2027-01-02", "base": "pathfinder.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+blend+reader", "lives": 504, "new": 20, "best": {"id": "1-2", "gain": 0.022, "islands": 24, "errors": 1.96}, "ready": 0}
  ],
  "sets": [
-  
+  {"id": "1-0", "pieces": {"again": ["if", ["gt", ["f", "stale"], ["f", "shock"]], ["sub", ["c", 0.5], ["f", "late"]], ["f", "own"]]}, "gain": -0.015667, "gain_squares": 0.0014, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-1", "pieces": {"share": ["mul", ["c", 0.5], ["if", ["f", "shock"], ["f", "same"], ["f", "day"]]]}, "gain": 0.073333, "gain_squares": 0.071046, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-2", "pieces": {"share": ["if", ["gt", ["f", "read"], ["f", "turned"]], ["max", ["f", "day"], ["f", "same"]], ["c", 0.5]]}, "gain": 0.528667, "gain_squares": 0.081581, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-3", "pieces": {"trust": ["if", ["gt", ["f", "shock"], ["f", "day"]], ["mul", ["f", "turned"], ["f", "age"]], ["if", ["gt", ["f", "stale"], ["c", 0.5]], ["c", 0.0], ["c", 1.0]]], "again": ["sub", ["max", ["f", "other"], ["f", "since"]], ["f", "day"]]}, "gain": -4.829667, "gain_squares": 1.065123, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-4", "pieces": {"shown": ["add", ["c", 1.0], ["if", ["c", 2.0], ["c", 2.0], ["f", "age"]]], "again": ["if", ["gt", ["f", "age"], ["f", "late"]], ["max", ["c", 0.1], ["c", 0.75]], ["f", "own"]]}, "gain": 0.279667, "gain_squares": 0.030885, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-5", "pieces": {"again": ["if", ["gt", ["f", "day"], ["c", 0.1]], ["gt", ["c", 1.0], ["f", "other"]], ["f", "own"]]}, "gain": -2.731333, "gain_squares": 0.339098, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-6", "pieces": {"again": ["if", ["gt", ["f", "shock"], ["c", 0.1]], ["c", 0.5], ["f", "shock"]]}, "gain": -3.211333, "gain_squares": 0.564428, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-7", "pieces": {"ask": ["if", ["gt", ["f", "differ"], ["f", "unsure"]], ["max", ["f", "unsure"], ["f", "turned"]], ["f", "own"]]}, "gain": 0.335333, "gain_squares": 0.047374, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-8", "pieces": {"shown": ["if", ["f", "shock"], ["gt", ["f", "late"], ["c", 1.0]], ["mul", ["f", "quiet"], ["f", "age"]]]}, "gain": -3.521333, "gain_squares": 0.674268, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-9", "pieces": {"share": ["max", ["gt", ["f", "same"], ["f", "read"]], ["sub", ["f", "day"], ["f", "read"]]], "shown": ["max", ["c", 1.0], ["max", ["c", 0.0], ["f", "day"]]]}, "gain": 0.496333, "gain_squares": 0.075295, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-10", "pieces": {"shown": ["gt", ["c", 1.0], ["max", ["f", "age"], ["c", 1.0]]]}, "gain": 0.0, "gain_squares": 0.0, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-11", "pieces": {"share": ["if", ["gt", ["f", "cases"], ["f", "told"]], ["sub", ["c", 0.0], ["f", "day"]], ["c", 0.5]], "errand": ["if", ["gt", ["f", "uncovered"], ["c", 0.75]], ["max", ["c", 2.0], ["f", "rival"]], ["f", "own"]]}, "gain": 0.255333, "gain_squares": 0.035197, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-12", "pieces": {"share": ["if", ["gt", ["f", "read"], ["c", 0.0]], ["sub", ["f", "told"], ["f", "cases"]], ["c", 0.5]], "errand": ["if", ["gt", ["f", "uncovered"], ["f", "uncovered"]], ["mul", ["f", "day"], ["f", "cases"]], ["f", "own"]]}, "gain": -0.071667, "gain_squares": 0.065511, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-13", "pieces": {"trust": ["gt", ["if", ["gt", ["f", "stale"], ["c", 0.5]], ["c", 0.0], ["c", 1.0]], ["if", ["f", "age"], ["f", "since"], ["f", "shock"]]], "lay": ["if", ["gt", ["f", "laid"], ["f", "rival"]], ["if", ["f", "offers"], ["f", "laid"], ["c", 0.1]], ["c", 1.0]]}, "gain": -0.144667, "gain_squares": 0.042753, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-14", "pieces": {"ask": ["if", ["gt", ["f", "late"], ["f", "unsure"]], ["c", 2.0], ["if", ["gt", ["f", "turned"], ["f", "unheard"]], ["f", "differ"], ["f", "own"]]]}, "gain": -0.408667, "gain_squares": 0.054457, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-15", "pieces": {"share": ["if", ["gt", ["f", "turned"], ["f", "told"]], ["sub", ["f", "told"], ["c", 0.0]], ["c", 0.5]]}, "gain": -0.071667, "gain_squares": 0.003237, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-16", "pieces": {"shown": ["if", ["if", ["f", "newer"], ["c", 0.5], ["c", 0.9]], ["gt", ["c", 0.5], ["f", "day"]], ["mul", ["f", "newer"], ["f", "late"]]], "ask": ["max", ["f", "own"], ["max", ["c", 0.5], ["f", "unsure"]]]}, "gain": -0.844333, "gain_squares": 0.079933, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-17", "pieces": {"shown": ["gt", ["mul", ["f", "day"], ["c", 2.0]], ["max", ["f", "stale"], ["f", "quiet"]]]}, "gain": -0.322333, "gain_squares": 0.054503, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-18", "pieces": {"shown": ["if", ["gt", ["f", "stale"], ["f", "quiet"]], ["add", ["f", "day"], ["c", 0.0]], ["c", 1.0]], "again": ["mul", ["f", "own"], ["mul", ["c", 0.25], ["f", "turned"]]]}, "gain": -0.099333, "gain_squares": 0.021682, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0},
+  {"id": "1-19", "pieces": {"errand": ["if", ["gt", ["f", "own"], ["f", "rival"]], ["sub", ["c", 0.25], ["c", 0.75]], ["f", "own"]]}, "gain": -0.891333, "gain_squares": 0.123989, "gain_islands": 24, "still": 0, "still_squares": 0, "still_islands": 0}
  ]
 }
