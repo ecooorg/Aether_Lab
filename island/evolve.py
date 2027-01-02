@@ -35,6 +35,7 @@ from .moments import GROUNDS, grown, went_on
 
 FIRST = 300_001  # practice islands of the rounds, never used for anything else
 ISLANDS, TRIES, AGAIN = 48, 28, 7  # islands a round, sets tried, and how many of those were tried before
+FAR_TRIES = 20  # a try on the far island begins at birth and takes twice as long
 WAVES, POOR = 2, -0.015  # a new set that gained no more than this on a machine's first islands is not lived on its next
 HELPS = 0.005  # a mean gain above this counts as help when it is learned which places are worth rewriting
 PRIOR = 24  # a gain counts as if so many islands without any had been lived too
@@ -112,7 +113,7 @@ def planned(state: dict, base: str) -> dict:
     parents = [one["pieces"] for one in asked]
     known = {pieces.likeness(own), *(pieces.likeness(one["pieces"]) for one in best)}  # nothing under two names
     tried = [{"id": one["id"], "pieces": one["pieces"], "still": True} for one in asked]
-    while len(tried) < TRIES:
+    while len(tried) < (FAR_TRIES if state.get("ground") == "far" else TRIES):
         # the better a parent, the more children; now and then from the present code, so that no line shuts out the rest
         start = not parents or dice.random() < 0.3
         parent = own if start else parents[min(dice.randrange(len(parents)) for _ in "ab")]
