@@ -207,7 +207,7 @@ Aether Lab is where the agent of the seven goals grows and is judged, on islands
 ### Map
 
 - `agent/` — the home of the agent that evolution by generations replaces: passport, history, memory. The judge and the worlds are not in it.
-- `island/` — the islands, the judge, the learners and the workshop of ideas; contract in `island/README.md`. `.github/workflows/island.yml` lets lives run on up to 20 machines, shared with the checks of all repositories (`python -m island.trial`) and keeps them in `lab/island/` of `ecooorg/Aether-data`.
+- `island/` — the islands, the judge, the learners and the workshop of ideas; contract in `island/README.md`. `.github/workflows/island.yml` lets lives run on up to 16 machines, all series together; four of GitHub's 20 stay free for the checks of all repositories (`python -m island.trial`) and keeps them in `lab/island/` of `ecooorg/Aether-data`.
 
 - `world/` — closed line: the world of the united agent: language, pack builder and manifest, formats, checker, sessions, comparisons. Its private data pack (`lab/world-pack/` of `ecooorg/Aether-data`) was removed on 31.12.2026 at the Owner's word, so the sessions, comparisons, rounds and relays that read it cannot run without restoring it from the history of that repository.
 - `.github/workflows/world-session.yml` — one session: `prepare` and `verify` read the pack and load no agent code; `run` loads both halves without network, secrets or the job's environment; `archive` keeps the board.
