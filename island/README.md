@@ -150,7 +150,13 @@ shapes") bring an effect about. Kinds are shared by all acts, several theories a
 hold that an act changed its law at some moment. Acts on which the theories differ, and things unlike any a rule was
 tried on, are questions worth an act and a walk. It is told the form of laws (a few conditions on values, then an effect)
 and no law. Written by the assistant, so it is outside work. Its first numbers: Aether
-[Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md), section 15. A life takes three to five times as long as the base's.
+[Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md), section 15. A life takes three to five times as long as Mizar's, with the reader about ten minutes.
+
+**With the switches `blend` and `reader` it is the base since 2.1.2027** (Alcor, generation 11; what it is made of: [`agent/passport.json`](../agent/passport.json)). `reader.py` asks the
+network of `reader.npz` with numpy alone: half the say beside the theories, and how far to believe a plan.
+
+**The pathfinder** (`pathfinder.<switches>`, class `Pathfinder` of `theorist.py`) is the same agent with the ways of `finder.py` on the far island: it lays things at unknown places and
+takes up the acts they offer (`smelt`, `steep`). A candidate on trial: Aether [Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md), section 17.
 
 ## Generations and the Owner's page
 
