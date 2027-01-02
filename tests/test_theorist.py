@@ -170,3 +170,24 @@ def test_an_unknown_switch_is_still_refused():
 
     with pytest.raises(ValueError, match="no such idea"):
         Theorist(3, {"corner"})
+
+
+def test_the_pathfinder_takes_up_an_act_it_never_met_and_keeps_its_theories():
+    from island.finder import EVEN
+    from island.physics import VERBS
+    from island.theorist import Pathfinder
+
+    agent = Pathfinder(3, {"hard", "hindsight", "hunger", "rested"})
+    agent.acts = (*VERBS, "smelt")
+    agent.model = agent.fresh()
+    assert agent.model.scale["smelt"] == EVEN
+    laws, dice = Laws(4), random.Random(5)
+    for _ in range(20):
+        pair = things(dice, 2)
+        agent.note("strike", tuple(pair), tuple(laws.apply("strike", *pair)[:2]))
+    for thing in things(dice, 12):  # an act of its own law: what is of shape 1 turns to shape 5
+        agent.note("smelt", (thing,), (thing._replace(shape=5) if thing.shape == 1 else thing,))
+    assert agent.model.theories.held and "smelt" in agent.model.seen
+    kept = agent.keep()
+    agent.restore(kept)
+    assert len(agent.apply("smelt", things(dice, 1)[0])) == 4 and "smelt" in agent.model.seen

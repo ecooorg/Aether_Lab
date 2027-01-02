@@ -21,6 +21,7 @@ Written by the assistant (outside work).
 import os
 from pathlib import Path
 
+from .finder import EVEN, Finder
 from .hindsight import surest
 from .ideas import OLD, Asking, Ideas, flat_of
 from .physics import VERBS
@@ -244,3 +245,13 @@ class Theorizing:
 
 class Theorist(Theorizing, Ideas):
     pass
+
+
+class Pathfinder(Theorizing, Finder):
+    """The theorist with the finder's ways (`finder.py`): it tries unknown places and takes up the acts they offer. Of
+    the acts of its childhood it thinks in theories and with the reader, of an act it met here by the regression."""
+
+    def fresh(self):
+        model = super().fresh()
+        model.scale = {**model.scale, **{act: EVEN for act in self.acts if act not in VERBS}}
+        return model
