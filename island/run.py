@@ -6,7 +6,7 @@ import multiprocessing
 import random
 import time
 
-from . import proposed, rules
+from . import pieces, proposed, rules
 from . import world as w
 from .agents import Explorer, Random, Told
 from .bench import plan, ranking_score, tasks
@@ -44,6 +44,11 @@ def raised_by(learner: str):
         _, name, base = learner.split(".", 2)
         told, parts = rules.load(name), [part for part in base.removeprefix("ideas.").split("+") if part]
         return lambda seed, told=told, parts=parts, **kinds: Ruled(seed, told, parts, **kinds)
+    if learner.startswith("own."):  # own.<set-number>.theorist.a+b: pieces of its code rewritten (`pieces.py`)
+        _, name, family, *rest = learner.split(".", 3)
+        made, told = pieces.OWN[family.capitalize()], pieces.load(name) if name != "present-0" else {}
+        parts = [part for part in "".join(rest).split("+") if part]
+        return lambda seed, made=made, told=told, parts=parts, **kinds: made(seed, parts, told, **kinds)
     for family, raised in (("ideas.", Ideas), ("finder.", Finder), ("theorist.", Theorist),
                            ("pathfinder.", Pathfinder)):
         if learner.startswith(family):

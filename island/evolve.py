@@ -1,0 +1,188 @@
+"""The agent's own evolution: it rewrites pieces of its code, tries them and keeps what helps, round after round.
+
+    python -m island.evolve plan --state island/evolution.json --out round.json
+    python -m island.evolve live --round round.json --part 0 --parts 6 --out lives-0.json
+    python -m island.evolve keep --state island/evolution.json --round round.json --lives parts
+
+One round (workflow `evolve.yml`, which starts the next itself): new practice islands are lived up to the step before
+their law changes (`moments.py`); from there the present code, the best rewritten ones so far and new ones go on side by
+side; those that did well before live once more without the change. What each gained over the present code on the same
+island is added to what it gained before, so a lucky one is found out when it is asked again. No person and no model
+takes part: new pieces come from changes drawn by chance in those that have done best.
+
+It decides nothing about the agent. A set of pieces that holds its gain on enough practice islands is `ready`: it may be
+put up as a candidate of a generation, on islands nobody has used, by the rule of `generation.py`. Neither the judge nor
+the worlds can be reached from a formula.
+"""
+
+import argparse
+import json
+import math
+import multiprocessing
+import random
+from pathlib import Path
+
+from . import pieces
+from .moments import grown, went_on
+
+FIRST = 300_001  # practice islands of the rounds, never used for anything else
+ISLANDS, TRIES, AGAIN = 24, 20, 7  # islands a round, sets tried on each, and how many of those were tried before
+PRIOR = 24  # a gain counts as if so many islands without any had been lived too
+READY_ISLANDS, READY = 96, 3.0  # islands lived, and standard errors of the gain over nothing, to be put up
+HARM = -1.5  # standard errors of the loss in lives whose law never changed that are still borne
+
+
+def fresh_state() -> dict:
+    return {"schema": "aether-evolution@1", "round": 0, "next_island": FIRST, "sets": []}
+
+
+def worth(one: dict) -> float:
+    """The mean gain, drawn towards nothing while few islands speak for it, less what it costs where nothing changed."""
+    return one["gain"] / (one["gain_islands"] + PRIOR) + min(0.0, one["still"] / (one["still_islands"] + PRIOR))
+
+
+def sureness(one: dict, what: str) -> float:
+    """The mean of a gain in its standard errors."""
+    n = one[what + "_islands"]
+    if n < 2:
+        return 0.0
+    spread = max(1e-9, (one[what + "_squares"] - one[what] ** 2 / n) / (n - 1))
+    return one[what] / n / math.sqrt(spread / n)
+
+
+def ready(one: dict) -> bool:
+    enough = one["gain_islands"] >= READY_ISLANDS and one["still_islands"] >= READY_ISLANDS * 2 // 3
+    return enough and sureness(one, "gain") >= READY and sureness(one, "still") >= HARM
+
+
+def planned(state: dict) -> dict:
+    """The next round: its islands and the sets to be tried, those tried before first."""
+    number = state["round"] + 1
+    dice = random.Random(f"round {number}")
+    best = sorted(state["sets"], key=lambda one: (-worth(one), one["id"]))
+    asked = [one for one in best if worth(one) > 0][:AGAIN]
+    parents = [one["pieces"] for one in asked]
+    known = {pieces.NOTHING, *(pieces.likeness(one["pieces"]) for one in best)}  # nothing is tried under two names
+    tried = [{"id": one["id"], "pieces": one["pieces"], "still": True} for one in asked]
+    while len(tried) < TRIES:
+        # the better a parent, the more children; now and then from the present code, so that no line shuts out the rest
+        parent = {} if not parents or dice.random() < 0.3 else parents[min(dice.randrange(len(parents)) for _ in "ab")]
+        made = pieces.changed(parent, dice, parents)
+        for _ in range(dice.choice((0, 0, 1))):
+            made = pieces.changed(made, dice, parents)
+        like = pieces.likeness(made)
+        if like not in known and not pieces.faults(made):
+            known.add(like)
+            tried.append({"id": f"{number}-{len(tried)}", "pieces": made})
+    first = state["next_island"]
+    return {"round": number, "islands": [first, first + ISLANDS - 1],
+            "sets": [{"id": "present", "pieces": {}, "still": True}, *tried]}
+
+
+def _island(job) -> list[dict]:
+    seed, sets = job
+    try:
+        moment = grown(seed)
+    except Exception as fault:
+        return [{"id": "present", "seed": seed, "failed": repr(fault)}]
+    out = []
+    for one in sets:
+        for change in (True, False) if one.get("still") else (True,):
+            try:
+                out.append(went_on(moment, one["pieces"], change) | {"id": one["id"]})
+            except Exception as fault:  # a piece that breaks a life loses it, and nothing else
+                out.append({"id": one["id"], "seed": seed, "change": change, "failed": repr(fault)})
+    return out
+
+
+def gained(lives: list[dict]) -> dict:
+    """id -> {"gain" (the law changed) or "still" (it did not): [gain over the present code, one for each island]}"""
+    of = {(one["id"], one["seed"], one["change"]): sum(one["exams"].values()) / len(one["exams"])
+          for one in lives if "failed" not in one}
+    out: dict = {}
+    for (name, seed, change), share in of.items():
+        if name != "present" and ("present", seed, change) in of:
+            gains = out.setdefault(name, {"gain": [], "still": []})
+            gains["gain" if change else "still"].append(share - of["present", seed, change])
+    return out
+
+
+def kept(state: dict, made: dict, lives: list[dict]) -> dict:
+    """The state after a round. A set that broke a life is dropped: it could do so again."""
+    if made["round"] != state["round"] + 1:
+        raise ValueError(f"round {made['round']} does not follow round {state['round']}")
+    told, broken = gained(lives), {one["id"] for one in lives if "failed" in one}
+    if not told:
+        raise ValueError("a round without a single comparison")
+    sets = {one["id"]: dict(one) for one in state["sets"]}
+    for one in made["sets"]:
+        name = one["id"]
+        if name in broken or name not in told:
+            if name in broken:
+                sets.pop(name, None)
+            continue
+        own = sets.setdefault(name, {"id": name, "pieces": one["pieces"]} | {
+            what + part: 0 for what in ("gain", "still") for part in ("", "_squares", "_islands")})
+        for what, gains in told[name].items():
+            own[what + "_islands"] += len(gains)
+            own[what] = round(own[what] + sum(gains), 6)
+            own[what + "_squares"] = round(own[what + "_squares"] + sum(gain * gain for gain in gains), 6)
+    return state | {"round": made["round"], "next_island": made["islands"][1] + 1, "sets": list(sets.values())}
+
+
+def report(state: dict, count: int = 8) -> str:
+    out = [f"round {state['round']}, {len(state['sets'])} sets tried",
+           "| Set | Islands | Gain after a changed law | Gain without one | Ready | Pieces |",
+           "|---|---|---|---|---|---|"]
+    for one in sorted(state["sets"], key=lambda one: -worth(one))[:count]:
+        n, m = max(1, one["gain_islands"]), max(1, one["still_islands"])
+        out.append(f"| {one['id']} | {one['gain_islands']} | {one['gain'] / n:+.3f} ({sureness(one, 'gain'):+.1f}) | "
+                   f"{one['still'] / m:+.3f} ({sureness(one, 'still'):+.1f}) | {'yes' if ready(one) else ''} | "
+                   f"`{json.dumps(one['pieces'])}` |")
+    return "\n".join(out)
+
+
+def read(path: str) -> dict:
+    return json.loads(Path(path).read_text(encoding="utf-8")) if Path(path).exists() else fresh_state()
+
+
+def write(state: dict, path: str) -> None:
+    """One line for each set, so that a round can be read in the history of the file."""
+    rows = ",\n  ".join(json.dumps(one) for one in state["sets"])
+    head = json.dumps({key: value for key, value in state.items() if key != "sets"}, indent=1)[:-2]
+    Path(path).write_text(f'{head},\n "sets": [\n  {rows}\n ]\n}}\n', encoding="utf-8")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("what", choices=("plan", "live", "keep", "report"))
+    parser.add_argument("--state", default="island/evolution.json")
+    parser.add_argument("--round")
+    parser.add_argument("--lives", help="the folder with the shares of all machines")
+    parser.add_argument("--part", type=int, default=0)
+    parser.add_argument("--parts", type=int, default=1)
+    parser.add_argument("--out")
+    args = parser.parse_args()
+    if args.what == "report":
+        print(report(read(args.state)))
+    elif args.what == "plan":
+        Path(args.out).write_text(json.dumps(planned(read(args.state)), indent=1) + "\n", encoding="utf-8")
+    elif args.what == "live":
+        made = read(args.round)
+        first, last = made["islands"]
+        jobs, out = [(seed, made["sets"]) for seed in range(first, last + 1)][args.part::args.parts], []
+        with multiprocessing.Pool() as pool:
+            for told in pool.imap_unordered(_island, jobs, chunksize=1):
+                out += told
+                print(told[0]["seed"], len(told), "lives,", sum("failed" in one for one in told), "failed", flush=True)
+                Path(args.out).write_text(json.dumps(out), encoding="utf-8")  # what is done is kept if time runs out
+    else:
+        lives = [one for path in sorted(Path(args.lives).glob("*.json"))
+                 for one in json.loads(path.read_text(encoding="utf-8"))]
+        state = kept(read(args.state), read(args.round), lives)
+        write(state, args.state)
+        print(report(state))
+
+
+if __name__ == "__main__":
+    main()

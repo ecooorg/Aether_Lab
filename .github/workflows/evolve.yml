@@ -1,0 +1,146 @@
+name: Evolve
+
+# The agent rewrites pieces of its own code, round after round, without anyone asking for the next one (island/evolve.py).
+# A round makes its own plan from island/evolution.json, lives it on practice islands, adds up what each rewriting
+# gained and starts the next round. Nothing here decides about the agent or touches the judge. To stop it, set
+# "paused": true in island/evolution.json; a round that brings no lives stops it too.
+on:
+  workflow_dispatch:
+
+run-name: evolve
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evolve
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      go: ${{ steps.plan.outputs.go }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            island
+            agent
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - id: plan
+        run: |
+          set -euo pipefail
+          if [ "$(jq -r '.paused // false' island/evolution.json)" = true ]; then
+            echo "paused"; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          python -m pip install -q "numpy==2.3.5"
+          python -m island.evolve plan --state island/evolution.json --out round.json
+          git rev-parse HEAD > code.txt
+          echo "go=true" >> "$GITHUB_OUTPUT"
+      - if: steps.plan.outputs.go == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: round
+          path: |
+            round.json
+            code.txt
+          retention-days: 7
+
+  live:
+    needs: plan
+    if: needs.plan.outputs.go == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5]
+    # Half of the twelve lanes that all lives share (island.yml): the other half is for series.
+    concurrency:
+      group: island-lane-${{ matrix.part }}
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: round
+          path: made
+      - id: code
+        run: echo "sha=$(cat made/code.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ steps.code.outputs.sha }}
+          path: lab
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: |
+            island
+            agent
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Live
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -euo pipefail
+          python -m pip install -q "numpy==2.3.5"
+          export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1  # one life on each processor already
+          cd lab
+          timeout 160m python -m island.evolve live --round ../made/round.json --part "$PART" --parts 6 --out "../lives-$PART.json" ||
+            [ -s "../lives-$PART.json" ]
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lives-${{ matrix.part }}
+          path: lives-*.json
+          if-no-files-found: error
+          retention-days: 7
+
+  keep:
+    needs: live
+    if: ${{ !cancelled() && needs.live.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          sparse-checkout: |
+            island
+            agent
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          path: parts
+          merge-multiple: true
+      - name: Add up what was gained
+        run: |
+          set -euo pipefail
+          python -m pip install -q "numpy==2.3.5"
+          mkdir lives && mv parts/lives-*.json lives/
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python -m island.evolve keep --state island/evolution.json --round parts/round.json --lives lives | tee told.md
+            git add island/evolution.json
+            round=$(jq .round island/evolution.json)
+            git -c user.name=aether-evolve -c user.email=aether-evolve@users.noreply.github.com commit -q -m "island: round $round of the agent's own evolution"
+            if git push -q origin HEAD:main; then cat told.md >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          done
+          exit 1
+      - name: Start the next round
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/workflows/evolve.yml/dispatches" -f ref=main

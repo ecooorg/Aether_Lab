@@ -143,6 +143,13 @@ of the far island are not among them. Rule and results: Aether [Ideas](https://g
 **The workshop of its own code** (`workshop.py`). The program rewrites one piece of the agent as a formula and tries thousands of them on recorded lives in a minute
 or two, without a model from outside. First place: how far to believe a step of a plan. What it keeps is only a candidate; the judge and the worlds are out of its reach.
 
+**Its own evolution** (`pieces.py`, `moments.py`, `evolve.py`, workflow `evolve.yml`). Five places of the theorist's code are open to it: how much of the say the
+reader has (`share`), which remembered cases the reader is shown (`shown`), whether a remembered answer still counts (`trust`), what an untried act is worth (`ask`) and
+what a tried one is worth once more (`again`). Unchanged, `own.present-0.theorist.<switches>` lives the same life as `theorist.<switches>` (tested), only faster. A life is
+kept in a file just before its law changes, and every rewriting goes on from there (`moments.py`). A round plans itself from `evolution.json`, lives on 24 practice islands
+(300001 and up, never used for anything else), adds up what each rewriting gained and starts the next round. It decides nothing about the agent: a rewriting that holds its
+gain on 96 islands is `ready` to be a candidate of a generation. `python -m island.evolve report` shows the best so far; `"paused": true` in `evolution.json` stops it.
+
 ## The theorist (`theory.py`, `theorist.py`, `theorist.<switches>`)
 
 The workshop's learner with short theories in place of weights: rules that name which values (a kind, such as "these two
