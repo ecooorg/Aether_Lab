@@ -1,6 +1,8 @@
 import datetime
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -151,3 +153,9 @@ def test_lives_leave_machines_free_for_the_checks_and_the_owners_page():
     assert re.search(lane % "lane", workflow)
     evolve = (ROOT / ".github" / "workflows" / "evolve.yml").read_text(encoding="utf-8")
     assert re.search(lane % "lane", evolve) and "range(6) | {part: ., lane: (. + $lane)}" in evolve
+
+
+def test_lives_can_be_kept_and_counted_on_a_machine_without_numpy():
+    """On 2.1.2027 a series was lived and not kept: its last job could not load the agent's new code."""
+    without = "import sys; sys.modules['numpy'] = None; import island.trial, island.days, island.report"
+    subprocess.run([sys.executable, "-c", without], cwd=ROOT, check=True)

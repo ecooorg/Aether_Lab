@@ -28,7 +28,6 @@ from .bench import operations
 from .ideas import flat_of
 from .model import describe
 from .physics import TWO_HANDED, VERBS
-from .reader import Held, weights_of
 from .second import carried_out, merge, quiet
 from .theorist import NEAR, Reasoning, required
 from .world import DAY
@@ -126,6 +125,8 @@ class Thought(Reasoning):
 
     def read_all(self, verb: str, asked: list) -> None:
         """The reader answers many questions together in little more time than one."""
+        from .reader import Held, weights_of  # it needs numpy, which the machines that only keep lives do not have
+
         if self._read is None:
             self._read = Held(weights_of(required()), self.context())
         numbers, shares = self._read.shares(verb, [flat_of(things) for things in asked])
