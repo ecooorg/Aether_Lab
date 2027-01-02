@@ -165,7 +165,7 @@ takes up the acts they offer (`smelt`, `steep`). A candidate on trial: Aether [I
 | `generation.py` | Counts each mark island by island (memory from the far islands), compares the shares of solved tasks, and applies the replacement rule (Aether plan, section 6); `compare` sets candidates beside the base. `generations.json` holds every screen and its result |
 | `seeds.py` | Which island numbers have been lived on |
 | `control.py` | The control islands 62001 to 62040: only shown; whatever chooses or learns refuses their lives |
-| `days.py`, `day.yml` | Every night the agent lives on the control islands, and every finished series is counted; writes `days.json`, with `focus`: what to work on now |
+| `days.py`, `day.yml` | Write `days.json`, all that the Owner's page shows of the agent: who it is (from `agent/passport.json` and `history.json`), its numbers beside those of the agent before it, `focus` (what to work on now) and the work done. Every finished series is counted, a missed one by the next run. The agent lives on the control islands when it takes the place of the base, and again at night when its code or the exam has changed. **Whoever replaces the agent runs `python -m island.days refresh` in the same commit**; a test refuses it otherwise |
 | `progress.py` | The entry of one agent for the page (`goals.json` of Aether) |
 
 ## The intuition network (`intuition.py`, `intuition_model.py`, `intuition_worlds.py`, `intuition_net.py`)

@@ -81,6 +81,9 @@ jobs:
     if: ${{ !cancelled() && needs.live.result != 'skipped' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -105,13 +108,18 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$LABEL" =~ ^[a-z0-9-]+$ ]]
+          kept=""
           for attempt in 1 2 3 4 5; do
             rm -rf store
             python ops/store.py get island store
             mkdir -p "store/$LABEL-$GITHUB_RUN_ID"
             gzip -9 -n -c lives.json > "store/$LABEL-$GITHUB_RUN_ID/lives.json.gz"
             code=0; python ops/store.py put island store "island: lives of $LABEL" || code=$?
-            if [ "$code" = 0 ]; then exit 0; fi
+            if [ "$code" = 0 ]; then kept=yes; break; fi
             if [ "$code" != 3 ]; then exit "$code"; fi
           done
-          exit 1
+          [ -n "$kept" ]
+      - name: Have the series counted for the Owner's page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/workflows/day.yml/dispatches" -f ref=main

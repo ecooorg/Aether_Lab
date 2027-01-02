@@ -1,73 +1,35 @@
 name: Day
 
-# The project day by day (island/days.py), for the Owner's page. Once a night the agent of the day lives on the same
-# islands as every night; every other finished island series is counted as work. Only counts are committed.
+# Keeps island/days.json, from which the Owner's page and "Focus now" are made (island/days.py). Started when the agent
+# is replaced, when a series on the islands has been kept (island.yml), and every night by the scheduler of the Control
+# Center with night=true. Each run does the same: counts every series not counted yet, makes the rest anew from the
+# passport, and has the agent measured when that is due. So a lost run loses nothing, the next one finds what is left.
 on:
-  schedule:
-    - cron: "17 2 * * *"
   workflow_dispatch:
-  workflow_run:
-    workflows: [Island]
-    types: [completed]
+    inputs:
+      night:
+        description: "true: measure the agent again if its code or the exam has changed"
+        default: "false"
+  push:
+    branches: [main]
+    paths:
+      - agent/passport.json
+      - agent/history.json
 
 permissions:
   contents: read
 
-jobs:
-  start:
-    if: github.event_name != 'workflow_run'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 300
-    permissions:
-      contents: read
-      actions: write
-    outputs:
-      run: ${{ steps.lives.outputs.run }}
-      day: ${{ steps.lives.outputs.day }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            island
-            agent
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: "3.12"
-      - name: Live the day on the fixed islands and wait for the end
-        id: lives
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          day=$(python -m island.days day)
-          label="day-$day"
-          jq -n --arg label "$label" --arg plan "$(python -m island.days plan)" \
-            '{ref: "main", inputs: {label: $label, plan: $plan}}' > start.json
-          since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/island.yml/dispatches" --input start.json
-          run=""
-          for attempt in $(seq 30); do
-            sleep 10
-            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/island.yml/runs?event=workflow_dispatch&per_page=20" \
-              --jq "[.workflow_runs[] | select(.display_title == \"island $label\" and .created_at >= \"$since\")][0].id // empty")
-            [ -n "$run" ] && break
-          done
-          [ -n "$run" ]
-          until [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq .status)" = completed ]; do sleep 60; done
-          echo "run=$run" >> "$GITHUB_OUTPUT"
-          echo "day=$day" >> "$GITHUB_OUTPUT"
+concurrency:
+  group: day-record
+  cancel-in-progress: false
 
-  record:
-    needs: start
-    if: ${{ !cancelled() && (github.event_name == 'workflow_run' || needs.start.result == 'success') }}
+jobs:
+  count:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: write
-    concurrency:
-      group: day-record
-      cancel-in-progress: false
+      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -79,41 +41,35 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
-      - name: Count the series and write the day
+      - name: Count what is new and make the page's record
         env:
           ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
-          RUN: ${{ needs.start.outputs.run || github.event.workflow_run.id }}
-          DAY: ${{ needs.start.outputs.day }}
         run: |
           set -euo pipefail
           python ops/store.py get island store
-          found=$(find store -path "store/*-$RUN/lives.json.gz" | head -1)
-          # a series that was stopped before its end keeps nothing; there is nothing to count
-          if [ -z "$found" ]; then echo "run $RUN kept no lives"; exit 0; fi
-          label=$(basename "$(dirname "$found")"); label=${label%-"$RUN"}
-          day=${DAY:-$(python -m island.days day)}
           for attempt in 1 2 3 4 5; do
             git fetch -q origin main && git reset -q --hard origin/main
-            python -m island.days work --run "$RUN" --day "$day" "$found"
-            if [[ "$label" =~ ^(gen[0-9]+)- ]]; then
-              python -m island.days screen --day "$day" --label "${BASH_REMATCH[1]}" store/"${BASH_REMATCH[1]}"-*/lives.json*
-            fi
-            if [[ "$label" =~ ^day-([0-9]{4}-[0-9]{2}-[0-9]{2})$ ]]; then
-              night=${BASH_REMATCH[1]}
-              # the version before, if the agent has changed since an earlier night: its lives on the same islands
-              was=$(jq -r --arg d "$night" '[.days | to_entries[] | select(.key < $d and .value.result) | .value.result.agent] as $a
-                | $a | map(select(. != $now)) | last // empty' --arg now "$(python -c 'from island import days; print(days.base())')" island/days.json)
-              before=""
-              if [ -n "$was" ]; then
-                for f in $(ls store/day-*/lives.json.gz | sort -r); do
-                  if python -c 'import sys; from island import series; sys.exit(0 if any(r.get("learner") == sys.argv[2] for r in series.read(sys.argv[1])) else 1)' "$f" "$was"; then before=$f; break; fi
-                done
-              fi
-              python -m island.days result --day "$night" ${before:+--before "$before" --was "$was"} "$found"
-            fi
+            python -m island.days count --store store
             git add island/days.json
             if git diff --cached --quiet; then exit 0; fi
-            git -c user.name=aether-days -c user.email=aether-days@users.noreply.github.com commit -q -m "island: the day $day"
+            git -c user.name=aether-days -c user.email=aether-days@users.noreply.github.com commit -q -m "island: the day $(python -m island.days day)"
             if git push -q origin HEAD:main; then exit 0; fi
           done
           exit 1
+      - name: Have the agent measured when it is due
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NIGHT: ${{ inputs.night }}
+        run: |
+          set -euo pipefail
+          if [ "$NIGHT" = true ]; then python -m island.days due --night > due.json; else python -m island.days due > due.json; fi
+          label=$(jq -r '.label // empty' due.json)
+          if [ -z "$label" ]; then echo "nothing is due"; exit 0; fi
+          runs="repos/$GITHUB_REPOSITORY/actions/workflows/island.yml/runs?event=workflow_dispatch&per_page=100"
+          gh api "$runs" --jq ".workflow_runs[] | select(.display_title | test(\"^island day-.*-${label##*-}\$\")) | .status" > same.txt
+          if grep -qv completed same.txt; then echo "it is being measured"; exit 0; fi
+          # an agent that cannot be measured is not tried for ever
+          if [ "$(wc -l < same.txt)" -ge 3 ]; then echo "::error::three measurements of $label have given nothing"; exit 1; fi
+          jq '{ref: "main", inputs: {label, plan}}' due.json > start.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/island.yml/dispatches" --input start.json
+          echo "started $label"
