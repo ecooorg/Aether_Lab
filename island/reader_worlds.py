@@ -310,16 +310,21 @@ def lived(w: dict, steps: int) -> dict:
         again = torch.randint(HEAP, (size,), device=g)
         heap[row, again] = torch.where(chosen(0.5, row)[:, None], fresh[:, 2], heap[row, again])
     out = {key: torch.stack(value, 1) for key, value in log.items()}
-    # the same effect looks different where a place already had the value it is given (`second.effects_of`); two rules
-    # with one effect look alike
     at = row[:, None].expand(-1, steps)
-    rule = out.pop("rule")
-    way, value = w["way"][at, out["act"], rule.clamp(min=0)], w["value"][at, out["act"], rule.clamp(min=0)]
-    already = (way == FIXED) & (out["y"] == out["x"]) & (out["x"] >= 0)
+    out["effect"] = named(w, at, out["act"], out["x"], out["y"], out.pop("rule"))
+    return out
+
+
+def named(w: dict, at: torch.Tensor, act: torch.Tensor, x: torch.Tensor, y: torch.Tensor, rule: torch.Tensor):
+    """A number for the effect of each act in the worlds `at`, as it can be told from outside; -1: nothing came of it.
+
+    The same effect looks different where a place already had the value it is given (`second.effects_of`); two rules
+    with one effect look alike."""
+    g, ruled = act.device, rule.clamp(min=0)
+    way, value, gone = w["way"][at, act, ruled], w["value"][at, act, ruled], w["gone"][at, act, ruled]
+    already = (way == FIXED) & (y == x) & (x >= 0)
     code = torch.where(way == FIXED, 2 + value, way)
     power = (WIDE + 2) ** torch.arange(6, device=g)
     key = (code * power).sum(-1) * 64 + (already * (2 ** torch.arange(6, device=g))).sum(-1)
-    key = (key * 4 + w["gone"][at, out["act"], rule.clamp(min=0)][..., 0] * 2
-           + w["gone"][at, out["act"], rule.clamp(min=0)][..., 1]) * ACTS + out["act"]
-    out["effect"] = torch.where(rule < 0, -1, key)
-    return out
+    key = (key * 4 + gone[..., 0] * 2 + gone[..., 1]) * ACTS + act
+    return torch.where(rule < 0, -1, key)

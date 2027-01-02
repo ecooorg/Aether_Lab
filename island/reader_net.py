@@ -23,8 +23,8 @@ def nodes_of(x: torch.Tensor) -> torch.Tensor:
     return torch.where(x >= 0, x + torch.tensor(OFFSET * 2, device=x.device), -1)
 
 
-def laid_out(log: dict, two: torch.Tensor, cut: torch.Tensor, questions: int = QUESTIONS) -> dict:
-    """The first `cut` acts of each life as what was seen, and questions from the acts after them."""
+def laid_out(log: dict, two: torch.Tensor, cut: torch.Tensor, questions: int = QUESTIONS, pick=None) -> dict:
+    """The first `cut` acts of each life as what was seen, and questions from the acts after them (those at `pick`)."""
     size, k, g = *log["act"].shape, log["act"].device
     place = torch.arange(k, device=g)
     early = place < cut[:, None]
@@ -33,9 +33,10 @@ def laid_out(log: dict, two: torch.Tensor, cut: torch.Tensor, questions: int = Q
     later = (equal & early[:, None] & (place[None, None] > place[None, :, None])).any(2)
     valid = early & ~later  # of an act done twice only the last is remembered
     known = (equal & early[:, None]).any(2)
-    may = (~early & ~known).float()
-    may = torch.where(may.sum(1, keepdim=True) > 0, may, (~early).float())
-    pick = torch.multinomial(may, questions, replacement=True)
+    if pick is None:
+        may = (~early & ~known).float()
+        may = torch.where(may.sum(1, keepdim=True) > 0, may, (~early).float())
+        pick = torch.multinomial(may, questions, replacement=True)
     # effects by the order in which they are first met; the first ACTS are "nothing" for each act
     effect = log["effect"]
     alike = (effect[:, :, None] == effect[:, None]) & (effect >= 0)[:, :, None]

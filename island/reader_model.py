@@ -104,8 +104,8 @@ class Reader(nn.Module):
         del size
         return {"values": values, "acts": acts, "effects": effects, "seen": seen}
 
-    def answer(self, held: dict, b: dict) -> torch.Tensor:
-        """Logits (batch, questions, effects + 1); the last one: an effect not seen so far."""
+    def met(self, held: dict, b: dict) -> tuple:
+        """What it makes of each question before it answers, and the state of the act asked about."""
         size, q = b["qact"].shape
         width, heads = self.width, self.heads
         parts = gathered(held["values"], b["qx"])
@@ -121,8 +121,12 @@ class Reader(nn.Module):
         weight = weight.masked_fill(~b["valid"][:, None, :, None], -1e4).softmax(2)
         have = self.have(held["seen"]).reshape(size, -1, heads, width // heads)
         read = torch.einsum("bqkh,bkhd->bqhd", weight, have).reshape(size, q, width)
-        state = state + self.after(torch.cat([state, read], -1))
-        effects, e = held["effects"], held["effects"].shape[1]
+        return state + self.after(torch.cat([state, read], -1)), act
+
+    def answer(self, held: dict, b: dict) -> torch.Tensor:
+        """Logits (batch, questions, effects + 1); the last one: an effect not seen so far."""
+        state, act = self.met(held, b)
+        q, effects, e = state.shape[1], held["effects"], held["effects"].shape[1]
         wide, options = state[:, :, None].expand(-1, -1, e, -1), effects[:, None].expand(-1, q, -1, -1)
         logits = self.score(torch.cat([wide, options, wide * options], -1))[..., 0]
         logits = logits.masked_fill(~self.possible(b), -1e4)
