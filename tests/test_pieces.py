@@ -85,6 +85,8 @@ def test_a_real_gain_becomes_ready_and_chance_does_not():
     assert [one["id"] for one in state["sets"] if evolve.ready(one)] == [good]
     assert state["round"] == 5 and state["next_island"] == evolve.FIRST + 5 * evolve.ISLANDS
     assert evolve.report(state).count("yes") == 1
+    assert [one["ready"] for one in state["rounds"]] == [0, 0, 0, 1, 1]
+    assert state["rounds"][-1]["best"]["id"] == good and state["rounds"][0]["new"] == evolve.TRIES
 
 
 def test_a_set_that_breaks_a_life_is_dropped_and_rounds_follow_one_another():

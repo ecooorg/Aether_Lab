@@ -16,6 +16,7 @@ the judge nor the worlds can be reached from a formula. When the agent is replac
 """
 
 import argparse
+import datetime
 import json
 import math
 import multiprocessing
@@ -35,7 +36,7 @@ HARM = -1.5  # standard errors of the loss in lives whose law never changed that
 
 
 def fresh_state() -> dict:
-    return {"schema": "aether-evolution@1", "round": 0, "next_island": FIRST, "sets": []}
+    return {"schema": "aether-evolution@1", "round": 0, "next_island": FIRST, "rounds": [], "sets": []}
 
 
 def bare(learner: str) -> str:
@@ -132,7 +133,7 @@ def gained(lives: list[dict]) -> dict:
     return out
 
 
-def kept(state: dict, made: dict, lives: list[dict]) -> dict:
+def kept(state: dict, made: dict, lives: list[dict], day: str | None = None) -> dict:
     """The state after a round. A set that broke a life is dropped: it could do so again."""
     if made["round"] != state["round"] + 1:
         raise ValueError(f"round {made['round']} does not follow round {state['round']}")
@@ -153,7 +154,19 @@ def kept(state: dict, made: dict, lives: list[dict]) -> dict:
             own[what + "_islands"] += len(gains)
             own[what] = round(own[what] + sum(gains), 6)
             own[what + "_squares"] = round(own[what + "_squares"] + sum(gain * gain for gain in gains), 6)
-    return state | {"round": made["round"], "next_island": made["islands"][1] + 1, "sets": list(sets.values())}
+    state = state | {"round": made["round"], "next_island": made["islands"][1] + 1, "sets": list(sets.values())}
+    return state | {"rounds": [*state.get("rounds", []), summary(state, made, lives, day)]}
+
+
+def summary(state: dict, made: dict, lives: list[dict], day: str | None) -> dict:
+    """What a round came to, in one line: for the Owner's page and for reading how the gain grows."""
+    before = {one["id"] for one in state["sets"] if one["gain_islands"] > ISLANDS}
+    best = max(state["sets"], key=worth, default=None)
+    return {"round": made["round"], "day": day, "base": made.get("base"), "lives": len(lives),
+            "new": sum(one["id"] != "present" and one["id"] not in before for one in made["sets"]),
+            "best": best and {"id": best["id"], "gain": round(best["gain"] / max(1, best["gain_islands"]), 4),
+                              "islands": best["gain_islands"], "errors": round(sureness(best, "gain"), 2)},
+            "ready": sum(map(ready, state["sets"]))}
 
 
 def report(state: dict, count: int = 8) -> str:
@@ -173,10 +186,12 @@ def read(path: str) -> dict:
 
 
 def write(state: dict, path: str) -> None:
-    """One line for each set, so that a round can be read in the history of the file."""
-    rows = ",\n  ".join(json.dumps(one) for one in state["sets"])
-    head = json.dumps({key: value for key, value in state.items() if key != "sets"}, indent=1)[:-2]
-    Path(path).write_text(f'{head},\n "sets": [\n  {rows}\n ]\n}}\n', encoding="utf-8")
+    """One line for each round and set, so that a round can be read in the history of the file."""
+    text = json.dumps({key: value for key, value in state.items() if key not in ("rounds", "sets")}, indent=1)[:-2]
+    for name in ("rounds", "sets"):
+        rows = ",\n  ".join(json.dumps(one) for one in state.get(name, []))
+        text += f',\n "{name}": [\n  {rows}\n ]'
+    Path(path).write_text(text + "\n}\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -207,7 +222,7 @@ def main() -> None:
     else:
         lives = [one for path in sorted(Path(args.lives).glob("*.json"))
                  for one in json.loads(path.read_text(encoding="utf-8"))]
-        state = kept(read(args.state), read(args.round), lives)
+        state = kept(read(args.state), read(args.round), lives, datetime.datetime.now(datetime.UTC).date().isoformat())
         write(state, args.state)
         print(report(state))
 
