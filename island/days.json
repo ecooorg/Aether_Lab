@@ -2119,14 +2119,71 @@
      "53254699401",
      "53254706318",
      "53274855574",
-     "53224988619"
+     "53224988619",
+     "53274864464",
+     "53282615146"
     ],
-    "lives": 4520,
+    "lives": 5280,
     "candidates": [
      "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred",
      "pathfinder.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+blend+reader",
      "theorist.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+reader"
     ]
+   },
+   "result": {
+    "agent": "theorist.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+blend+reader",
+    "exam": 0.994,
+    "islands": {
+     "1": [
+      [
+       40,
+       40
+      ],
+      [
+       20,
+       24
+      ]
+     ],
+     "2": [
+      [
+       37,
+       40
+      ]
+     ],
+     "3": [
+      [
+       40,
+       40
+      ]
+     ],
+     "4": [
+      [
+       34,
+       39
+      ]
+     ],
+     "5": [
+      [
+       37,
+       40
+      ]
+     ],
+     "6": [
+      [
+       40,
+       40
+      ]
+     ],
+     "7": [
+      [
+       36,
+       40
+      ]
+     ]
+    },
+    "seconds": 587.1,
+    "digest": "cd6bc87b",
+    "proven_worse": []
    }
   }
  },
@@ -3091,12 +3148,25 @@
  "focus": {
   "day": "2027-01-02",
   "agent": "Alcor",
-  "gaps": [],
+  "gaps": [
+   {
+    "goal": 1,
+    "held": 20,
+    "of": 24,
+    "short": 2,
+    "proven_worse": false
+   },
+   {
+    "goal": 4,
+    "held": 34,
+    "of": 39,
+    "short": 2,
+    "proven_worse": false
+   }
+  ],
   "reached": [
-   1,
    2,
    3,
-   4,
    5,
    6,
    7
@@ -3169,6 +3239,58 @@
    "name": "Alcor",
    "learner": "theorist.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+blend+reader",
    "since": "2027-01-02",
+   "daily": {
+    "day": "2027-01-02",
+    "exam": 0.994,
+    "islands": {
+     "1": [
+      [
+       40,
+       40
+      ],
+      [
+       20,
+       24
+      ]
+     ],
+     "2": [
+      [
+       37,
+       40
+      ]
+     ],
+     "3": [
+      [
+       40,
+       40
+      ]
+     ],
+     "4": [
+      [
+       34,
+       39
+      ]
+     ],
+     "5": [
+      [
+       37,
+       40
+      ]
+     ],
+     "6": [
+      [
+       40,
+       40
+      ]
+     ],
+     "7": [
+      [
+       36,
+       40
+      ]
+     ]
+    }
+   },
    "won": {
     "islands": 160,
     "before": {
@@ -3297,52 +3419,52 @@
   "since": "2027-01-02",
   "before": {
    "name": "Mizar",
-   "exam": 0.911,
+   "exam": 0.89,
    "islands": {
     "1": [
      [
-      158,
-      160
+      40,
+      40
      ],
      [
-      137,
-      160
+      30,
+      36
      ]
     ],
     "2": [
      [
-      155,
-      160
+      37,
+      40
      ]
     ],
     "3": [
      [
-      154,
-      160
+      40,
+      40
      ]
     ],
     "4": [
      [
-      138,
-      160
+      26,
+      40
      ]
     ],
     "5": [
      [
-      129,
-      160
+      32,
+      40
      ]
     ],
     "6": [
      [
-      160,
-      160
+      40,
+      40
      ]
     ],
     "7": [
      [
-      137,
-      160
+      33,
+      40
      ]
     ]
    }
@@ -3361,55 +3483,55 @@
     0.985
    ]
   },
-  "from": "replacement",
+  "from": "daily",
   "day": "2027-01-02",
-  "of": 160,
+  "of": 40,
   "exam": 0.994,
   "islands": {
    "1": [
     [
-     160,
-     160
+     40,
+     40
     ],
     [
-     59,
-     64
+     20,
+     24
     ]
    ],
    "2": [
     [
-     155,
-     160
+     37,
+     40
     ]
    ],
    "3": [
     [
-     159,
-     160
+     40,
+     40
     ]
    ],
    "4": [
     [
-     151,
-     159
+     34,
+     39
     ]
    ],
    "5": [
     [
-     154,
-     160
+     37,
+     40
     ]
    ],
    "6": [
     [
-     160,
-     160
+     40,
+     40
     ]
    ],
    "7": [
     [
-     158,
-     160
+     36,
+     40
     ]
    ]
   }
