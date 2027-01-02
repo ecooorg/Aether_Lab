@@ -131,7 +131,7 @@ take the childhood away.
 
 Ideas are switches on the third learner (`--learner ideas.hunger+eclipse`) and live alone and in groups on development islands. Nothing there is judged.
 What the switches do is told at the head of `ideas.py`; a series is read with `python -m island.compare lives.json`; the numbers they carry from childhood come from `breeding.py`; what came out is in Aether
-[Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). `island.yml` lets many lives run on up to 20 machines.
+[Ideas](https://github.com/ecooorg/Aether/blob/main/docs/IDEAS.md). `island.yml` lets many lives run on up to 16 machines; four of the 20 stay free for checks, counting and the Owner's page.
 
 **The reader** (`reader_model.py`, `reader_worlds.py`, `reader_net.py`; needs torch). A small network that reads all acts seen and says what an act never tried
 will do. It knows values, acts and effects only by where they were met, so the same weights read an island with other values. It learns on made-up worlds, and the laws

@@ -141,3 +141,10 @@ def test_a_new_rule_of_reading_is_no_progress_of_an_agent_that_did_not_change(mo
     book = {"days": {"2026-12-30": {"result": made("b", 26, 32)}, "2026-12-31": {"result": made("b", 37, 32)}}}
     days.refresh(book, "2026-12-31")
     assert book["days"]["2026-12-30"]["result"]["islands"]["4"] == [[37, 40]]
+
+
+def test_lives_leave_machines_free_for_the_checks_and_the_owners_page():
+    """On 2.1.2027 a new version of the page waited behind a series that held all 20 machines."""
+    workflow = (ROOT / ".github" / "workflows" / "island.yml").read_text(encoding="utf-8")
+    assert '^([1-9]|1[0-6])$' in workflow and 'default: "16"' in workflow
+    assert re.search(r"group: island-lane-\$\{\{ matrix\.part \}\}\n\s+cancel-in-progress: false\n\s+queue: max", workflow)

@@ -12,8 +12,8 @@ on:
         description: "What `python -m island.trial` is told, for example: --learners third --seeds 21-26"
         required: true
       parts:
-        description: "Machines side by side, at most 20"
-        default: "20"
+        description: "Machines side by side, at most 16"
+        default: "16"
 
 run-name: island ${{ inputs.label }}
 
@@ -35,7 +35,7 @@ jobs:
         env:
           PARTS: ${{ inputs.parts }}
         run: |
-          [[ "$PARTS" =~ ^([1-9]|1[0-9]|20)$ ]]
+          [[ "$PARTS" =~ ^([1-9]|1[0-6])$ ]]
           echo "parts=$(seq -s, 0 $((PARTS - 1)) | sed 's/^/[/;s/$/]/')" >> "$GITHUB_OUTPUT"
 
   live:
@@ -46,6 +46,12 @@ jobs:
       fail-fast: false
       matrix:
         part: ${{ fromJSON(needs.split.outputs.parts) }}
+    # GitHub gives all repositories 20 machines together. Lives take 16 lanes at most, however many series are asked for:
+    # the rest wait their turn here, and checks, counting and the Owner's page always find a free machine.
+    concurrency:
+      group: island-lane-${{ matrix.part }}
+      cancel-in-progress: false
+      queue: max
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
