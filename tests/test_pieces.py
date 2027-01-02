@@ -48,8 +48,8 @@ def test_a_pathfinder_told_to_stay_away_from_places_does_nothing_there(monkeypat
     monkeypatch.setattr("island.moments.FAR_LAST", 1)
     monkeypatch.setattr("island.world.DAY", 1400)
     made, ways = [], []
-    honest = moments.far_run.exam
-    monkeypatch.setattr(moments.far_run, "exam", lambda agent, *rest: made.append(agent) or honest(agent, *rest))
+    honest = moments.solved
+    monkeypatch.setattr(moments, "solved", lambda agent, *rest: made.append(agent) or honest(agent, *rest))
     moment = grown(71040, "own.present-0.pathfinder.hard+hunger+out", "far")
     for told in ({}, {"errand": ["c", 0.0], "lay": ["c", 0.0]}):
         ways.append(went_on(moment, told))
@@ -108,8 +108,24 @@ def test_a_real_gain_becomes_ready_and_chance_does_not():
     assert [one["id"] for one in state["sets"] if evolve.ready(one)] == [good]
     assert state["round"] == 5 and state["next_island"] == evolve.FIRST + 5 * evolve.ISLANDS
     assert evolve.report(state).count("yes") == 1
-    assert [one["ready"] for one in state["rounds"]] == [0, 0, 0, 1, 1]
+    assert [one["ready"] for one in state["rounds"]] == [0, 0, 1, 1, 1]
     assert state["rounds"][-1]["best"]["id"] == good and state["rounds"][0]["new"] == evolve.TRIES
+
+
+def test_places_where_changes_helped_are_rewritten_more_often():
+    def one(place, gain):
+        return {"pieces": {place: ["c", 1.0]}, "gain": gain, "gain_islands": 10}
+
+    often = evolve.places_of("theorist.hard", [one("ask", 0.3), one("ask", 0.2), one("share", 0.0), one("share", -1.0)])
+    assert often["ask"] > often["again"] > often["share"] > 0 and not set(often) & set(pieces.ROAMING)
+
+
+def test_what_is_plainly_worse_or_changes_nothing_is_not_lived_twice():
+    sets = [{"id": name, "still": name in ("present", "old")} for name in ("present", "old", "good", "bad", "dead")]
+    share = {"present": 0.9, "old": 0.5, "good": 0.91, "bad": 0.8, "dead": 0.9}
+    lives = [{"id": one["id"], "seed": seed, "change": True, "exams": {5: share[one["id"]]}}
+             for one in sets for seed in (1, 2, 3)]
+    assert [one["id"] for one in evolve.survivors(sets, lives, "law")] == ["present", "old", "good"]
 
 
 def test_a_set_that_breaks_a_life_is_dropped_and_rounds_follow_one_another():

@@ -4,7 +4,8 @@
     python -m island.evolve live --round round.json --part 0 --parts 6 --out lives-0.json
     python -m island.evolve keep --state island/evolution.json --round round.json --lives parts
 
-One round (workflow `evolve.yml`, which starts the next itself): new practice islands are lived up to the step before
+One round (workflow `evolve.yml`, which starts the next itself) has two waves on every machine, and what is plainly
+worse in the first is not lived in the second. New practice islands are lived up to the step before
 their law changes (`moments.py`); from there the present code, the best rewritten ones so far and new ones go on side by
 side; those that did well before live once more without the change. What each gained over the present code on the same
 island is added to what it gained before, so a lucky one is found out when it is asked again. No person and no model
@@ -33,7 +34,9 @@ from . import pieces
 from .moments import GROUNDS, grown, went_on
 
 FIRST = 300_001  # practice islands of the rounds, never used for anything else
-ISLANDS, TRIES, AGAIN = 24, 20, 7  # islands a round, sets tried on each, and how many of those were tried before
+ISLANDS, TRIES, AGAIN = 48, 28, 7  # islands a round, sets tried, and how many of those were tried before
+WAVES, POOR = 2, -0.015  # a new set that gained no more than this on a machine's first islands is not lived on its next
+HELPS = 0.005  # a mean gain above this counts as help when it is learned which places are worth rewriting
 PRIOR = 24  # a gain counts as if so many islands without any had been lived too
 READY_ISLANDS, READY = 96, 3.0  # islands lived, and standard errors of the gain over nothing, to be put up
 HARM = -1.5  # standard errors of the loss in lives whose law never changed that are still borne
@@ -59,10 +62,15 @@ def own_pieces(learner: str) -> dict:
     return {} if name == "present-0" else pieces.load(name)
 
 
-def places_of(learner: str) -> tuple:
-    """The places that this agent has."""
-    roams = bare(learner).startswith("pathfinder.")
-    return tuple(place for place in pieces.SIGNS if roams or place not in pieces.ROAMING)
+def places_of(learner: str, sets: list[dict]) -> dict:
+    """The places that this agent has -> how often each is rewritten: more often where changes have helped."""
+    roams, out = bare(learner).startswith("pathfinder."), {}
+    for place in pieces.SIGNS:
+        if roams or place not in pieces.ROAMING:
+            there = [one for one in sets if place in one["pieces"] and one["gain_islands"]]
+            helped = sum(one["gain"] / one["gain_islands"] > HELPS for one in there)
+            out[place] = (1 + helped) / (3 + len(there))
+    return out
 
 
 def since(state: dict, base: str) -> dict:
@@ -92,7 +100,8 @@ def ready(one: dict, ground: str = "law") -> bool:
 
 def planned(state: dict, base: str) -> dict:
     """The next round: its islands and the sets to be tried, those tried before first."""
-    state, own, places = since(state, base), own_pieces(base), places_of(base)
+    state, own = since(state, base), own_pieces(base)
+    places = places_of(base, state["sets"])
     number = state["round"] + 1
     dice = random.Random(f"round {number}")
     best = sorted(state["sets"], key=lambda one: (-worth(one), one["id"]))
@@ -131,6 +140,17 @@ def _island(job) -> list[dict]:
                 out.append(went_on(moment, one["pieces"], change) | {"id": one["id"]})
             except Exception as fault:  # a piece that breaks a life loses it, and nothing else
                 out.append({"id": one["id"], "seed": seed, "change": change, "failed": repr(fault)})
+    return out
+
+
+def survivors(sets: list[dict], lives: list[dict], ground: str) -> list[dict]:
+    """After the first wave: what was tried in earlier rounds goes on, a new set only if it is not plainly worse here
+    and if it changed anything at all."""
+    told, out = gained(lives, ground), []
+    for one in sets:
+        gains = told.get(one["id"], {}).get("gain", [])
+        if one.get("still") or (gains and any(gains) and sum(gains) / len(gains) > POOR):
+            out.append(one)
     return out
 
 
@@ -228,14 +248,19 @@ def main() -> None:
     elif args.what == "live":
         made = read(args.round)
         first, last = made["islands"]
-        jobs = [(seed, made["sets"], asking(made["base"]), made.get("ground", "law"))
-                for seed in range(first, last + 1)][args.part::args.parts]
-        out = []
+        ground, sets, out = made.get("ground", "law"), made["sets"], []
+        mine = list(range(first, last + 1))[args.part::args.parts]
+        wave = math.ceil(len(mine) / WAVES)
         with multiprocessing.Pool() as pool:
-            for told in pool.imap_unordered(_island, jobs, chunksize=1):
-                out += told
-                print(told[0]["seed"], len(told), "lives,", sum("failed" in one for one in told), "failed", flush=True)
-                Path(args.out).write_text(json.dumps(out), encoding="utf-8")  # what is done is kept if time runs out
+            for start in range(0, len(mine), wave):
+                jobs = [(seed, sets, asking(made["base"]), ground) for seed in mine[start:start + wave]]
+                for told in pool.imap_unordered(_island, jobs, chunksize=1):
+                    out += told
+                    failed = sum("failed" in one for one in told)
+                    print(told[0]["seed"], len(told), "lives,", failed, "failed", flush=True)
+                    Path(args.out).write_text(json.dumps(out), encoding="utf-8")  # kept if time runs out
+                sets = survivors(sets, out, ground)
+                print(len(sets), "sets go on", flush=True)
     else:
         lives = [one for path in sorted(Path(args.lives).glob("*.json"))
                  for one in json.loads(path.read_text(encoding="utf-8"))]

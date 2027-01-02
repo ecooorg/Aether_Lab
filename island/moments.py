@@ -24,7 +24,7 @@ from pathlib import Path
 from . import far_run, pieces
 from . import world as w
 from .far_world import FarIsland
-from .run import exam, keeping, make
+from .run import keeping, make, tasks_of
 
 BASE = "own.present-0.theorist.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+blend+reader"
 GROUNDS = {"law": (True, False), "far": (False,)}  # what is practised on -> the ways it is lived: with a change or not
@@ -37,32 +37,38 @@ def grown(seed: int, learner: str = BASE, ground: str = "law") -> bytes:
     if ground == "far":
         island = FarIsland(seed, None)
         agent = far_run.make("learner", seed, island, learner)
-        return gzip.compress(pickle.dumps((seed, 0, agent, island, island.senses(), None)))
+        return gzip.compress(pickle.dumps((seed, 0, agent, island, island.senses())))
     island = w.Island(seed, "rule")
     agent, kept, senses = make("learner", seed, island, learner), None, island.senses()
     for step in range(1, island.change_at):
         senses = island.step(agent.act(senses))
         if step % w.DAY == 0:
             kept, _ = keeping(agent, island, seed, kept)
-    return gzip.compress(pickle.dumps((seed, step, agent, island, senses, kept)))
+    return gzip.compress(pickle.dumps((seed, step, agent, island, senses)))
+
+
+def solved(agent, island, seed: int, far: bool) -> float:
+    """The exam's share of solved tasks (`all`) without the forecasts, which take twice as long and change no answer."""
+    tasks = far_run.tasks_of(seed) if far else tasks_of(island, seed)
+    laws = island.laws.after_the_turn() if far else island.laws
+    return round(sum(task.solved_by(agent.attempt, laws) for task in tasks) / len(tasks), 3)
 
 
 def went_on(moment: bytes, made: dict, change: bool = True, last: int = LAST) -> dict:
-    """day -> share of the exam solved, from the moment on with these pieces."""
-    seed, done, agent, island, senses, kept = pickle.loads(gzip.decompress(moment))
+    """day -> share of the exam solved, from the moment on with these pieces. The kept copy that comes back when old
+    tasks fall (`run.keeping`) is left out here: it does in one life of thirty and would take a quarter of the time."""
+    seed, done, agent, island, senses = pickle.loads(gzip.decompress(moment))
     agent.rewrite(made)
     far = isinstance(island, FarIsland)
     if far:
         last = FAR_LAST
     elif not change:
         island.change = None
-    keep, ask = (far_run.keeping, far_run.exam) if far else (keeping, exam)
     exams, started = {}, time.monotonic()
     for step in range(done + 1, last * w.DAY + 1):
         senses = island.step(agent.act(senses))
         if step % w.DAY == 0:
-            kept, _ = keep(agent, island, seed, kept)
-            exams[step // w.DAY] = ask(agent, island, seed)["all"]
+            exams[step // w.DAY] = solved(agent, island, seed, far)
     return {"seed": seed, "change": change, "exams": exams, "seconds": round(time.monotonic() - started, 1)}
 
 

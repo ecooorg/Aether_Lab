@@ -8,6 +8,7 @@ shown     whether a remembered case is shown to the reader at all (above 0.5: ye
 trust     whether what it remembers of this very act still counts, or is thought out anew (above 0.5: it counts)
 ask       what an act never tried is worth (as written: what the theorist makes of it, `own`)
 again     what an act tried before is worth once more (as written: `own`)
+want      how much it wants to have a thing that lies about or is carried (as written: `own`)
 errand    the pathfinder only: what an act that exists only at a place is worth (as written: `own`)
 lay       the pathfinder only: whether it goes to lay things at a spot it does not know (above 0.5: yes; as written: so)
 
@@ -37,19 +38,23 @@ SIGNS = {
     "share": ("told", "read", "same", "turned", "cases", *NOW),
     "shown": ("stale", "age", "since", "newer", "quiet", *NOW),
     "trust": ("stale", "age", "since", "other", "turned", *NOW),
-    "ask": ("own", "unsure", "unlike", "differ", "changes", "turned", "cases", "unheard", *NOW),
-    "again": ("own", "stale", "age", "since", "other", "turned", *NOW),
+    "ask": ("own", "unsure", "unlike", "differ", "changes", "turned", "cases", "unheard", "untested", "waited",
+            *NOW),
+    "again": ("own", "stale", "age", "since", "other", "turned", "untested", "waited", *NOW),
+    "want": ("own", "untested", "waited", "held", "hour", *NOW),
     "errand": ("own", "uncovered", "rival", "cases", "news", "hour", *NOW),
     "lay": ("rival", "news", "hour", "offers", "laid", "day"),
 }
 ROAMING = ("errand", "lay")  # places that only the pathfinder has
 PRESENT = {"share": ["c", 0.5], "shown": ["c", 1.0], "trust": ["if", ["gt", ["f", "stale"], ["c", 0.5]], ["c", 0.0],
                                                              ["c", 1.0]],
-           "ask": ["f", "own"], "again": ["f", "own"], "errand": ["f", "own"], "lay": ["c", 1.0]}
+           "ask": ["f", "own"], "again": ["f", "own"], "want": ["f", "own"],
+           "errand": ["f", "own"], "lay": ["c", 1.0]}
 TWO = {"add": lambda a, b: a + b, "sub": lambda a, b: a - b, "mul": lambda a, b: a * b, "min": min, "max": max,
        "gt": lambda a, b: 1.0 if a > b else 0.0}
 NUMBERS = (0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0, 2.0)
-LIMITS = {"share": 1.0, "shown": 1.0, "trust": 1.0, "ask": 100.0, "again": 10.0, "errand": 10.0, "lay": 1.0}
+LIMITS = {"share": 1.0, "shown": 1.0, "trust": 1.0, "ask": 100.0, "again": 10.0, "want": 100.0, "errand": 10.0,
+          "lay": 1.0}
 SIZE = 15  # parts of one formula at most
 SURPRISE = 0.6  # a forecast at least this sure that fails is a surprise
 SETS = Path(__file__).with_name("piecesets")
@@ -258,6 +263,7 @@ class Rewriting:
         return self.__dict__ | {"pieces": {}}
 
     def _begin(self):
+        self.shown_at: dict = {}  # (act, place, value) -> when it last saw what this act does to such a thing
         self.seen_at: dict = {}  # (act, inputs) -> when it last saw what comes of it
         self.surprised: dict = {}  # act -> when a sure forecast, or something remembered, last failed
         super()._begin()
@@ -276,6 +282,24 @@ class Rewriting:
         return {"late": self.missed.get(verb, 0.0), "day": min(1.0, self.now / (7 * DAY)),
                 "shock": 0.0 if when is None else max(0.0, 1 - (self.now - when) / DAY)}
 
+    def due(self, verb, flat) -> dict:
+        """Of the values that may decide what this act does: is there one it was not shown since the last surprise with
+        this act, and how many days is the longest wait for one?"""
+        places = [place for side in self.model.counting_places(verb, len(flat) // 3) for place in side]
+        last = min((self.shown_at.get((verb, place, flat[place]), 0) for place in places), default=self.now)
+        surprised = self.surprised.get(verb)
+        return {"untested": float(surprised is not None and last < surprised),
+                "waited": min(3.0, (self.now - last) / DAY)}
+
+    def interest(self, thing, bag=()):
+        own = super().interest(thing, bag)
+        if "want" not in self.pieces or self.goals == "chance":
+            return own
+        alone = [(verb, self.due(verb, tuple(thing))) for verb in VERBS if verb not in TWO_HANDED]
+        verb, due = max(alone, key=lambda one: (one[1]["untested"], one[1]["waited"]))
+        return self.model.told_by("want", due | self.feels(verb) | {
+            "own": own, "held": float(thing in bag), "hour": self.now % DAY / DAY})
+
     def note(self, verb, old, new):
         flat = flat_of(old)
         had = self.model.seen.get(verb, {}).get(flat)
@@ -289,6 +313,7 @@ class Rewriting:
         if failed:
             self.surprised[verb] = self.now
         self.seen_at[verb, flat] = self.now
+        self.shown_at.update({(verb, place, value): self.now for place, value in enumerate(flat)})
         super().note(verb, old, new)
 
     def chains(self, things, target, depth):
@@ -339,7 +364,7 @@ class Rewriting:
         return model.told_by("ask", {
             "own": own, "unsure": 1 - said[3], "unlike": model.unlike(verb, inputs), "differ": float(differ),
             "changes": float(said[: len(inputs)] != inputs), "turned": model.turned(verb),
-            "unheard": model.unheard(verb, inputs),
+            "unheard": model.unheard(verb, inputs), **self.due(verb, flat),
             "cases": min(1.0, len(model.seen[verb]) / 100), **self.feels(verb)})
 
     def about_now(self, bag) -> dict:
@@ -371,7 +396,7 @@ class Rewriting:
             return own
         model, flat = self.model, flat_of(inputs)
         return model.told_by("again", model.of_case(verb, flat) | {
-            "own": own, "other": model.other(verb, inputs, flat)})
+            "own": own, "other": model.other(verb, inputs, flat), **self.due(verb, flat)})
 
 
 def rewriting(family: type) -> type:
@@ -427,7 +452,7 @@ def put(piece: list, path: tuple, part: list) -> list:
     return out
 
 
-YES_NO = ("same", "since", "other", "quiet", "differ", "changes")  # signs that are 0 or 1
+YES_NO = ("untested", "held", "same", "since", "other", "quiet", "differ", "changes")  # signs that are 0 or 1
 DECIDES = ("shown", "trust", "lay")  # places that ask only whether the formula is above 0.5
 
 
@@ -435,7 +460,7 @@ def _looks(place: str) -> list[dict]:
     """Two hundred situations drawn once for all: formulas that say the same in all of them are the same piece."""
     dice = random.Random(f"looks {place}")
     return [{sign: float(dice.random() < 0.5) if sign in YES_NO else 0.0 if dice.random() < 0.3 else dice.random()
-             * (3 if sign in ("own", "age", "rival") else 1) for sign in SIGNS[place]} for _ in range(200)]
+             * (3 if sign in ("own", "age", "rival", "waited") else 1) for sign in SIGNS[place]} for _ in range(200)]
 
 
 LOOKS = {place: _looks(place) for place in SIGNS}
@@ -457,12 +482,13 @@ def likeness(pieces: dict) -> str:
 NOTHING = likeness({})
 
 
-def changed(pieces: dict, dice: random.Random, others=(), places=tuple(SIGNS)) -> dict:
+def changed(pieces: dict, dice: random.Random, others=(), places=None) -> dict:
     """One place of a set rewritten: a part replaced by one drawn by chance or taken from another good set, or the
-    piece kept only while something holds."""
+    piece kept only while something holds. `places`: place -> how often it is chosen beside the others."""
+    places = places or dict.fromkeys(SIGNS, 1.0)
     whole = PRESENT | pieces
     for _ in range(100):
-        place = dice.choice(places)
+        place = dice.choices(tuple(places), tuple(places.values()))[0]
         piece, chance = whole[place], dice.random()
         if others and chance < 0.3:
             source = (PRESENT | dice.choice(others))[place]
