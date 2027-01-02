@@ -2,18 +2,25 @@ name: Evolve
 
 # The agent rewrites pieces of its own code, round after round, without anyone asking for the next one (island/evolve.py).
 # A round makes its own plan from island/evolution.json, lives it on practice islands, adds up what each rewriting
-# gained and starts the next round. Nothing here decides about the agent or touches the judge. To stop it, set
-# "paused": true in island/evolution.json; a round that brings no lives stops it too.
+# gained, does what is due for a successor (island/succession.py) and starts the next round. The judge, the rule and the
+# worlds are out of its reach. To stop a line, set "paused": true in its state; a round that brings no lives stops it too.
 on:
   workflow_dispatch:
+    inputs:
+      line:
+        description: "evolution (the agent itself, on the lanes 0 to 5) or evolution-path (the pathfinder, 6 to 11)"
+        default: evolution
 
-run-name: evolve
+run-name: ${{ inputs.line }}
 
 permissions:
   contents: read
 
+env:
+  STATE: island/${{ inputs.line }}.json
+
 concurrency:
-  group: evolve
+  group: evolve-${{ inputs.line }}
   cancel-in-progress: false
 
 jobs:
@@ -22,6 +29,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       go: ${{ steps.plan.outputs.go }}
+      lanes: ${{ steps.plan.outputs.lanes }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -37,11 +45,14 @@ jobs:
       - id: plan
         run: |
           set -euo pipefail
-          if [ "$(jq -r '.paused // false' island/evolution.json)" = true ]; then
+          [[ "$STATE" =~ ^island/evolution(-path)?\.json$ ]]
+          lane=$([ "$STATE" = island/evolution.json ] && echo 0 || echo 6)
+          echo "lanes=$(jq -nc --argjson lane "$lane" '[range(6) | {part: ., lane: (. + $lane)}]')" >> "$GITHUB_OUTPUT"
+          if [ "$(jq -r '.paused // false' "$STATE")" = true ]; then
             echo "paused"; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           python -m pip install -q "numpy==2.3.5"
-          python -m island.evolve plan --state island/evolution.json --out round.json
+          python -m island.evolve plan --state "$STATE" --out round.json
           git rev-parse HEAD > code.txt
           echo "go=true" >> "$GITHUB_OUTPUT"
       - if: steps.plan.outputs.go == 'true'
@@ -61,10 +72,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3, 4, 5]
-    # Half of the twelve lanes that all lives share (island.yml): the other half is for series.
+        include: ${{ fromJSON(needs.plan.outputs.lanes) }}
+    # Each line has half of the twelve lanes that all lives share; series (island.yml) wait for their turn on them.
     concurrency:
-      group: island-lane-${{ matrix.part }}
+      group: island-lane-${{ matrix.lane }}
       cancel-in-progress: false
       queue: max
     steps:
@@ -138,12 +149,12 @@ jobs:
           python ops/store.py get island store
           for attempt in 1 2 3 4 5; do
             git fetch -q origin main && git reset -q --hard origin/main && git clean -fdq island agent
-            python -m island.evolve keep --state island/evolution.json --round parts/round.json --lives lives | tee told.md
-            python -m island.succession --store store --commit "$(git rev-parse HEAD)" --out next.json | tee -a told.md
+            python -m island.evolve keep --state "$STATE" --round parts/round.json --lives lives | tee told.md
+            python -m island.succession --state "$STATE" --store store --commit "$(git rev-parse HEAD)" --out next.json | tee -a told.md
             if [ "$(jq .replaced next.json)" = true ]; then python -m island.days refresh; fi
             git add island agent
-            round=$(jq .round island/evolution.json)
-            git -c user.name=aether-evolve -c user.email=aether-evolve@users.noreply.github.com commit -q -m "island: round $round of the agent's own evolution"
+            round=$(jq .round "$STATE")
+            git -c user.name=aether-evolve -c user.email=aether-evolve@users.noreply.github.com commit -q -m "island: round $round of $(basename "$STATE" .json)"
             if git push -q origin HEAD:main; then cat told.md >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           done
           exit 1
@@ -158,4 +169,4 @@ jobs:
             gh api "$flows/island.yml/dispatches" --input start.json
           done
           if [ "$(jq .replaced next.json)" = true ]; then gh api "$flows/day.yml/dispatches" -f ref=main; fi
-          gh api "$flows/evolve.yml/dispatches" -f ref=main
+          gh api "$flows/evolve.yml/dispatches" -f ref=main -f "inputs[line]=$(basename "$STATE" .json)"

@@ -151,6 +151,10 @@ kept in a file just before its law changes, and every rewriting goes on from the
 gain on 96 islands is `ready`. `succession.py`, called after every round, then puts it up as the only candidate of a generation on islands 200001 and up, reads the screen and the
 confirmation by the rule of `generation.py`, and writes the passport when both are passed; refused, it is never put up again. `python -m island.evolve report` shows the best so far; `"paused": true` in `evolution.json` stops it.
 
+Two lines run side by side, each with a state and six lanes of its own: `evolution.json` rewrites the agent of the passport and practises on changed laws; `evolution-path.json` rewrites the
+pathfinder, with two places more (`errand`, `lay`: what an act at a place is worth, and whether to lay things at unknown spots), and practises on the first three days of the far island (400001
+and up; its candidates are judged on 250001 and up). What the second line brings is counted as the work of the assistant and the program together.
+
 ## The theorist (`theory.py`, `theorist.py`, `theorist.<switches>`)
 
 The workshop's learner with short theories in place of weights: rules that name which values (a kind, such as "these two

@@ -65,9 +65,9 @@ def recorded(screens: dict, up: dict, result: str | None = None) -> None:
     entry = next((one for one in screens["screens"] if one["islands"] == islands), None)
     if entry is None:
         entry = {"generation": up["generation"], "islands": islands, "series": up["series"],
-                 "candidates": [{"by": "program", "learner": up["learner"]}],
+                 "candidates": [{"by": up.get("by", "program"), "learner": up["learner"]}],
                  "note": f"The {up['stage']} of a rewriting the agent made of its own code ({up['id']} of "
-                         "island/evolution.json), put up by island/succession.py with nobody asked."}
+                         "the line's state), put up by island/succession.py with nobody asked."}
         screens["screens"].append(entry)
     if result:
         entry["result"] = result
@@ -92,7 +92,9 @@ def replaced(up: dict, commit: str, day: str, passport: dict, history: list) -> 
                  "code": {"commit": commit, "files": sorted({*files, *extra})}}
     history.append({"generation": up["generation"], "core": core, "learner": up["learner"], "date": day,
                     "by": "rule of the generations",
-                    "note": "The agent's own rewriting of its code, found, tried and accepted without the assistant."})
+                    "note": "Found, tried and accepted without the assistant; rewritten by the program from "
+                            + ("the assistant's " + evolve.bare(up["learner"]).split(".")[0] if up.get("by")
+                               else "the agent before it") + "."})
 
 
 def step(state: dict, screens: dict, store: dict, passport: dict, history: list, commit: str, now: str) -> dict:
@@ -100,6 +102,7 @@ def step(state: dict, screens: dict, store: dict, passport: dict, history: list,
     `store`: label of a series -> its lives, for those that are kept."""
     out = {"start": [], "set": None, "replaced": False}
     base, up = passport["learner"], state.get("up")
+    line = state.get("start") or base  # what this line rewrites: the agent itself, or a learner it is to become
     if up:
         missing = [label for label in up["series"] if label not in store]
         if missing:
@@ -128,15 +131,17 @@ def step(state: dict, screens: dict, store: dict, passport: dict, history: list,
                 if one["id"] == up["id"]:
                     one["refused"] = up["generation"]
         return out
-    if state.get("base") != base:  # the agent was replaced since the last round: its rewritings begin anew
+    if state.get("base") != line:  # the agent was replaced since the last round: its rewritings begin anew
         return out
-    able = [one for one in state["sets"] if evolve.ready(one) and "refused" not in one]
+    able = [one for one in state["sets"] if evolve.ready(one, state.get("ground", "law")) and "refused" not in one]
     if not able:
         return out
     one = max(able, key=evolve.worth)
     generation = 1 + max([passport["generation"], *(row["generation"] for row in screens["screens"])])
     name = f"own{generation}"
-    up = {"id": one["id"], "generation": generation, "set": name, "learner": learner_of(f"{name}-0", base)}
+    up = {"id": one["id"], "generation": generation, "set": name, "learner": learner_of(f"{name}-0", line)}
+    if state.get("start"):
+        up["by"] = "assistant and program"
     state["up"] = trial(state, up, "screen") | {"since": now, "again": False}
     recorded(screens, state["up"])
     out["set"], out["start"] = (name, one["pieces"]), started(state["up"], base)

@@ -150,4 +150,4 @@ def test_lives_leave_machines_free_for_the_checks_and_the_owners_page():
     lane = r"group: island-lane-\$\{\{ matrix\.%s \}\}\n\s+cancel-in-progress: false\n\s+queue: max"
     assert re.search(lane % "lane", workflow)
     evolve = (ROOT / ".github" / "workflows" / "evolve.yml").read_text(encoding="utf-8")
-    assert re.search(lane % "part", evolve) and "part: [0, 1, 2, 3, 4, 5]" in evolve
+    assert re.search(lane % "lane", evolve) and "range(6) | {part: ., lane: (. + $lane)}" in evolve

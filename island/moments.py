@@ -6,7 +6,8 @@
 Whether a rewritten piece of the agent (`pieces.py`) is better shows mostly after one event, such as a changed law.
 All tries share the life before it, so that is lived once; each try then costs a day or two, not a week, and differs
 from the others by nothing but its code. From every moment two ways are lived: one in which the law changes and one in
-which it does not, for what helps in the first may do harm in the second.
+which it does not, for what helps in the first may do harm in the second. On the far island there is no such event: what
+counts there is how fast it learns, so a life begins anew and lasts until the evening of the first day of a new season.
 
 Islands used here are practice for good: nothing is judged on them. A file of moments is a pickle: only files that this
 program made itself are ever read.
@@ -20,16 +21,23 @@ import pickle
 import time
 from pathlib import Path
 
-from . import pieces
+from . import far_run, pieces
 from . import world as w
+from .far_world import FarIsland
 from .run import exam, keeping, make
 
 BASE = "own.present-0.theorist.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+blend+reader"
+GROUNDS = {"law": (True, False), "far": (False,)}  # what is practised on -> the ways it is lived: with a change or not
+FAR_LAST = 3  # the far island's second season begins on this day
 LAST = 5  # the day after the change is the one that the replacement rule reads (`generation.shares`)
 
 
-def grown(seed: int, learner: str = BASE) -> bytes:
-    """A life up to the step before its law changes."""
+def grown(seed: int, learner: str = BASE, ground: str = "law") -> bytes:
+    """A life up to the step before its law changes; on the far island a life not yet begun."""
+    if ground == "far":
+        island = FarIsland(seed, None)
+        agent = far_run.make("learner", seed, island, learner)
+        return gzip.compress(pickle.dumps((seed, 0, agent, island, island.senses(), None)))
     island = w.Island(seed, "rule")
     agent, kept, senses = make("learner", seed, island, learner), None, island.senses()
     for step in range(1, island.change_at):
@@ -43,14 +51,18 @@ def went_on(moment: bytes, made: dict, change: bool = True, last: int = LAST) ->
     """day -> share of the exam solved, from the moment on with these pieces."""
     seed, done, agent, island, senses, kept = pickle.loads(gzip.decompress(moment))
     agent.rewrite(made)
-    if not change:
+    far = isinstance(island, FarIsland)
+    if far:
+        last = FAR_LAST
+    elif not change:
         island.change = None
+    keep, ask = (far_run.keeping, far_run.exam) if far else (keeping, exam)
     exams, started = {}, time.monotonic()
     for step in range(done + 1, last * w.DAY + 1):
         senses = island.step(agent.act(senses))
         if step % w.DAY == 0:
-            kept, _ = keeping(agent, island, seed, kept)
-            exams[step // w.DAY] = exam(agent, island, seed)["all"]
+            kept, _ = keep(agent, island, seed, kept)
+            exams[step // w.DAY] = ask(agent, island, seed)["all"]
     return {"seed": seed, "change": change, "exams": exams, "seconds": round(time.monotonic() - started, 1)}
 
 

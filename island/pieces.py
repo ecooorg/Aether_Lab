@@ -8,8 +8,10 @@ shown     whether a remembered case is shown to the reader at all (above 0.5: ye
 trust     whether what it remembers of this very act still counts, or is thought out anew (above 0.5: it counts)
 ask       what an act never tried is worth (as written: what the theorist makes of it, `own`)
 again     what an act tried before is worth once more (as written: `own`)
+errand    the pathfinder only: what an act that exists only at a place is worth (as written: `own`)
+lay       the pathfinder only: whether it goes to lay things at a spot it does not know (above 0.5: yes; as written: so)
 
-The first three change what it believes and so what it answers; the last two change what it does.
+The first three change what it believes and so what it answers; the others change what it does.
 
 `own.<set>-<number>.<learner>` lives with the pieces of `piecesets/<set>.json`. A formula is ["f", sign], ["c", number],
 ["if", a, b, c] or [operation, a, b], and is never run as Python. What can be seen at a place was written by the
@@ -19,6 +21,7 @@ assistant; what is made of it, the program finds (`moments.py` tries it, `genera
 import json
 import math
 import random
+from collections import defaultdict
 from pathlib import Path
 
 from .bench import operations
@@ -37,14 +40,17 @@ SIGNS = {
     "trust": ("stale", "age", "since", "other", "turned", *NOW),
     "ask": ("own", "unsure", "unlike", "differ", "changes", "turned", "cases", "unheard", *NOW),
     "again": ("own", "stale", "age", "since", "other", "turned", *NOW),
+    "errand": ("own", "uncovered", "rival", "cases", "news", "hour", *NOW),
+    "lay": ("rival", "news", "hour", "offers", "laid", "day"),
 }
+ROAMING = ("errand", "lay")  # places that only the pathfinder has
 PRESENT = {"share": ["c", 0.5], "shown": ["c", 1.0], "trust": ["if", ["gt", ["f", "stale"], ["c", 0.5]], ["c", 0.0],
                                                              ["c", 1.0]],
-           "ask": ["f", "own"], "again": ["f", "own"]}
+           "ask": ["f", "own"], "again": ["f", "own"], "errand": ["f", "own"], "lay": ["c", 1.0]}
 TWO = {"add": lambda a, b: a + b, "sub": lambda a, b: a - b, "mul": lambda a, b: a * b, "min": min, "max": max,
        "gt": lambda a, b: 1.0 if a > b else 0.0}
 NUMBERS = (0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0, 2.0)
-LIMITS = {"share": 1.0, "shown": 1.0, "trust": 1.0, "ask": 100.0, "again": 10.0}
+LIMITS = {"share": 1.0, "shown": 1.0, "trust": 1.0, "ask": 100.0, "again": 10.0, "errand": 10.0, "lay": 1.0}
 SIZE = 15  # parts of one formula at most
 SURPRISE = 0.6  # a forecast at least this sure that fails is a surprise
 SETS = Path(__file__).with_name("piecesets")
@@ -224,6 +230,10 @@ class Thought(Reasoning):
         return best[0], best[1] if b is not None else None, "", told[best] * (1 - 0.3 * self.unlike(verb, inputs))
 
 
+def a_half() -> float:
+    return 0.5
+
+
 class Rewriting:
     """Before a theorist: it thinks with `Thought` and asks its pieces what acts are worth."""
 
@@ -250,6 +260,8 @@ class Rewriting:
         self.seen_at: dict = {}  # (act, inputs) -> when it last saw what comes of it
         self.surprised: dict = {}  # act -> when a sure forecast, or something remembered, last failed
         super()._begin()
+        if isinstance(self.missed, defaultdict):  # the finder's, with a nameless function that no file can keep
+            self.missed = defaultdict(a_half, self.missed)
 
     def fresh(self):
         plain = super().fresh()
@@ -329,9 +341,28 @@ class Rewriting:
             "unheard": model.unheard(verb, inputs),
             "cases": min(1.0, len(model.seen[verb]) / 100), **self.feels(verb)})
 
+    def about_now(self, bag) -> dict:
+        """Signs of the moment for what is done at places: the best act at hand of those that theories speak of, how
+        long nothing new has turned up, and the hour of the day."""
+        rival = max((self.novelty(operation, bag) for operation in operations(bag, VERBS)), default=0.0)
+        return {"rival": rival, "news": min(1.0, (self.now - self.news_at) / DAY), "hour": self.now % DAY / DAY}
+
+    def lay(self, senses):
+        if "lay" in self.pieces and self.goals != "chance":
+            signs = self.about_now(senses["bag"]) | {
+                "offers": min(1.0, len(self.spots) / 4), "day": min(1.0, self.now / (7 * DAY)),
+                "laid": min(1.0, sum(map(len, self.laid.values())) / 40)}
+            if self.model.told_by("lay", signs) <= 0.5:
+                return None
+        return super().lay(senses)
+
     def novelty(self, operation, bag):
         own = super().novelty(operation, bag)
         verb, *slots = operation
+        if verb not in VERBS and "errand" in self.pieces and self.goals != "chance":
+            return self.model.told_by("errand", self.about_now(bag) | {
+                "own": own, "uncovered": self.model.uncovered(verb, bag[slots[0]]),
+                "cases": min(1.0, len(self.model.seen.get(verb, ())) / 30), **self.feels(verb)})
         if "again" not in self.pieces or self.goals == "chance" or verb not in VERBS:
             return own
         inputs = tuple(bag[slot] for slot in slots)
@@ -396,14 +427,14 @@ def put(piece: list, path: tuple, part: list) -> list:
 
 
 YES_NO = ("same", "since", "other", "quiet", "differ", "changes")  # signs that are 0 or 1
-DECIDES = ("shown", "trust")  # places that ask only whether the formula is above 0.5
+DECIDES = ("shown", "trust", "lay")  # places that ask only whether the formula is above 0.5
 
 
 def _looks(place: str) -> list[dict]:
     """Two hundred situations drawn once for all: formulas that say the same in all of them are the same piece."""
     dice = random.Random(f"looks {place}")
     return [{sign: float(dice.random() < 0.5) if sign in YES_NO else 0.0 if dice.random() < 0.3 else dice.random()
-             * (3 if sign in ("own", "age") else 1) for sign in SIGNS[place]} for _ in range(200)]
+             * (3 if sign in ("own", "age", "rival") else 1) for sign in SIGNS[place]} for _ in range(200)]
 
 
 LOOKS = {place: _looks(place) for place in SIGNS}

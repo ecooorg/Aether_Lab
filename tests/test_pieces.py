@@ -8,8 +8,9 @@ import pytest
 
 pytest.importorskip("numpy")
 
-from island import evolve, pieces, succession  # noqa: E402
+from island import evolve, moments, pieces, succession  # noqa: E402
 from island.moments import grown, went_on  # noqa: E402
+from island.physics import VERBS  # noqa: E402
 from island.run import life  # noqa: E402
 from island.world import DAY  # noqa: E402
 
@@ -32,6 +33,28 @@ def test_a_written_out_present_piece_is_the_present_one():
     assert pieces.likeness(same) == pieces.NOTHING
     learner = pieces.OwnTheorist(5, PARTS.split("+"), same)
     assert set(learner.pieces) == set(same)
+
+
+@pytest.mark.parametrize("family", ["pathfinder", "theorist"])
+def test_only_the_pathfinder_rewrites_what_is_done_at_places(family):
+    state = evolve.fresh_state() | {"ground": "far", "start": f"{family}.hard"}
+    made = evolve.planned(state, state["start"])
+    places = {place for one in made["sets"] for place in one["pieces"]}
+    assert bool(places & set(pieces.ROAMING)) == (family == "pathfinder") and made["ground"] == "far"
+
+
+def test_a_pathfinder_told_to_stay_away_from_places_does_nothing_there(monkeypatch):
+    """The two pieces of its errands, lived on a short far island: as they stand, and as "never"."""
+    monkeypatch.setattr("island.moments.FAR_LAST", 1)
+    monkeypatch.setattr("island.world.DAY", 1400)
+    made, ways = [], []
+    honest = moments.far_run.exam
+    monkeypatch.setattr(moments.far_run, "exam", lambda agent, *rest: made.append(agent) or honest(agent, *rest))
+    moment = grown(71040, "own.present-0.pathfinder.hard+hunger+out", "far")
+    for told in ({}, {"errand": ["c", 0.0], "lay": ["c", 0.0]}):
+        ways.append(went_on(moment, told))
+    there = [sum(len(cases) for act, cases in agent.model.seen.items() if act not in VERBS) for agent in made]
+    assert there[0] > 0 == there[1] and all(0 <= one["exams"][1] <= 1 for one in ways)
 
 
 def test_what_is_proposed_is_well_formed_and_never_the_same_twice():
