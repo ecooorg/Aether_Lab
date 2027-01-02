@@ -10,9 +10,9 @@ side; those that did well before live once more without the change. What each ga
 island is added to what it gained before, so a lucky one is found out when it is asked again. No person and no model
 takes part: new pieces come from changes drawn by chance in those that have done best.
 
-It decides nothing about the agent. A set of pieces that holds its gain on enough practice islands is `ready`: it may be
-put up as a candidate of a generation, on islands nobody has used, by the rule of `generation.py`. Neither the judge nor
-the worlds can be reached from a formula.
+It decides nothing about the agent. A set of pieces that holds its gain on enough practice islands is `ready`: it is put
+up as a candidate of a generation, on islands nobody has used, by the rule of `generation.py` (`succession.py`). Neither
+the judge nor the worlds can be reached from a formula. When the agent is replaced, its rewritings begin anew from it.
 """
 
 import argparse
@@ -21,6 +21,8 @@ import math
 import multiprocessing
 import random
 from pathlib import Path
+
+from agent import passport
 
 from . import pieces
 from .moments import grown, went_on
@@ -34,6 +36,27 @@ HARM = -1.5  # standard errors of the loss in lives whose law never changed that
 
 def fresh_state() -> dict:
     return {"schema": "aether-evolution@1", "round": 0, "next_island": FIRST, "sets": []}
+
+
+def bare(learner: str) -> str:
+    """The family and switches of an agent, without the pieces it rewrote."""
+    return learner.split(".", 2)[2] if learner.startswith("own.") else learner
+
+
+def asking(learner: str) -> str:
+    """The same agent as one whose pieces can be exchanged."""
+    return learner if learner.startswith("own.") else f"own.present-0.{learner}"
+
+
+def own_pieces(learner: str) -> dict:
+    """The pieces that an agent has rewritten already."""
+    name = asking(learner).split(".")[1]
+    return {} if name == "present-0" else pieces.load(name)
+
+
+def since(state: dict, base: str) -> dict:
+    """The state for this agent: what was measured beside another one says nothing about it."""
+    return state if state.get("base") == base else state | {"base": base, "sets": []}
 
 
 def worth(one: dict) -> float:
@@ -55,18 +78,20 @@ def ready(one: dict) -> bool:
     return enough and sureness(one, "gain") >= READY and sureness(one, "still") >= HARM
 
 
-def planned(state: dict) -> dict:
+def planned(state: dict, base: str) -> dict:
     """The next round: its islands and the sets to be tried, those tried before first."""
+    state, own = since(state, base), own_pieces(base)
     number = state["round"] + 1
     dice = random.Random(f"round {number}")
     best = sorted(state["sets"], key=lambda one: (-worth(one), one["id"]))
     asked = [one for one in best if worth(one) > 0][:AGAIN]
     parents = [one["pieces"] for one in asked]
-    known = {pieces.NOTHING, *(pieces.likeness(one["pieces"]) for one in best)}  # nothing is tried under two names
+    known = {pieces.likeness(own), *(pieces.likeness(one["pieces"]) for one in best)}  # nothing under two names
     tried = [{"id": one["id"], "pieces": one["pieces"], "still": True} for one in asked]
     while len(tried) < TRIES:
         # the better a parent, the more children; now and then from the present code, so that no line shuts out the rest
-        parent = {} if not parents or dice.random() < 0.3 else parents[min(dice.randrange(len(parents)) for _ in "ab")]
+        start = not parents or dice.random() < 0.3
+        parent = own if start else parents[min(dice.randrange(len(parents)) for _ in "ab")]
         made = pieces.changed(parent, dice, parents)
         for _ in range(dice.choice((0, 0, 1))):
             made = pieces.changed(made, dice, parents)
@@ -75,14 +100,14 @@ def planned(state: dict) -> dict:
             known.add(like)
             tried.append({"id": f"{number}-{len(tried)}", "pieces": made})
     first = state["next_island"]
-    return {"round": number, "islands": [first, first + ISLANDS - 1],
-            "sets": [{"id": "present", "pieces": {}, "still": True}, *tried]}
+    return {"round": number, "base": base, "islands": [first, first + ISLANDS - 1],
+            "sets": [{"id": "present", "pieces": own, "still": True}, *tried]}
 
 
 def _island(job) -> list[dict]:
-    seed, sets = job
+    seed, sets, learner = job
     try:
-        moment = grown(seed)
+        moment = grown(seed, learner)
     except Exception as fault:
         return [{"id": "present", "seed": seed, "failed": repr(fault)}]
     out = []
@@ -114,6 +139,7 @@ def kept(state: dict, made: dict, lives: list[dict]) -> dict:
     told, broken = gained(lives), {one["id"] for one in lives if "failed" in one}
     if not told:
         raise ValueError("a round without a single comparison")
+    state = since(state, made["base"]) if "base" in made else state
     sets = {one["id"]: dict(one) for one in state["sets"]}
     for one in made["sets"]:
         name = one["id"]
@@ -166,11 +192,13 @@ def main() -> None:
     if args.what == "report":
         print(report(read(args.state)))
     elif args.what == "plan":
-        Path(args.out).write_text(json.dumps(planned(read(args.state)), indent=1) + "\n", encoding="utf-8")
+        made = planned(read(args.state), passport()["learner"])
+        Path(args.out).write_text(json.dumps(made, indent=1) + "\n", encoding="utf-8")
     elif args.what == "live":
         made = read(args.round)
         first, last = made["islands"]
-        jobs, out = [(seed, made["sets"]) for seed in range(first, last + 1)][args.part::args.parts], []
+        jobs = [(seed, made["sets"], asking(made["base"])) for seed in range(first, last + 1)][args.part::args.parts]
+        out = []
         with multiprocessing.Pool() as pool:
             for told in pool.imap_unordered(_island, jobs, chunksize=1):
                 out += told

@@ -2,16 +2,18 @@
 
 import json
 import random
+import re
 
 import pytest
 
 pytest.importorskip("numpy")
 
-from island import evolve, pieces  # noqa: E402
+from island import evolve, pieces, succession  # noqa: E402
 from island.moments import grown, went_on  # noqa: E402
 from island.run import life  # noqa: E402
 from island.world import DAY  # noqa: E402
 
+BASE = "theorist.hard+blend+reader"
 PARTS = "hard+hindsight+hunger+kin+out+rested+stirred+blend+reader"
 
 
@@ -33,11 +35,11 @@ def test_a_written_out_present_piece_is_the_present_one():
 
 
 def test_what_is_proposed_is_well_formed_and_never_the_same_twice():
-    made = evolve.planned(evolve.fresh_state())
+    made = evolve.planned(evolve.fresh_state(), BASE)
     names = [pieces.likeness(one["pieces"]) for one in made["sets"]]
     assert len(names) == evolve.TRIES + 1 == len(set(names))
     assert not any(pieces.faults(one["pieces"]) for one in made["sets"])
-    assert made == evolve.planned(evolve.fresh_state())
+    assert made == evolve.planned(evolve.fresh_state(), BASE)
 
 
 @pytest.fixture(autouse=True)
@@ -58,7 +60,7 @@ def test_the_state_comes_back_from_its_file(tmp_path):
     state, path = evolve.fresh_state(), str(tmp_path / "state.json")
     evolve.write(state, path)
     assert evolve.read(path) == state
-    made = evolve.planned(state)
+    made = evolve.planned(state, BASE)
     state = evolve.kept(state, made, lives_of(made, {}, random.Random(3)))
     evolve.write(state, path)
     assert evolve.read(path) == state
@@ -76,9 +78,9 @@ def lives_of(made, gains, dice):
 
 def test_a_real_gain_becomes_ready_and_chance_does_not():
     dice, state = random.Random(1), evolve.fresh_state()
-    good = evolve.planned(state)["sets"][3]["id"]
+    good = evolve.planned(state, BASE)["sets"][3]["id"]
     for _ in range(5):
-        made = evolve.planned(state)
+        made = evolve.planned(state, BASE)
         state = evolve.kept(state, made, lives_of(made, {good: 0.05}, dice))
     assert [one["id"] for one in state["sets"] if evolve.ready(one)] == [good]
     assert state["round"] == 5 and state["next_island"] == evolve.FIRST + 5 * evolve.ISLANDS
@@ -87,7 +89,7 @@ def test_a_real_gain_becomes_ready_and_chance_does_not():
 
 def test_a_set_that_breaks_a_life_is_dropped_and_rounds_follow_one_another():
     state = evolve.fresh_state()
-    made = evolve.planned(state)
+    made = evolve.planned(state, BASE)
     lives = lives_of(made, {}, random.Random(2))
     lives[2] = {"id": made["sets"][1]["id"], "seed": lives[2]["seed"], "change": True, "failed": "x"}
     after = evolve.kept(state, made, lives)
@@ -106,3 +108,46 @@ def test_a_moment_goes_on_as_the_life_itself(monkeypatch):
     whole = life("learner", 71032, "rule", days=5, day_steps=60, learner=learner)
     assert one["exams"] == two["exams"] == {day: whole["exams"][day]["all"] for day in one["exams"]}
     json.dumps(one)
+
+
+def test_a_ready_rewriting_becomes_the_agent_only_by_the_rule(monkeypatch):
+    """Put up, screened, confirmed, accepted; and refused when the rule says no. No life is lived here."""
+    verdicts = iter([True, True, True, False])
+    monkeypatch.setattr(succession, "compared", lambda lives, base, new: {
+        "replaces": next(verdicts), "better": ["7 growth"], "worse": [], "missing": [], "shares": {}, "marks": {}})
+    dice, state = random.Random(1), evolve.fresh_state()
+    good = evolve.planned(state, BASE)["sets"][3]
+    for _ in range(5):
+        made = evolve.planned(state, BASE)
+        state = evolve.kept(state, made, lives_of(made, {good["id"]: 0.05}, dice))
+    screens = {"screens": [{"generation": 11, "islands": "1-2", "series": [], "candidates": []}]}
+    passport = {"generation": 11, "core": "Alcor", "learner": BASE, "code": {"commit": "x", "files": ["a.py"]}}
+    history = [{"generation": 11, "core": "Alcor", "learner": BASE}]
+
+    def step(store, now="2027-01-03T00:00:00+00:00"):
+        return succession.step(state, screens, store, passport, history, "c0de", now)
+
+    first = step({})
+    assert first["set"] == ("own12", good["pieces"]) and len(first["start"]) == 5
+    assert all(re.fullmatch(r"[-a-z0-9 +,.=]+", one["plan"]) for one in first["start"])
+    assert step({})["start"] == [] and not history[1:]  # the lives are awaited
+    assert len(step({}, "2027-01-05T00:00:00+00:00")["start"]) == 5  # asked for once more, and only once
+    assert step({}, "2027-01-08T00:00:00+00:00")["start"] == []
+    lived = [{"seed": 200_001}]
+    second = step({label: lived for label in state["up"]["series"]})
+    assert state["up"]["stage"] == "confirm" and state["up"]["islands"] == [200_081, 200_160] and second["start"]
+    assert passport["core"] == "Alcor"
+    assert step({label: lived for label in state["up"]["series"]})["replaced"]
+    assert passport["learner"] == f"own.own12-0.{BASE}" and passport["generation"] == 12
+    assert history[-1]["core"] == "Vega"
+    assert "island/piecesets/own12.json" in passport["code"]["files"] and state["up"] is None
+    assert step({}) == {"start": [], "set": None, "replaced": False}  # nothing measured beside the old agent counts now
+
+    passport["learner"] = BASE  # the same rewriting, put up once more and refused in the confirmation
+    step({})
+    step({label: lived for label in state["up"]["series"]})
+    step({label: lived for label in state["up"]["series"]})
+    assert state["up"] is None and next(one for one in state["sets"] if one["id"] == good["id"])["refused"] == 13
+    assert step({})["set"] is None
+    results = [one.get("result", "")[:9] for one in screens["screens"][1:]]
+    assert results == ["passed, t", "confirmed", "passed, t", "no succes"]

@@ -35,7 +35,7 @@ SIGNS = {
     "share": ("told", "read", "same", "turned", "cases", *NOW),
     "shown": ("stale", "age", "since", "newer", "quiet", *NOW),
     "trust": ("stale", "age", "since", "other", "turned", *NOW),
-    "ask": ("own", "unsure", "unlike", "differ", "changes", "turned", "cases", *NOW),
+    "ask": ("own", "unsure", "unlike", "differ", "changes", "turned", "cases", "unheard", *NOW),
     "again": ("own", "stale", "age", "since", "other", "turned", *NOW),
 }
 PRESENT = {"share": ["c", 0.5], "shown": ["c", 1.0], "trust": ["if", ["gt", ["f", "stale"], ["c", 0.5]], ["c", 0.0],
@@ -326,6 +326,7 @@ class Rewriting:
         return model.told_by("ask", {
             "own": own, "unsure": 1 - said[3], "unlike": model.unlike(verb, inputs), "differ": float(differ),
             "changes": float(said[: len(inputs)] != inputs), "turned": model.turned(verb),
+            "unheard": model.unheard(verb, inputs),
             "cases": min(1.0, len(model.seen[verb]) / 100), **self.feels(verb)})
 
     def novelty(self, operation, bag):

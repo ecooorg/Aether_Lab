@@ -104,11 +104,12 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Adds up the round and does what is due for a successor (island/succession.py). No life runs here.
   keep:
     needs: live
     if: ${{ !cancelled() && needs.live.result != 'skipped' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: write
       actions: write
@@ -119,6 +120,7 @@ jobs:
           sparse-checkout: |
             island
             agent
+            ops
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
@@ -126,21 +128,34 @@ jobs:
         with:
           path: parts
           merge-multiple: true
-      - name: Add up what was gained
+      - name: Add up what was gained, and the successor if one is due
+        env:
+          ECOOORG_DATA_TOKEN: ${{ secrets.ECOOORG_DATA_TOKEN }}
         run: |
           set -euo pipefail
           python -m pip install -q "numpy==2.3.5"
           mkdir lives && mv parts/lives-*.json lives/
+          python ops/store.py get island store
           for attempt in 1 2 3 4 5; do
-            git fetch -q origin main && git reset -q --hard origin/main
+            git fetch -q origin main && git reset -q --hard origin/main && git clean -fdq island agent
             python -m island.evolve keep --state island/evolution.json --round parts/round.json --lives lives | tee told.md
-            git add island/evolution.json
+            python -m island.succession --store store --commit "$(git rev-parse HEAD)" --out next.json | tee -a told.md
+            if [ "$(jq .replaced next.json)" = true ]; then python -m island.days refresh; fi
+            git add island agent
             round=$(jq .round island/evolution.json)
             git -c user.name=aether-evolve -c user.email=aether-evolve@users.noreply.github.com commit -q -m "island: round $round of the agent's own evolution"
             if git push -q origin HEAD:main; then cat told.md >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           done
           exit 1
-      - name: Start the next round
+      - name: Start what comes next
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/$GITHUB_REPOSITORY/actions/workflows/evolve.yml/dispatches" -f ref=main
+        run: |
+          set -euo pipefail
+          flows="repos/$GITHUB_REPOSITORY/actions/workflows"
+          jq -c '.start[]' next.json | while read -r one; do
+            jq '{ref: "main", inputs: .}' <<< "$one" > start.json
+            gh api "$flows/island.yml/dispatches" --input start.json
+          done
+          if [ "$(jq .replaced next.json)" = true ]; then gh api "$flows/day.yml/dispatches" -f ref=main; fi
+          gh api "$flows/evolve.yml/dispatches" -f ref=main
