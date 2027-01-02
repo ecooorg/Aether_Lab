@@ -13,6 +13,8 @@ dispute   An act of which the two say different things is a question worth askin
 reader    A plan is believed as far as the reader (`reader.py`), taught on many made-up worlds, believes each step
           never tried. Its weights: `reader.npz`, or the file named by the environment variable `AETHER_READER`.
 blend     What an act never tried will do is told by the theories and the reader together, each with half the say.
+pairs     Two values, one of each thing, that were never together where nothing else happened are a question: a law may
+          join them, and where another law spoke first this one was not heard.
 many      Twice as many theories are thought out anew at night, and twice as many are kept.
 
 Written by the assistant (outside work).
@@ -25,7 +27,7 @@ from .finder import EVEN, Finder
 from .hindsight import surest
 from .ideas import OLD, Asking, Ideas, flat_of
 from .physics import VERBS
-from .second import carried_out
+from .second import carried_out, quiet
 from .theory import ANEW, CHAINS, SURE, Theories
 
 UNSURE, UNLIKE = 2.0, 1.2  # what a question is worth when the theories say nothing, and for a thing unlike all tried
@@ -33,8 +35,9 @@ CARRY = 1.5  # and how much of that the things it needs are worth
 TEST = 0.46  # a law to be tested again: just above what is worth an act
 NEAR = 12  # things lying about that are thought of as the other half of an experiment
 HALVED = 0.5  # with `check`: 0.3 to 0.9 did alike
+PAIRS = 1.0  # with `pairs`: an act of which no such pair was ever heard
 DISPUTED = 1.0  # with `dispute`, as much as an act of which the theories say nothing sure by half
-OWN = frozenset({"blend", "check", "dispute", "many", "reader"})
+OWN = frozenset({"blend", "check", "dispute", "many", "pairs", "reader"})
 READER = "AETHER_READER"
 WEIGHTS = Path(__file__).with_name("reader.npz")  # taught on made-up worlds alone (`reader_net.py`)
 MATTERS = 0.05  # a feature that childhood found to count more than this may matter
@@ -54,6 +57,7 @@ class Reasoning(Asking):
         self._view = None
         self.blend = False
         self._read = None  # the memory as the reader read it, until the memory changes
+        self._heard: dict = {}  # act -> (the cases it was read from, pairs of values that stood together in vain)
         self._matter: dict = {}  # (act, number of things) -> (the scale it was read from, the places that may matter)
 
     def view(self):
@@ -115,6 +119,20 @@ class Reasoning(Asking):
         if verb not in self.seen or verb not in VERBS:
             return 0.0
         return self.view().unlike(verb, flat_of(things), self.counting_places(verb, len(things)))
+
+    def unheard(self, verb: str, things) -> float:
+        """The share of the pairs of values, one of each thing, that never stood together in an act that did nothing."""
+        if verb not in self.seen or verb not in VERBS or len(things) != 2:
+            return 0.0
+        cases = self.seen[verb]
+        heard = self._heard.get(verb)
+        if heard is None or heard[0] != (len(cases), next(reversed(cases), None)):
+            pairs = {(p, flat[p], q, flat[q]) for flat, told in cases.items() if quiet(told)
+                     for p in range(3) for q in range(3, 6)}
+            heard = self._heard[verb] = (len(cases), next(reversed(cases), None)), pairs
+        flat, (one, two) = flat_of(things), self.counting_places(verb, 2)
+        asked = [(p, flat[p], q, flat[q]) for p in one for q in two]
+        return sum(pair not in heard[1] for pair in asked) / len(asked)
 
     def disputed(self, verb: str, things: tuple) -> bool:
         """Do the theories and the regression say different things of an act never tried?"""
@@ -191,7 +209,8 @@ class Theorizing:
 
     def open(self, verb, inputs) -> float:
         return UNSURE * max(0.0, SURE - self.apply(verb, *inputs)[3]) + UNLIKE * self.model.unlike(
-            verb, inputs) + (DISPUTED if "dispute" in self.own and self.model.disputed(verb, inputs) else 0.0)
+            verb, inputs) + (PAIRS * self.model.unheard(verb, inputs) if "pairs" in self.own else 0.0) + (
+            DISPUTED if "dispute" in self.own and self.model.disputed(verb, inputs) else 0.0)
 
     def reckoned(self, things, target):
         own = super().reckoned(things, target)

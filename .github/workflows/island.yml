@@ -12,8 +12,8 @@ on:
         description: "What `python -m island.trial` is told, for example: --learners third --seeds 21-26"
         required: true
       parts:
-        description: "Machines side by side, at most 12"
-        default: "12"
+        description: "Machines side by side: 6 or fewer live beside the agent's own evolution, 7 to 12 share its lanes"
+        default: "6"
 
 run-name: island ${{ inputs.label }}
 
@@ -36,7 +36,9 @@ jobs:
           PARTS: ${{ inputs.parts }}
         run: |
           [[ "$PARTS" =~ ^([1-9]|1[0-2])$ ]]
-          echo "parts=$(seq -s, 0 $((PARTS - 1)) | sed 's/^/[/;s/$/]/')" >> "$GITHUB_OUTPUT"
+          # evolve.yml lives on the lanes 0 to 5: a series of six parts or fewer takes the other six
+          lane=$((PARTS > 6 ? 0 : 6))
+          echo "parts=$(jq -nc --argjson n "$PARTS" --argjson lane "$lane" '[range($n) | {part: ., lane: (. + $lane)}]')" >> "$GITHUB_OUTPUT"
 
   live:
     needs: split
@@ -45,11 +47,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(needs.split.outputs.parts) }}
+        include: ${{ fromJSON(needs.split.outputs.parts) }}
     # GitHub gives all repositories 20 machines together. Lives take 12 lanes at most, however many series are asked for:
     # the rest wait their turn here. Eight are left for checks, counting, the Owner's page and Aether_Train (5 on 2.1.2027).
     concurrency:
-      group: island-lane-${{ matrix.part }}
+      group: island-lane-${{ matrix.lane }}
       cancel-in-progress: false
       queue: max
     steps:

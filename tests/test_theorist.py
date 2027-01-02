@@ -191,3 +191,15 @@ def test_the_pathfinder_takes_up_an_act_it_never_met_and_keeps_its_theories():
     kept = agent.keep()
     agent.restore(kept)
     assert len(agent.apply("smelt", things(dice, 1)[0])) == 4 and "smelt" in agent.model.seen
+
+
+def test_a_pair_that_never_stood_together_in_vain_is_a_question():
+    laws, learner = Laws(3), make("learner", 3, w.Island(3), NAME + "+pairs")
+    model = learner.model
+    one, two, three = Thing(0, 0, 0), Thing(1, 1, 1), Thing(2, 2, 2)
+    model.note("combine", (one, two), (one, two))  # nothing came of it: its pairs are heard
+    model.note("combine", (two, three), (Thing(2, 1, 3), None))  # something did: its pairs may still hide a law
+    assert model.unheard("combine", (one, two)) == 0.0
+    assert model.unheard("combine", (two, three)) == 1.0
+    assert 0.0 < model.unheard("combine", (one, Thing(1, 2, 2))) < 1.0
+    assert model.unheard("heat", (one,)) == 0.0 and laws
