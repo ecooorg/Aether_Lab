@@ -112,6 +112,15 @@ def test_a_real_gain_becomes_ready_and_chance_does_not():
     assert state["rounds"][-1]["best"]["id"] == good and state["rounds"][0]["new"] == evolve.TRIES
 
 
+def test_a_sure_but_small_gain_waits_for_its_children():
+    def one(islands, mean, spread):
+        return {"gain_islands": islands, "gain": islands * mean, "still_islands": islands, "still": 0.0,
+                "gain_squares": (islands - 1) * spread**2 + islands * mean**2, "still_squares": 0.0}
+
+    assert evolve.ready(one(96, 0.02, 0.05)) and not evolve.ready(one(96, 0.012, 0.05))
+    assert not evolve.ready(one(400, 0.01, 0.05)) and not evolve.ready(one(48, 0.05, 0.05))
+
+
 def test_places_where_changes_helped_are_rewritten_more_often():
     def one(place, gain):
         return {"pieces": {place: ["c", 1.0]}, "gain": gain, "gain_islands": 10}

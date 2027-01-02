@@ -194,7 +194,7 @@ def test_the_pathfinder_takes_up_an_act_it_never_met_and_keeps_its_theories():
 
 
 def test_a_pair_that_never_stood_together_in_vain_is_a_question():
-    laws, learner = Laws(3), make("learner", 3, w.Island(3), NAME + "+pairs")
+    laws, learner = Laws(3), make("learner", 3, w.Island(3), NAME)
     model = learner.model
     one, two, three = Thing(0, 0, 0), Thing(1, 1, 1), Thing(2, 2, 2)
     model.note("combine", (one, two), (one, two))  # nothing came of it: its pairs are heard

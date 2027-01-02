@@ -13,8 +13,6 @@ dispute   An act of which the two say different things is a question worth askin
 reader    A plan is believed as far as the reader (`reader.py`), taught on many made-up worlds, believes each step
           never tried. Its weights: `reader.npz`, or the file named by the environment variable `AETHER_READER`.
 blend     What an act never tried will do is told by the theories and the reader together, each with half the say.
-pairs     Two values, one of each thing, that were never together where nothing else happened are a question: a law may
-          join them, and where another law spoke first this one was not heard.
 many      Twice as many theories are thought out anew at night, and twice as many are kept.
 
 Written by the assistant (outside work).
@@ -35,9 +33,8 @@ CARRY = 1.5  # and how much of that the things it needs are worth
 TEST = 0.46  # a law to be tested again: just above what is worth an act
 NEAR = 12  # things lying about that are thought of as the other half of an experiment
 HALVED = 0.5  # with `check`: 0.3 to 0.9 did alike
-PAIRS = 1.0  # with `pairs`: an act of which no such pair was ever heard
 DISPUTED = 1.0  # with `dispute`, as much as an act of which the theories say nothing sure by half
-OWN = frozenset({"blend", "check", "dispute", "many", "pairs", "reader"})
+OWN = frozenset({"blend", "check", "dispute", "many", "reader"})
 READER = "AETHER_READER"
 WEIGHTS = Path(__file__).with_name("reader.npz")  # taught on made-up worlds alone (`reader_net.py`)
 MATTERS = 0.05  # a feature that childhood found to count more than this may matter
@@ -209,8 +206,7 @@ class Theorizing:
 
     def open(self, verb, inputs) -> float:
         return UNSURE * max(0.0, SURE - self.apply(verb, *inputs)[3]) + UNLIKE * self.model.unlike(
-            verb, inputs) + (PAIRS * self.model.unheard(verb, inputs) if "pairs" in self.own else 0.0) + (
-            DISPUTED if "dispute" in self.own and self.model.disputed(verb, inputs) else 0.0)
+            verb, inputs) + (DISPUTED if "dispute" in self.own and self.model.disputed(verb, inputs) else 0.0)
 
     def reckoned(self, things, target):
         own = super().reckoned(things, target)

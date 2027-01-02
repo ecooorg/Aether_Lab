@@ -39,6 +39,8 @@ WAVES, POOR = 2, -0.015  # a new set that gained no more than this on a machine'
 HELPS = 0.005  # a mean gain above this counts as help when it is learned which places are worth rewriting
 PRIOR = 24  # a gain counts as if so many islands without any had been lived too
 READY_ISLANDS, READY = 96, 3.0  # islands lived, and standard errors of the gain over nothing, to be put up
+LARGE = 0.33  # a gain smaller than this share of its spread from island to island would mostly be missed by the rule of
+# the generations on its 80 islands: it is not put up yet, but its children build on it
 HARM = -1.5  # standard errors of the loss in lives whose law never changed that are still borne
 
 
@@ -93,7 +95,8 @@ def sureness(one: dict, what: str) -> float:
 
 
 def ready(one: dict, ground: str = "law") -> bool:
-    if one["gain_islands"] < READY_ISLANDS or sureness(one, "gain") < READY:
+    sure = sureness(one, "gain")
+    if one["gain_islands"] < READY_ISLANDS or sure < READY or sure < LARGE * math.sqrt(one["gain_islands"]):
         return False
     return ground == "far" or (one["still_islands"] >= READY_ISLANDS * 2 // 3 and sureness(one, "still") >= HARM)
 
