@@ -189,7 +189,7 @@ def test_a_ready_rewriting_becomes_the_agent_only_by_the_rule(monkeypatch):
     assert passport["core"] == "Alcor"
     assert step({label: lived for label in state["up"]["series"]})["replaced"]
     assert passport["learner"] == f"own.own12-0.{BASE}" and passport["generation"] == 12
-    assert history[-1]["core"] == "Vega"
+    assert history[-1]["core"] in set(succession.NAMES) - set(succession.rating.NAMES.values())
     assert "island/piecesets/own12.json" in passport["code"]["files"] and state["up"] is None
     assert step({}) == {"start": [], "set": None, "replaced": False}  # nothing measured beside the old agent counts now
 

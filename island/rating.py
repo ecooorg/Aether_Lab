@@ -22,6 +22,7 @@ ENOUGH = 16  # islands before an agent is rated beside the others and not only l
 KINDS = ("near", "far", "late")
 # Names of leaders, given once and never moved to another agent: a number changes with each rating, a name does not
 NAMES = {
+    "theorist.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+blend+reader": "Alcor",
     # Polaris is the mixture chosen by hand, the one every series is set beside
     "finder.barren+diary+hard+hindsight+hunger+out+recheck+rested+revise+stirred+unstuck": "Polaris",
     "finder.barren+births+diary+habit+hard+hindsight+hunger+out+r"

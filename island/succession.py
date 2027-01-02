@@ -21,7 +21,7 @@ from pathlib import Path
 
 import agent
 
-from . import evolve, pieces, series
+from . import evolve, pieces, rating, series
 from .control import closed
 from .generation import compared
 
@@ -84,7 +84,7 @@ def told(verdict: dict) -> str:
 
 def replaced(up: dict, commit: str, day: str, passport: dict, history: list) -> None:
     """The successor takes the agent's place."""
-    used = {row["core"] for row in history}
+    used = {row["core"] for row in history} | {*rating.NAMES.values()}  # a name is given once, also to a mixture
     core = next((name for name in NAMES if name not in used), f"Own {up['generation']}")
     extra = ["island/pieces.py", f"island/piecesets/{up['set']}.json"]
     files = [f for f in passport["code"]["files"] if not f.startswith("island/piecesets/")]
