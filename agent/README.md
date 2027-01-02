@@ -10,7 +10,7 @@ The one agent that evolution by generations replaces
 | Settings grown in childhood | the files under `settings` |
 | Replacements, one entry per generation | `history.json` |
 | Memory from life to life | `memory/`: empty, nothing is carried yet |
-| Intuition network | not part of the agent until step 2 of its rule passes |
+| Network | the reader, `island/reader.npz` (taught outside the agent on made-up worlds); the older intuition network is not part of it |
 
 `python -m island.trial --learners aether ...` lives the agent of the passport. The record names its switches, not `aether`.
 

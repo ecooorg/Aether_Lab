@@ -1,10 +1,10 @@
 {
   "name": "Aether",
-  "generation": 0,
-  "core": "Mizar",
-  "learner": "ideas.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred",
+  "generation": 11,
+  "core": "Alcor",
+  "learner": "theorist.barren+hard+hindsight+hunger+kin+letter+out+rested+stirred+blend+reader",
   "code": {
-    "commit": "49ff0fefe8297ac8169683664c1236cb443f411c",
+    "commit": "155cf7775f8091449aec1294fbb8ff018949d44a",
     "files": [
       "island/agents.py",
       "island/bench.py",
@@ -14,7 +14,10 @@
       "island/intuition.py",
       "island/intuition_model.py",
       "island/model.py",
+      "island/reader.py",
       "island/second.py",
+      "island/theorist.py",
+      "island/theory.py",
       "island/third.py"
     ]
   },
@@ -23,6 +26,10 @@
     "island/hindsight.json",
     "island/ideas.json"
   ],
-  "network": null,
+  "network": {
+    "file": "island/reader.npz",
+    "sha256": "1742cb1c5ba11e8d449349003a4a8204ad2c0dfe1ec423b08862c860d28729ac",
+    "what": "The reader: what an act never tried will do, and how sure. Taught on made-up worlds alone, outside the agent, by the assistant (1.1.2027)."
+  },
   "memory": null
 }

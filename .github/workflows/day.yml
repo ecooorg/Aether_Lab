@@ -17,7 +17,7 @@ jobs:
   start:
     if: github.event_name != 'workflow_run'
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 300
     permissions:
       contents: read
       actions: write
