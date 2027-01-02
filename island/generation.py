@@ -9,6 +9,10 @@ generation 10: memory is read from the far island, where one day does not teach 
 shares of solved tasks are compared, which show a gain that pass or fail hides. From generation 11 on initiative is
 read from the far island too (Owner, 1.1.2027), and the forecast of itself from the last exam of the week in which
 something failed (Owner, 2.1.2027, before the series were opened). The bars of the goals did not move.
+
+From generation 12 on the rule also sees what only the far island offers, the bog and the kiln (Owner, 2.1.2027, before
+any life of that generation): two marks with the bars of `far_judge.py` and the share of their tasks. They count for the
+replacement; when a goal is held is told as before.
 """
 
 import argparse
@@ -73,6 +77,16 @@ def shares(lives: list[dict], learner: str) -> dict:
                                        and day(r, 5)},
         "three seasons, far island": {r["seed"]: far_judge.seasons([r]) for r in far},
     }
+
+
+def abilities(lives: list[dict], learner: str) -> tuple[dict, dict]:
+    """(marks, shares) of the bog and the kiln, island by island, as `table` and `shares` tell the others."""
+    far = {r["seed"]: r for r in lived(lives, learner, "far") if r["arm"] == "learner" and not r.get("change")}
+    far = {seed: r for seed, r in sorted(far.items()) if any(int(day) == 7 for day in r["exams"])}
+    return ({"2 causes, bog": {seed: far_judge.waits(r) for seed, r in far.items()},
+             "6 discovery, kiln": {seed: far_judge.discovers(r) for seed, r in far.items()}},
+            {"bog and kiln, far island": {
+                seed: (far_judge.mean([r], "steep") + far_judge.mean([r], "smelt")) / 2 for seed, r in far.items()}})
 
 
 def holds(islands: dict) -> bool | None:
@@ -140,7 +154,11 @@ def verdict(base: dict, new: dict, base_shares: dict | None = None, new_shares: 
 
 def compared(lives: list[dict], base: str, new: str) -> dict:
     """The whole verdict on `new` from the lives of both."""
-    return verdict(table(lives, base), table(lives, new), shares(lives, base), shares(lives, new))
+    told = []
+    for learner in (base, new):
+        marks_, shares_ = abilities(lives, learner)
+        told.append((table(lives, learner) | marks_, shares(lives, learner) | shares_))
+    return verdict(told[0][0], told[1][0], told[0][1], told[1][1])
 
 
 def parts_of(learner: str) -> frozenset:

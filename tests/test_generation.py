@@ -119,3 +119,19 @@ def test_the_forecast_of_itself_is_read_from_the_last_exam_with_an_error():
     for exam in one["exams"].values():
         exam["all"] = 1.0
     assert g.table([one], "a")[mark] == {}
+
+
+def test_bog_and_kiln_of_the_far_island_count_for_the_replacement_and_not_for_the_goals():
+    def far(learner, seed, smelt, steep, found=("kiln", "tan")):
+        made = life(learner, "learner", seed, island="far")
+        made["found"] = list(found)
+        for exam in made["exams"].values():
+            exam |= {"smelt": smelt, "steep": steep}
+        return made
+
+    lives = [far("base", seed, 0.0, 0.0, ()) for seed in range(30)] + [far("new", seed, 0.5, 0.9) for seed in range(30)]
+    judged = g.compared(lives, "base", "new")
+    assert {"2 causes, bog", "6 discovery, kiln", "bog and kiln, far island"} <= set(judged["better"])
+    assert not {"2 causes, bog", "6 discovery, kiln"} & set(g.table(lives, "new"))
+    marks, _ = g.abilities([far("new", 1, 0.5, 0.4), far("new", 2, 0.9, 0.9, ("tan",))], "new")
+    assert marks == {"2 causes, bog": {1: False, 2: True}, "6 discovery, kiln": {1: True, 2: False}}
