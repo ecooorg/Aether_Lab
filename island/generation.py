@@ -7,7 +7,8 @@ The rule and its numbers were written down before the first generation lived. Th
 one island at a time; this file only counts islands. Changed by the Owner's decision of 1.1.2027, before any life of
 generation 10: memory is read from the far island, where one day does not teach the week, and beside the marks the
 shares of solved tasks are compared, which show a gain that pass or fail hides. From generation 11 on initiative is
-read from the far island too (Owner, 1.1.2027). The bars of the goals did not move.
+read from the far island too (Owner, 1.1.2027), and the forecast of itself from the last exam of the week in which
+something failed (Owner, 2.1.2027, before the series were opened). The bars of the goals did not move.
 """
 
 import argparse

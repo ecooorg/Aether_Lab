@@ -104,3 +104,18 @@ def test_initiative_is_read_from_the_far_island_where_it_was_lived_there():
     assert g.table([*near, *far], "a")[g.INITIATIVE] == {1: True, 2: False}
     far[0]["owner_touches"] = 1
     assert g.table([*near, *far], "a")[g.INITIATIVE] == {1: False, 2: False}
+
+
+def test_the_forecast_of_itself_is_read_from_the_last_exam_with_an_error():
+    mark = "1 self: ranks what it will manage"
+    one = life("a", "learner", 1)
+    for day, (share, order) in enumerate(((0.9, 0.5), (0.9, 0.8), (0.9, 0.9), (1.0, None), (1.0, None)), 1):
+        one["exams"][str(day)] |= {"all": share, "ranking": order, "ranking_by_simplicity": 0.5}
+    for day in ("6", "7"):
+        one["exams"][day]["all"] = 1.0
+    assert g.table([one], "a")[mark] == {1: True}  # day 3, not day 1 nor the best
+    one["exams"]["5"] |= {"all": 0.98, "ranking": 0.6}
+    assert g.table([one], "a")[mark] == {1: False}  # the bar is the same
+    for exam in one["exams"].values():
+        exam["all"] = 1.0
+    assert g.table([one], "a")[mark] == {}

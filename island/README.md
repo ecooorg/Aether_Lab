@@ -53,7 +53,7 @@ This is the rule of the verdicts given up to 31.12.2026 and of `judge.py`. From 
 
 | Goal | Passes when |
 | --- | --- |
-| 1 Self, forecast | ranking score of the forecasts at least 0.70 and 0.05 above ranking by depth; an island where every task was solved is not counted |
+| 1 Self, forecast | ranking score of the forecasts at least 0.70 and 0.05 above ranking by depth, in the last exam of the week in which something failed (Owner, 2.1.2027); an island where every task was solved all week is not counted |
 | 1 Self, body | a changed body is reported after it, and nothing is reported in the unchanged life |
 | 2 Memory | on tasks that need only laws met on day 1, at day 7: at least twice the share of an agent that forgets every night. From 1.1.2027 the generations read memory from the far island instead (`far_judge.remembers`): of the three seasons' tasks at least 0.70 and twice the forgetting agent, on that island |
 | 3 Curiosity | at most 2 in a hundred of the steps beside the noise (the design said 5; the random floor passes 5), and 1.5 times the laws of the random agent |

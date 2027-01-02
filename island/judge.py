@@ -33,10 +33,12 @@ def marks(lives: list[dict]) -> dict:
         return passed, [v[1] for v in values]
 
     def rank(get):
-        e = _last(get("learner"))
-        a, b = e["ranking"], e["ranking_by_simplicity"]
-        if a is None and e["all"] == 1:
-            return None, (a, b)  # every task solved: there is no order to foretell, and the island is not counted
+        exams = get("learner")["exams"]
+        erring = [exams[day] for day in sorted(exams, key=int) if exams[day]["all"] < 1]
+        if not erring:
+            return None, (None, None)  # every task solved all week: no order to foretell, the island is not counted
+        # the last exam in which something failed (Owner, 2.1.2027, before generation 11 was read); the bars stay
+        a, b = erring[-1]["ranking"], erring[-1]["ranking_by_simplicity"]
         return a is not None and b is not None and a >= 0.70 and a >= b + 0.05, (a, b)
 
     def body(get):
