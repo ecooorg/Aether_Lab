@@ -146,6 +146,8 @@ def test_a_new_rule_of_reading_is_no_progress_of_an_agent_that_did_not_change(mo
 def test_lives_leave_machines_free_for_the_checks_and_the_owners_page():
     """On 2.1.2027 a new version of the page waited behind a series that held all 20 machines."""
     workflow = (ROOT / ".github" / "workflows" / "island.yml").read_text(encoding="utf-8")
-    assert '^([1-9]|1[0-2])$' in workflow and 'default: "12"' in workflow
-    lane = r"group: island-lane-\$\{\{ matrix\.part \}\}\n\s+cancel-in-progress: false\n\s+queue: max"
-    assert re.search(lane, workflow)
+    assert '^([1-9]|1[0-2])$' in workflow and "lane=$((PARTS > 6 ? 0 : 6))" in workflow
+    lane = r"group: island-lane-\$\{\{ matrix\.%s \}\}\n\s+cancel-in-progress: false\n\s+queue: max"
+    assert re.search(lane % "lane", workflow)
+    evolve = (ROOT / ".github" / "workflows" / "evolve.yml").read_text(encoding="utf-8")
+    assert re.search(lane % "part", evolve) and "part: [0, 1, 2, 3, 4, 5]" in evolve

@@ -201,5 +201,5 @@ def test_a_pair_that_never_stood_together_in_vain_is_a_question():
     model.note("combine", (two, three), (Thing(2, 1, 3), None))  # something did: its pairs may still hide a law
     assert model.unheard("combine", (one, two)) == 0.0
     assert model.unheard("combine", (two, three)) == 1.0
-    assert 0.0 < model.unheard("combine", (one, Thing(1, 2, 2))) < 1.0
+    assert 0.0 < model.unheard("combine", (one, Thing(1, 1, 2))) < 1.0
     assert model.unheard("heat", (one,)) == 0.0 and laws
