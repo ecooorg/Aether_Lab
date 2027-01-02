@@ -25,7 +25,8 @@ from . import evolve, pieces, rating, series
 from .control import closed
 from .generation import compared
 
-FIRST_JUDGED = 200_001  # islands on which the program's own candidates are tried, each used once
+FIRST_JUDGED = 210_001  # islands on which the program's own candidates are tried, each used once (200001 to 200032:
+# the comparison of Aether_Train)
 ISLANDS, EACH = 80, 16  # of one trial, and of one series
 LIVES = ("learner.none,learner.body,learner.rule,learner.harm,unkept.harm,forgetful.none,aimless.none,rote.none,"
          "random.none,far.learner.none,far.forgetful.none,far.aimless.none")

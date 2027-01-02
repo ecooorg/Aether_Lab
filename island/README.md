@@ -148,7 +148,7 @@ reader has (`share`), which remembered cases the reader is shown (`shown`), whet
 what a tried one is worth once more (`again`). Unchanged, `own.present-0.theorist.<switches>` lives the same life as `theorist.<switches>` (tested), only faster. A life is
 kept in a file just before its law changes, and every rewriting goes on from there (`moments.py`). A round plans itself from `evolution.json`, lives on 24 practice islands
 (300001 and up, never used for anything else), adds up what each rewriting gained and starts the next round. It decides nothing about the agent: a rewriting that holds its
-gain on 96 islands is `ready`. `succession.py`, called after every round, then puts it up as the only candidate of a generation on islands 200001 and up, reads the screen and the
+gain on 96 islands is `ready`. `succession.py`, called after every round, then puts it up as the only candidate of a generation on islands 210001 and up, reads the screen and the
 confirmation by the rule of `generation.py`, and writes the passport when both are passed; refused, it is never put up again. `python -m island.evolve report` shows the best so far; `"paused": true` in `evolution.json` stops it.
 
 Two lines run side by side, each with a state and six lanes of its own: `evolution.json` rewrites the agent of the passport and practises on changed laws; `evolution-path.json` rewrites the

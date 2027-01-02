@@ -185,9 +185,9 @@ def test_a_ready_rewriting_becomes_the_agent_only_by_the_rule(monkeypatch):
     assert step({})["start"] == [] and not history[1:]  # the lives are awaited
     assert len(step({}, "2027-01-05T00:00:00+00:00")["start"]) == 5  # asked for once more, and only once
     assert step({}, "2027-01-08T00:00:00+00:00")["start"] == []
-    lived = [{"seed": 200_001}]
+    lived = [{"seed": 210_001}]
     second = step({label: lived for label in state["up"]["series"]})
-    assert state["up"]["stage"] == "confirm" and state["up"]["islands"] == [200_081, 200_160] and second["start"]
+    assert state["up"]["stage"] == "confirm" and state["up"]["islands"] == [210_081, 210_160] and second["start"]
     assert passport["core"] == "Alcor"
     assert step({label: lived for label in state["up"]["series"]})["replaced"]
     assert passport["learner"] == f"own.own12-0.{BASE}" and passport["generation"] == 12
