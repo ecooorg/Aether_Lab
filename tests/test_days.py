@@ -147,4 +147,5 @@ def test_lives_leave_machines_free_for_the_checks_and_the_owners_page():
     """On 2.1.2027 a new version of the page waited behind a series that held all 20 machines."""
     workflow = (ROOT / ".github" / "workflows" / "island.yml").read_text(encoding="utf-8")
     assert '^([1-9]|1[0-6])$' in workflow and 'default: "16"' in workflow
-    assert re.search(r"group: island-lane-\$\{\{ matrix\.part \}\}\n\s+cancel-in-progress: false\n\s+queue: max", workflow)
+    lane = r"group: island-lane-\$\{\{ matrix\.part \}\}\n\s+cancel-in-progress: false\n\s+queue: max"
+    assert re.search(lane, workflow)
