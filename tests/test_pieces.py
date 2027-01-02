@@ -158,6 +158,8 @@ def test_a_moment_goes_on_as_the_life_itself(monkeypatch):
     whole = life("learner", 71032, "rule", days=5, day_steps=60, learner=learner)
     assert one["exams"] == two["exams"] == {day: whole["exams"][day]["all"] for day in one["exams"]}
     json.dumps(one)
+    with pytest.raises(TimeoutError):
+        went_on(moment, {}, limit=0.0)
 
 
 def test_a_ready_rewriting_becomes_the_agent_only_by_the_rule(monkeypatch):

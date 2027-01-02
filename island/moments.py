@@ -16,6 +16,7 @@ program made itself are ever read.
 import argparse
 import gzip
 import json
+import math
 import multiprocessing
 import pickle
 import time
@@ -54,9 +55,10 @@ def solved(agent, island, seed: int, far: bool) -> float:
     return round(sum(task.solved_by(agent.attempt, laws) for task in tasks) / len(tasks), 3)
 
 
-def went_on(moment: bytes, made: dict, change: bool = True, last: int = LAST) -> dict:
+def went_on(moment: bytes, made: dict, change: bool = True, last: int = LAST, limit: float = math.inf) -> dict:
     """day -> share of the exam solved, from the moment on with these pieces. The kept copy that comes back when old
-    tasks fall (`run.keeping`) is left out here: it does in one life of thirty and would take a quarter of the time."""
+    tasks fall (`run.keeping`) is left out here: it does in one life of thirty and would take a quarter of the time.
+    A life that takes more than `limit` seconds is broken off: code that makes the agent think for ever is no use."""
     seed, done, agent, island, senses = pickle.loads(gzip.decompress(moment))
     agent.rewrite(made)
     far = isinstance(island, FarIsland)
@@ -67,6 +69,8 @@ def went_on(moment: bytes, made: dict, change: bool = True, last: int = LAST) ->
     exams, started = {}, time.monotonic()
     for step in range(done + 1, last * w.DAY + 1):
         senses = island.step(agent.act(senses))
+        if step % 20 == 0 and time.monotonic() - started > limit:
+            raise TimeoutError(f"more than {limit:.0f} seconds by step {step}")
         if step % w.DAY == 0:
             exams[step // w.DAY] = solved(agent, island, seed, far)
     return {"seed": seed, "change": change, "exams": exams, "seconds": round(time.monotonic() - started, 1)}

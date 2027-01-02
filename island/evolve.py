@@ -38,6 +38,7 @@ ISLANDS, TRIES, AGAIN = 48, 28, 7  # islands a round, sets tried, and how many o
 FAR_TRIES = 20  # a try on the far island begins at birth and takes twice as long
 WAVES, POOR = 2, -0.015  # a new set that gained no more than this on a machine's first islands is not lived on its next
 HELPS = 0.005  # a mean gain above this counts as help when it is learned which places are worth rewriting
+LEAST_SECONDS, SLOW = 240, 3.0  # a life that takes longer than this and so many times the present one is broken off
 PRIOR = 24  # a gain counts as if so many islands without any had been lived too
 READY_ISLANDS, READY = 96, 3.0  # islands lived, and standard errors of the gain over nothing, to be put up
 LARGE = 0.33  # a gain smaller than this share of its spread from island to island would mostly be missed by the rule of
@@ -137,11 +138,13 @@ def _island(job) -> list[dict]:
         moment = grown(seed, learner, ground)
     except Exception as fault:
         return [{"id": "present", "seed": seed, "failed": repr(fault)}]
-    out = []
-    for one in sets:
+    out, limit = [], math.inf
+    for one in sets:  # the present code comes first: how long it takes here sets the limit for the others
         for change in ways if one.get("still") else ways[:1]:
             try:
-                out.append(went_on(moment, one["pieces"], change) | {"id": one["id"]})
+                out.append(went_on(moment, one["pieces"], change, limit=limit) | {"id": one["id"]})
+                if one["id"] == "present" and change == ways[0]:
+                    limit = max(LEAST_SECONDS, SLOW * out[-1]["seconds"])
             except Exception as fault:  # a piece that breaks a life loses it, and nothing else
                 out.append({"id": one["id"], "seed": seed, "change": change, "failed": repr(fault)})
     return out
